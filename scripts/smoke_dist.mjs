@@ -470,7 +470,7 @@ async function runOnce(base, browser) {
     } catch (e) {
       failures.push(`[桌面] 樹狀索引方向鍵檢查失敗：${String(e.message).split('\n')[0]}`);
     }
-    // 底材寶典字典式進版（Round 9）：無 hash 時不畫底材卡、展廳預設收合；點「刀劍」進入 #base-weapon-melee-swor 才有卡片；上一頁回到總目錄
+    // 底材寶典字典式進版（Round 9）：無 hash 時不畫底材卡、展廳預設收合；點「盔甲」進入 #base-armor-body 才有卡片；上一頁回到總目錄
     // （原本的「根節點詳細模式分批」已隨樹狀根節點移除；分批改用在進版查找結果）
     try {
       await page.evaluate(() => { location.hash = '#bases'; });
@@ -479,10 +479,13 @@ async function runOnce(base, browser) {
       if (landing !== 0) failures.push(`[桌面] 底材寶典進版畫了 ${landing} 張底材卡（應先選類型，進版為 0）`);
       const expanded = await page.locator('button[aria-expanded][aria-controls^="bases-showcase-panel-"]').first().getAttribute('aria-expanded');
       if (expanded !== 'false') failures.push('[桌面] 底材寶典展廳進版沒有預設收合');
-      await page.locator('a[href$="#base-weapon-melee-swor"]').first().click();
-      await page.waitForFunction(() => location.hash === '#base-weapon-melee-swor', null, { timeout: 15000 });
+      // 盔甲卡在進版第一屏，避免 Firefox 把畫面捲到黏性頂列底下後點不到「刀劍」
+      const typeLink = page.locator('a[href$="#base-armor-body"]').first();
+      await typeLink.scrollIntoViewIfNeeded();
+      await typeLink.click();
+      await page.waitForFunction(() => location.hash === '#base-armor-body', null, { timeout: 15000 });
       await sleep(500);
-      if ((await page.locator('[id^="base-"]').count()) < 1) failures.push('[桌面] 底材寶典點「刀劍」沒有出現底材卡');
+      if ((await page.locator('[id^="base-"]').count()) < 1) failures.push('[桌面] 底材寶典點「盔甲」沒有出現底材卡');
       await page.goBack();
       await page.waitForFunction(() => !location.hash.startsWith('#base-'), null, { timeout: 15000 });
       await sleep(300);

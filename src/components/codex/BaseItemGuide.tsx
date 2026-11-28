@@ -5,6 +5,7 @@ import { ItemIcon } from '../common/ItemIcon';
 import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
+import { pathForTab } from '../../utils/routes';
 import { SectionHead, DirChip, MoreButton, useDetailBudget } from '../common/TreeIndex';
 import {
   TierKey, TIER_LABEL, TIER_LABEL_EN, TIER_META, TIER_ORDER, TreeNode, TaxDef, EQUIP_DEFS,
@@ -183,9 +184,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
 
   /** 進入分類或單件：pushState 新增一筆歷史紀錄（上一頁回到上一層或總目錄） */
   const go = useCallback((h: string, scrollId?: string) => {
-    const url = h
-      ? `${window.location.pathname}${window.location.search}#${h}`
-      : `${window.location.pathname}${window.location.search}`;
+    const url = h ? `${pathForTab('bases')}#${h}` : pathForTab('bases');
     window.history.pushState(window.history.state, '', url);
     pendingScroll.current = scrollId ?? 'bases-top';
     setHash(h ? `#${h}` : '');
@@ -279,7 +278,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
 
   // ---------------- 連結 ----------------
   const href = (h: string) => {
-    const path = typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/bases/';
+    const path = pathForTab('bases');
     return h ? `${path}#${h}` : path;
   };
   const link = (h: string, scrollId?: string, before?: () => void) => ({
