@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
-import { 
-  Swords, 
-  Sparkles, 
-  Layers, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Weight, 
+import React, { useId, useState } from 'react';
+import {
+  Swords,
+  Sparkles,
+  Layers,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Weight,
   Info,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Gem
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -16,6 +18,8 @@ import { useLanguage } from '../../context/LanguageContext';
 export interface BaseItemShowcaseProps {
   onNavigateToRuneword?: (runewordName: string) => void;
   onScrollToBase?: (baseId: string) => void;
+  /** 預設收合（比照符文之語殿堂）：只顯示標題列，使用者主動展開才渲染對決卡與說明 */
+  defaultExpanded?: boolean;
 }
 
 interface BiSMatchup {
@@ -488,14 +492,25 @@ const ARMOR_WEIGHT_DATA: ArmorWeightPenalty[] = [
 export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
   onNavigateToRuneword,
   onScrollToBase,
+  defaultExpanded = false,
 }) => {
   const { isEn } = useLanguage();
   const [activeTab, setActiveTab] = useState<'bis' | 'weight' | 'eth'>('bis');
+  const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
+  const panelId = `bases-showcase-panel-${useId().replace(/:/g, '')}`;
+  const toggleLabel = isExpanded
+    ? (isEn ? 'Collapse Showcase' : '收合展廳')
+    : (isEn ? 'Expand Showcase' : '展開展廳');
+  // 收合時點分頁，視為想看該主題 → 一併展開
+  const selectTab = (tab: 'bis' | 'weight' | 'eth') => {
+    setActiveTab(tab);
+    setIsExpanded(true);
+  };
 
   return (
-    <div className="rounded-3xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-750 p-6 md:p-8 shadow-2xl space-y-6">
+    <div className={`rounded-3xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-750 p-6 md:p-8 shadow-2xl ${isExpanded ? 'space-y-6' : ''}`}>
       {/* 標題與切換 Tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-sanctuary-800">
+      <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${isExpanded ? 'pb-4 border-b border-sanctuary-800' : ''}`}>
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono font-bold text-d2-socket uppercase tracking-wider">
             <Sparkles className="w-4 h-4 text-d2-socket" />
@@ -511,11 +526,13 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
           </p>
         </div>
 
-        {/* 控制切換頁簽 */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-sanctuary-900 border border-sanctuary-800 self-start lg:self-auto max-w-full">
+        {/* 控制切換頁簽與展開/收合按鈕 */}
+        <div className="flex items-center gap-2 self-start lg:self-auto max-w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-sanctuary-900 border border-sanctuary-800 max-w-full min-w-0">
           <button
             type="button"
-            onClick={() => setActiveTab('bis')}
+            aria-controls={panelId}
+            onClick={() => selectTab('bis')}
             className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'bis'
                 ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
@@ -528,7 +545,8 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
 
           <button
             type="button"
-            onClick={() => setActiveTab('weight')}
+            aria-controls={panelId}
+            onClick={() => selectTab('weight')}
             className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'weight'
                 ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
@@ -541,7 +559,8 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
 
           <button
             type="button"
-            onClick={() => setActiveTab('eth')}
+            aria-controls={panelId}
+            onClick={() => selectTab('eth')}
             className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'eth'
                 ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
@@ -552,8 +571,24 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
             <span>{isEn ? 'Ethereal & Superior' : '無形與特等的價值聖典'}</span>
           </button>
         </div>
+          <button
+            type="button"
+            onClick={() => setIsExpanded((prev) => !prev)}
+            aria-expanded={isExpanded}
+            aria-controls={panelId}
+            className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-sanctuary-950 border border-sanctuary-750 text-sanctuary-400 hover:text-white transition-colors"
+            title={toggleLabel}
+            aria-label={toggleLabel}
+          >
+            {isExpanded ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
+      {/* 展廳內容主體：容器常駐（供 aria-controls 指向），收合時不渲染內容 */}
+      <div id={panelId} role="region" aria-label={isEn ? 'Base item showcase' : '底材展廳'} hidden={!isExpanded}>
+      {isExpanded && (
+      <div className="space-y-6">
       {/* Tab 1: 四大首選底材對決 (BiS Matchups) */}
       {activeTab === 'bis' && (
         <div className="space-y-6">
@@ -845,6 +880,9 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
           </div>
         </div>
       )}
+      </div>
+      )}
+      </div>
     </div>
   );
 };
