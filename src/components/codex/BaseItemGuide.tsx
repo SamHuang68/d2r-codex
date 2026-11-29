@@ -808,7 +808,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
       <PageHeader
         icon={<GameIcon name="shield" className="w-7 h-7" />}
         tone="text-d2-socket"
-        title={t('頂級符文之語底材與打孔寶典', 'Best-in-Slot Runeword Bases & Sockets Guide')}
+        title={t('底材寶典', 'Base Items')}
         desc={view.kind === 'dir'
           ? t(
               `收錄 ${B_ENTRIES.length} 款可打孔的白色底材（防具 ${armorCount}、武器 ${weaponCount}）。先選類型，類型頁再依一般／進階／菁英升級鏈對照，並可篩選品階、單雙手、無形與特等。`,
