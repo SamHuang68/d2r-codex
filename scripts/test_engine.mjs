@@ -136,14 +136,12 @@ t('魔法使 27 級「無裝備」截圖（Normal）：生命 226、法力 87、
   assert.deepEqual([r.life, r.mana, r.stamina, r.defense, r.resist.fire], [226, 87, 170, 6, 0]);
   assert.deepEqual([r.attributes.str, r.attributes.dex, r.attributes.vit, r.attributes.ene], [70, 25, 80, 35]);
 });
-t('撒卡蘭姆使者防禦依參考網站（Sam 指示）：百科 422–507（底材固定 169 × 強化防禦 150–200%）、模擬器取上限 507／下限 422；遊戲資料表是 360–504，只覆寫這一件，白色金紋盾與其他暗金不受影響', () => {
+t('撒卡蘭姆使者防禦依遊戲資料表：金紋盾底材 144–168 × 強化防禦 150–200% ＝ 百科 360–504、模擬器底材取上限 168：詞綴上限 504／下限 420（不再覆寫為外部網站數值）', () => {
   const herald = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Herald of Zakarum');
-  assert.ok(herald.attributes.includes('防禦：422-507'), herald.attributes.join(' | '));
-  const entry = E.getCatalog().find((x) => x.nameEn === 'Herald of Zakarum'); assert.deepEqual(entry.baseAc, [169, 169]);
+  assert.ok(herald.attributes.includes('防禦：360-504'), herald.attributes.join(' | '));
+  const entry = E.getCatalog().find((x) => x.nameEn === 'Herald of Zakarum'); assert.equal(entry.baseAc, undefined);
   const own = (roll) => bare('Paladin', 90, none, [E.buildEngineItem({ entry }, 'shield', roll)]).defense - bare('Paladin', 90).defense;
-  assert.equal(own(true), 507); assert.equal(own(false), 422);
-  assert.deepEqual(E.getCatalog().filter((x) => x.baseAc).map((x) => x.nameEn), ['Herald of Zakarum']);
-  const gilded = E.getCatalog().find((x) => x.id === 'base:pa9'); assert.equal(gilded.baseAc, undefined);
+  assert.equal(own(true), 504); assert.equal(own(false), 420);
   assert.equal(B.find((x) => x.code === 'pa9').minAc, 144); assert.equal(B.find((x) => x.code === 'pa9').maxAc, 168);
   const storm = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === "Stormshield"); assert.ok(storm && /^防禦：\d+-\d+$/.test(storm.attributes.find((a) => a.startsWith('防禦：'))));
 });
