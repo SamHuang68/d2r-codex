@@ -294,7 +294,7 @@ export const LEGACY_TERM_ALIASES: readonly (readonly [string, string])[] = [
 
 /**
  * 遊戲改版前的舊繁中官方譯名 → 現在的遊戲字串（底材與技能）。玩家習慣的舊名（例如「高級頭盔」「冰箭」）要搜得到。
- * 名稱對照參考 d2r.world 的「新舊繁體中文翻譯對照表」整理，只收名稱本身；目標寫法已和遊戲字串表逐一核對，
+ * 只收舊官方譯名本身（名稱事實，不含說明文字）；目標寫法已和遊戲字串表逐一核對，
  * 並排除：舊名本身也是另一個遊戲字串、舊名是其他遊戲字串的一部分、同一舊名對到不只一個新名的項目。
  */
 export const OLD_TRANSLATION_ALIASES: readonly (readonly [string, string])[] = [

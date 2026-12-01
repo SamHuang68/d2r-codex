@@ -850,7 +850,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
   t('資料筆數：遊戲表全部掉落暗金／套裝／符文之語都收錄（排除任務物品與不掉落者）', () => {
     const gu = rd('uniques'); const quest = new Set(['Amulet of the Viper', 'Staff of Kings', 'Horadric Staff', 'Hell Forge Hammer', 'KhalimFlail', 'SuperKhalimFlail']);
     const expect = gu.filter((u) => CODEX_OVERLAY.uniques[u.id]?.id || (!quest.has(u.nameEn) && u.spawnable !== false)).length;
-    assert.equal(UNIQUE_ITEMS_DATA.length, expect); assert.equal(ALL_SET_PIECES.length, rd('setItems').length); assert.equal(SET_ITEMS_DATA.length, rd('sets').length); assert.equal(RUNEWORDS_DATA.length, rd('runewords').length - 1); // 98 組：對齊 d2r.world，歇斯底里護甲版與武器版（狂躁）統一為一筆
+    assert.equal(UNIQUE_ITEMS_DATA.length, expect); assert.equal(ALL_SET_PIECES.length, rd('setItems').length); assert.equal(SET_ITEMS_DATA.length, rd('sets').length); assert.equal(RUNEWORDS_DATA.length, rd('runewords').length - 1); // 98 組：歇斯底里護甲版與武器版（狂躁）統一為一筆
     console.log(`    暗金 ${UNIQUE_ITEMS_DATA.length}、套裝 ${SET_ITEMS_DATA.length} 套／${ALL_SET_PIECES.length} 件、符文之語 ${RUNEWORDS_DATA.length}、底材 ${BASE_ITEMS_DATA.length}、符文 ${RUNES_DATA.length}`);
   });
   t('部位：底材類型屬珠寶系（含 Rainbow Facet 變體用的 cjw）的暗金一律歸在 jewel，不得落到預設的 weapon', () => {
@@ -858,7 +858,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(jewels.length >= 14, '珠寶類暗金筆數 ' + jewels.length);
     assert.deepEqual(jewels.filter((u) => u.slot !== 'jewel').map((u) => u.nameEn), []);
   });
-  t('符文之語：對齊 d2r.world，歇斯底里（Hustle）同時具備護甲／武器雙重組成與獨立屬性', () => {
+  t('符文之語：歇斯底里（Hustle）同時具備護甲／武器雙重組成與獨立屬性', () => {
     const rw = (n) => RUNEWORDS_DATA.find((r) => r.nameEn === n);
     assert.deepEqual(rw("Ancients' Pledge").attributes.filter((l) => /抗性/.test(l)).sort(), ['冰寒抗性 +43%', '毒素抗性 +48%', '火焰抗性 +48%', '電擊抗性 +48%'].sort());
     assert.deepEqual(rw('Spirit').runes, ['Tal', 'Thul', 'Ort', 'Amn']);
@@ -876,7 +876,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(hustle.attributes.some((l) => l.includes('+10 敏捷')), '共通敏捷屬性');
   });
 
-  t('符文之語跨部位屬性分離：剛毅、精神、鳳凰、變化完整對齊 d2r.world 區塊呈現', () => {
+  t('符文之語跨部位屬性分離：剛毅、精神、鳳凰、變化完整分區塊呈現', () => {
     const rw = (n) => RUNEWORDS_DATA.find((r) => r.nameEn === n);
 
     // 剛毅 (Fortitude)
@@ -1911,7 +1911,7 @@ console.log('【全站用字：遊戲字串的寫法（舊寫法不得再出現�
   });
 }
 {
-  t('巨型斬鐮的說明拿來比的是斬鐮（速度 -10），不是絕秘斧（速度 +10）：用字更正時 d2r.world 的舊版欄「銳利之斧」是斬鐮', () => {
+  t('巨型斬鐮的說明拿來比的是斬鐮（速度 -10），不是絕秘斧（速度 +10）：舊版譯名「銳利之斧」是斬鐮', () => {
     const bases = rd('bases'); const spd = (n) => bases.find((b) => b.nameEn === n).speed;
     assert.equal(spd('Thresher'), -10); assert.equal(spd('Cryptic Axe'), 10);
     assert.ok(JSON.stringify(E.CODEX_OVERLAY).includes('兼具斬鐮的 -10 極速'));

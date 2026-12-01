@@ -47,11 +47,11 @@ export const getAboutSections = (lang: Lang): AboutSectionData[] => {
       title: isEn ? 'Image sources' : '圖片來源',
       paragraphs: isEn
         ? [
-            'Item images for uniques, sets and bases come from the community database d2r.world and are mirrored on this site so they still show if the original is unreachable. Copyright in these images belongs to Blizzard Entertainment and the original site; this site claims no rights to them. Some unique and set images carry the original site\'s watermark, which is cropped out of view rather than removed.',
+            'Item images are in-game item graphics hosted on this site. Items without a matching graphic show a styled placeholder instead. Copyright in these images belongs to Blizzard Entertainment; this site claims no rights to them.',
             'This is a fan page. All rights belong to Blizzard Entertainment.',
           ]
         : [
-            '暗金、套裝與底材的物品圖片取自社群資料站 d2r.world，並備份在本站，原站無法連線時仍可顯示。這些圖片的著作權屬於暴雪娛樂與原站，本站不主張任何權利。部分暗金與套裝圖片下方帶有原站的浮水印，本站以裁切方式避開，不是移除標示。',
+            '物品圖片為存放在本站的遊戲內物品圖；沒有對應圖片的物品改顯示文字佔位。這些圖片的著作權屬於暴雪娛樂，本站不主張任何權利。',
             '本站為粉絲網站（fan page），一切權利歸暴雪娛樂所有。',
           ],
     },
