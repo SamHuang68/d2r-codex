@@ -10,7 +10,7 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) { console.error(`找不到 ${
 const pages = [];
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'assets' || e.name === 'images' || e.name === 'mirror') continue;
+    if (e.name === 'assets' || e.name === 'images') continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
     else if (e.name === 'index.html') pages.push(p);

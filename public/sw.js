@@ -65,8 +65,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. 遊戲圖檔（/images/、/mirror/）：Cache-First
-  if (/\/(images|mirror)\//.test(url.pathname)) {
+  // 3. 遊戲圖檔（/images/）：Cache-First
+  if (/\/images\//.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

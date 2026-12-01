@@ -39,8 +39,8 @@ jobs:
       - name: Data English coverage
         run: node scripts/check_data_i18n.mjs
 
-      - name: Item image mirror
-        run: node scripts/sync_item_image_mirror.mjs
+      - name: Item images
+        run: node scripts/check_item_images.mjs
 
       - name: Item taxonomy tests
         run: node scripts/test_item_taxonomy.mjs
