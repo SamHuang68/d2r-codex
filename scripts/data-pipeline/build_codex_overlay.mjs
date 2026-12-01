@@ -14,10 +14,7 @@ const outFile = process.argv[3] || 'src/data/codex/overlay.json';
 const L = await loadLegacy(legacyRoot);
 const gUniques = loadGame('uniques'), gSetItems = loadGame('setItems'), gSets = loadGame('sets'), gRunewords = loadGame('runewords'), gBases = loadGame('bases');
 const gSkills = loadGame('skills');
-// 專案既有的物品圖片對照（遊戲目錄 id → 圖片）；舊百科的圖片網址若與它不同，保留在覆蓋層
-const imageMap = JSON.parse(fs.readFileSync('src/data/catalogImageMap.json', 'utf8'));
-const REMOTE = 'https://static.d2r.world/img/items/';
-const imageOf = (key, code) => { const v = key in imageMap.byId ? imageMap.byId[key] : imageMap.byBaseCode[code]; return v ? (v.startsWith('images/') ? v : REMOTE + v) : undefined; };
+// 物品圖不放覆蓋層：一律由 src/data/catalogImageMap.json（本站圖檔）決定，舊百科的外部圖片網址不沿用
 const strip = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)));
 const overlay = { _meta: { source: '舊百科資料（commit e5b3f02 的 src/data/*.ts）', generator: 'scripts/data-pipeline/build_codex_overlay.mjs', note: '鍵為遊戲資料表 id；只存與遊戲表預設值不同的欄位。手動維護，勿重跑覆蓋（見 README）' } };
 const HEAD = /^(防禦：|需要|耐久度|武器基本速度|單手傷害：|雙手傷害：|重擊傷害：|踢擊傷害：|投擲傷害：|範圍: |格擋機率：|腰帶空間|數量：|最大堆疊)/;
@@ -30,7 +27,6 @@ const HEAD = /^(防禦：|需要|耐久度|武器基本速度|單手傷害：|�
     const e = strip({ id: o.id, nameEn: o.nameEn !== (n.nameEnUS ?? n.nameEn) ? o.nameEn : undefined, nameClassic: o.nameClassic && o.nameClassic !== o.name ? o.nameClassic : undefined });
     // Rift 護身符的 Crafted／PreCrafted 是範本（詞綴隨機），遊戲表沒有可用的屬性，沿用舊資料的屬性行
     if (/^(Pre)?Crafted /.test(n.nameEn)) e.staticLines = o.attributes.filter((a) => !HEAD.test(a));
-    if (o.imageUrl && o.imageUrl !== imageOf(`unique:${n.id}`, n.code)) e.imageUrl = o.imageUrl;
     if (Object.keys(e).length) out[n.id] = e;
   }
   overlay.uniques = out; console.log('暗金', m.pairs.length, '配對，覆蓋', Object.keys(out).length);
@@ -44,7 +40,7 @@ const HEAD = /^(防禦：|需要|耐久度|武器基本速度|單手傷害：|�
   const mp = matchLists(oldPieces, gSetItems);
   const pieces = {};
   for (const { o, n } of mp.pairs) {
-    const e = strip({ id: o.id, nameEn: o.nameEn !== (n.nameEnUS ?? n.nameEn) ? o.nameEn : undefined, nameClassic: o.nameClassic && o.nameClassic !== o.name ? o.nameClassic : undefined, imageUrl: o.imageUrl && o.imageUrl !== imageOf(`set:${n.id}`, n.code) ? o.imageUrl : undefined });
+    const e = strip({ id: o.id, nameEn: o.nameEn !== (n.nameEnUS ?? n.nameEn) ? o.nameEn : undefined, nameClassic: o.nameClassic && o.nameClassic !== o.name ? o.nameClassic : undefined });
     if (Object.keys(e).length) pieces[n.id] = e;
   }
   // 套裝內單件的顯示順序沿用舊百科（遊戲表是依列號排列）
@@ -67,7 +63,7 @@ const HEAD = /^(防禦：|需要|耐久度|武器基本速度|單手傷害：|�
   const m = matchLists(L.BASE_ITEMS_DATA, gEq, { prefer: (o, n) => zhn(o.name) === zhn(n.name) });
   const out = {};
   for (const { o, n } of m.pairs) {
-    const e = strip({ id: o.id, nameEn: o.nameEn.trim() !== (n.nameEnUS ?? n.nameEn) ? o.nameEn.trim() : undefined, nameClassic: o.nameClassic, imageUrl: o.imageUrl && o.imageUrl !== imageOf(`base:${n.code}`, n.code) ? o.imageUrl : undefined, itemType: o.itemType !== '鎧甲防具' && o.itemType !== '武器鑲材' ? o.itemType : undefined, speedGrade: o.speedGrade !== '-' ? o.speedGrade : undefined, attackSpeedModifier: o.attackSpeedModifier || undefined, recommendedRunewords: o.recommendedRunewords, tacticalNotes: o.tacticalNotes, dropRecommendation: o.dropRecommendation, isSuperiorValued: o.isSuperiorValued || undefined, isEthPreferred: o.isEthPreferred || undefined });
+    const e = strip({ id: o.id, nameEn: o.nameEn.trim() !== (n.nameEnUS ?? n.nameEn) ? o.nameEn.trim() : undefined, nameClassic: o.nameClassic, itemType: o.itemType !== '鎧甲防具' && o.itemType !== '武器鑲材' ? o.itemType : undefined, speedGrade: o.speedGrade !== '-' ? o.speedGrade : undefined, attackSpeedModifier: o.attackSpeedModifier || undefined, recommendedRunewords: o.recommendedRunewords, tacticalNotes: o.tacticalNotes, dropRecommendation: o.dropRecommendation, isSuperiorValued: o.isSuperiorValued || undefined, isEthPreferred: o.isEthPreferred || undefined });
     if (Object.keys(e).length) out[n.code] = e;
   }
   overlay.bases = out; console.log('底材', m.pairs.length, '配對，覆蓋', Object.keys(out).length);

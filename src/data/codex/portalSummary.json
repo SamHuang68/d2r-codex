@@ -13,7 +13,7 @@
         "nameEn": "Harlequin Crest",
         "baseItem": "軍帽",
         "rarity": "unique",
-        "imageUrl": "https://static.d2r.world/img/items/magic/cap_hat_cgrn.jpg"
+        "imageUrl": "./images/items/uniques/harlequin_crest.gif"
       }
     },
     {
@@ -30,7 +30,7 @@
         "baseItem": "莊嚴權杖",
         "slot": "weapon",
         "rarity": "set",
-        "imageUrl": "https://static.d2r.world/img/items/magic/grand_scepter_lyel.jpg"
+        "imageUrl": "./images/items/sets/civerbs_cudgel.gif"
       }
     },
     {
@@ -46,7 +46,7 @@
         "nameEn": "Phase Blade",
         "baseItem": "幻化之刃",
         "rarity": "runeword",
-        "imageUrl": "https://static.d2r.world/img/items/base/crystal_sword.jpg"
+        "imageUrl": "./images/items/bases/phase_blade.gif"
       }
     },
     {
@@ -62,7 +62,7 @@
         "nameEn": "Archon Plate",
         "baseItem": "統御者鎧甲",
         "rarity": "normal",
-        "imageUrl": "https://static.d2r.world/img/items/base/light_plate.jpg"
+        "imageUrl": "./images/items/bases/archon_plate.gif"
       }
     },
     {

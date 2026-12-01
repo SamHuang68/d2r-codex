@@ -38,7 +38,6 @@ try {
       contents: `import React from 'react';
         import { renderToStaticMarkup } from 'react-dom/server';
         import { ItemIcon } from './src/components/common/ItemIcon';
-        export { artBoxOf } from './src/components/common/MagicArt';
         export { buildSkillSummary } from './src/data/codex/portalTiles';
         export function renderIcon(props) { return renderToStaticMarkup(React.createElement('button', { type: 'button' }, React.createElement(ItemIcon, props))); }`,
       resolveDir: process.cwd(), loader: 'tsx',
@@ -56,13 +55,10 @@ try {
   ]), { classCount: 2, treeCount: 3 });
   console.log('技能摘要：空資料、空職業／樹、混合非空資料三項通過');
 
-  const knownMagic = 'https://static.d2r.world/img/items/magic/cap_hat_cgrn.jpg';
-  assert.ok(M.artBoxOf(knownMagic), '此案例必須走已知 artBox 的 SVG 分支');
   const cases = [
-    ['已知魔法圖示 SVG', { imageUrl: knownMagic }, /<svg/],
-    ['未知魔法圖示遮罩', { imageUrl: 'https://static.d2r.world/img/items/magic/review-missing.jpg' }, /backdrop-filter/],
+    ['本站物品圖', { imageUrl: './images/items/uniques/harlequin_crest.gif' }, /<img[^>]*alt="定點圖示"/],
     ['一般圖片', { imageUrl: '/review-local.png' }, /<img/],
-    ['缺圖佔位', { noGuess: true }, /◇/],
+    ['缺圖佔位', { noGuess: true }, /<span role="img" aria-label="定點圖示"[^>]*>.*◇/],
   ];
   for (const [name, props, expected] of cases) {
     const html = M.renderIcon({ ...props, name: '定點圖示', as: 'span' });

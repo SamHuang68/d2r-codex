@@ -1,0 +1,52 @@
+// 物品圖檢查（CI 用）：程式與資料裡用到的物品圖都必須是本站 public/ 下存在、且確實是圖片的檔案，
+// 並且全站不得再引用 d2r.world 的圖片或網址。
+// 來源：src 內出現的 images/items/… 路徑、src/data/catalogImageMap.json 的對照值；
+// 對照表本身須與 scripts/image-assets/build_catalog_image_map.mjs 的產生結果一致。
+// 用法：node scripts/check_item_images.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const root = process.cwd();
+const walk = (d, re, out = []) => {
+  for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, f.name);
+    if (f.isDirectory()) walk(p, re, out);
+    else if (re.test(f.name)) out.push(p);
+  }
+  return out;
+};
+const errors = [];
+
+// 1. 對照表與產生結果一致
+try { execFileSync(process.execPath, ['scripts/image-assets/build_catalog_image_map.mjs', '--check'], { stdio: 'inherit' }); } catch { errors.push('catalogImageMap.json 需要重新產生'); }
+
+// 2. 所有引用的物品圖都存在且是圖片
+const paths = new Set();
+for (const f of walk(path.join(root, 'src'), /\.(ts|tsx|json)$/)) {
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/images\/items\/[A-Za-z0-9_./-]+\.(?:gif|png|jpe?g|webp)/g)) paths.add(m[0]);
+}
+const map = JSON.parse(fs.readFileSync(path.join(root, 'src/data/catalogImageMap.json'), 'utf8'));
+for (const sec of Object.values(map)) for (const v of Object.values(sec)) {
+  if (v === null) continue;
+  if (!v.startsWith('images/items/')) errors.push(`對照表的值不是本站物品圖：${v}`);
+  else paths.add(v);
+}
+const isImage = (b) => (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) // GIF
+  || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) // PNG
+  || (b[0] === 0xff && b[1] === 0xd8) // JPEG
+  || (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP');
+for (const p of [...paths].sort()) {
+  const file = path.join(root, 'public', p);
+  if (!fs.existsSync(file)) errors.push(`找不到圖檔 public/${p}`);
+  else if (!isImage(fs.readFileSync(file))) errors.push(`不是圖片 public/${p}`);
+}
+
+// 3. 不得再引用 d2r.world（網址、鏡像路徑或檔名）
+const banned = /d2r\.world|d2rw|d2r_world|d2rworld/i;
+const textFiles = [...walk(path.join(root, 'src'), /\.(ts|tsx|json|css|html)$/), ...walk(path.join(root, 'public'), /\.(html|json|js|txt|xml|webmanifest|svg|css)$/), path.join(root, 'index.html')];
+for (const f of textFiles) if (banned.test(fs.readFileSync(f, 'utf8'))) errors.push(`仍引用 d2r.world：${path.relative(root, f)}`);
+if (fs.existsSync(path.join(root, 'public/mirror'))) errors.push('public/mirror 不應存在（外部網站圖片的鏡像已移除）');
+
+if (errors.length) { console.error(`物品圖檢查失敗 ${errors.length} 項：\n  ${errors.join('\n  ')}`); process.exit(1); }
+console.log(`物品圖檢查通過（${paths.size} 張本站圖檔，無外部網站引用）`);

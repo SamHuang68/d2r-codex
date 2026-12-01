@@ -2,7 +2,7 @@
  * 百科頁的符文之語資料：由遊戲資料表（game/runewords.json）即時產生，不再另存一份。
  * 屬性行＝符文之語本身的屬性＋符文鑲嵌後的效果（依可用底材類型：武器／防具／盾牌），與遊戲內完成後的提示框一致。
  * 標籤、天梯標示、舊 id、舊譯名來自覆蓋層 codex/overlay.json。
- * 對齊參考來源 https://d2r.world/zh-TW：
+ * 呈現方式：
  * - 具備雙部位獨立組成之符文組（歇斯底里、剛毅、精神、鳳凰、變化）完整呈現【護甲】／【武器】／【盾牌】／【共通】屬性區塊
  * - 歇斯底里（Hustle）護甲版與武器版（狂躁）統一為「歇斯底里」，可用底材同時具備武器與護甲
  */
@@ -76,7 +76,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
 
   for (const r of rows) {
     // 歇斯底里（Hustle）：遊戲資料表中 Row 171 為護甲、Row 172 為武器（暴雪舊譯名狂躁）
-    // 依 d2r.world 權威標準統一為一筆「歇斯底里」，包含護甲與武器雙重組成
+    // 本站統一為一筆「歇斯底里」，包含護甲與武器雙重組成
     if (r.id === 'hustle_weapon_172') continue;
 
     const o = overlay.runewords[r.id];

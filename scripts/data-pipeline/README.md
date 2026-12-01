@@ -16,7 +16,7 @@
 6. 百科頁資料層（`src/data/{uniqueItems,setItems,runewords,bases,runes,skills/*}.ts`）由 `src/data/game/*.json` 即時產生，沒有第二份資料。
    - 不在遊戲資料表裡、只能人工維護的內容放 `src/data/codex/overlay.json`：聖杯存檔與社群別名使用的舊 id、舊譯名、套裝件顯示順序、符文之語標籤、底材戰術備註、符文方塊配方、技能俗稱與戰術解析、遊戲公式沒有依據的舊協同。
    - `build_codex_overlay.mjs` 只用於首次由舊資料（commit e5b3f02）產生覆蓋層，之後直接編輯 JSON；`parity_codex_vs_legacy.mjs <舊資料資料夾>` 可重跑新舊逐行對照。
-   - `scripts/enrich_bases.mjs`、`scripts/sync_d2r_world.mjs` 會覆寫上述模組，已停用。
+   - `scripts/enrich_bases.mjs` 會覆寫上述模組，已停用。
    - 驗證：`npm run test:engine`（含「百科頁資料層」區塊）、`npm test`（圖示解析與部位檢查）。
 
 ## 輸出
