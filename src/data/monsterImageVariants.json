@@ -1,0 +1,689 @@
+{
+  "andariel": {
+    "anim": false,
+    "avif": true,
+    "h": 555,
+    "key": "andariel",
+    "w": 514,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "baal": {
+    "anim": false,
+    "avif": true,
+    "h": 1758,
+    "key": "baal",
+    "w": 1309,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "baalclone": {
+    "anim": false,
+    "avif": true,
+    "h": 1758,
+    "key": "baal",
+    "w": 1309,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "baalcrab": {
+    "anim": false,
+    "avif": true,
+    "h": 1758,
+    "key": "baal",
+    "w": 1309,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "bloodraven": {
+    "anim": false,
+    "avif": true,
+    "h": 836,
+    "key": "bloodraven",
+    "w": 354,
+    "widths": [
+      96,
+      240,
+      354
+    ]
+  },
+  "blunderbore": {
+    "anim": false,
+    "avif": true,
+    "h": 614,
+    "key": "blunderbore",
+    "w": 767,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "bovine": {
+    "anim": false,
+    "avif": true,
+    "h": 680,
+    "key": "bovine",
+    "w": 1295,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "clawviper": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "clawviper",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "colossal1": {
+    "anim": true,
+    "avif": true,
+    "h": 149,
+    "key": "colossal1",
+    "w": 154,
+    "widths": [
+      96,
+      154
+    ]
+  },
+  "colossal2": {
+    "anim": false,
+    "avif": true,
+    "h": 169,
+    "key": "colossal2",
+    "w": 131,
+    "widths": [
+      96,
+      131
+    ]
+  },
+  "colossal3": {
+    "anim": true,
+    "avif": true,
+    "h": 126,
+    "key": "colossal3",
+    "w": 156,
+    "widths": [
+      96,
+      156
+    ]
+  },
+  "construct": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "construct",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "corruptrogue": {
+    "anim": false,
+    "avif": true,
+    "h": 215,
+    "key": "corruptrogue",
+    "w": 362,
+    "widths": [
+      96,
+      240,
+      362
+    ]
+  },
+  "councilmember": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "councilmember",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "countess": {
+    "anim": false,
+    "avif": true,
+    "h": 500,
+    "key": "countess",
+    "w": 466,
+    "widths": [
+      96,
+      240,
+      466
+    ]
+  },
+  "demon": {
+    "anim": false,
+    "avif": true,
+    "h": 574,
+    "key": "demon",
+    "w": 700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "diablo": {
+    "anim": false,
+    "avif": true,
+    "h": 574,
+    "key": "demon",
+    "w": 700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "diabloclone": {
+    "anim": false,
+    "avif": true,
+    "h": 574,
+    "key": "demon",
+    "w": 700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "doomknight": {
+    "anim": false,
+    "avif": true,
+    "h": 1705,
+    "key": "doomknight",
+    "w": 2127,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "duriel": {
+    "anim": false,
+    "avif": true,
+    "h": 1440,
+    "key": "duriel",
+    "w": 2560,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "fallen": {
+    "anim": false,
+    "avif": true,
+    "h": 1920,
+    "key": "fallen",
+    "w": 959,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "fetish": {
+    "anim": true,
+    "avif": true,
+    "h": 198,
+    "key": "fetish",
+    "w": 246,
+    "widths": [
+      96,
+      240
+    ]
+  },
+  "goatman": {
+    "anim": false,
+    "avif": true,
+    "h": 309,
+    "key": "goatman",
+    "w": 395,
+    "widths": [
+      96,
+      240,
+      395
+    ]
+  },
+  "griswold": {
+    "anim": false,
+    "avif": true,
+    "h": 312,
+    "key": "griswold",
+    "w": 219,
+    "widths": [
+      96,
+      219
+    ]
+  },
+  "hephasto": {
+    "anim": false,
+    "avif": true,
+    "h": 2748,
+    "key": "hephasto",
+    "w": 2053,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "human": {
+    "anim": false,
+    "avif": true,
+    "h": 888,
+    "key": "human",
+    "w": 432,
+    "widths": [
+      96,
+      240,
+      432
+    ]
+  },
+  "insect": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "insect",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "izual": {
+    "anim": false,
+    "avif": true,
+    "h": 1305,
+    "key": "izual",
+    "w": 947,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "lilith": {
+    "anim": false,
+    "avif": true,
+    "h": 3000,
+    "key": "lilith",
+    "w": 2700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "megademon": {
+    "anim": true,
+    "avif": true,
+    "h": 133,
+    "key": "megademon",
+    "w": 161,
+    "widths": [
+      96,
+      161
+    ]
+  },
+  "mephisto": {
+    "anim": false,
+    "avif": true,
+    "h": 1080,
+    "key": "mephisto",
+    "w": 1920,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "minion": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "minion",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "mummy": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "mummy",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "nihlathakboss": {
+    "anim": false,
+    "avif": true,
+    "h": 366,
+    "key": "nihlathakboss",
+    "w": 228,
+    "widths": [
+      96,
+      228
+    ]
+  },
+  "other": {
+    "anim": false,
+    "avif": true,
+    "h": 614,
+    "key": "blunderbore",
+    "w": 767,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "overseer": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "overseer",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "putriddefiler": {
+    "anim": true,
+    "avif": true,
+    "h": 133,
+    "key": "megademon",
+    "w": 161,
+    "widths": [
+      96,
+      161
+    ]
+  },
+  "radament": {
+    "anim": false,
+    "avif": true,
+    "h": 217,
+    "key": "radament",
+    "w": 175,
+    "widths": [
+      96,
+      175
+    ]
+  },
+  "sandleaper": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "sandleaper",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "sandmaggot": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "sandmaggot",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "scarab": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "insect",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "shenk": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "overseer",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "skeleton": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "skeleton",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "smith": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "construct",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "succubus": {
+    "anim": false,
+    "avif": true,
+    "h": 404,
+    "key": "succubus",
+    "w": 327,
+    "widths": [
+      96,
+      240,
+      327
+    ]
+  },
+  "summoner": {
+    "anim": false,
+    "avif": true,
+    "h": 888,
+    "key": "human",
+    "w": 432,
+    "widths": [
+      96,
+      240,
+      432
+    ]
+  },
+  "uberandariel": {
+    "anim": false,
+    "avif": true,
+    "h": 3000,
+    "key": "lilith",
+    "w": 2700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "uberbaal": {
+    "anim": false,
+    "avif": true,
+    "h": 1758,
+    "key": "baal",
+    "w": 1309,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "uberdiablo": {
+    "anim": false,
+    "avif": true,
+    "h": 574,
+    "key": "demon",
+    "w": 700,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "uberduriel": {
+    "anim": false,
+    "avif": true,
+    "h": 1440,
+    "key": "duriel",
+    "w": 2560,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "uberizual": {
+    "anim": false,
+    "avif": true,
+    "h": 1305,
+    "key": "izual",
+    "w": 947,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "ubermephisto": {
+    "anim": false,
+    "avif": true,
+    "h": 1080,
+    "key": "mephisto",
+    "w": 1920,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "undead": {
+    "anim": false,
+    "avif": true,
+    "h": 229,
+    "key": "undead",
+    "w": 364,
+    "widths": [
+      96,
+      240,
+      364
+    ]
+  },
+  "undeadfetish": {
+    "anim": true,
+    "avif": true,
+    "h": 198,
+    "key": "fetish",
+    "w": 246,
+    "widths": [
+      96,
+      240
+    ]
+  },
+  "unraveler": {
+    "anim": false,
+    "avif": true,
+    "h": 480,
+    "key": "mummy",
+    "w": 640,
+    "widths": [
+      96,
+      240,
+      480
+    ]
+  },
+  "vampire": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "vampire",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "vulturedemon": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "vulturedemon",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "willowisp": {
+    "anim": true,
+    "avif": true,
+    "h": 150,
+    "key": "willowisp",
+    "w": 125,
+    "widths": [
+      96,
+      125
+    ]
+  },
+  "zombie": {
+    "anim": false,
+    "avif": true,
+    "h": 229,
+    "key": "undead",
+    "w": 364,
+    "widths": [
+      96,
+      240,
+      364
+    ]
+  }
+}

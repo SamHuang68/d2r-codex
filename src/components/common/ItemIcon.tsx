@@ -2,8 +2,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import React, { useState } from 'react';
 import { GearSlot, ItemRarity } from '../../types';
 import { resolveItemImagePath } from '../../utils/itemImageResolver';
-import { MagicArt, artBoxOf } from './MagicArt';
-import { mirrorUrl } from '../../utils/imageMirror';
 
 export interface ItemIconProps {
   /** 收藏等按鈕內使用 span，讓所有 HTML 容器保持 phrasing content。 */
@@ -129,23 +127,13 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     imageUrl,
   });
 
-  // 先用自家鏡像，鏡像載入失敗才退回原站網址；原站也失敗才顯示佔位
-  const mirrored = mirrorUrl(imageSrc);
-  const [mirrorFailedSrc, setMirrorFailedSrc] = useState('');
-  const displaySrc = mirrored && mirrorFailedSrc !== imageSrc ? mirrored : imageSrc;
-  const handleLoadError = () => {
-    if (mirrored && mirrorFailedSrc !== imageSrc) setMirrorFailedSrc(imageSrc);
-    else setFailedSrc(imageSrc);
-  };
+  // 圖片載入失敗時改顯示文字佔位，不留破圖
+  const handleLoadError = () => setFailedSrc(imageSrc);
   const imgError = failedSrc === imageSrc;
   const smooth = smoothSrc === imageSrc;
   const setSmooth = (_on: boolean) => setSmoothSrc(imageSrc);
 
-  // 只有 /img/items/magic/（暗金、套裝）的圖是 1:2（寬:高）畫布且底部帶有站名浮水印；
-  // base/、misc/ 與本機圖都沒有浮水印，必須完整顯示（不裁切、保留長寬比）
-  const isMagicRemote = /static\.d2r\.world\/img\/items\/magic\//.test(imageSrc);
   const isRemote = /^https?:/.test(imageSrc);
-  const artBox = isMagicRemote ? artBoxOf(imageSrc) : undefined;
   const fill = fit === 'fill';
   const boxStyle: React.CSSProperties = fill
     ? {}
@@ -168,57 +156,27 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
       <Container className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70 pointer-events-none" />
 
       {!imgError && imageSrc ? (
-        isMagicRemote && artBox ? (
-          <MagicArt src={displaySrc} alt={alt} box={artBox} fill={fill} onError={handleLoadError} />
-        ) : isMagicRemote ? (
-          // 沒有預先算好的物品範圍（資料新增的圖）：完整顯示整張 1:2 畫布，底部以模糊遮罩淡化浮水印
-          <Container className="block relative z-10 overflow-hidden max-w-full max-h-full" style={{ height: '100%', aspectRatio: '1 / 2' }}>
-            <img
-              src={displaySrc}
-              alt={alt}
-              className="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-              width={px}
-              height={px * 2}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={handleLoadError}
-            />
-            <Container
-              aria-hidden
-              className="absolute inset-x-0 bottom-0 pointer-events-none"
-              style={{
-                height: '31%',
-                backdropFilter: 'blur(9px)',
-                WebkitBackdropFilter: 'blur(9px)',
-                background: 'linear-gradient(to bottom, transparent, rgba(8,6,4,.78))',
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 22%)',
-                maskImage: 'linear-gradient(to bottom, transparent, #000 22%)',
-              }}
-            />
-          </Container>
-        ) : (
-          <img
-            src={displaySrc}
-            alt={alt}
-            referrerPolicy={isRemote ? 'no-referrer' : undefined}
-            onLoad={(e) => {
-              // 小尺寸本機 sprite 放大超過 2.5 倍時改用平滑縮放，避免大面積馬賽克
-              const el = e.currentTarget;
-              if (!isRemote && !fill && el.naturalHeight > 0 && px / el.naturalHeight > 2.5) setSmooth(true);
-            }}
-            className={`relative z-10 object-contain p-1 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] ${
-              isRemote || smooth ? '' : '[image-rendering:pixelated]'
-            } ${
-              fill ? 'w-full h-full' : 'h-full w-auto max-w-full'
-            }`}
-            loading="lazy"
-            decoding="async"
-            onError={handleLoadError}
-          />
-        )
+        <img
+          src={imageSrc}
+          alt={alt}
+          referrerPolicy={isRemote ? 'no-referrer' : undefined}
+          onLoad={(e) => {
+            // 小尺寸本機 sprite 放大超過 2.5 倍時改用平滑縮放，避免大面積馬賽克
+            const el = e.currentTarget;
+            if (!isRemote && !fill && el.naturalHeight > 0 && px / el.naturalHeight > 2.5) setSmooth(true);
+          }}
+          className={`relative z-10 object-contain p-1 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] ${
+            isRemote || smooth ? '' : '[image-rendering:pixelated]'
+          } ${
+            fill ? 'w-full h-full' : 'h-full w-auto max-w-full'
+          }`}
+          loading="lazy"
+          decoding="async"
+          onError={handleLoadError}
+        />
       ) : (
-        <span className="relative z-10 font-bold font-serif text-amber-300/80 uppercase" style={{ fontSize: fill ? 11 : Math.max(10, px / 4) }}>
+        // 沒有圖（或載入失敗）：以物品名稱作為無障礙名稱的文字佔位，不輸出 <img>，因此不會有破圖
+        <span role="img" aria-label={alt} className="relative z-10 font-bold font-serif text-amber-300/80 uppercase" style={{ fontSize: fill ? 11 : Math.max(10, px / 4) }}>
           <span aria-hidden>◇</span>
         </span>
       )}

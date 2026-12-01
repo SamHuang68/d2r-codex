@@ -143,27 +143,19 @@ export function resolveItemImagePath({
   if (n.includes('完美骷髏') || n.includes('perfect skull')) {
     return `${base}images/items/props/perfect_skull.gif`;
   }
-  // 城鎮傳送之書／卷軸（必須先於後面的「魔典 / tome」規則，否則會被當成死靈頭骨）
+  // 城鎮傳送之書／卷軸：本站沒有這兩張圖，回空字串顯示文字佔位
+  // （規則必須先於後面的「魔典 / tome」規則，否則會被當成死靈頭骨）
   if (n.includes('城鎮傳送之書') || n.includes('傳送之書') || n.includes('town portal book') || n.includes('tome of town portal') || n.includes('tp書') || n.includes('tp 書')) {
-    return 'https://static.d2r.world/img/items/misc/town_portal_book.jpg';
+    return '';
   }
   if (n.includes('城鎮傳送卷軸') || n.includes('town portal scroll') || n.includes('scroll of town portal')) {
-    return 'https://static.d2r.world/img/items/misc/town_portal_scroll.jpg';
+    return '';
   }
-  // 寶石通稱（方塊配方的輸入／輸出）：碎裂、瑕疵、任意完美寶石
-  if (n.includes('碎裂寶石') || n.includes('chipped gem')) {
-    return 'https://static.d2r.world/img/items/misc/chipped_amethyst.jpg';
-  }
-  if (n.includes('瑕疵寶石') || n.includes('flawed gem')) {
-    return 'https://static.d2r.world/img/items/misc/flawed_amethyst.jpg';
-  }
-  if (n.includes('完美寶石') || n.includes('perfect gem')) {
+  // 寶石通稱（方塊配方的輸入／輸出）：碎裂、瑕疵、任意完美寶石。本站只有完美寶石的圖，一律以它作為寶石類別圖示
+  if (n.includes('碎裂寶石') || n.includes('chipped gem') || n.includes('瑕疵寶石') || n.includes('flawed gem') || n.includes('完美寶石') || n.includes('perfect gem')) {
     return `${base}images/items/props/perfect_amethyst.gif`;
   }
-  // 四種精華各有獨立圖（過去共用一張 4 合 1 的格子截圖）
-  if (n.includes('痛苦精華') || n.includes('essence of suffering')) return 'https://static.d2r.world/img/items/misc/twisted_essence_of_suffering.jpg';
-  if (n.includes('恐懼精華') || n.includes('essence of terror')) return 'https://static.d2r.world/img/items/misc/burning_essence_of_terror.jpg';
-  if (n.includes('毀滅精華') || n.includes('essence of destruction')) return 'https://static.d2r.world/img/items/misc/festering_essence_of_destruction.jpg';
+  // 精華（痛苦、恐懼、毀滅、憎恨與泛稱）共用本站的精華圖
   if (n.includes('精華') || n.includes('essence')) {
     return `${base}images/items/props/essences.png`;
   }
@@ -222,10 +214,10 @@ export function resolveItemImagePath({
     return `${base}images/items/charms/gheeds.gif`;
   }
   if (n.includes('大型護身符') || n.includes('大型咒符') || n.includes('large charm')) {
-    return 'https://static.d2r.world/img/items/misc/charm_medium.jpg';
+    return `${base}images/items/charms/large_charm.gif`;
   }
   if (n.includes('小護身符') || n.includes('小型咒符') || n.includes('small charm') || slot === 'charm' && (n.includes('小') || n.includes('small'))) {
-    return 'https://static.d2r.world/img/items/misc/charm_small.jpg';
+    return `${base}images/items/charms/small_charm.gif`;
   }
   if (n.includes('超大護身符') || n.includes('特大咒符') || n.includes('技能板') || n.includes('grand charm') || slot === 'charm') {
     return `${base}images/items/charms/gheeds.gif`;

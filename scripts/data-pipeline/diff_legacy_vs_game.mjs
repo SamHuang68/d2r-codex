@@ -1,6 +1,6 @@
 // 比對「舊資料（src/data/*.ts，百科頁使用）」與「遊戲資料表（src/data/game/*.json，模擬器使用）」。
 // 唯讀：不修改任何資料檔。以 esbuild 打包舊資料與 src/engine（skills、describe）後在 Node 內比對（作法同 scripts/test_engine.mjs）。
-// 內容：1 暗金 2 套裝 3 符文之語 4 底材 5 技能 6 符文 7 配對交叉驗證（catalogImageMap）8 遊戲資料轉繁中描述的就緒度。
+// 內容：1 暗金 2 套裝 3 符文之語 4 底材 5 技能 6 符文 8 遊戲資料轉繁中描述的就緒度（第 7 節配對交叉驗證依賴外部圖片網址，已移除）。
 // 判定原則：遊戲表為準；英文名以正規化後比對，其次中文名，再其次拼寫相近。「關鍵數值」只比 STAT_DEFS 列出的類別。
 // 用法：node scripts/data-pipeline/diff_legacy_vs_game.mjs [輸出資料夾=legacy_vs_game_diff_out]
 // 輸出：diff.json（逐筆明細，含舊 id → 遊戲 id 對照）、appendix.md（可讀清單）；終端機印出摘要。
@@ -353,19 +353,6 @@ const presence = (arr, fields) => Object.fromEntries(fields.map((f) => [f, arr.f
   table(['#', 'nameEn', '舊中文', '遊戲中文'], zhDiff.map((d) => [d.number, d.nameEn, d.old, d.game]));
 }
 
-// ───────── 配對交叉驗證：用專案既有的 catalogImageMap.json（當初以舊資料 imageUrl 對應到遊戲目錄）檢查本腳本的新舊配對 ─────────
-{
-  const map = JSON.parse(fs.readFileSync('src/data/catalogImageMap.json', 'utf8'));
-  const strip = (u) => (u || '').replace('https://static.d2r.world/img/items/', '');
-  const check = (pairs, prefix) => { let agree = 0, none = 0; const disagree = []; for (const { o, n } of pairs) { const v = map.byId[`${prefix}:${n.id}`]; if (v === undefined) { none++; continue; } if (strip(o.imageUrl) === v) agree++; else disagree.push({ oldId: o.id, gameId: n.id, oldImage: strip(o.imageUrl), mapImage: v }); } return { agree, noMapEntry: none, disagree }; };
-  const uPairs = matchLists(L.UNIQUE_ITEMS_DATA, gUniques, { prefer: (o, n) => zhn(o.baseItem) === zhn(n.baseName) }).pairs;
-  const sPairs = matchLists(L.SET_ITEMS_DATA.flatMap((s) => s.pieces), gSetItems).pairs;
-  report.pairingCrossCheck = { source: 'src/data/catalogImageMap.json', uniques: check(uPairs, 'unique'), setPieces: check(sPairs, 'set') };
-  section('7. 配對交叉驗證');
-  md.push(`以專案既有的 catalogImageMap.json（先前以舊資料 imageUrl 對應到遊戲目錄 id）檢查本腳本的配對：暗金 一致 ${report.pairingCrossCheck.uniques.agree}、不一致 ${report.pairingCrossCheck.uniques.disagree.length}、對照表無此項 ${report.pairingCrossCheck.uniques.noMapEntry}；套裝件 一致 ${report.pairingCrossCheck.setPieces.agree}、不一致 ${report.pairingCrossCheck.setPieces.disagree.length}、無此項 ${report.pairingCrossCheck.setPieces.noMapEntry}。
-`);
-}
-
 // ───────── 6. 遊戲資料 → 繁中描述的就緒度（百科頁改用遊戲資料前，顯示文字不能比舊資料差） ─────────
 {
   const rows = [['暗金', gUniques], ['套裝件', gSetItems], ['符文之語', gRunewords]];
@@ -404,6 +391,5 @@ console.log(`套裝   舊 ${r.sets.oldSetCount} 套/${r.sets.oldPieceCount} 件 
 console.log(`符語   舊 ${r.runewords.oldCount} / 遊戲 ${r.runewords.gameCount}，配對 ${r.runewords.matched}，僅舊 ${r.runewords.oldOnly.length}，僅遊戲 ${r.runewords.gameOnly.length}，符文序列不符 ${r.runewords.runeSequenceDiff.length}，孔數不符 ${r.runewords.socketDiff.length}，等級≠符文最高需求 ${r.runewords.levelDiffVsMaxRune.length}`);
 console.log(`底材   舊 ${r.bases.oldCount} / 遊戲防具武器 ${r.bases.gameArmorWeapon}，配對 ${r.bases.matched}，僅舊 ${r.bases.oldOnly.length}，僅遊戲 ${r.bases.gameOnly.length}`);
 console.log(`技能   舊 ${r.skills.oldCount} / 遊戲 ${r.skills.gameCount}，配對 ${r.skills.matched}，僅舊 ${r.skills.oldOnly.length}（術士 ${r.skills.warlockOldNotInGame}），僅遊戲 ${r.skills.gameOnly.length}，中文名不同 ${r.skills.zhNameDiffCount}，座標不同 ${r.skills.positionDiffCount}，前置（祖先）不同 ${r.skills.prereqClosureDiffCount}，需求等級不同 ${r.skills.levelDiff.length}`);
-console.log(`配對交叉驗證（catalogImageMap） 暗金一致 ${r.pairingCrossCheck.uniques.agree}/不一致 ${r.pairingCrossCheck.uniques.disagree.length}，套裝件一致 ${r.pairingCrossCheck.setPieces.agree}/不一致 ${r.pairingCrossCheck.setPieces.disagree.length}`);
 console.log(`描述就緒度  暗金疑似錯誤行 ${r.describeReadiness['暗金'].suspiciousLines}/${r.describeReadiness['暗金'].lines}（${r.describeReadiness['暗金'].itemsWithSuspicious} 件），套裝件 ${r.describeReadiness['套裝件'].suspiciousLines}/${r.describeReadiness['套裝件'].lines}，符文之語 ${r.describeReadiness['符文之語'].suspiciousLines}/${r.describeReadiness['符文之語'].lines}；howl 顯示偏差 ${r.describeReadiness.howlDescfunc5.length} 件`);
 console.log(`輸出：${path.resolve(outDir)}`);

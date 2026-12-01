@@ -4,6 +4,7 @@
  */
 
 import type { Monster } from '../data/codex/monsters';
+import VARIANTS from '../data/monsterImageVariants.json';
 
 /** 實際本機存在於 public/images/monsters/ 之圖檔路徑 */
 const MONSTER_IMAGE_FILES: Record<string, string> = {
@@ -133,11 +134,15 @@ const TYPE_FALLBACK_MAP: Record<string, string> = {
   zombie: 'zombie',
 };
 
-/**
- * 取得怪物/首領之圖像網址（支援 Vite BASE_URL 動態適配）
- */
-export function getMonsterImage(m: Pick<Monster, 'id' | 'type' | 'kind' | 'boss'> | { id: string; type?: string; kind?: string; boss?: boolean }): string {
-  if (!m || !m.id) return '';
+type MonsterRef = Pick<Monster, 'id' | 'type' | 'kind' | 'boss'> | { id: string; type?: string; kind?: string; boss?: boolean };
+
+function baseUrl(): string {
+  const env = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || './';
+  return env.endsWith('/') ? env : `${env}/`;
+}
+
+/** 依專屬 ID → 種族 type → 大類 kind → 預設形象，解析出 public 下的原圖相對路徑 */
+function resolveAssetPath(m: MonsterRef): string {
   const idKey = m.id.toLowerCase().trim();
 
   // 1. 優先以怪物的專屬 ID 查核（如 andariel, diablo, mephisto 等）
@@ -161,9 +166,48 @@ export function getMonsterImage(m: Pick<Monster, 'id' | 'type' | 'kind' | 'boss'
     assetPath = m.boss ? MONSTER_IMAGE_FILES.demon : MONSTER_IMAGE_FILES.other;
   }
 
-  const env = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || './';
-  const prefix = env.endsWith('/') ? env : `${env}/`;
-  return `${prefix}${assetPath}`;
+  return assetPath;
+}
+
+/**
+ * 取得怪物/首領之原圖網址（支援 Vite BASE_URL 動態適配）
+ */
+export function getMonsterImage(m: MonsterRef): string {
+  if (!m || !m.id) return '';
+  return `${baseUrl()}${resolveAssetPath(m)}`;
+}
+
+interface VariantEntry { key: string; w: number; h: number; widths: number[]; avif: boolean; anim: boolean }
+
+/** 響應式圖像來源：avif／webp srcset 與內在尺寸，由 scripts/image-assets/build_monster_variants.py 產生 */
+export interface MonsterImageSet {
+  /** <img src>：最小的 webp 縮圖；無縮圖清單時退回原圖 */
+  src: string;
+  webpSrcSet?: string;
+  avifSrcSet?: string;
+  width?: number;
+  height?: number;
+  /** 動圖的小型 webp 循環（僅展開詳情使用） */
+  animSrc?: string;
+}
+
+export function getMonsterImageSet(m: MonsterRef): MonsterImageSet {
+  if (!m || !m.id) return { src: '' };
+  const assetPath = resolveAssetPath(m);
+  const name = assetPath.slice(assetPath.lastIndexOf('/') + 1, assetPath.lastIndexOf('.'));
+  const v = (VARIANTS as Record<string, VariantEntry>)[name];
+  const prefix = baseUrl();
+  if (!v || !v.widths.length) return { src: `${prefix}${assetPath}` };
+  const dir = `${prefix}images/monsters/variants/${v.key}`;
+  const set = (ext: string) => v.widths.map((w) => `${dir}-${w}w.${ext} ${w}w`).join(', ');
+  return {
+    src: `${dir}-${v.widths[0]}w.webp`,
+    webpSrcSet: set('webp'),
+    avifSrcSet: v.avif ? set('avif') : undefined,
+    width: v.w,
+    height: v.h,
+    animSrc: v.anim ? `${dir}-anim.webp` : undefined,
+  };
 }
 
 /** 六大核心 Act Boss 與終極首領精選列表（提供怪物圖鑑頂部快速聚焦導航） */

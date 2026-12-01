@@ -136,14 +136,12 @@ t('魔法使 27 級「無裝備」截圖（Normal）：生命 226、法力 87、
   assert.deepEqual([r.life, r.mana, r.stamina, r.defense, r.resist.fire], [226, 87, 170, 6, 0]);
   assert.deepEqual([r.attributes.str, r.attributes.dex, r.attributes.vit, r.attributes.ene], [70, 25, 80, 35]);
 });
-t('撒卡蘭姆使者防禦依參考網站（Sam 指示）：百科 422–507（底材固定 169 × 強化防禦 150–200%）、模擬器取上限 507／下限 422；遊戲資料表是 360–504，只覆寫這一件，白色金紋盾與其他暗金不受影響', () => {
+t('撒卡蘭姆使者防禦依遊戲資料表：金紋盾底材 144–168 × 強化防禦 150–200% ＝ 百科 360–504、模擬器底材取上限 168：詞綴上限 504／下限 420（不再覆寫為外部網站數值）', () => {
   const herald = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Herald of Zakarum');
-  assert.ok(herald.attributes.includes('防禦：422-507'), herald.attributes.join(' | '));
-  const entry = E.getCatalog().find((x) => x.nameEn === 'Herald of Zakarum'); assert.deepEqual(entry.baseAc, [169, 169]);
+  assert.ok(herald.attributes.includes('防禦：360-504'), herald.attributes.join(' | '));
+  const entry = E.getCatalog().find((x) => x.nameEn === 'Herald of Zakarum'); assert.equal(entry.baseAc, undefined);
   const own = (roll) => bare('Paladin', 90, none, [E.buildEngineItem({ entry }, 'shield', roll)]).defense - bare('Paladin', 90).defense;
-  assert.equal(own(true), 507); assert.equal(own(false), 422);
-  assert.deepEqual(E.getCatalog().filter((x) => x.baseAc).map((x) => x.nameEn), ['Herald of Zakarum']);
-  const gilded = E.getCatalog().find((x) => x.id === 'base:pa9'); assert.equal(gilded.baseAc, undefined);
+  assert.equal(own(true), 504); assert.equal(own(false), 420);
   assert.equal(B.find((x) => x.code === 'pa9').minAc, 144); assert.equal(B.find((x) => x.code === 'pa9').maxAc, 168);
   const storm = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === "Stormshield"); assert.ok(storm && /^防禦：\d+-\d+$/.test(storm.attributes.find((a) => a.startsWith('防禦：'))));
 });
@@ -852,7 +850,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
   t('資料筆數：遊戲表全部掉落暗金／套裝／符文之語都收錄（排除任務物品與不掉落者）', () => {
     const gu = rd('uniques'); const quest = new Set(['Amulet of the Viper', 'Staff of Kings', 'Horadric Staff', 'Hell Forge Hammer', 'KhalimFlail', 'SuperKhalimFlail']);
     const expect = gu.filter((u) => CODEX_OVERLAY.uniques[u.id]?.id || (!quest.has(u.nameEn) && u.spawnable !== false)).length;
-    assert.equal(UNIQUE_ITEMS_DATA.length, expect); assert.equal(ALL_SET_PIECES.length, rd('setItems').length); assert.equal(SET_ITEMS_DATA.length, rd('sets').length); assert.equal(RUNEWORDS_DATA.length, rd('runewords').length - 1); // 98 組：對齊 d2r.world，歇斯底里護甲版與武器版（狂躁）統一為一筆
+    assert.equal(UNIQUE_ITEMS_DATA.length, expect); assert.equal(ALL_SET_PIECES.length, rd('setItems').length); assert.equal(SET_ITEMS_DATA.length, rd('sets').length); assert.equal(RUNEWORDS_DATA.length, rd('runewords').length - 1); // 98 組：歇斯底里護甲版與武器版（狂躁）統一為一筆
     console.log(`    暗金 ${UNIQUE_ITEMS_DATA.length}、套裝 ${SET_ITEMS_DATA.length} 套／${ALL_SET_PIECES.length} 件、符文之語 ${RUNEWORDS_DATA.length}、底材 ${BASE_ITEMS_DATA.length}、符文 ${RUNES_DATA.length}`);
   });
   t('部位：底材類型屬珠寶系（含 Rainbow Facet 變體用的 cjw）的暗金一律歸在 jewel，不得落到預設的 weapon', () => {
@@ -860,7 +858,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(jewels.length >= 14, '珠寶類暗金筆數 ' + jewels.length);
     assert.deepEqual(jewels.filter((u) => u.slot !== 'jewel').map((u) => u.nameEn), []);
   });
-  t('符文之語：對齊 d2r.world，歇斯底里（Hustle）同時具備護甲／武器雙重組成與獨立屬性', () => {
+  t('符文之語：歇斯底里（Hustle）同時具備護甲／武器雙重組成與獨立屬性', () => {
     const rw = (n) => RUNEWORDS_DATA.find((r) => r.nameEn === n);
     assert.deepEqual(rw("Ancients' Pledge").attributes.filter((l) => /抗性/.test(l)).sort(), ['冰寒抗性 +43%', '毒素抗性 +48%', '火焰抗性 +48%', '電擊抗性 +48%'].sort());
     assert.deepEqual(rw('Spirit').runes, ['Tal', 'Thul', 'Ort', 'Amn']);
@@ -878,7 +876,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(hustle.attributes.some((l) => l.includes('+10 敏捷')), '共通敏捷屬性');
   });
 
-  t('符文之語跨部位屬性分離：剛毅、精神、鳳凰、變化完整對齊 d2r.world 區塊呈現', () => {
+  t('符文之語跨部位屬性分離：剛毅、精神、鳳凰、變化完整分區塊呈現', () => {
     const rw = (n) => RUNEWORDS_DATA.find((r) => r.nameEn === n);
 
     // 剛毅 (Fortitude)
@@ -1913,7 +1911,7 @@ console.log('【全站用字：遊戲字串的寫法（舊寫法不得再出現�
   });
 }
 {
-  t('巨型斬鐮的說明拿來比的是斬鐮（速度 -10），不是絕秘斧（速度 +10）：用字更正時 d2r.world 的舊版欄「銳利之斧」是斬鐮', () => {
+  t('巨型斬鐮的說明拿來比的是斬鐮（速度 -10），不是絕秘斧（速度 +10）：舊版譯名「銳利之斧」是斬鐮', () => {
     const bases = rd('bases'); const spd = (n) => bases.find((b) => b.nameEn === n).speed;
     assert.equal(spd('Thresher'), -10); assert.equal(spd('Cryptic Axe'), 10);
     assert.ok(JSON.stringify(E.CODEX_OVERLAY).includes('兼具斬鐮的 -10 極速'));
