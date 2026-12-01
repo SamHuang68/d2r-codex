@@ -7,8 +7,8 @@
 //  1. 目標寫法存在於本專案由遊戲檔抽出的資料（src/data/game/*.json 的字串值；完全相同或為其中一段）。
 //  2. 舊寫法是本專案自己的用字：git 歷史中 src/ 第一次加入這個舊寫法的 commit 不是提到參考網站（d2r.world）的 commit。
 //  3. 舊寫法與目標寫法的對應在本專案歷史裡有證據（都必須來自不提參考網站的 commit）：
-//     a. 站內用字更正：同一 commit、同一檔案，刪除行含舊寫法，新增行含目標寫法；或
-//     b. 本專案的舊文字在同一行用舊寫法並附上目標的英文名（目標英文名取自遊戲資料中中文名等於目標的項目）。
+//     a. 站內用字更正：同一 commit、同一檔案，刪除行含舊寫法、新增行含目標寫法，且整個檔案裡舊寫法變少、目標寫法（不算舊寫法裡的那一段）變多；或
+//     b. 本專案的舊文字在同一行（400 字以內）用舊寫法並附上目標的英文名（目標英文名取自遊戲資料中中文名等於目標的項目）。
 // 別名表本身、社群別名表（itemQueryNormalizer.ts）與遊戲資料檔不算來源。只讀本機 git 歷史與資料檔，不連網。
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,7 +49,9 @@ const refCommits = new Set(git('log', '--format=%H%x1f%B%x1e').split('\x1e').map
 
 // 3. 掃描 src/ 的完整 git 歷史（由舊到新）
 const EXCLUDE = [ALIAS_FILE, 'src/utils/itemQueryNormalizer.ts', 'src/data/game'];
-const firstSeen = new Map(); const replaced = new Map(); const named = new Map();
+// 英文名證據只看一般長度的行：壓成一行的 JSON 裡任何名稱都會同行出現，不能當作對應
+const MAX_NAMED_LINE = 400;
+const firstSeen = new Map(); const replaceCands = new Map(); const named = new Map();
 await new Promise((resolve, reject) => {
   const p = spawn('git', ['log', '-p', '--reverse', '--no-renames', '--format=@@COMMIT %H %ad %s', '--date=short', '--', 'src', ...EXCLUDE.map((e) => `:(exclude)${e}`)]);
   const rl = readline.createInterface({ input: p.stdout, crlfDelay: Infinity });
@@ -58,8 +60,8 @@ await new Promise((resolve, reject) => {
   const at = () => ({ hash: commit.hash, date: commit.date, file, subject: commit.subject });
   const flush = () => {
     if (own() && del.length && add.length) for (const [o, n] of pairs) {
-      const k = keyOf(o, n); if (replaced.has(k)) continue;
-      if (del.some((l) => l.includes(o)) && add.some((l) => l.includes(n) && !l.includes(o))) replaced.set(k, at());
+      const k = keyOf(o, n);
+      if (del.some((l) => l.includes(o)) && add.some((l) => l.includes(n) && !l.includes(o))) (replaceCands.get(k) ?? replaceCands.set(k, []).get(k)).push(at());
     }
     del = []; add = [];
   };
@@ -76,11 +78,22 @@ await new Promise((resolve, reject) => {
       if (!line.includes(o)) continue;
       if (!firstSeen.has(o)) firstSeen.set(o, at());
       const k = keyOf(o, n);
-      if (own() && !named.has(k) && enOf.has(n)) { lower ??= line.toLowerCase(); if ([...enOf.get(n)].some((en) => lower.includes(en))) named.set(k, at()); }
+      if (own() && !named.has(k) && enOf.has(n) && line.length <= MAX_NAMED_LINE) { lower ??= line.toLowerCase(); if ([...enOf.get(n)].some((en) => lower.includes(en))) named.set(k, at()); }
     }
   });
   rl.on('close', () => { flush(); resolve(); }); p.on('error', reject);
 });
+// 更正候選再用整個檔案前後的出現次數確認（同一 commit 不相干的兩處修改不算）
+const fileAt = new Map();
+const show = (rev, file) => { const k = `${rev}:${file}`; if (!fileAt.has(k)) { try { fileAt.set(k, git('show', k)); } catch { fileAt.set(k, ''); } } return fileAt.get(k); };
+const count = (s, t) => s.split(t).length - 1;
+const targetCount = (s, o, n) => count(s, n) - (o.includes(n) ? count(s, o) * count(o, n) : 0);
+const replaced = new Map();
+for (const [k, cands] of replaceCands) {
+  const [o, n] = k.split('	');
+  const hit = cands.find((c) => { const before = show(`${c.hash}^`, c.file); const after = show(c.hash, c.file); return count(after, o) < count(before, o) && targetCount(after, o, n) > targetCount(before, o, n); });
+  if (hit) replaced.set(k, hit);
+}
 const brief = (f) => (f ? { hash: f.hash.slice(0, 7), date: f.date, file: f.file, subject: f.subject } : null);
 
 const rows = {};

@@ -19,8 +19,8 @@
 1. 目標寫法存在於遊戲資料（來源 1）。
 2. 舊寫法是本專案自己的用字：在來源 2 中第一次加入這個舊寫法的 commit 不在排除清單（來源 3）。
 3. 舊寫法對應到這個目標有證據，且證據 commit 不在排除清單：
-   - **更正**：同一個 commit、同一個檔案裡，刪除的行含舊寫法、新增的行含目標寫法（站內用字統一成遊戲字串時的修改）；或
-   - **英文名**：本專案的舊文字在同一行寫了舊寫法和目標的英文名（例如舊百科的 `baseItem: "惡魔頭蓋骨面具 (Demonhead)"`）。
+   - **更正**：同一個 commit、同一個檔案裡，刪除的行含舊寫法、新增的行含目標寫法，而且整個檔案中舊寫法的次數變少、目標寫法（不算舊寫法本身包含的那一段）的次數變多（站內用字統一成遊戲字串時的修改）；或
+   - **英文名**：本專案的舊文字在同一行（400 字以內，排除壓成一行的 JSON）寫了舊寫法和目標的英文名（例如舊百科的 `baseItem: "惡魔頭蓋骨面具 (Demonhead)"`）。
 
 判定由 `scripts/audit_term_aliases.mjs` 機械產生，不連網：
 
@@ -28,6 +28,8 @@
 node scripts/audit_term_aliases.mjs --ref 4e7c20e --json   # 重建前的完整清單，本文件的表格依此整理
 node scripts/audit_term_aliases.mjs --check                # 現在的別名表，有任何一條不符合就失敗
 ```
+
+限制：排除清單只認得 commit 訊息有提到 d2r.world 的 commit；若有 commit 照抄該網站卻沒有在訊息註明，這個檢查認不出來。
 
 `--check` 需要完整的 git 歷史（淺層 clone 會判定為找不到證據），所以沒有放進 CI 的 `test:engine`；修改別名表後請在本機執行。
 
@@ -145,7 +147,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 瓦特之廳 | 沃特之廳 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/areaLevels.ts` |
 | 生命之液 | 生命藥水 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/quests.ts` |
 | 生命藥劑 | 生命藥水 | 完全相同 | `14ffd7c` 2026-10-18 | 更正 `1a2adb4` 2026-10-22 `src/data/props.ts` |
-| 白骨長矛 | 骨矛 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/classes.ts` |
+| 白骨長矛 | 骨矛 | 完全相同 | `1466213` 2026-10-17 | 更正 `cf4fb78` 2026-10-22 `src/data/classes.ts` |
 | 白骨盾牌 | 骨盾 | 完全相同 | `1466213` 2026-10-17 | 更正 `cf4fb78` 2026-10-22 `src/components/codex/CharacterGuide.tsx` |
 | 石塊荒野 | 亂石曠野 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/QuestGuide.tsx` |
 | 石塊曠野 | 亂石曠野 | 完全相同 | `f5dfb80` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/areaLevels.ts` |
@@ -237,7 +239,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 十字弓 | 弩 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/CharacterGuide.tsx` |
 | 十字弩 | 弩 | 完全相同 | `c4d302a` 2026-10-21 | 更正 `1a2adb4` 2026-10-22 `src/engine/breakpoints.ts` |
 | 大笨獸 | 烏爾達巨怪 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/codex/overlay.json` |
-| 大陵寢 | 大陵墓 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/areaLevels.ts` |
+| 大陵寢 | 大陵墓 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/quests.ts` |
 | 召喚者 | 召喚師 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/PropCompendium.tsx` |
 | 巨骷髏 | 巨大顱骨 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/classes.ts` |
 | 伊祖爾 | 伊卒爾 | 完全相同 | `2703e7d` 2026-10-19 | 更正 `1a2adb4` 2026-10-22 `src/components/simulator/v2/SimulatorV2.tsx` |
@@ -254,7 +256,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 督瑞爾 | 都瑞爾 | 完全相同 | `f5dfb80` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/PropCompendium.tsx` |
 | 聖盾術 | 神聖之盾 | 完全相同 | `b62423e` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/presets.ts` |
 | 飾金盾 | 金紋盾 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/presets.ts` |
-| 蜘蛛窟 | 蜘蛛巢穴 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/quests.ts` |
+| 蜘蛛窟 | 蜘蛛巢穴 | 完全相同 | `b55b915` 2026-10-17 | 英文名 `b55b915` 2026-10-17 `src/data/quests.ts` |
 | 輕扣帶 | 輕腰帶 | 完全相同 | `f5dfb80` 2026-10-17 | 更正 `d6a7b74` 2026-10-22 `src/data/cubeRecipes.ts` |
 | 暴風盾 | 暴風之盾 | 完全相同 | `6fc2947` 2026-10-18 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/BreakpointTable.tsx` |
 | 藍晶石 | 碧藍怒火 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/codex/overlay.json` |
@@ -265,7 +267,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 侏儒 | 魔胎 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/BreakpointTable.tsx` |
 | 祖父 | 高祖 | 完全相同 | `f5dfb80` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/vault/HolyGrailTracker.tsx` |
 | 堅韌 | 剛毅 | 完全相同 | `f5dfb80` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/simulatorPresets.ts` |
-| 剛毅甲 | 剛毅 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/classes.ts` |
+| 剛毅甲 | 剛毅 | 完全相同 | `1466213` 2026-10-17 | 英文名 `08d2a6e` 2026-10-26 `src/components/codex/RunewordFinder.tsx` |
 | 精神盾 | 精神 | 完全相同 | `1466213` 2026-10-17 | 更正 `08cd4b0` 2026-10-20 `src/data/simulatorPresets.ts` |
 | 鳳凰盾 | 鳳凰 | 完全相同 | `b55b915` 2026-10-17 | 英文名 `b55b915` 2026-10-17 `src/data/skills/paladin.ts` |
 | 眼光 | 靈光 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/components/codex/CharacterGuide.tsx` |
@@ -274,7 +276,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 暖氣 | 暖流 | 完全相同 | `1466213` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/classes.ts` |
 | 監獄 | 監牢 | 字串的一段 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/quests.ts` |
 | 精良 | 良質 | 完全相同 | `6111e4a` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/affixes.ts` |
-| 臉容 | 面容 | 字串的一段 | `6111e4a` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/mercenaries.ts` |
+| 臉容 | 面容 | 字串的一段 | `6111e4a` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/presets.ts` |
 | 寶珠 | 珠寶 | 完全相同 | `14ffd7c` 2026-10-18 | 更正 `1a2adb4` 2026-10-22 `src/data/affixes.ts` |
 | 靈廟 | 墓地 | 完全相同 | `b55b915` 2026-10-17 | 更正 `1a2adb4` 2026-10-22 `src/data/quests.ts` |
 
@@ -392,7 +394,7 @@ node scripts/audit_term_aliases.mjs --check                # 現在的別名表�
 | 羅瑟戰甲 | 赤褐戰甲 | 完全相同 | `f5dfb80` 2026-10-17 | 英文名 `f5dfb80` 2026-10-17 `src/data/uniqueItems.ts` |
 | 三重冠 | 頭冠 | 完全相同 | `f5dfb80` 2026-10-17 | 英文名 `f5dfb80` 2026-10-17 `src/data/uniqueItems.ts` |
 | 大盾牌 | 大型盾 | 完全相同 | `19ae3ae` 2026-11-08 | 英文名 `19ae3ae` 2026-11-08 `src/data/codex/runeFarming.ts` |
-| 古龍皮 | 龍皮甲 | 完全相同 | `1466213` 2026-10-17 | 更正 `d6a7b74` 2026-10-22 `src/data/cubeRecipes.ts` |
+| 古龍皮 | 龍皮甲 | 完全相同 | `1466213` 2026-10-17 | 英文名 `1466213` 2026-10-17 `src/data/cubeRecipes.ts` |
 | 巨戰斧 | 征戰斧 | 完全相同 | `ac66dcd` 2026-10-18 | 英文名 `ac66dcd` 2026-10-18 `src/data/uniqueItems.ts` |
 | 近身刃 | 穿擊拳刃 | 完全相同 | `1466213` 2026-10-17 | 更正 `07185a5` 2026-11-20 `src/components/codex/CharacterGuide.tsx` |
 | 重手套 | 厚皮手套 | 完全相同 | `a0bddf5` 2026-10-18 | 英文名 `a0bddf5` 2026-10-18 `src/utils/itemImageResolver.ts` |
