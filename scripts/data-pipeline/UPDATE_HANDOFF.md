@@ -17,7 +17,7 @@
    - `npm run test:engine`（若「資料筆數」類斷言因新增項目而失敗，是預期的，更新數字前先確認新增項目合理）、`npm test`
    - `npm run check:patches`：看 3.4 的 24 筆進來幾筆；沒進來的是資料表裡還沒有，或 `expect` 字串與資料寫法不同（要看實際資料再調整 `expect`，不要硬改資料去迎合）。
    - `npm run build && node scripts/check_static_links.mjs && node scripts/check_chunk_cycles.mjs`
-5. 新增的暗金／套裝／符文之語需要：覆蓋層 id（`src/data/codex/overlay.json`，沒有的會用穩定 slug，聖杯存檔相容）、物品圖（`node scripts/sync_item_image_mirror.mjs` 會檢查缺圖）、必要的英文對照（`check_data_i18n.mjs` 會列出缺的）。
+5. 新增的暗金／套裝／符文之語需要：覆蓋層 id（`src/data/codex/overlay.json`，沒有的會用穩定 slug，聖杯存檔相容）、物品圖（`node scripts/image-assets/build_catalog_image_map.mjs` 重新產生對照表，`node scripts/check_item_images.mjs` 會檢查缺圖）、必要的英文對照（`check_data_i18n.mjs` 會列出缺的）。
 6. 開 PR（CI 會跑冒煙測試與靜態頁檢查）；**只提交衍生的 `src/data/game/*.json`，不提交抽出來的原始資料表**。
 
 ## 套用完成後
