@@ -1,3 +1,4 @@
+import { armorBaseDefense } from './armorBase';
 import { resolveModifier, type ResolveContext } from './modifiers';
 import type { BaseItem, CharacterInput, CharacterResult, EquippedItem, GameData, Modifier, StatEntry } from './types';
 
@@ -18,7 +19,8 @@ export function perLevelAdd(data: GameData, stat: string, value: number, level: 
   return { target: d.op_stat1, add: Math.floor((value * level) / 2 ** (d.op_param ?? 0)) };
 }
 
-export interface ItemCalc { item: EquippedItem; entries: StatEntry[] }
+/** ownEd：物品自帶強化防禦（不含符文之語與鑲嵌物），底材防禦固定為 maxac＋1，見 engine/armorBase.ts */
+export interface ItemCalc { item: EquippedItem; entries: StatEntry[]; ownEd: boolean }
 
 /**
  * 套裝加成：以「不同的套裝件」計件數（同一件穿兩次只算一件）。
@@ -66,21 +68,23 @@ export function expandItem(data: GameData, item: EquippedItem, unhandled: Charac
     if (!g) { unhandled.push({ slot: item.slot, code: c, reason: `未知鑲嵌物 ${c}` }); return []; }
     return g[cat];
   });
-  for (const m of [...item.mods, ...socketMods]) {
+  let ownEd = false;
+  const own = item.mods.length;
+  [...item.mods, ...(item.socketMods ?? []), ...socketMods].forEach((m, i) => {
     const r = resolveModifier(m, data.properties, item.roll ?? 1, { ...ctx, randomSkill: item.randomSkill });
     if (r.unresolved) unhandled.push({ slot: item.slot, code: m.code, reason: r.unresolved });
     else if (r.note && r.note.startsWith('未明確')) unhandled.push({ slot: item.slot, code: m.code, reason: r.note });
+    if (i < own && !item.runeword && r.entries.some((e) => e.stat === 'item_armor_percent' && e.value > 0)) ownEd = true;
     entries.push(...r.entries);
-  }
-  return { item, entries };
+  });
+  return { item, entries, ownEd };
 }
 
-/** 單件防具的防禦：底材 × 無形 × (1+強化防禦%) ＋ 固定防禦 ＋ 每等級防禦 */
+/** 單件防具的防禦：底材（自帶強化防禦取 maxac＋1，見 engine/armorBase.ts）× 無形 × (1+強化防禦%) ＋ 固定防禦 ＋ 每等級防禦 */
 export function itemDefenseOf(data: GameData, base: BaseItem | undefined, c: ItemCalc, level: number): number {
   let own = 0;
   if (base?.kind === 'armor' && base.minAc !== undefined && base.maxAc !== undefined) {
-    let b = Math.floor(base.minAc + (base.maxAc - base.minAc) * (c.item.defRoll ?? 1));
-    if (c.item.ethereal) b = Math.floor(b * 1.5);
+    const b = armorBaseDefense({ minAc: base.minAc, maxAc: base.maxAc }, c.ownEd, c.item.ethereal, c.item.defRoll ?? 1);
     const pct = c.entries.filter((e) => e.stat === 'item_armor_percent').reduce((sum, e) => sum + e.value, 0);
     own = Math.floor(b * (1 + pct / 100));
   }

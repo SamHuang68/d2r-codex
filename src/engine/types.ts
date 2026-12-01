@@ -91,6 +91,10 @@ export interface EquippedItem {
   mods: Modifier[];
   /** 鑲嵌物（寶石／符文／珠寶的 code）。符文之語的符文也計入（截圖：精神之劍含 Ort／Thul／Tal／Amn 的武器效果） */
   sockets?: string[];
+  /** 鑲嵌珠寶的屬性（與物品自身的 mods 分開：鑲嵌物的強化防禦不會讓底材防禦變成 maxac＋1） */
+  socketMods?: Modifier[];
+  /** 符文之語：強化防禦來自符文，底材防禦維持一般取值（見 engine/armorBase.ts） */
+  runeword?: boolean;
   ethereal?: boolean;
   /** 該物品屬性取值：0=全取下限、1=全取上限（預設 1） */
   roll?: number;

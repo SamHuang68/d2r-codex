@@ -180,5 +180,5 @@ export function findEntry(id: string): CatalogEntry | undefined { return getCata
 
 /** 目錄項目 → 引擎穿戴物 */
 export function toEquipped(entry: CatalogEntry, slot: string, opts: Partial<EquippedItem> = {}): EquippedItem {
-  return { slot, baseCode: entry.baseCode, mods: entry.mods, sockets: entry.sockets, requiredLevel: entry.levelReq, name: entry.name, setId: entry.setId, setBonus: entry.setBonus, ...opts };
+  return { slot, baseCode: entry.baseCode, mods: entry.mods, sockets: entry.sockets, requiredLevel: entry.levelReq, name: entry.name, setId: entry.setId, setBonus: entry.setBonus, ...(entry.kind === 'runeword' ? { runeword: true } : {}), ...opts };
 }

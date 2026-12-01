@@ -261,17 +261,17 @@ const UPGRADE_ITEMS: UpgradeSpotlight[] = [
     gemZh: '完美鑽石',
     gemEn: 'Perfect Diamond',
     benefits: [
-      '防禦力從 244 ~ 277 暴增至 800 ~ 1034 點！',
+      '防禦力從 279 暴增至 1036 點！',
       '完整保留 +1 所有技能、30% 快速施法與 20~35 全抗',
       '需求力量僅需 84 點，法師與全法系皆可輕鬆穿戴',
     ],
     benefitsEn: [
-      'Defense skyrockets from 244 ~ 277 to 800 ~ 1034!',
+      'Defense skyrockets from 279 to 1036!',
       'Fully retains +1 All Skills, 30% FCR, and 20~35 All Resistances.',
       'Only requires 84 Strength, easily wearable by any caster.',
     ],
-    whyUpgrade: '全暗黑性價比第一的神甲升級。只需 18#+20#，立刻將進階蛇魔法師之皮升級為防禦最高可達 1034 的菁英神裝。',
-    whyUpgradeEn: 'Best value armor upgrade in D2R. For just Ko + Lem, transforms Vipermagi into an elite body armor with up to 1034 defense.',
+    whyUpgrade: '全暗黑性價比第一的神甲升級。只需 18#+20#，立刻將進階蛇魔法師之皮升級為防禦可達 1036 的菁英神裝。',
+    whyUpgradeEn: 'Best value armor upgrade in D2R. For just Ko + Lem, transforms Vipermagi into an elite body armor with 1036 defense.',
   },
   {
     id: 'upgrade_unique_armor_excep_to_elite_hoz',
@@ -290,12 +290,12 @@ const UPGRADE_ITEMS: UpgradeSpotlight[] = [
     gemZh: '完美鑽石',
     gemEn: 'Perfect Diamond',
     benefits: [
-      '基礎防禦力飆升至 507 點！',
+      '防禦力從 422 ~ 507 提升至 485 ~ 582 點！',
       '盾牌重擊 (Smite) 基礎傷害從 20-28 暴增至 46-46 (翻倍以上)',
       '聖盾加成後物理輸出與格擋能力大幅提升',
     ],
     benefitsEn: [
-      'Base defense surges to 507!',
+      'Defense rises from 422 ~ 507 to 485 ~ 582!',
       'Smite base damage jumps from 20-28 to 46-46 (more than double!)',
       'Dramatically elevates Smiter physical DPS against Uber Tristram bosses.',
     ],

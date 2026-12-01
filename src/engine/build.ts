@@ -12,5 +12,5 @@ export function buildEngineItem(eq: EquippedLike, slot: string, rollMax = true):
     if (sk.jewelMods) jewelMods.push(...sk.jewelMods); else if (sk.code) gemCodes.push(sk.code);
   });
   const base = toEquipped(eq.entry, slot, { ethereal: eq.ethereal, roll: rollMax ? 1 : 0, randomSkill: eq.randomSkill });
-  return { ...base, mods: [...base.mods, ...jewelMods], sockets: [...(base.sockets ?? []), ...gemCodes] };
+  return { ...base, ...(jewelMods.length ? { socketMods: jewelMods } : {}), sockets: [...(base.sockets ?? []), ...gemCodes] };
 }

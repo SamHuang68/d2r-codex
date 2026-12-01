@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2eng-')), 'engine.mjs');
 await build({
-  stdin: { contents: "export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats } from './src/engine/character'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge';", resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: "export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats, expandItem } from './src/engine/character'; export * from './src/engine/armorBase'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge';", resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' },
 });
 const E = await import(pathToFileURL(out).href);
@@ -136,15 +136,66 @@ t('魔法使 27 級「無裝備」截圖（Normal）：生命 226、法力 87、
   assert.deepEqual([r.life, r.mana, r.stamina, r.defense, r.resist.fire], [226, 87, 170, 6, 0]);
   assert.deepEqual([r.attributes.str, r.attributes.dex, r.attributes.vit, r.attributes.ene], [70, 25, 80, 35]);
 });
-t('撒卡蘭姆使者防禦依遊戲資料表：金紋盾底材 144–168 × 強化防禦 150–200% ＝ 百科 360–504、模擬器底材取上限 168：詞綴上限 504／下限 420（不再覆寫為外部網站數值）', () => {
+t('撒卡蘭姆使者：自帶強化防禦 150–200% → 底材固定 maxac＋1＝169（金紋盾 144–168），百科與模擬器都是 floor(169×2.5)＝422 到 floor(169×3)＝507', () => {
   const herald = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Herald of Zakarum');
-  assert.ok(herald.attributes.includes('防禦：360-504'), herald.attributes.join(' | '));
+  assert.ok(herald.attributes.includes('防禦：422-507'), herald.attributes.join(' | '));
+  assert.ok(E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Herald of Zakarum').attributesEn.includes('Defense: 422-507'));
   const entry = E.getCatalog().find((x) => x.nameEn === 'Herald of Zakarum'); assert.equal(entry.baseAc, undefined);
-  const own = (roll) => bare('Paladin', 90, none, [E.buildEngineItem({ entry }, 'shield', roll)]).defense - bare('Paladin', 90).defense;
-  assert.equal(own(true), 504); assert.equal(own(false), 420);
+  const own = (roll, extra = {}) => bare('Paladin', 90, none, [{ ...E.buildEngineItem({ entry }, 'shield', roll), ...extra }]).defense - bare('Paladin', 90).defense;
+  assert.equal(own(true), 507); assert.equal(own(false), 422);
+  assert.equal(own(true, { defRoll: 0 }), 507, '有強化防禦時底材不再隨機，defRoll 不影響');
   assert.equal(B.find((x) => x.code === 'pa9').minAc, 144); assert.equal(B.find((x) => x.code === 'pa9').maxAc, 168);
   const storm = E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === "Stormshield"); assert.ok(storm && /^防禦：\d+-\d+$/.test(storm.attributes.find((a) => a.startsWith('防禦：'))));
 });
+
+console.log('【強化防禦底材規則：自帶強化防禦 → 底材 maxac＋1】');
+{
+  const B2 = (c) => gameData.bases.find((x) => x.code === c);
+  const ownDef = (item) => bare('Paladin', 90, none, [item]).defense - bare('Paladin', 90).defense - Math.floor(((bare('Paladin', 90, none, [item]).attributes.dex) - bare('Paladin', 90).attributes.dex) / 4);
+  const catItem = (nm, roll = true, opts = {}) => { const entry = E.getCatalog().find((x) => x.nameEn === nm && x.kind !== 'base'); return E.buildEngineItem({ entry, ...opts }, entry.slot, roll); };
+  t('armorBaseDefense：有強化防禦固定 maxac＋1（不看取值）；沒有則 minac..maxac；無形先 ×1.5 取整', () => {
+    const ac = { minAc: 144, maxAc: 168 };
+    assert.equal(E.armorBaseDefense(ac, true, false, 0), 169); assert.equal(E.armorBaseDefense(ac, true, false, 1), 169);
+    assert.equal(E.armorBaseDefense(ac, false, false, 0), 144); assert.equal(E.armorBaseDefense(ac, false, false, 1), 168);
+    assert.equal(E.armorBaseDefense(ac, true, true), 253); assert.equal(E.armorBaseDefense(ac, false, true, 1), 252);
+  });
+  t("亞瑞特的面容（殺手護衛 93–120，強化防禦 150–200%）：百科 floor(121×2.5)＝302 到 floor(121×3)＝363；模擬器同值", () => {
+    const b = B2('baa'); assert.deepEqual([b.minAc, b.maxAc], [93, 120]);
+    const lo = Math.floor((b.maxAc + 1) * 2.5); const hi = Math.floor((b.maxAc + 1) * 3);
+    assert.deepEqual([lo, hi], [302, 363]);
+    assert.ok(E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === "Arreat's Face").attributes.includes(`防禦：${lo}-${hi}`));
+    assert.equal(ownDef(catItem("Arreat's Face", false)), lo); assert.equal(ownDef(catItem("Arreat's Face", true)), hi);
+  });
+  t("無形：亞瑞特的面容無形版底材 floor(121×1.5)＝181，再套強化防禦：452 到 543（無形作用在底材、先於強化防禦）", () => {
+    assert.equal(ownDef(catItem("Arreat's Face", false, { ethereal: true })), Math.floor(181 * 2.5));
+    assert.equal(ownDef(catItem("Arreat's Face", true, { ethereal: true })), Math.floor(181 * 3));
+  });
+  t('套裝件：極地毛皮（棉甲 8–11，強化防禦 275–325%）→ 底材 12：floor(12×3.75)＝45 到 floor(12×4.25)＝51', () => {
+    const b = B2('qui'); assert.deepEqual([b.minAc, b.maxAc], [8, 11]);
+    const set = E.SET_ITEMS_DATA.find((s) => s.nameEn === 'Arctic Furs') ?? E.ALL_SET_PIECES.find((s) => s.nameEn === 'Arctic Furs');
+    assert.ok(set.attributes.includes('防禦：45-51'), set.attributes.join('|'));
+    assert.equal(ownDef(catItem('Arctic Furs', false)), 45); assert.equal(ownDef(catItem('Arctic Furs', true)), 51);
+  });
+  t('固定防禦另外加在強化防禦之後：年紀之冠（寶冠 111–165，強化防禦 50%、+100–150 防禦）→ floor(166×1.5)＋100＝349 到 399', () => {
+    assert.ok(E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Crown of Ages').attributes.includes('防禦：349-399'));
+  });
+  t('沒有強化防禦的物品維持底材範圍：軍帽（Shako 98–141）百科 98-141、模擬器依取值 98／141', () => {
+    assert.ok(E.UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Harlequin Crest').attributes.includes('防禦：98-141'));
+    const it = (defRoll) => ({ ...catItem('Harlequin Crest'), defRoll });
+    assert.equal(ownDef(it(0)), 98); assert.equal(ownDef(it(1)), 141);
+  });
+  t('符文之語的強化防禦來自符文，底材維持一般取值；鑲嵌珠寶的強化防禦也不觸發 maxac＋1', () => {
+    const entry = E.getCatalog().find((x) => x.nameEn === 'Enigma' && x.kind === 'runeword'); const b = B2(entry.baseCode);
+    const rw = (defRoll) => ({ ...E.buildEngineItem({ entry }, 'body'), defRoll });
+    assert.equal(rw(1).runeword, true);
+    const pct = (it) => { const c = E.expandItem(gameData, it, []); assert.equal(c.ownEd, false); return c; };
+    pct(rw(0)); pct(rw(1));
+    assert.ok(ownDef(rw(0)) < ownDef(rw(1)), '底材取值仍影響符文之語防禦');
+    const white = { slot: 'body', baseCode: b.code, mods: [], socketMods: [{ code: 'ac%', min: 15, max: 15 }], defRoll: 0 };
+    assert.equal(E.expandItem(gameData, white, []).ownEd, false); assert.equal(ownDef(white), Math.floor(b.minAc * 1.15));
+    assert.equal(E.expandItem(gameData, { ...white, mods: [{ code: 'ac%', min: 15, max: 15 }], socketMods: [] }, []).ownEd, true);
+  });
+}
 
 console.log('【完整性：任何 modifier 都不得無聲遺失】');
 const KNOWN_UNDEFINED = new Set(['skilltab-war', 'roguesbow-affix1', 'magdam-rand', 'Gethit-skill']);
@@ -675,10 +726,12 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.deepEqual(names(by['weapon/elite']), ['Lum Rune', 'Pul Rune', 'Perfect Emerald']); assert.deepEqual(names(by['armor/elite']), ['Ko Rune', 'Lem Rune', 'Perfect Diamond']);
     assert.equal(by['armor/exceptional'].levelReq, 5); assert.equal(by['armor/elite'].levelReq, 7);
   });
-  t('蛇魔法師之皮：海蛇皮甲→蛇龍皮甲，完美升級防禦 1034、無形 1551（對照社群公開數字）；力量需求 43→84；需求等級 +7', () => {
+  t('蛇魔法師之皮：海蛇皮甲→蛇龍皮甲；強化防禦 120% 使底材固定 maxac＋1：目前 127×2.2＝279、升級後 471×2.2＝1036、無形 floor(471×1.5)＝706×2.2＝1553；力量需求 43→84；需求等級 +7', () => {
     const r = upgradeRowOf('Skin of the Vipermagi');
     assert.equal(r.from.nameEn, 'Serpentskin Armor'); assert.equal(r.to.nameEn, 'Wyrmhide'); assert.equal(r.fromTier, 'exceptional');
-    assert.deepEqual(r.now, { min: 244, max: 277 }); assert.deepEqual(r.after, { min: 800, max: 1034 }); assert.deepEqual(r.afterEth, { min: 1201, max: 1551 });
+    assert.deepEqual(r.now, { min: 279, max: 279 }); assert.deepEqual(r.after, { min: 1036, max: 1036 }); assert.deepEqual(r.afterEth, { min: 1553, max: 1553 });
+    const show = fs.readFileSync('src/components/codex/CubeCraftShowcase.tsx', 'utf8'); const hz = upgradeRowOf('Herald of Zakarum');
+    assert.ok(show.includes(`從 ${r.now.max} 暴增至 ${r.after.max} 點`) && show.includes(`從 ${hz.now.min} ~ ${hz.now.max} 提升至 ${hz.after.min} ~ ${hz.after.max} 點`), '方塊工坊展示文字要與升級表計算一致');
     assert.deepEqual(r.reqStr, [43, 84]); assert.equal(r.levelReqAfter, r.levelReq + 7); assert.equal(r.level, 'high');
   });
   t('普通底材的暗金要升兩階：需求等級 +12；腰帶格數 12→16 算在提升幅度裡', () => {
@@ -939,7 +992,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
   });
   t('表頭行：防禦區間、無形物品 ×1.5 與需求 −10、盾牌依職業分組的格擋、投擲武器堆疊', () => {
     const u = (n) => UNIQUE_ITEMS_DATA.find((x) => x.nameEn === n).attributes;
-    assert.ok(u('Duskdeep').includes('防禦：39-59'), u('Duskdeep').join('|'));
+    assert.ok(u('Duskdeep').includes('防禦：45-60'), u('Duskdeep').join('|')); // 全盔 23–26，強化防禦 30–50% → 底材 27：floor(27×1.3)+10＝45、floor(27×1.5)+20＝60
     assert.ok(u('Ghostflame').some((l) => /需要力量：55/.test(l)));
     assert.ok(u('Herald of Zakarum').some((l) => /^格擋機率：\d+%$/.test(l)), '職業專屬盾牌只列該職業的格擋');
     assert.ok(u('The Ward').filter((l) => /^格擋機率：/.test(l)).length === 3);

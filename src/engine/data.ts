@@ -45,5 +45,5 @@ export function itemFromSet(id: string, slot: string, opts: Partial<EquippedItem
 export function itemFromRuneword(id: string, slot: string, baseCode: string, opts: Partial<EquippedItem> = {}): EquippedItem {
   const r = (runewords as unknown as RunewordRow[]).find((x) => x.id === id);
   if (!r) throw new Error(`找不到符文之語 ${id}`);
-  return { slot, baseCode, mods: r.mods, sockets: r.runes, name: r.name, ...opts };
+  return { slot, baseCode, mods: r.mods, sockets: r.runes, name: r.name, runeword: true, ...opts };
 }
