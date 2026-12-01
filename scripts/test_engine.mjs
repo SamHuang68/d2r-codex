@@ -1938,7 +1938,8 @@ console.log('【全站用字：遊戲字串的寫法（舊寫法不得再出現�
   });
   t('舊寫法仍搜得到：查詢字串裡的舊寫法會換成遊戲寫法再搜一次（原查詢在前）；沒有舊寫法的查詢不變', () => {
     assert.deepEqual(expandLegacyQuery('謎團 符文'), ['謎團 符文']);
-    assert.ok(Object.keys(BANNED).every((o) => LEGACY_TERM_ALIASES.some(([x]) => x === o)));
+    // 別名表只留有本專案來源證據的條目（docs/term-aliases-provenance.md），不再要求每個禁用舊寫法都有別名；有別名的要對到同一個遊戲寫法
+    for (const [o, n] of LEGACY_TERM_ALIASES) if (BANNED[o]) assert.equal(n, BANNED[o], o);
     for (const [o, n] of LEGACY_TERM_ALIASES) { const q = expandLegacyQuery(o); assert.equal(q[0], o); assert.ok(q.length === 2 && q[1].includes(n), o); }
   });
 }
@@ -1952,14 +1953,14 @@ console.log('【全站用字：遊戲字串的寫法（舊寫法不得再出現�
 }
 {
   const { searchOmni } = E;
-  t('搜尋結果的章節與恐怖區域用遊戲寫法；舊寫法「第二幕」會轉成「第二章」再搜', () => {
+  t('搜尋結果的章節與恐怖區域用遊戲寫法；「第二幕」的別名已刪除（目標「第二章」不在 src/data/game，見 docs/term-aliases-provenance.md）', () => {
     const area = searchOmni('第二章').filter((r) => r.type === 'area'); assert.ok(area.length > 0);
     assert.ok(area.every((r) => /^第[一二三四五]章 · 區域等級/.test(r.category)), area[0].category);
     assert.ok(area.some((r) => r.category.startsWith('第二章 · ')));
     const quest = searchOmni('第二章').filter((r) => r.type === 'quest'); assert.ok(quest.length > 0);
     assert.ok(quest.every((r) => /^第[一二三四五]章 任務/.test(r.category)), quest[0].category);
     assert.equal(searchOmni('第2幕').filter((r) => r.type === 'area').length, area.length);
-    assert.deepEqual(E.expandLegacyQuery('第二幕'), ['第二幕', '第二章']);
+    assert.deepEqual(E.expandLegacyQuery('第二幕'), ['第二幕']);
     assert.ok(![...searchOmni('地穴'), ...searchOmni('第二章'), ...searchOmni('第2幕')].some((r) => /幕|恐懼領域/.test(r.category + r.badge)));
   });
 }
@@ -2158,9 +2159,10 @@ console.log('【傭兵與職業／流派搭配矩陣 (Mercenary Matrix & Preset 
 {
   const { OLD_TRANSLATION_ALIASES: OLD, expandLegacyQuery, searchOmni } = E;
   t('舊版繁中譯名（底材、技能）的別名：每一條展開後都含目標寫法，且用目標寫法搜得到結果；原查詢的結果不變、排在前面', () => {
-    assert.ok(OLD.length > 250);
+    assert.equal(OLD.length, 57, '只留有本專案來源證據的條目，見 docs/term-aliases-provenance.md');
     for (const [o, n] of OLD) { const q = expandLegacyQuery(o); assert.equal(q[0], o); assert.ok(q.length === 2 && q[1].includes(n), `${o} → ${q[1]}`); assert.ok(searchOmni(q[1]).length > 0, `${n} 搜不到`); }
-    assert.deepEqual(expandLegacyQuery('高級頭盔'), ['高級頭盔', '全罩盔']);
+    assert.deepEqual(expandLegacyQuery('惡魔頭蓋骨面具'), ['惡魔頭蓋骨面具', '惡魔頭骨']);
+    assert.deepEqual(expandLegacyQuery('高級頭盔'), ['高級頭盔'], '沒有本專案來源證據的舊譯名已刪除');
     assert.deepEqual(expandLegacyQuery('謎團'), ['謎團']);
     assert.equal(new Set(OLD.map(([o]) => o)).size, OLD.length);
   });
