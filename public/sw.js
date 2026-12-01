@@ -4,7 +4,8 @@
  * - 帶雜湊建置檔（/assets/）與遊戲素材圖（/images/）：Cache-First，加速重複載入並支援離線查表。
  * - 只快取同源且 HTTP 200 的正常回應，不攔截跨網域請求，也不快取 404，與既有 chunk 更新自動重整相容。
  */
-const CACHE_NAME = 'd2r-codex-v1';
+// v2：外部網站圖片鏡像（/mirror/）已移除，換新快取名稱讓 activate 一併刪除舊快取裡殘留的鏡像圖
+const CACHE_NAME = 'd2r-codex-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
