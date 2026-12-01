@@ -11,7 +11,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { getMonsterImage } from '../../utils/monsterImages';
+import { MonsterPicture } from './MonsterPicture';
 
 export interface BossTacticsShowcaseProps {
   onSelectBoss?: (bossId: string) => void;
@@ -303,7 +303,6 @@ export const BossTacticsShowcase: React.FC<BossTacticsShowcaseProps> = ({
   const [selectedBossId, setSelectedBossId] = useState<string>('andariel');
 
   const currentBoss = BOSS_PROFILES.find((b) => b.id === selectedBossId) || BOSS_PROFILES[0];
-  const bossImg = getMonsterImage({ id: currentBoss.id, boss: true, kind: 'demon' });
 
   return (
     <div className="rounded-3xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-750 p-6 md:p-8 shadow-2xl space-y-6">
@@ -352,14 +351,11 @@ export const BossTacticsShowcase: React.FC<BossTacticsShowcaseProps> = ({
         {/* 左側：魔王視覺卡與基礎情報 (佔 4 欄) */}
         <div className="lg:col-span-4 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-5 space-y-4 shadow-xl">
           <div className="relative aspect-square max-w-[240px] mx-auto rounded-2xl overflow-hidden border-2 border-d2-unique/60 bg-sanctuary-950 shadow-[0_0_24px_rgba(200,165,100,0.25)] flex items-center justify-center group">
-            <img
-              src={bossImg}
+            <MonsterPicture
+              monster={{ id: currentBoss.id, boss: true, kind: 'demon' }}
               alt={isEn ? currentBoss.nameEn : currentBoss.name}
-              width={240}
-              height={240}
+              sizes="240px"
               className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
             />
             <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-sanctuary-950/90 text-d2-unique text-[10px] font-mono font-bold border border-d2-unique/40 shadow">
               {isEn ? currentBoss.actTitleEn : currentBoss.actTitleZh}

@@ -3,8 +3,9 @@ import { Ghost, MapPin, Search, ShieldOff, Flame } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
-import { getMonsterImage, MAJOR_BOSS_SPOTLIGHT, type BossSpotlightItem } from '../../utils/monsterImages';
+import { MAJOR_BOSS_SPOTLIGHT, type BossSpotlightItem } from '../../utils/monsterImages';
 import { BossTacticsShowcase } from './BossTacticsShowcase';
+import { MonsterPicture } from './MonsterPicture';
 import {
   AREAS, DIFF_ZH, ELEMS, ELEM_ZH, KIND_ZH, MONSTERS, areaImmunity, areaLevel, areaNameEn, areasOfMonster, immunitiesOf, isImmune, resistOf,
   type Area, type Diff, type ElemKey, type Monster,
@@ -48,7 +49,6 @@ const DiffButtons: React.FC<{ diff: Diff; onChange: (d: Diff) => void }> = ({ di
 const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: () => void }> = ({ m, diff, open, onToggle }) => {
   const { isEn } = useLanguage();
   const imms = immunitiesOf(m, diff);
-  const imgSrc = getMonsterImage(m);
 
   return (
     <div
@@ -64,11 +64,11 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
         {/* Monster Avatar Thumbnail & Title Block */}
         <div className="flex items-center gap-3 min-w-0 lg:w-72 shrink-0">
           <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-sanctuary-800 bg-sanctuary-950 flex items-center justify-center group-hover:border-sanctuary-600 transition-colors shadow-inner">
-            <img
-              src={imgSrc}
+            <MonsterPicture
+              monster={m}
               alt={isEn ? (m.nameEn || m.name) : m.name}
+              sizes="48px"
               className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-110"
-              loading="lazy"
             />
             {m.boss && (
               <div className="absolute inset-0 border-2 border-d2-unique/60 rounded-xl pointer-events-none shadow-[inset_0_0_8px_rgba(200,165,100,0.35)]" />
@@ -111,10 +111,12 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
           {/* Monster Visual Profile Showcase Banner */}
           <div className="p-3.5 sm:p-4 rounded-xl border border-sanctuary-800/90 bg-gradient-to-r from-sanctuary-900/90 via-sanctuary-900/60 to-sanctuary-950/90 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 border ${m.boss ? 'border-d2-unique/60 shadow-[0_0_16px_rgba(200,165,100,0.25)]' : 'border-sanctuary-700/80'} bg-sanctuary-950 flex items-center justify-center`}>
-              <img
-                src={imgSrc}
+              <MonsterPicture
+                monster={m}
                 alt={isEn ? (m.nameEn || m.name) : m.name}
+                sizes="(min-width: 640px) 112px, 96px"
                 className="w-full h-full object-cover object-top"
+                animated
               />
               {m.boss && (
                 <div className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-d2-unique/90 text-sanctuary-950 text-[10px] font-bold font-mono tracking-wider shadow">
@@ -281,7 +283,6 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
           {MAJOR_BOSS_SPOTLIGHT.map((boss) => {
-            const bossImg = getMonsterImage({ id: boss.id, boss: true, kind: 'demon' });
             const isSelected = open === boss.id;
             return (
               <button
@@ -295,11 +296,12 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
                 }`}
               >
                 <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-sanctuary-700/60 bg-sanctuary-950">
-                  <img
-                    src={bossImg}
+                  <MonsterPicture
+                    monster={{ id: boss.id, boss: true, kind: 'demon' }}
                     alt={isEn ? boss.nameEn : boss.name}
+                    sizes="40px"
                     className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-110"
-                    loading="lazy"
+                    eager
                   />
                   <div className="absolute inset-0 border border-d2-unique/30 rounded-lg pointer-events-none" />
                 </div>
@@ -385,10 +387,9 @@ const AreaCard: React.FC<{ area: Area; diff: Diff }> = ({ area, diff }) => {
           {open && (
             <ul className="space-y-1.5 text-xs pt-1">
               {info.monsters.map((m) => {
-                const aImg = getMonsterImage(m);
                 return (
                   <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-0.5 border-b border-sanctuary-800/40 last:border-b-0">
-                    <img src={aImg} alt="" className="w-5 h-5 rounded object-cover object-top border border-sanctuary-800 shrink-0" loading="lazy" />
+                    <MonsterPicture monster={m} alt="" sizes="20px" className="w-5 h-5 rounded object-cover object-top border border-sanctuary-800 shrink-0" />
                     <span className="text-sanctuary-200 font-medium">{isEn ? (m.nameEn || m.name) : m.name}</span>
                     <span className="text-sanctuary-500 font-mono text-[11px]">Lv {m.levels[diff] ?? '—'}</span>
                     <div className="flex flex-wrap gap-1 ml-auto">
