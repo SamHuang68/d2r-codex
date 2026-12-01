@@ -18,15 +18,13 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.route('**/sw.js', (r) => r.abort());
 const page = await context.newPage();
 const images = new Map();
-page.on('response', async (res) => {
+const pending = [];
+page.on('response', (res) => {
   if (res.request().resourceType() !== 'image') return;
-  try {
-    const body = await res.body();
-    images.set(res.url(), body.length);
-  } catch { /* redirected or aborted */ }
+  pending.push(res.body().then((body) => images.set(res.url(), body.length), () => { /* redirected or aborted */ }));
 });
 
-const settle = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(500); };
+const settle = async () => { await page.waitForLoadState('networkidle'); await page.waitForTimeout(1500); await Promise.all(pending); };
 const report = (stage) => {
   const all = [...images.entries()].filter(([u]) => u.includes('/images/monsters/'));
   const bytes = all.reduce((s, [, b]) => s + b, 0);
