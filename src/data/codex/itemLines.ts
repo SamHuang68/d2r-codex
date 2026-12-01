@@ -2,6 +2,7 @@
  * 百科頁物品卡片的「屬性行」：由遊戲資料表即時產生，格式沿用舊百科資料（表頭行＋屬性行）。
  * 表頭行（防禦／傷害／格擋／需求／耐久／速度）由底材與屬性算出；屬性行用 engine/describe 的 describeRanges（含數值區間）。
  */
+import { armorBaseDefense } from '../../engine/armorBase';
 import { gameData } from '../../engine/data';
 import { resolveModifier } from '../../engine/modifiers';
 import { describeRanges, type DescribeRangeOptions } from '../../engine/describe';
@@ -52,8 +53,10 @@ export function headerLines(base: BaseItem | undefined, mods: Modifier[], opts: 
   const indestructible = mods.some((m) => m.code === 'indestruct');
 
   if (base?.kind === 'armor' && base.minAc !== undefined && base.maxAc !== undefined) {
-    const calc = (b: number, es: StatEntry[]) => Math.floor(ethScale(b) * (1 + sumOf(es, 'item_armor_percent') / 100)) + sumOf(es, 'armorclass');
-    const lo = calc(base.minAc, e0); const hi = calc(base.maxAc, e1);
+    // 自帶強化防禦：底材固定 maxac＋1（見 engine/armorBase.ts）；沒有則為底材 minac..maxac
+    const ac = { minAc: base.minAc, maxAc: base.maxAc }; const hasEd = sumOf(e1, 'item_armor_percent') > 0;
+    const calc = (roll: number, es: StatEntry[]) => Math.floor(armorBaseDefense(ac, hasEd, eth, roll) * (1 + sumOf(es, 'item_armor_percent') / 100)) + sumOf(es, 'armorclass');
+    const lo = calc(0, e0); const hi = calc(1, e1);
     lines.push(`${label('防禦：', 'Defense: ')}${range(lo, hi)}`);
     const r0 = sumOf(e0, 'item_armor_perlevel') / 8; const r1 = sumOf(e1, 'item_armor_perlevel') / 8;
     if (r0 || r1) lines.push(`${label('防禦：', 'Defense: ')}(${lo + Math.floor(r0)}-${lo + Math.floor(r0 * 99)})-(${hi + Math.floor(r1)}-${hi + Math.floor(r1 * 99)})`);

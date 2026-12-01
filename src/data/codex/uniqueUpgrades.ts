@@ -2,6 +2,7 @@ import uniquesJson from '../game/uniques.json';
 import basesJson from '../game/bases.json';
 import cubeJson from '../game/cube.json';
 import { BUILDS } from '../simulatorPresets';
+import { armorBaseDefense } from '../../engine/armorBase';
 import type { BaseItem } from '../../engine/types';
 
 /**
@@ -58,8 +59,10 @@ const hi = (m?: RawMod): number => m?.max ?? m?.min ?? 0;
 function statRange(b: UpBase, u: RawUnique, eth: boolean): Range {
   const k = (v: number): number => (eth ? Math.floor(v * ETH_MULT) : v);
   if (b.kind === 'armor') {
-    const ed = mod(u, 'ac%'); const flat = mod(u, 'ac');
-    return { min: Math.floor(k(b.minAc ?? 0) * (1 + lo(ed) / 100)) + lo(flat), max: Math.floor(k(b.maxAc ?? 0) * (1 + hi(ed) / 100)) + hi(flat) };
+    // 自帶強化防禦：底材固定 maxac＋1（見 engine/armorBase.ts）
+    const ed = mod(u, 'ac%'); const flat = mod(u, 'ac'); const ac = { minAc: b.minAc ?? 0, maxAc: b.maxAc ?? 0 };
+    const side = (roll: number, pct: number) => Math.floor(armorBaseDefense(ac, hi(ed) > 0, eth, roll) * (1 + pct / 100));
+    return { min: side(0, lo(ed)) + lo(flat), max: side(1, hi(ed)) + hi(flat) };
   }
   const two = b.twoHanded && b.minDam2h != null;
   const ed = mod(u, 'dmg%');
