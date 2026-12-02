@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { RUNEWORDS_DATA } from '../../data/runewords';
+import { RUNEWORDS_DATA, baseTypeCodes } from '../../data/runewords';
 import { RUNE_BY_NUMBER } from '../../data/runes';
 import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNormalizer';
 import { expandLegacyQuery } from '../../utils/termAliases';
@@ -32,16 +32,17 @@ export interface RunewordFinderProps {
 
 type RW = (typeof RUNEWORDS_DATA)[number];
 
-// 以可鑲嵌底材分組（同一組符文之語可能適用多種底材，會同時出現在多個分組）
-const GROUPS: { id: string; label: string; labelEn: string; match: (b: string[]) => boolean; rep: string }[] = [
-  { id: 'armor', label: '護甲', labelEn: 'Body Armor', match: (b) => b.some((x) => x.includes('護甲')), rep: 'Archon Plate' },
-  { id: 'helm', label: '頭盔', labelEn: 'Helms', match: (b) => b.some((x) => x.includes('頭盔')), rep: 'Shako' },
-  { id: 'shield', label: '盾牌', labelEn: 'Shields', match: (b) => b.some((x) => x.includes('盾牌')), rep: 'Monarch' },
-  { id: 'melee', label: '近戰武器', labelEn: 'Melee Weapons', match: (b) => b.some((x) => /近戰武器|^武器$|刀劍|斧|釘鎚|重槌|權杖|短棒/.test(x)), rep: 'Phase Blade' },
-  { id: 'bow', label: '弓或弩', labelEn: 'Missile Weapons', match: (b) => b.some((x) => x.includes('弓')), rep: 'Hydra Bow' },
-  { id: 'staff', label: '法杖・魔杖', labelEn: 'Staves & Wands', match: (b) => b.some((x) => /法杖|魔杖/.test(x)), rep: 'Archon Staff' },
-  { id: 'polearm', label: '長柄・長矛', labelEn: 'Polearms & Spears', match: (b) => b.some((x) => /長柄|長矛/.test(x)), rep: 'Thresher' },
-  { id: 'claw', label: '爪・匕首', labelEn: 'Claws & Daggers', match: (b) => b.some((x) => /爪|拳刃|匕首/.test(x)), rep: 'Runic Talons' },
+// 以可鑲嵌底材分組：看符文之語實際涵蓋的物品類型（baseTypes，含上位類別），不比對底材的顯示文字。
+// 「近戰武器」「武器」這類上位類別的符文之語（怨恨、狂怒、劇毒…）會涵蓋所有近戰底材，同一組符文之語可能出現在多個分組。
+const GROUPS: { id: string; label: string; labelEn: string; types: string[]; rep: string }[] = [
+  { id: 'armor', label: '護甲', labelEn: 'Body Armor', types: ['tors'], rep: 'Archon Plate' },
+  { id: 'helm', label: '頭盔', labelEn: 'Helms', types: ['helm'], rep: 'Shako' },
+  { id: 'shield', label: '盾牌', labelEn: 'Shields', types: ['shld'], rep: 'Monarch' },
+  { id: 'melee', label: '近戰武器', labelEn: 'Melee Weapons', types: ['swor', 'axe', 'mace', 'club', 'hamm', 'scep'], rep: 'Phase Blade' },
+  { id: 'bow', label: '弓或弩', labelEn: 'Missile Weapons', types: ['bow', 'xbow'], rep: 'Hydra Bow' },
+  { id: 'staff', label: '法杖・魔杖', labelEn: 'Staves & Wands', types: ['staf', 'wand'], rep: 'Archon Staff' },
+  { id: 'polearm', label: '長柄・長矛', labelEn: 'Polearms & Spears', types: ['pole', 'spea'], rep: 'Thresher' },
+  { id: 'claw', label: '爪・匕首', labelEn: 'Claws & Daggers', types: ['h2h', 'knif'], rep: 'Runic Talons' },
 ];
 const SOCKETS = [2, 3, 4, 5, 6];
 
@@ -156,7 +157,7 @@ const TREE_DEFS: TaxDef[] = GROUPS.map((g) => ({
   en: g.labelEn,
   children: SOCKETS.map((n) => ({ id: `${g.id}/${n}`, label: `${n} 孔`, en: `${n} Sockets` })),
 }));
-const groupsOf = (rw: RW) => GROUPS.filter((g) => g.match(rw.allowedBases));
+const groupsOf = (rw: RW) => GROUPS.filter((g) => g.types.some((t) => rw.baseTypes.includes(t)));
 const byLevel = (a: RW, b: RW) => a.requiredLevel - b.requiredLevel || a.name.localeCompare(b.name, 'zh-Hant');
 
 export const RunewordFinder: React.FC<RunewordFinderProps> = ({
@@ -182,8 +183,8 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     const b = BASE_ITEMS_DATA.find((i) => i.nameEn === nameEn);
     return { name: b?.name, nameEn: b?.nameEn, baseItem: b?.name, rarity: 'normal' as const, imageUrl: b?.imageUrl };
   };
-  const repFor = (bases: string[]) => {
-    const g = GROUPS.find((x) => x.match(bases));
+  const repFor = (rw: RW) => {
+    const g = groupsOf(rw)[0];
     return baseImg(g ? g.rep : 'Phase Blade');
   };
 
@@ -256,7 +257,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
       // Sockets
       if (selectedSockets !== 'all' && rw.sockets !== selectedSockets) return false;
       // Base
-      if (selectedBase !== 'all' && !rw.allowedBases.includes(selectedBase)) return false;
+      if (selectedBase !== 'all' && !baseTypeCodes(selectedBase).some((t) => rw.baseTypes.includes(t))) return false;
       // Tag
       if (selectedTag !== 'all' && !rw.tags.includes(selectedTag)) return false;
       // Ladder Only
@@ -306,7 +307,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
   // 目前節點內的符文之語（一組可能同屬多個底材分組，全部視圖只算一次）
   const here = useMemo(() => filteredRunewords
-    .filter((rw) => (!selGroup || selGroup.match(rw.allowedBases)) && (!selSockets || rw.sockets === Number(selSockets)))
+    .filter((rw) => (!selGroup || selGroup.types.some((t) => rw.baseTypes.includes(t))) && (!selSockets || rw.sockets === Number(selSockets)))
     .sort(byLevel), [filteredRunewords, selGroup, selSockets]);
   const dirMode = dir.isDir(isLeaf, here.length);
   // 詳細模式分批畫卡（每批 48 張），換節點或篩選就回到第一批
@@ -341,7 +342,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
       <DirChip
         key={rw.id}
         tone="rune"
-        icon={<ItemIcon {...repFor(rw.allowedBases)} rarity="runeword" size="sm" showBorder={false} imageUrl={rw.imageUrl || repFor(rw.allowedBases).imageUrl} />}
+        icon={<ItemIcon {...repFor(rw)} rarity="runeword" size="sm" showBorder={false} imageUrl={rw.imageUrl || repFor(rw).imageUrl} />}
         title={isEn ? rw.nameEn : rw.name}
         sub={`Lv${rw.requiredLevel} · ${rw.runes.join(' ')}`}
         hint={isEn ? `${rw.nameEn} | ${rw.sockets} Sockets | ${isEn && rw.allowedBasesEn ? rw.allowedBasesEn.join(', ') : rw.allowedBases.join('、')}` : `${rw.name}（${rw.nameEn}）｜${rw.sockets} 孔｜${rw.allowedBases.join('、')}`}
@@ -363,10 +364,10 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           <div className="flex items-start justify-between gap-3 pb-3 border-b border-sanctuary-850">
             <div className="flex items-start gap-3 min-w-0">
               <ItemIcon
-                {...repFor(rw.allowedBases)}
+                {...repFor(rw)}
                 rarity="runeword"
                 size="lg"
-                imageUrl={rw.imageUrl || repFor(rw.allowedBases).imageUrl}
+                imageUrl={rw.imageUrl || repFor(rw).imageUrl}
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap">
