@@ -40,6 +40,26 @@ for (const b of gameData.bases) {
 const gemByCode = new Map(gameData.gems.map((g) => [g.code, g]));
 const runeLevel = new Map(gameData.bases.filter((b) => b.type === 'rune').map((b) => [b.code, b.levelReq ?? 0]));
 
+/**
+ * 符文之語實際涵蓋的物品類型代碼（含各層上位類別）：把可鑲嵌的類型（itypes，常是「近戰武器」「武器」這種上位類別）
+ * 往下展開到遊戲底材，再收集這些底材的完整類型鏈。篩選「長柄武器」時，劇毒（武器）、狂怒（近戰武器）才會一併出現。
+ */
+const coverCache = new Map<string, string[]>();
+function coverTypes(itypes: string[]): string[] {
+  const key = [...itypes].sort().join(',');
+  let hit = coverCache.get(key);
+  if (!hit) {
+    const set = new Set<string>();
+    for (const b of gameData.bases) if (b.kind !== 'misc' && b.ancestors.some((a) => itypes.includes(a))) b.ancestors.forEach((a) => set.add(a));
+    hit = [...set];
+    coverCache.set(key, hit);
+  }
+  return hit;
+}
+
+/** 底材中文名 → 對應的物品類型代碼（底材下拉選單用；同名可能對應多個代碼） */
+export const baseTypeCodes = (zh: string): string[] => Object.entries(ITYPE_ZH).filter(([, v]) => v === zh).map(([k]) => k);
+
 const used = new Set<string>(Object.values(overlay.runewords).map((o) => o.id as string));
 
 const eff = (code: string, c: Cat) => gemByCode.get(code)?.[c] ?? [];
@@ -112,6 +132,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         runeNumbers: r.runes.map((c) => Number(c.replace(/\D/g, ''))),
         sockets: r.sockets,
         allowedBases: ['武器', '護甲'],
+        baseTypes: coverTypes([...r.itypes, ...hustleWeaponRow.itypes]),
         allowedBasesEn: ['Weapons', 'Body Armor'],
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: true,
@@ -150,6 +171,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         runeNumbers: r.runes.map((c) => Number(c.replace(/\D/g, ''))),
         sockets: r.sockets,
         allowedBases: [...new Set(r.itypes.map((t) => ITYPE_ZH[t] ?? t))],
+        baseTypes: coverTypes(r.itypes),
         allowedBasesEn: [...new Set(r.itypes.map((t) => ITYPE_EN[t] ?? t))],
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: o?.ladderOnly ?? false,
@@ -204,6 +226,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         runeNumbers: r.runes.map((c) => Number(c.replace(/\D/g, ''))),
         sockets: r.sockets,
         allowedBases: [...new Set(r.itypes.map((t) => ITYPE_ZH[t] ?? t))],
+        baseTypes: coverTypes(r.itypes),
         allowedBasesEn: [...new Set(r.itypes.map((t) => ITYPE_EN[t] ?? t))],
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: o?.ladderOnly ?? false,
@@ -242,6 +265,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
       runeNumbers: r.runes.map((c) => Number(c.replace(/\D/g, ''))),
       sockets: r.sockets,
       allowedBases: [...new Set(r.itypes.map((t) => ITYPE_ZH[t] ?? t))],
+      baseTypes: coverTypes(r.itypes),
       allowedBasesEn: [...new Set(r.itypes.map((t) => ITYPE_EN[t] ?? t))],
       requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
       ladderOnly: o?.ladderOnly ?? false,

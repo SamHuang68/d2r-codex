@@ -929,6 +929,17 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(hustle.attributes.some((l) => l.includes('+10 敏捷')), '共通敏捷屬性');
   });
 
+  t('符文之語底材分類看實際涵蓋的物品類型：3 孔長柄武器＝新月、怨恨、歇斯底里、劇毒、狂怒（與 d2r.world 一致）', () => {
+    const names = (type, sockets) => RUNEWORDS_DATA.filter((r) => r.sockets === sockets && r.baseTypes.includes(type)).map((r) => r.nameEn).sort();
+    assert.deepEqual(names('pole', 3), ['Crescent Moon', 'Fury', 'Hustle', 'Malice', 'Venom']);
+    // 上位類別（武器、近戰武器）要涵蓋底下所有類型；專屬類型不能外溢
+    for (const n of ['Malice', 'Fury', 'Venom']) assert.ok(RUNEWORDS_DATA.find((r) => r.nameEn === n).baseTypes.includes('pole'), n + ' 可鑲長柄武器');
+    assert.ok(!RUNEWORDS_DATA.find((r) => r.nameEn === 'Malice').baseTypes.includes('bow'), '怨恨（近戰武器）不能鑲弓');
+    assert.ok(RUNEWORDS_DATA.find((r) => r.nameEn === 'Venom').baseTypes.includes('bow'), '劇毒（武器）可鑲弓');
+    assert.ok(!RUNEWORDS_DATA.find((r) => r.nameEn === 'Crescent Moon').baseTypes.includes('mace'), '新月不能鑲釘鎚');
+    assert.ok(names('tors', 3).includes('Enigma') && !names('tors', 3).includes('Malice'), '護甲分類不含武器符文之語');
+  });
+
   t('符文之語跨部位屬性分離：剛毅、精神、鳳凰、變化完整分區塊呈現', () => {
     const rw = (n) => RUNEWORDS_DATA.find((r) => r.nameEn === n);
 

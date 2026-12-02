@@ -53,6 +53,8 @@ export interface RunewordData {
   sockets: number;
   allowedBases: string[];
   allowedBasesEn?: string[];
+  /** 實際涵蓋的物品類型代碼（含上位類別，例如 pole、mele、weap）；分類與底材篩選用這個，不要用 allowedBases 的文字比對 */
+  baseTypes: string[];
   requiredLevel: number;
   attributes: string[];
   attributesEn?: string[];
