@@ -217,9 +217,9 @@ export const QuestGuide: React.FC = () => {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-diablo font-bold text-lg text-sanctuary-100 group-hover:text-d2-gold transition-colors">
+                          <h2 className="font-diablo font-bold text-lg text-sanctuary-100 group-hover:text-d2-gold transition-colors">
                             {isEn ? `Quest ${quest.questNumber}: ${quest.nameEn}` : `任務 ${quest.questNumber}: ${quest.name}`}
-                          </h3>
+                          </h2>
                           {!isEn && (
                             <span className="text-xs font-mono text-sanctuary-400">
                               ({quest.nameEn})
@@ -268,9 +268,9 @@ export const QuestGuide: React.FC = () => {
 
                         <div className="min-w-0 flex-1 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-base sm:text-lg font-bold text-sanctuary-100">
+                            <h3 className="text-base sm:text-lg font-bold text-sanctuary-100">
                               {isEn ? visual.subjectEn : visual.subjectZh}
-                            </h4>
+                            </h3>
                             {!isEn && (
                               <span className="text-xs font-mono text-sanctuary-400">
                                 {visual.subjectEn}
@@ -373,9 +373,9 @@ export const QuestGuide: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2">
                           <Skull className="w-4 h-4 text-red-400" />
-                          <h3 className="text-xl font-diablo font-bold text-sanctuary-100">
+                          <h2 className="text-xl font-diablo font-bold text-sanctuary-100">
                             {isEn ? evt.nameEn : evt.name}
-                          </h3>
+                          </h2>
                         </div>
                         {!isEn && (
                           <div className="text-xs font-mono text-sanctuary-400 mt-0.5">

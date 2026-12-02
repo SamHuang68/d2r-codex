@@ -155,10 +155,10 @@ export const UberBossGuide: React.FC = () => {
 
           {/* 3 Steps Detailed Cards */}
           <div className="space-y-4">
-            <h3 className="text-xl font-diablo font-bold text-sanctuary-100 flex items-center gap-2">
+            <h2 className="text-xl font-diablo font-bold text-sanctuary-100 flex items-center gap-2">
               <Key className="w-5 h-5 text-d2-gold" />
               {isEn ? '3-Stage Progression: Keys ➔ Organs ➔ Uber Tristram' : '三大攻略階段：鑰匙 ➔ 器官 ➔ 超級崔斯特姆'}
-            </h3>
+            </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* ── Stage 1: Key Farming ── */}
@@ -173,9 +173,9 @@ export const UberBossGuide: React.FC = () => {
                     </span>
                   </div>
 
-                  <h4 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-gold transition-colors">
+                  <h3 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-gold transition-colors">
                     {isEn ? UBER_TRISTRAM_GUIDE.steps[0].titleEn : UBER_TRISTRAM_GUIDE.steps[0].title}
-                  </h4>
+                  </h3>
 
                   {/* Stage 1 Visual Gallery: 3 Key Keepers & Keys */}
                   <div className="p-3 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800/80 space-y-2">
@@ -255,9 +255,9 @@ export const UberBossGuide: React.FC = () => {
                     </span>
                   </div>
 
-                  <h4 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-fire transition-colors">
+                  <h3 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-fire transition-colors">
                     {isEn ? UBER_TRISTRAM_GUIDE.steps[1].titleEn : UBER_TRISTRAM_GUIDE.steps[1].title}
-                  </h4>
+                  </h3>
 
                   {/* Stage 2 Visual Gallery: 3 Mini Bosses & 3 Organs */}
                   <div className="p-3 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800/80 space-y-2">
@@ -350,9 +350,9 @@ export const UberBossGuide: React.FC = () => {
                     </span>
                   </div>
 
-                  <h4 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-unique transition-colors">
+                  <h3 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-unique transition-colors">
                     {isEn ? UBER_TRISTRAM_GUIDE.steps[2].titleEn : UBER_TRISTRAM_GUIDE.steps[2].title}
-                  </h4>
+                  </h3>
 
                   {/* Stage 3 Visual Gallery: 3 Prime Evils & Torch */}
                   <div className="p-3 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800/80 space-y-2">
@@ -436,9 +436,9 @@ export const UberBossGuide: React.FC = () => {
                   <Shield className="w-4 h-4 text-d2-gold" />
                   {isEn ? 'THE UNDISPUTED PANDEMONIUM KING' : '紅門無冕之王 · 最強單挑流派'}
                 </div>
-                <h3 className="text-xl sm:text-2xl font-diablo font-bold text-sanctuary-100 mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-diablo font-bold text-sanctuary-100 mt-0.5">
                   {isEn ? "Smiter Paladin: 5 Essential Gear Rules" : "盾擊聖騎士 (Smiter) 必勝五大配裝鐵律"}
-                </h3>
+                </h2>
                 <p className="text-xs text-sanctuary-400 mt-1">
                   {isEn ? "Why is Smiter the most reliable and affordable class for Pandemonium Event? Master these 5 mechanics for an easy solo clear." : "為何盾擊騎是通關紅門最穩、造價最低的職業？掌握以下五條核心機制即可輕鬆單刷。"}
                 </p>
@@ -482,9 +482,9 @@ export const UberBossGuide: React.FC = () => {
                   <Flame className="w-4 h-4 text-d2-fire animate-pulse" />
                   {isEn ? 'WORLD EVENT INVASION' : '世界事件 · 喬丹之石售出祭儀'}
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-diablo font-bold text-sanctuary-100">
+                <h2 className="text-2xl sm:text-3xl font-diablo font-bold text-sanctuary-100">
                   {isEn ? (UBER_TRISTRAM_GUIDE.dcloneGuide.titleEn || UBER_TRISTRAM_GUIDE.dcloneGuide.title) : UBER_TRISTRAM_GUIDE.dcloneGuide.title}
-                </h3>
+                </h2>
                 <p className="text-xs text-sanctuary-400 max-w-xl">
                   {isEn ? "Special world event to obtain the essential Unique Small Charm: Annihilus." : "獲取全職業必備暗金小型咒符【滅絕小型咒符 (Annihilus / 毀符)】的特殊世界事件。"}
                 </p>

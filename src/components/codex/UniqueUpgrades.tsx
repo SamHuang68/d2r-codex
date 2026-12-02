@@ -127,7 +127,7 @@ export const UniqueUpgrades: React.FC = () => {
       />
 
       <section aria-label={t('升級規則', 'How upgrading works')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
-        <h3 className="font-bold text-sanctuary-100">{t('升級規則', 'How upgrading works')}</h3>
+        <h2 className="font-bold text-sanctuary-100">{t('升級規則', 'How upgrading works')}</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[32rem]">
             <thead><tr className="text-sanctuary-500 text-[11px] font-mono text-left">

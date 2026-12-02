@@ -51,9 +51,9 @@ const ShrineCard: React.FC<{ s: Shrine }> = ({ s }) => {
           </div>
 
           <div className="min-w-0">
-            <h3 className={`font-bold transition-colors ${visual.accentColor}`}>
+            <h2 className={`font-bold transition-colors ${visual.accentColor}`}>
               {isEn && s.nameEn ? s.nameEn : s.name}
-            </h3>
+            </h2>
             <div className="text-[11px] font-mono text-sanctuary-500">
               {!isEn && s.nameEn && <>{s.nameEn}　·　</>}{isEn ? 'Code' : '編號'} {s.code}
             </div>

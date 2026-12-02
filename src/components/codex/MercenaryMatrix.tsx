@@ -494,9 +494,9 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
                       >
                         {t(entry.classZh, entry.classEn)}
                       </span>
-                      <h3 className="text-lg font-bold font-diablo text-sanctuary-100">
+                      <h2 className="text-lg font-bold font-diablo text-sanctuary-100">
                         {isEn ? (BUILD_I18N[entry.id]?.buildNameEn || entry.buildName) : entry.buildName}
-                      </h3>
+                      </h2>
                       <span className="text-xs text-sanctuary-400">
                         ({isEn ? (BUILD_I18N[entry.id]?.roleEn || entry.role) : entry.role})
                       </span>

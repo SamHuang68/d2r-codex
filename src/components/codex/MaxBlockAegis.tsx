@@ -38,12 +38,12 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
             <ShieldCheck className="w-5 h-5 text-d2-gold animate-pulse" />
           </div>
           <div>
-            <h3 className="font-diablo text-xl font-bold text-sanctuary-100 flex items-center gap-2">
+            <h2 className="font-diablo text-xl font-bold text-sanctuary-100 flex items-center gap-2">
               <span>{isEn ? '75% Max Block Aegis Defense Station' : '75% 滿格擋防禦圓盤儀表 (Max Block Aegis)'}</span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-mono font-bold">
                 75% CAP
               </span>
-            </h3>
+            </h2>
             <p className="text-xs text-sanctuary-400 mt-0.5">
               {isEn
                 ? 'Precision Dexterity calculation for 75% max block rate scaling with character level and shield properties.'
