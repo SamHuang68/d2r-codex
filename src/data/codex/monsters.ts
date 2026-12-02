@@ -18,8 +18,9 @@ export const DIFF_ZH = ['普通', '惡夢', '地獄'] as const;
 export type MonsterKind = 'undead' | 'demon' | 'insect' | 'construct' | 'human';
 export const KIND_ZH: Record<MonsterKind | 'other', string> = { undead: '亡靈', demon: '惡魔', insect: '昆蟲', construct: '傀儡', human: '人形', other: '其他' };
 
+/** nameEn 是 monstats.txt 的內部名稱（例如 SpikeFiend、BrambleHulk）；nameEnUS 是遊戲內的英文顯示名（Spike Fiend、Bramble Hulk），顯示用 monsterNameEn */
 export interface Monster {
-  id: string; nameEn: string; name: string; type?: string; kind?: MonsterKind; boss?: boolean; primeEvil?: boolean;
+  id: string; nameEn: string; nameEnUS?: string; name: string; type?: string; kind?: MonsterKind; boss?: boolean; primeEvil?: boolean;
   /** 普通、惡夢、地獄的等級（資料表沒填為 null） */
   levels: (number | null)[];
   res: Record<ElemKey, number[]>;
@@ -32,6 +33,7 @@ export const MONSTERS = monstersJson as unknown as Monster[];
 export const AREAS = areasJson as unknown as Area[];
 const byId = new Map(MONSTERS.map((m) => [m.id, m]));
 export const monsterById = (id: string): Monster | undefined => byId.get(id);
+export const monsterNameEn = (m: Monster): string => m.nameEnUS || m.nameEn || m.name;
 
 export const isImmune = (v: number): boolean => v >= 100;
 export const resistOf = (m: Monster, e: ElemKey, d: Diff): number => m.res[e][d] ?? 0;

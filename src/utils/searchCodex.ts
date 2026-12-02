@@ -21,13 +21,14 @@ export async function searchCodex(query: string, isEn = false): Promise<SearchRe
   const out: SearchResultItem[] = [];
 
   // 怪物（含首領）：名稱、英文名、代碼
-  const monsters = mon.MONSTERS.filter((m) => m.name.toLowerCase().includes(q) || m.nameEn.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
-    .sort((a, b) => rank(a.name, a.nameEn, q) - rank(b.name, b.nameEn, q) || a.name.localeCompare(b.name, 'zh-Hant'))
+  // 英文名比對遊戲內顯示名（Spike Fiend）與內部名稱（SpikeFiend），兩種寫法都搜得到
+  const monsters = mon.MONSTERS.filter((m) => m.name.toLowerCase().includes(q) || m.nameEn.toLowerCase().includes(q) || mon.monsterNameEn(m).toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
+    .sort((a, b) => rank(a.name, mon.monsterNameEn(a), q) - rank(b.name, mon.monsterNameEn(b), q) || a.name.localeCompare(b.name, 'zh-Hant'))
     .slice(0, MAX_PER_KIND);
   for (const m of monsters) {
     const imm = mon.immunitiesOf(m, 2).map((e) => (isEn ? e : mon.ELEM_ZH[e]));
     out.push({
-      id: `monster:${m.id}`, type: 'monster', title: m.name, titleEn: m.nameEn,
+      id: `monster:${m.id}`, type: 'monster', title: m.name, titleEn: mon.monsterNameEn(m),
       category: isEn ? `Monsters · ${m.kind ?? 'other'}` : `怪物圖鑑 · ${mon.KIND_ZH[m.kind ?? 'other']}`, badge: isEn ? (m.boss ? 'Boss' : 'Monster') : m.boss ? '首領' : '怪物',
       preview: isEn ? `Hell Lv ${m.levels[2] ?? '—'} · ${imm.length ? `Immune: ${imm.join(', ')}` : 'No immunities'}` : `地獄 Lv ${m.levels[2] ?? '—'}・${imm.length ? `免疫 ${imm.join('、')}` : '無免疫'}`, targetTab: 'monsters',
     });

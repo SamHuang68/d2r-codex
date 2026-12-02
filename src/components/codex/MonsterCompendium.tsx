@@ -7,7 +7,7 @@ import { MAJOR_BOSS_SPOTLIGHT, type BossSpotlightItem } from '../../utils/monste
 import { BossTacticsShowcase } from './BossTacticsShowcase';
 import { MonsterPicture } from './MonsterPicture';
 import {
-  AREAS, DIFF_ZH, ELEMS, ELEM_ZH, KIND_ZH, MONSTERS, areaImmunity, areaLevel, areaNameEn, areasOfMonster, immunitiesOf, isImmune, resistOf,
+  AREAS, DIFF_ZH, ELEMS, ELEM_ZH, KIND_ZH, MONSTERS, areaImmunity, areaLevel, areaNameEn, areasOfMonster, immunitiesOf, isImmune, monsterNameEn, resistOf,
   type Area, type Diff, type ElemKey, type Monster,
 } from '../../data/codex/monsters';
 import { DIFF_EN, ELEM_EN, ELEM_TONE } from './monsterLabels';
@@ -66,7 +66,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
           <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-sanctuary-800 bg-sanctuary-950 flex items-center justify-center group-hover:border-sanctuary-600 transition-colors shadow-inner">
             <MonsterPicture
               monster={m}
-              alt={isEn ? (m.nameEn || m.name) : m.name}
+              alt={isEn ? monsterNameEn(m) : m.name}
               sizes="48px"
               className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-110"
             />
@@ -78,7 +78,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className={`font-bold truncate ${m.boss ? 'text-d2-unique group-hover:text-amber-300' : 'text-sanctuary-100 group-hover:text-white'} transition-colors`}>
-                {isEn ? (m.nameEn || m.name) : m.name}
+                {isEn ? monsterNameEn(m) : m.name}
               </span>
               {m.boss && (
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-d2-unique/15 text-d2-unique border border-d2-unique/30 font-semibold shrink-0">
@@ -90,7 +90,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
               </span>
             </div>
             <div className="text-[11px] font-mono text-sanctuary-500 truncate mt-0.5">
-              {isEn ? m.id : (m.nameEn !== m.name ? `${m.nameEn}　${m.id}` : m.id)}
+              {isEn ? m.id : (monsterNameEn(m) !== m.name ? `${monsterNameEn(m)}　${m.id}` : m.id)}
             </div>
           </div>
         </div>
@@ -113,7 +113,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
             <div className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shrink-0 border ${m.boss ? 'border-d2-unique/60 shadow-[0_0_16px_rgba(200,165,100,0.25)]' : 'border-sanctuary-700/80'} bg-sanctuary-950 flex items-center justify-center`}>
               <MonsterPicture
                 monster={m}
-                alt={isEn ? (m.nameEn || m.name) : m.name}
+                alt={isEn ? monsterNameEn(m) : m.name}
                 sizes="(min-width: 640px) 112px, 96px"
                 className="w-full h-full object-cover object-top"
                 animated
@@ -128,11 +128,11 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className={`text-lg sm:text-xl font-bold tracking-wide ${m.boss ? 'text-d2-unique' : 'text-sanctuary-100'}`}>
-                  {isEn ? (m.nameEn || m.name) : m.name}
+                  {isEn ? monsterNameEn(m) : m.name}
                 </h3>
-                {!isEn && m.nameEn && m.nameEn !== m.name && (
+                {!isEn && monsterNameEn(m) !== m.name && (
                   <span className="text-sm font-serif italic text-sanctuary-400">
-                    ({m.nameEn})
+                    ({monsterNameEn(m)})
                   </span>
                 )}
                 {m.boss && (
@@ -225,7 +225,7 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
     const t = q.trim().toLowerCase();
     const rows = MONSTERS.filter((m) => {
       if (kind === 'boss' ? !m.boss : kind !== 'all' && (m.kind ?? 'other') !== kind) return false;
-      if (t && !(m.name.toLowerCase().includes(t) || m.nameEn.toLowerCase().includes(t) || m.id.toLowerCase().includes(t))) return false;
+      if (t && !(m.name.toLowerCase().includes(t) || m.nameEn.toLowerCase().includes(t) || monsterNameEn(m).toLowerCase().includes(t) || m.id.toLowerCase().includes(t))) return false;
       if (immune.length && !immune.some((e) => isImmune(resistOf(m, e, diff)))) return false;
       return true;
     });
@@ -390,7 +390,7 @@ const AreaCard: React.FC<{ area: Area; diff: Diff }> = ({ area, diff }) => {
                 return (
                   <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-0.5 border-b border-sanctuary-800/40 last:border-b-0">
                     <MonsterPicture monster={m} alt="" sizes="20px" className="w-5 h-5 rounded object-cover object-top border border-sanctuary-800 shrink-0" />
-                    <span className="text-sanctuary-200 font-medium">{isEn ? (m.nameEn || m.name) : m.name}</span>
+                    <span className="text-sanctuary-200 font-medium">{isEn ? monsterNameEn(m) : m.name}</span>
                     <span className="text-sanctuary-500 font-mono text-[11px]">Lv {m.levels[diff] ?? '—'}</span>
                     <div className="flex flex-wrap gap-1 ml-auto">
                       {immunitiesOf(m, diff).map((e) => (
