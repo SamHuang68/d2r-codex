@@ -32,6 +32,9 @@ for (const sec of Object.values(map)) for (const v of Object.values(sec)) {
   if (!v.startsWith('images/items/')) errors.push(`對照表的值不是本站物品圖：${v}`);
   else paths.add(v);
 }
+// 暗金與套裝每一件都要有圖；有換色的暗金（例如蛇魔法師皮的深藍）要用專屬圖，不能退回未換色的底材圖
+for (const [id, v] of Object.entries(map.byId)) if (!v) errors.push(`${id} 沒有圖`);
+if (!/\/uniques\/skinofthevipermagi\.gif$/.test(map.byId['unique:skin_of_the_vipermagi_210'] ?? '')) errors.push('蛇魔法師皮應使用換色後的專屬圖（scripts/image-assets/render_item_art.py）');
 const isImage = (b) => (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) // GIF
   || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) // PNG
   || (b[0] === 0xff && b[1] === 0xd8) // JPEG
