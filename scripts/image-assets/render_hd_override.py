@@ -114,9 +114,9 @@ def recolor(b, ref_name):
 
 def render(rgb, alpha):
     h, w = alpha.shape
-    pm = np.dstack([rgb * alpha[..., None] / 255, alpha]).astype('uint8')
+    pm = (rgb * alpha[..., None] / 255).astype('uint8')  # 已乘上透明度＝疊在黑底上，所以直接用 RGB 取面積平均
     size = (round(w * 62 / 196), round(h * 62 / 196))
-    return Image.fromarray(pm, 'RGBA').resize(size, Image.BOX).convert('RGB')
+    return Image.fromarray(pm, 'RGB').resize(size, Image.BOX)
 
 
 for dest, sprite, ref in SPECS:
