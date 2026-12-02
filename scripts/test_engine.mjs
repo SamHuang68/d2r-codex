@@ -1489,6 +1489,17 @@ console.log('【怪物圖鑑與場景免疫（monstats／levels）】');
     assert.equal(areaNameEn({ nameEn: 'X' }), 'X', '沒有顯示名時退回內部名稱');
     for (const a of AREAS) assert.ok(!/^Hell\d$|^Pandemonium Run \d$/.test(areaNameEn(a)), `${a.id} 仍是內部名稱 ${areaNameEn(a)}`);
   });
+  t('怪物英文顯示名：絕大多數怪物有遊戲內英文名；內部名稱（SpikeFiend、BrambleHulk）顯示成 Spike Fiend、Bramble Hulk，沒有駝峰式內部名稱的殘留', () => {
+    const { monsterNameEn } = E;
+    const missing = MONSTERS.filter((m) => !m.nameEnUS || !m.nameEnUS.trim());
+    assert.ok(missing.length <= 2, `沒有英文顯示名：${missing.map((m) => m.id).join(', ')}`);
+    for (const [id, shown] of [['quillrat2', 'Spike Fiend'], ['thornhulk2', 'Bramble Hulk'], ['minion5', 'Hell Spawn'], ['deathmauler3', 'Death Slasher'], ['willowisp8', 'Burning Soul'], ['andariel', 'Andariel']]) assert.equal(monsterNameEn(monsterById(id)), shown, id);
+    assert.equal(monsterNameEn({ id: 'x', nameEn: 'Raw', name: '甲' }), 'Raw', '沒有顯示名時退回內部名稱');
+    assert.equal(monsterNameEn({ id: 'x', nameEn: '', name: '甲' }), '甲', '兩者都沒有時退回中文名');
+    // 遊戲自己的字串（RatMan Shaman）有中間大寫，是原文不是殘留；其餘不該有「小寫接大寫」的內部名稱寫法
+    const camel = MONSTERS.filter((m) => /[a-z][A-Z]/.test(monsterNameEn(m)) && m.nameEnUS !== 'RatMan Shaman');
+    assert.deepEqual(camel.map((m) => `${m.id}:${monsterNameEn(m)}`), []);
+  });
   t('出現場景與場景清單互為反向：怪物的出現場景一定包含列出它的場景與難度', () => {
     let n = 0;
     for (const a of AREAS) a.mon.forEach((ids, d) => ids.forEach((id) => { n++; const hit = areasOfMonster(id).find((x) => x.area.id === a.id); assert.ok(hit && hit.diffs.includes(d), `${id} @ ${a.nameEn} ${d}`); }));
@@ -1886,6 +1897,12 @@ console.log('【全域搜尋：怪物、詞綴、聖壇、經驗值表】');
     assert.equal(an.badge, '首領'); assert.equal(an.targetTab, 'monsters'); assert.match(an.preview, /地獄 Lv 75/);
     assert.ok((await hits('andariel', 'monster')).some((x) => x.id === an.id)); assert.ok((await hits('zombie1', 'monster')).length >= 1);
     assert.ok(MONSTERS.length > 500);
+  });
+  await ta('怪物：英文搜尋「spike fiend」（遊戲內顯示名）與「spikefiend」（內部名稱）都找得到，顯示的英文名是遊戲內寫法', async () => {
+    for (const q of ['spike fiend', 'spikefiend']) {
+      const r = await hits(q, 'monster'); const sf = r.find((x) => x.id === 'monster:quillrat2');
+      assert.ok(sf, `${q}: ${JSON.stringify(r.map((x) => x.id))}`); assert.equal(sf.titleEn, 'Spike Fiend');
+    }
   });
   await ta('詞綴：搜「老虎之」後綴只有一筆（各階與各物品類型合併成一筆，另有同名的自動詞綴一筆）、搜屬性文字也找得到；目標分頁是詞綴寶典', async () => {
     const r = await hits('老虎之', 'affix'); const tiger = r.find((x) => x.titleEn === 'of the Tiger'); assert.ok(tiger, JSON.stringify(r.map((x) => x.title)));

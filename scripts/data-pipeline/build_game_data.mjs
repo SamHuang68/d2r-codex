@@ -345,7 +345,7 @@ const monsters = tsv('monstats.txt')
   .filter((r) => r.enabled === '1' && r.killable === '1' && r.npc !== '1' && r.inTown !== '1' && r.NameStr && !/dummy/i.test(r.NameStr) && !summonIdSet.has(r.Id.toLowerCase()))
   .filter((r) => monStrings.get(r.NameStr)?.zhTW || r.boss === '1')
   .map((r) => ({
-    id: r.Id, nameEn: r.NameStr, name: monStrings.get(r.NameStr)?.zhTW ?? r.NameStr, type: r.MonType, kind: monKind(r.MonType),
+    id: r.Id, nameEn: r.NameStr, nameEnUS: monStrings.get(r.NameStr)?.enUS, name: monStrings.get(r.NameStr)?.zhTW ?? r.NameStr, type: r.MonType, kind: monKind(r.MonType),
     boss: r.boss === '1' || undefined, primeEvil: r.primeevil === '1' || undefined,
     levels: triple(r, 'Level'),
     res: { physical: triple(r, 'ResDm', 0), magic: triple(r, 'ResMa', 0), fire: triple(r, 'ResFi', 0), lightning: triple(r, 'ResLi', 0), cold: triple(r, 'ResCo', 0), poison: triple(r, 'ResPo', 0) },
