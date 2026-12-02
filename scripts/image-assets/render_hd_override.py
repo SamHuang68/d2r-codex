@@ -1,49 +1,29 @@
-"""以遊戲 HD 物品圖重畫 16 張「換色後顏色與 d2r.world 不符」的暗金／套裝物品圖。
+"""以遊戲 HD 物品圖重畫「換色後顏色與 d2r.world 不符」的暗金／套裝物品圖（清單在 hd_override_specs.json）。
 
 為什麼需要：render_item_art.py 用舊版 DC6 調色盤換色，D2R 的 HD 換色不是同一回事（例如維達拉的突襲在 D2R 是棕色皮甲，
-舊版換色會得到黑色；站上原有的另一批圖更直接是藍色）。以 d2r.world 的物品圖為準比對後，這 16 張要改成與它一致。
+舊版換色會得到黑色；站上原有的另一批圖更直接是藍色）。以 d2r.world 的物品圖為準比對後，清單內的圖要改成與它一致。
 
 做法（圖形全部取自本機遊戲的 HD 圖，不使用 d2r.world 的圖檔本身）：
   底圖：data\\hd\\global\\ui\\items\\**\\<名稱>.sprite（SpA1：offset 6 寬 u16、0xC 高 u16、0x20 資料長 u32、0x28 起為 RGBA）
   顏色：d2r.world 的檔名是「底圖名_色碼」（例如 field_plate_dgry）。對有換色的項目，用該站同名圖片的「明度、飽和度分布」
         與主色相，替 HD 底圖做分位數對應（明度逐分位對齊、飽和度整體比例、色相只換在底圖主色相附近的像素，
-        所以戒指的寶石、護甲的紅帶子各依原樣處理）。沒有換色的項目（色碼空）直接用 HD 底圖。
+        所以戒指的寶石、護甲的紅帶子各依原樣處理）。底圖裡每個色相區間另外對應到參考圖同位置的主色相，多色的物品（綠色戒帶配藍寶石）才不會被抹成同一色。沒有換色的項目（色碼空）直接用 HD 底圖。
   縮圖：寬 196 px 對應 62 px，用面積平均（BOX），細長的弓弦、長柄才不會斷成點。
-輸出：直接覆寫 public/images/items/{uniques,sets}/<檔名>.gif（深色底，與既有圖一致），檔名不變，catalogImageMap 不用重建。
+輸出：寫入 public/images/items/{uniques,sets}/<檔名>.gif（深色底，與既有圖一致）。原本就有專屬檔名的直接覆寫；
+      原本借用底材圖的（戒指、護身符、咒符等）新增以英文名正規化命名的檔案，之後要跑一次
+      node scripts/image-assets/build_catalog_image_map.mjs 才會對到。
 參考圖（--ref 資料夾）不進版控；沒有它就無法重現換色項目，但現有 GIF 已是成品。
 
 用法：
   python render_hd_override.py <HD 圖根目錄 data\\hd\\global\\ui\\items> <參考圖資料夾> <專案根目錄> [--write]
-  參考圖檔名＝本檔 SPECS 的 ref 欄（.jpg）。需要 Pillow、numpy、matplotlib。
+  參考圖檔名＝hd_override_specs.json 的 ref 欄（.jpg）。需要 Pillow、numpy、matplotlib。
 """
-import os, struct, sys
+import json, os, struct, sys
 import numpy as np
 import matplotlib.colors as mc
 from PIL import Image, ImageFilter
 
-HD, REF, REPO = sys.argv[1], sys.argv[2], sys.argv[3]
-WRITE = '--write' in sys.argv
-
-# (輸出檔, HD 底圖, d2r.world 參考圖檔名或 None＝不換色)
-SPECS = [
-    ('sets/vidalas_barb', 'weapon/bow/long_battle_bow', 'long_battle_bow_blac'),
-    ('sets/vidalas_ambush', 'armor/armor/leather_armor', 'leather_armor_blac'),
-    ('sets/immortal_kings_will', 'armor/helmet/avenger_guard', 'avenger_guard_lgry'),
-    ('sets/immortal_kings_detail', 'armor/belt/girdle_h', 'girdle_h_lgry'),
-    ('sets/hwanins_blessing', 'armor/belt/belt_m', None),
-    ('uniques/rockfleece', 'armor/armor/field_plate', 'field_plate_dgry'),
-    ('uniques/heavenlygarb', 'armor/armor/light_plate', 'light_plate_cblu'),
-    ('uniques/hotspur', 'armor/boot/leather_boots', 'leather_boots_cred'),
-    ('uniques/gore_rider', 'armor/boot/plate_boots', None),
-    ('uniques/the_stone_of_jordan', 'misc/ring/ring2', None),
-    ('uniques/bul_kathos_wedding_band', 'misc/ring/ring2', 'ring_dpur'),
-    ('uniques/highlords_wrath', 'misc/amulet/amulet1', 'amulet_bwht'),
-    ('uniques/arachnid_mesh', 'armor/belt/sash_l', 'sash_l_blac'),
-    ('uniques/woestave', 'weapon/polearm/halberd', 'halberd_dblu'),
-    ('uniques/azurewrath', 'weapon/sword/crystal_sword', None),
-    ('uniques/skewerofkrintiz', 'weapon/sword/krintizs_skewer', None),  # 遊戲有這件的專屬 HD 圖
-]
-
+HD = REF = REPO = ''
 
 def load_sprite(rel):
     b = open(os.path.join(HD, rel + '.sprite'), 'rb').read()
@@ -92,23 +72,50 @@ def hue_mean(h, w):
     return (np.angle((np.exp(2j * np.pi * h) * w).sum()) / (2 * np.pi)) % 1
 
 
+def hue_peak(h, w):
+    """色相直方圖的高峰附近（±2 格）的加權平均；混進別色的像素（對位偏一點）不會把平均拉到中間色。"""
+    hist = np.bincount(np.minimum((h * 48).astype(int), 47), weights=w, minlength=48)
+    k = int(hist.argmax())
+    near = np.abs((np.minimum((h * 48).astype(int), 47) - k + 24) % 48 - 24) <= 2
+    return hue_mean(h[near], w[near])
+
+
+NB = 24  # 色相分成 24 區（每區 15°）
+
+
 def recolor(b, ref_name):
     ref = np.asarray(Image.open(os.path.join(REF, ref_name + '.jpg')).convert('RGB'), float)
     _, dx, dy = locate(ref, b)
     h, w = b.shape[:2]
-    R = ref[dy:dy + h, dx:dx + w]
+    R = mc.rgb_to_hsv(ref[dy:dy + h, dx:dx + w] / 255)
     m = np.asarray(Image.fromarray(((b[..., 3] > 250) * 255).astype('uint8')).filter(ImageFilter.MinFilter(5))) > 0
     B = mc.rgb_to_hsv(defringe(b) / 255)
-    bs, rs = B[m], mc.rgb_to_hsv(R / 255)[m]
+    bs, rs = B[m], R[m]
     q = np.linspace(0, 1, 101)
     out = B.copy()
+    # 明度：逐分位對齊；飽和度：整體比例
     out[..., 2] = np.interp(B[..., 2], np.quantile(bs[:, 2], q), np.quantile(rs[:, 2], q))
-    out[..., 1] = np.clip(B[..., 1] * rs[:, 1].mean() / max(bs[:, 1].mean(), 1e-3), 0, 1)
+    sat = np.clip(B[..., 1] * rs[:, 1].mean() / max(bs[:, 1].mean(), 1e-3), 0, 1)
+    # 色相：整體主色相差太多時，只換在底圖主色相附近的像素
     hb = hue_mean(bs[:, 0], bs[:, 1] * bs[:, 2] + 1e-6)
     hr = hue_mean(rs[:, 0], rs[:, 1] * rs[:, 2] + 1e-6)
-    if abs((hb - hr + .5) % 1 - .5) > .15:  # 換成另一種色相的色碼
-        near = np.abs((B[..., 0] - hb + .5) % 1 - .5) < .15
-        out[..., 0] = np.where(near, hr, B[..., 0])
+    hue = B[..., 0].copy()
+    if abs((hb - hr + .5) % 1 - .5) > .15:
+        hue = np.where(np.abs((B[..., 0] - hb + .5) % 1 - .5) < .15, hr, hue)
+    # 色相分區：底圖每個色相區間在參考圖同位置的主色相與飽和度比例（寶石、飾邊這類不同色的小區塊各自對應）；樣本不足的區間沿用上面的整體做法
+    ok = (bs[:, 1] > .2) & (bs[:, 2] > .12) & (rs[:, 1] > .2) & (rs[:, 2] > .12)
+    bins = np.minimum((bs[:, 0] * NB).astype(int), NB - 1)
+    pix_bin = np.minimum((B[..., 0] * NB).astype(int), NB - 1)
+    colored = (B[..., 1] > .2) & (B[..., 2] > .12)
+    for k in range(NB):
+        sel = ok & (bins == k)
+        if sel.sum() < 30: continue
+        tgt = hue_peak(rs[sel, 0], rs[sel, 1] * rs[sel, 2] + 1e-6)
+        ratio = np.clip(rs[sel, 1].mean() / max(bs[sel, 1].mean(), 1e-3), .2, 3)
+        px = colored & (pix_bin == k)
+        hue = np.where(px, tgt, hue)
+        sat = np.where(px, np.clip(B[..., 1] * ratio, 0, 1), sat)
+    out[..., 0], out[..., 1] = hue, sat
     return mc.hsv_to_rgb(np.clip(out, 0, 1)) * 255
 
 
@@ -119,10 +126,19 @@ def render(rgb, alpha):
     return Image.fromarray(pm, 'RGB').resize(size, Image.BOX)
 
 
-for dest, sprite, ref in SPECS:
-    b = load_sprite(sprite)
-    img = render(recolor(b, ref) if ref else b[..., :3], b[..., 3])
-    path = os.path.join(REPO, 'public', 'images', 'items', dest + '.gif')
-    print(('寫入 ' if WRITE else '會寫入 ') + dest, img.size)
-    if WRITE:
-        img.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.NONE).save(path, optimize=True)
+def main():
+    global HD, REF, REPO
+    HD, REF, REPO = sys.argv[1], sys.argv[2], sys.argv[3]
+    write = '--write' in sys.argv
+    specs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_override_specs.json'), encoding='utf8'))
+    for dest, sprite, ref in specs:
+        b = load_sprite(sprite)
+        img = render(recolor(b, ref) if ref else b[..., :3], b[..., 3])
+        path = os.path.join(REPO, 'public', 'images', 'items', dest + '.gif')
+        print(('寫入 ' if write else '會寫入 ') + dest, img.size)
+        if write:
+            img.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.NONE).save(path, optimize=True)
+
+
+if __name__ == '__main__':
+    main()
