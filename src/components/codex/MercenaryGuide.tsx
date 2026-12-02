@@ -186,9 +186,9 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className={`font-bold text-sm sm:text-base truncate transition-colors ${isSelected ? 'text-d2-fire' : 'text-sanctuary-100 group-hover:text-white'}`}>
+                      <h2 className={`font-bold text-sm sm:text-base truncate transition-colors ${isSelected ? 'text-d2-fire' : 'text-sanctuary-100 group-hover:text-white'}`}>
                         {isEn ? merc.nameEn : merc.name}
-                      </h3>
+                      </h2>
                       <p className="text-xs text-sanctuary-400 line-clamp-1 mt-0.5 font-mono">
                         {isEn ? visual.roleTagEn : merc.type}
                       </p>
@@ -259,10 +259,10 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
 
               {/* Native skills/auras list */}
               <div className="space-y-2">
-                <h4 className="text-xs font-mono font-bold text-sanctuary-400 uppercase tracking-wider flex items-center gap-1.5">
+                <h3 className="text-xs font-mono font-bold text-sanctuary-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-d2-fire" />
                   {isEn ? "Native Skills & Granted Auras:" : "原生技能與光環靈氣："}
-                </h4>
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {currentMerc.nativeAurasOrSkills.map((sk, idx) => (
                     <div 
@@ -284,9 +284,9 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Sword className="w-5 h-5 text-d2-fire" />
-                <h3 className="text-xl font-diablo font-bold text-sanctuary-100">
+                <h2 className="text-xl font-diablo font-bold text-sanctuary-100">
                   {isEn ? "Recommended S-Tier Meta Builds" : "主流 S 級畢業配裝配置 (Meta Builds)"}
-                </h3>
+                </h2>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -305,9 +305,9 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
                         </span>
                       </div>
 
-                      <h4 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-fire transition-colors mb-3">
+                      <h3 className="text-lg font-bold text-sanctuary-100 group-hover:text-d2-fire transition-colors mb-3">
                         {build.name}
-                      </h4>
+                      </h3>
 
                       {/* Gear Slots with Item Icons */}
                       <div className="space-y-2 bg-sanctuary-950/70 p-3.5 rounded-xl border border-sanctuary-800/80 mb-4 text-xs font-mono">

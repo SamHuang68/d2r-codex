@@ -31,7 +31,7 @@ export const MercenaryStats: React.FC<{ act: number }> = ({ act }) => {
     <section aria-label={isEn ? 'Mercenary data table' : '傭兵資料表數值'} className="space-y-4">
       <div className="flex items-center gap-2">
         <Database className="w-5 h-5 text-d2-fire" />
-        <h3 className="text-xl font-diablo font-bold text-sanctuary-100">{t('資料表數值（hireling.txt）', 'Raw Data Stats (hireling.txt)')}</h3>
+        <h2 className="text-xl font-diablo font-bold text-sanctuary-100">{t('資料表數值（hireling.txt）', 'Raw Data Stats (hireling.txt)')}</h2>
       </div>
       <div className="bg-sanctuary-900/40 border border-sanctuary-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3 flex-wrap">

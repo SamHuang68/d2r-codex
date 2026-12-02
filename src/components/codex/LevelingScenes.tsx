@@ -107,7 +107,7 @@ export const LevelingScenes: React.FC = () => {
         )}
         {partial.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-bold text-sanctuary-300">{t('經驗被等級差打折的場景（倍率由高到低）', 'Areas with a level-difference penalty (highest ratio first)')}</h3>
+            <h2 className="text-xs font-bold text-sanctuary-300">{t('經驗被等級差打折的場景（倍率由高到低）', 'Areas with a level-difference penalty (highest ratio first)')}</h2>
             <div className="overflow-x-auto"><table className="w-full text-xs">{head}<tbody>{shownPartial.map(renderRow)}</tbody></table></div>
             {partial.length > 8 && (
               <button type="button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} className="text-xs text-sanctuary-400 underline">
@@ -119,7 +119,7 @@ export const LevelingScenes: React.FC = () => {
       </section>
 
       <section aria-label={t('各等級速覽', 'Overview by level')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
-        <h3 className="font-bold text-sanctuary-100">{t('各等級的全額經驗場景數', 'Full-XP areas by level')}</h3>
+        <h2 className="font-bold text-sanctuary-100">{t('各等級的全額經驗場景數', 'Full-XP areas by level')}</h2>
         <div className="overflow-x-auto">
           <table className="text-xs">
             <thead><tr className="text-sanctuary-500 font-mono text-left">

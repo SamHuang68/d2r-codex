@@ -209,9 +209,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                     <div className="flex items-center gap-3">
                       <ItemIcon name={gem.name} nameEn={gem.nameEn} rarity="gem" size="lg" />
                       <div>
-                        <h3 className="font-diablo text-base font-bold text-sanctuary-100">
+                        <h2 className="font-diablo text-base font-bold text-sanctuary-100">
                           {isEn ? gem.nameEn : gem.name}
-                        </h3>
+                        </h2>
                         {!isEn && (
                           <div className="text-[11px] text-sanctuary-400 font-mono italic">
                             {gem.nameEn}
@@ -267,10 +267,10 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
         <div className="space-y-6">
           {/* Process Diagram / Flowchart */}
           <div className="bg-sanctuary-900/60 p-6 rounded-2xl border border-sanctuary-800 space-y-4">
-            <h3 className="font-diablo text-base font-bold text-d2-fire flex items-center gap-2">
+            <h2 className="font-diablo text-base font-bold text-d2-fire flex items-center gap-2">
               <Flame className="w-4 h-4 text-d2-fire" />
               <span>{isEn ? "Uber Tristram Portal Walkthrough" : "超級崔斯特姆紅門開門步驟全流程圖解"}</span>
-            </h3>
+            </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs font-mono">
               <div className="p-3 rounded-xl bg-sanctuary-950 border border-sanctuary-800">
@@ -312,9 +312,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                     <div className="flex items-center gap-3">
                       <ItemIcon name={item.name} nameEn={item.nameEn} rarity="prop" size="lg" />
                       <div>
-                        <h3 className="font-diablo text-base font-bold text-sanctuary-100">
+                        <h2 className="font-diablo text-base font-bold text-sanctuary-100">
                           {isEn ? item.nameEn : item.name}
-                        </h3>
+                        </h2>
                         <div className="text-[11px] text-sanctuary-400 font-mono italic">
                           {item.nameEn}
                         </div>
@@ -364,9 +364,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{isEn ? "Repeatable Character Respec" : "無限自由洗點神器"}</span>
                 </div>
-                <h3 className="font-diablo text-2xl font-bold text-sanctuary-100">
+                <h2 className="font-diablo text-2xl font-bold text-sanctuary-100">
                   {isEn ? "Token of Absolution" : "赦免徽章 (Token of Absolution)"}
-                </h3>
+                </h2>
                 <p className="text-xs text-sanctuary-300 max-w-xl leading-relaxed">
                   {isEn ? "Collect the four essences from act bosses on Hell difficulty and transmute them in the Horadric Cube. Right-click the Token of Absolution to reset all allocated attributes and skills." : "在地獄難度擊殺第一至第五章大 Boss 收集四色精華，於赫拉迪姆方塊中融合即可獲得「赦免徽章」。右鍵使用即可完全重置當前角色所有屬性點與技能樹，隨心轉型！"}
                 </p>
@@ -404,9 +404,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                           Act {ess.act} {isEn ? 'Essence' : '精華'}
                         </span>
                       </div>
-                      <h4 className="font-diablo text-base font-bold text-sanctuary-100">
+                      <h3 className="font-diablo text-base font-bold text-sanctuary-100">
                         {isEn ? ess.nameEn : ess.name}
-                      </h4>
+                      </h3>
                       <div className="text-[11px] text-sanctuary-400 font-mono italic">
                         {ess.nameEn}
                       </div>
@@ -451,9 +451,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                     <div className="flex items-center gap-3">
                       <ItemIcon name={pot.name} nameEn={pot.nameEn} rarity="prop" size="lg" />
                       <div>
-                        <h3 className="font-diablo text-base font-bold text-d2-unique">
+                        <h2 className="font-diablo text-base font-bold text-d2-unique">
                           {isEn ? pot.nameEn : pot.name}
-                        </h3>
+                        </h2>
                         <div className="text-[11px] text-sanctuary-400 font-mono italic">
                           {pot.nameEn}
                         </div>
@@ -496,10 +496,10 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
       {activeCategory === 'charms' && (
         <div className="space-y-6">
           <div className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-2">
-            <h3 className="font-diablo text-base font-bold text-d2-set flex items-center gap-2">
+            <h2 className="font-diablo text-base font-bold text-d2-set flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-d2-set" />
               <span>{isEn ? "D2R 2.5 Sunder Charms and Endgame Builds" : "D2R 2.5 破免機制 (Sunder Charms) 與終局配置"}</span>
-            </h3>
+            </h2>
             <p className="text-xs text-sanctuary-300 leading-relaxed">
               {isEn ? <>Sunder Charms set an immune monster’s resistance to <strong>95%</strong>, removing its immunity while substantially lowering your corresponding resistance. Pair them with resistance-reducing equipment such as Griffon’s Eye, Death’s Web, Mang Song’s Lesson, Rainbow Facets, or Infinity’s Conviction aura to increase damage against formerly immune monsters.</> : <>破免咒符將怪物的抗性<strong>強制壓制為 95%</strong>（不再免疫），但自身對應抗性會大幅降低。此時再搭配裝備上的減抗屬性（如獅鷲之眼、死亡之網、曼宋的教誨、彩虹刻面珠寶、無限信念靈氣），可對原免疫怪物打出毀滅性全額傷害！</>}
             </p>
@@ -523,9 +523,9 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                         size="lg" 
                       />
                       <div>
-                        <h4 className="font-diablo text-sm font-bold text-d2-unique">
+                        <h3 className="font-diablo text-sm font-bold text-d2-unique">
                           {isEn ? charm.nameEn : charm.name}
-                        </h4>
+                        </h3>
                         <div className="text-[11px] text-sanctuary-400 font-mono italic">
                           {charm.nameEn}
                         </div>

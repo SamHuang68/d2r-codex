@@ -17,7 +17,7 @@ const RangeCalculator: React.FC = () => {
   const need = expBetween(f, t);
   return (
     <section aria-label={isEn ? 'Level calculator' : '升級計算'} className="bg-sanctuary-900/60 p-4 rounded-2xl border border-sanctuary-800 space-y-3">
-      <h3 className="font-bold text-sanctuary-100">{isEn ? "Level Range XP Calculator" : "從幾級升到幾級"}</h3>
+      <h2 className="font-bold text-sanctuary-100">{isEn ? "Level Range XP Calculator" : "從幾級升到幾級"}</h2>
       <div className="flex flex-wrap items-center gap-2 text-xs text-sanctuary-300">
         {isEn ? 'From Level' : '從'} <input type="text" inputMode="numeric" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={isEn ? "Start Level" : "起始等級"} className={`${inputCls} w-20`} />
         {isEn ? 'to Level' : '級升到'} <input type="text" inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value)} aria-label={isEn ? "Target Level" : "目標等級"} className={`${inputCls} w-20`} /> {isEn ? '' : '級'}
@@ -44,7 +44,7 @@ const ProgressCalculator: React.FC = () => {
   const p = xp !== undefined ? progressOf(xp) : undefined;
   return (
     <section aria-label={isEn ? 'Experience progress' : '經驗進度'} className="bg-sanctuary-900/60 p-4 rounded-2xl border border-sanctuary-800 space-y-3">
-      <h3 className="font-bold text-sanctuary-100">{isEn ? "XP to Level & Progress Calculator" : "由目前經驗算等級與進度"}</h3>
+      <h2 className="font-bold text-sanctuary-100">{isEn ? "XP to Level & Progress Calculator" : "由目前經驗算等級與進度"}</h2>
       <label className="flex flex-wrap items-center gap-2 text-xs text-sanctuary-300">
         {isEn ? 'Current Total XP' : '目前累計經驗'}
         <input type="text" inputMode="numeric" value={xpText} onChange={(e) => setXpText(e.target.value)} placeholder={isEn ? "e.g. 1,234,567,890" : "例如 1,234,567,890"} aria-label={isEn ? "Current Total XP" : "目前累計經驗"} className={`${inputCls} w-52`} />

@@ -76,13 +76,13 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
 
       {VERSIONS.map((ver) => (
         <section key={ver.v} aria-labelledby={`patch-${ver.v}`} className="space-y-3">
-          <h3 id={`patch-${ver.v}`} className="font-diablo text-xl font-bold text-d2-unique">{isEn ? ver.en : ver.zh}</h3>
+          <h2 id={`patch-${ver.v}`} className="font-diablo text-xl font-bold text-d2-unique">{isEn ? ver.en : ver.zh}</h2>
           <p className="text-sm text-sanctuary-400 max-w-3xl">{isEn ? ver.noteEn : ver.noteZh}</p>
           <ul className="grid gap-3 md:grid-cols-2">
             {entries.filter((e) => e.entry.version === ver.v).map((e) => (
               <li key={`${e.entry.kind}-${e.nameEn}`} className="rounded-xl border border-sanctuary-800 bg-sanctuary-950/70 p-4">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <h4 className="font-diablo text-base font-bold text-d2-unique">{itemLink(e)}</h4>
+                  <h3 className="font-diablo text-base font-bold text-d2-unique">{itemLink(e)}</h3>
                   {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{e.nameEn}</span>}
                   <span className="text-[11px] rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300">{isEn ? KIND_LABEL[e.entry.kind].en : KIND_LABEL[e.entry.kind].zh}</span>
                   {e.entry.ladderOnly && <span className="text-[11px] rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
@@ -103,11 +103,11 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
       ))}
 
       <section aria-labelledby="patch-nonladder" className="space-y-3">
-        <h3 id="patch-nonladder" className="font-diablo text-xl font-bold text-d2-unique">{t('非天梯新增', 'Now available in non-ladder')}</h3>
+        <h2 id="patch-nonladder" className="font-diablo text-xl font-bold text-d2-unique">{t('非天梯新增', 'Now available in non-ladder')}</h2>
         <p className="text-sm text-sanctuary-400 max-w-3xl">{t('先前僅限天梯、現在非天梯也能取得的項目。', 'Items and runewords that were ladder-only before and can now also be found in non-ladder.')}</p>
-        <h4 className="text-sm font-semibold text-sanctuary-300">{t('暗金與套裝', 'Uniques and sets')}</h4>
+        <h3 className="text-sm font-semibold text-sanctuary-300">{t('暗金與套裝', 'Uniques and sets')}</h3>
         {chips(nonLadder.items)}
-        <h4 className="text-sm font-semibold text-sanctuary-300">{t('符文之語', 'Runewords')}</h4>
+        <h3 className="text-sm font-semibold text-sanctuary-300">{t('符文之語', 'Runewords')}</h3>
         {chips(nonLadder.runewords)}
       </section>
 
