@@ -3,6 +3,7 @@
  * - 頁面導覽（HTML）：Network-First，確保連線時永遠拿到最新版本；離線時退回快取。
  * - 帶雜湊建置檔（/assets/）與遊戲素材圖（/images/）：Cache-First，加速重複載入並支援離線查表。
  * - 只快取同源且 HTTP 200 的正常回應，不攔截跨網域請求，也不快取 404，與既有 chunk 更新自動重整相容。
+ * - 網路失敗且沒有快取時回傳一般的網路錯誤（Response.error()），不讓 respondWith 以拒絕結束；否則瀏覽器會報「ServiceWorker intercepted the request and encountered an unexpected error」。
  */
 // v2：外部網站圖片鏡像（/mirror/）已移除，換新快取名稱讓 activate 一併刪除舊快取裡殘留的鏡像圖
 const CACHE_NAME = 'd2r-codex-v2';
@@ -61,7 +62,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req)),
+        .catch(() => caches.match(req).then((hit) => hit || Response.error())),
     );
     return;
   }
@@ -77,7 +78,7 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
-        });
+        }).catch(() => Response.error());
       }),
     );
   }
