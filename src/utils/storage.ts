@@ -70,7 +70,12 @@ export const importUserData = (jsonString: string): boolean => {
     const parsed = JSON.parse(jsonString);
     if (parsed && (parsed.grail || parsed.builds)) {
       if (parsed.grail) {
-        saveHolyGrailState(parsed.grail);
+        const raw = parsed.grail;
+        if (typeof raw !== 'object' || Array.isArray(raw)) return false;
+        const mapValid = (value: unknown, kind: 'boolean' | 'string') => value === undefined || (value !== null && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every(v => typeof v === kind));
+        if (!mapValid(raw.obtainedItemIds, 'boolean') || !mapValid(raw.etherealItemIds, 'boolean') || !mapValid(raw.perfectRollIds, 'boolean') || !mapValid(raw.notes, 'string')) return false;
+        // 舊備份可缺少後來新增的欄位，補空集合後才交給畫面。
+        saveHolyGrailState({ ...raw, obtainedItemIds: raw.obtainedItemIds ?? {}, etherealItemIds: raw.etherealItemIds ?? {}, perfectRollIds: raw.perfectRollIds ?? {}, notes: raw.notes ?? {} });
       }
       if (parsed.builds) {
         saveBuildPlans(parsed.builds);

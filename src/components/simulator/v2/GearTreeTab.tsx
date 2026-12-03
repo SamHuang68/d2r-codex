@@ -1,3 +1,4 @@
+import type { LocalizedMessage } from '../../../utils/動態訊息';
 import React, { useMemo } from 'react';
 import { getCatalog, GROUP_ZH, type CatalogEntry, type Group } from '../../../engine/catalog';
 import { CustomItemBuilder } from './CustomItemBuilder';
@@ -10,7 +11,7 @@ interface Props {
   /** 自訂飾品用：目前等級（詞綴文字）、穿戴、提示訊息 */
   level: number;
   onEquip: (entry: CatalogEntry) => void;
-  say: (m: string) => void;
+  say: (m: LocalizedMessage) => void;
 }
 
 const GROUPS: Group[] = ['armor', 'weapon', 'jewelry'];

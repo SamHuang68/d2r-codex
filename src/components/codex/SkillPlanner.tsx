@@ -1,3 +1,5 @@
+import { localizedMessage, type LocalizedMessage } from '../../utils/動態訊息';
+import { DynamicNotice } from '../common/動態提示';
 import React, { useState, useMemo, useEffect } from 'react';
 import { SKILLS_DATA, SkillData } from '../../data/skills';
 import { SkillTreeCanvas } from './SkillTreeCanvas';
@@ -35,6 +37,7 @@ export const SkillPlanner: React.FC<SkillPlannerProps> = ({ initialClass = "魔�
   const [activeTreeIndex, setActiveTreeIndex] = useState<number>(0);
   const [skillPoints, setSkillPoints] = useState<Record<string, number>>({});
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [notice, setNotice] = useState<LocalizedMessage | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'tree' | 'grid'>('tree');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
@@ -125,7 +128,7 @@ export const SkillPlanner: React.FC<SkillPlannerProps> = ({ initialClass = "魔�
         s.prerequisites && s.prerequisites.includes(skill.id) && (skillPoints[s.id] || 0) > 0
       );
       if (dependents.length > 0) {
-        alert(isEn ? `Cannot reduce to 0 points: ${dependents.map(d => d.nameEn).join(", ")} require this skill as a prerequisite.` : `無法降為 0 點！後續技能「${dependents.map(d => d.name).join("、")}」需要此技能作為前置。`);
+        setNotice(localizedMessage(isEn => isEn ? `Cannot reduce to 0 points: ${dependents.map(d => d.nameEn).join(", ")} require this skill as a prerequisite.` : `無法降為 0 點！後續技能「${dependents.map(d => d.name).join("、")}」需要此技能作為前置。`));
         return;
       }
     }
@@ -224,6 +227,7 @@ export const SkillPlanner: React.FC<SkillPlannerProps> = ({ initialClass = "魔�
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+      <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       {/* 頁頭說明 */}
       <div className="border-b border-sanctuary-800 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>

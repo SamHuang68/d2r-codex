@@ -1,3 +1,4 @@
+import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
 import presetNotesEn from '../../../data/presetNotesEn.json';
 import React, { useEffect, useState } from 'react';
 import { BUILDS, PRESET_TIER_ZH, SIM_PRESETS, tierOf, type PresetTier } from '../../../data/simulatorPresets';
@@ -14,10 +15,10 @@ interface Props {
   /** 取得目前畫面上的完整狀態（儲存 Profile、套用前備份用） */
   capture: () => SimSnapshot;
   /** 把狀態套用到畫面；回傳套用後的說明文字由呼叫端顯示 */
-  apply: (snap: SimSnapshot, parts: ApplyParts, label: string) => void;
+  apply: (snap: SimSnapshot, parts: ApplyParts, label: string | LocalizedMessage) => void;
   canUndo: boolean;
   onUndo: () => void;
-  say: (m: string) => void;
+  say: (m: LocalizedMessage) => void;
 }
 
 const englishPresetNotes = (note: string): string => {
@@ -142,35 +143,35 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
   const applyTemplate = (buildId: string, tier: PresetTier) => {
     const p = SIM_PRESETS.find((x) => x.build === buildId && x.tier === tier); if (!p) return;
     const { snap, notes } = stateFromPreset(p, isEn);
-    const label = isEn ? `${BUILD_NAME_EN[buildId] ?? buildId} — ${PRESET_TIER_EN[tier]}` : p.name;
+    const label = localizedMessage(isEn => isEn ? `${BUILD_NAME_EN[buildId] ?? buildId} — ${PRESET_TIER_EN[tier]}` : p.name);
     apply(snap, parts, label);
     if (notes.length) {
-      say(isEn ? `Applied "${label}" with ${notes.length} notes: ${notes.join('; ')}` : `已套用「${p.name}」，但有 ${notes.length} 項需注意：${notes.join('；')}`);
+      say(localizedMessage(isEn => isEn ? `Applied "${label.en}" with ${notes.length} notes: ${stateFromPreset(p, true).notes.join('; ')}` : `已套用「${p.name}」，但有 ${notes.length} 項需注意：${stateFromPreset(p, false).notes.join('；')}`));
     }
   };
 
-  const commit = (list: SavedProfile[], okMsg: string) => {
+  const commit = (list: SavedProfile[], okMsg: LocalizedMessage) => {
     if (storeProfiles(list)) {
       setProfiles([...list].sort((a, b) => b.savedAt - a.savedAt));
       say(okMsg);
     } else {
-      say(isEn ? 'Unable to save: Local storage is blocked or full. Try Exporting to clipboard.' : '無法儲存：瀏覽器封鎖了本機儲存（無痕模式或容量已滿）。可先用「匯出」把內容複製起來。');
+      say(localizedMessage(isEn => isEn ? 'Unable to save: Local storage is blocked or full. Try Exporting to clipboard.' : '無法儲存：瀏覽器封鎖了本機儲存（無痕模式或容量已滿）。可先用「匯出」把內容複製起來。'));
     }
   };
 
   const save = () => {
     const nm = name.trim();
     if (!nm) {
-      say(isEn ? 'Please enter a profile name first' : '請先輸入 Profile 名稱');
+      say(localizedMessage(isEn => isEn ? 'Please enter a profile name first' : '請先輸入 Profile 名稱'));
       return;
     }
     const p = newProfile(nm, capture());
     const same = profiles.find((x) => x.name === nm);
     commit(
       [p, ...profiles.filter((x) => x.id !== same?.id)],
-      same
+      localizedMessage(isEn => same
         ? (isEn ? `Overwrote "${nm}"` : `已覆蓋「${nm}」`)
-        : (isEn ? `Saved "${nm}"` : `已儲存「${nm}」`)
+        : (isEn ? `Saved "${nm}"` : `已儲存「${nm}」`))
     );
     setName('');
   };
@@ -179,22 +180,22 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
     const { snap, errors } = fromSavedData(p.data, isEn);
     apply(snap, parts, p.name);
     if (errors.length) {
-      say(isEn ? `Applied "${p.name}", but ${errors.length} items could not be restored: ${errors.join('; ')}` : `已套用「${p.name}」，但有 ${errors.length} 項無法還原：${errors.join('；')}`);
+      say(localizedMessage(isEn => isEn ? `Applied "${p.name}", but ${errors.length} items could not be restored: ${fromSavedData(p.data, true).errors.join('; ')}` : `已套用「${p.name}」，但有 ${errors.length} 項無法還原：${fromSavedData(p.data, false).errors.join('；')}`));
     }
   };
 
   const copy = (p: SavedProfile) => {
     navigator.clipboard?.writeText(exportProfile(p)).then(
-      () => say(isEn ? `Copied export text for "${p.name}" to clipboard` : `已複製「${p.name}」的匯出文字，可貼給他人或存檔`),
-      () => say(isEn ? 'Clipboard access denied' : '無法複製（瀏覽器未授權）')
+      () => say(localizedMessage(isEn => isEn ? `Copied export text for "${p.name}" to clipboard` : `已複製「${p.name}」的匯出文字，可貼給他人或存檔`)),
+      () => say(localizedMessage(isEn => isEn ? 'Clipboard access denied' : '無法複製（瀏覽器未授權）'))
     );
   };
 
   const shareProfile = (p: SavedProfile) => {
     const url = buildShareUrl(p);
     navigator.clipboard?.writeText(url).then(
-      () => say(isEn ? `Copied share link for "${p.name}" (${url.length} chars)` : `已複製「${p.name}」的分享連結（共 ${url.length} 字元）`),
-      () => say(isEn ? 'Clipboard access denied' : '無法複製（瀏覽器未授權）')
+      () => say(localizedMessage(isEn => isEn ? `Copied share link for "${p.name}" (${url.length} chars)` : `已複製「${p.name}」的分享連結（共 ${url.length} 字元）`)),
+      () => say(localizedMessage(isEn => isEn ? 'Clipboard access denied' : '無法複製（瀏覽器未授權）'))
     );
   };
 
@@ -206,16 +207,16 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
   const doImport = () => {
     const r = parseProfileOrShareUrl(importText.trim(), isEn);
     if (typeof r === 'string') {
-      say(isEn ? `Import failed: ${r}` : `匯入失敗：${r}`);
+      say(localizedMessage(isEn => isEn ? `Import failed: ${parseProfileOrShareUrl(importText.trim(), true)}` : `匯入失敗：${parseProfileOrShareUrl(importText.trim(), false)}`));
       return;
     }
     const nm = r.name || (isEn ? 'Imported Profile' : '匯入的 Profile');
     const same = profiles.find((x) => x.name === nm);
     commit(
       [{ ...r, id: newProfile(nm, capture()).id, name: nm, savedAt: Date.now() }, ...profiles.filter((x) => x.id !== same?.id)],
-      same
+      localizedMessage(isEn => same
         ? (isEn ? `Imported and overwrote "${nm}"` : `已匯入並覆蓋「${nm}」`)
-        : (isEn ? `Imported "${nm}"` : `已匯入「${nm}」`)
+        : (isEn ? `Imported "${nm}"` : `已匯入「${nm}」`))
     );
     setImportText('');
     setImportOpen(false);
@@ -227,7 +228,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
       return;
     }
     setConfirmDel(null);
-    commit(profiles.filter((x) => x.id !== p.id), isEn ? `Deleted "${p.name}"` : `已刪除「${p.name}」`);
+    commit(profiles.filter((x) => x.id !== p.id), localizedMessage(isEn => isEn ? `Deleted "${p.name}"` : `已刪除「${p.name}」`));
   };
 
   const classNameDisplay = isEn ? (CLASS_NAME_EN[classCode] ?? classCode) : (CLASS_CODE_ZH[classCode] ?? classCode);

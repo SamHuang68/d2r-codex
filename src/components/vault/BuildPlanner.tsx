@@ -1,3 +1,5 @@
+import { localizedMessage, type LocalizedMessage } from '../../utils/動態訊息';
+import { DynamicNotice } from '../common/動態提示';
 import React, { useState, useEffect } from 'react';
 import { CharacterBuildPlan } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,6 +17,7 @@ export interface BuildPlannerProps {
 const CLASS_ZH_TO_EN: Record<string, string> = { '魔法使': 'Sorceress', '聖騎士': 'Paladin', '死靈法師': 'Necromancer', '術士': 'Warlock', '亞馬遜': 'Amazon', '野蠻人': 'Barbarian', '刺客': 'Assassin', '德魯伊': 'Druid' };
 export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, onNavigateItem }) => {
   const { isEn } = useLanguage();
+  const [notice, setNotice] = useState<LocalizedMessage | null>(null);
   const [plans, setPlans] = useState<CharacterBuildPlan[]>(loadBuildPlans());
   const [activePlanId, setActivePlanId] = useState<string>('');
 
@@ -90,7 +93,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
 
   const deleteCurrentPlan = () => {
     if (plans.length <= 1) {
-      alert(isEn ? 'At least one build plan must be kept.' : '至少需保留一個配裝方案。');
+      setNotice(localizedMessage(isEn => isEn ? 'At least one build plan must be kept.' : '至少需保留一個配裝方案。'));
       return;
     }
     const next = plans.filter((p) => p.id !== activePlanId);
@@ -120,6 +123,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
 
   return (
     <div className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       {/* Title */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

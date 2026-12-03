@@ -1,3 +1,4 @@
+import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { CatalogEntry } from '../../../engine/catalog';
 import type { ItemCheck } from '../../../data/codex/customItemCheck';
@@ -8,7 +9,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 interface Props {
   level: number;
   onEquip: (entry: CatalogEntry) => void;
-  say: (m: string) => void;
+  say: (m: LocalizedMessage) => void;
 }
 
 const LIB_KEY = 'd2sim.customItems.v1';
@@ -104,14 +105,14 @@ export const CustomItemBuilder: React.FC<Props> = ({ level, onEquip, say }) => {
   const gameCheck = useMemo(() => (checker && clean && clean.affixes.length ? checker.checkCustomItem(clean, isEn) : undefined), [checker, cleanKey, isEn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setAffix = (i: number, patch: Partial<CustomAffix>) => setAffixes((l) => l.map((a, k) => (k === i ? { ...a, ...patch } : a)));
-  const equip = (d: CustomItemDef) => { const e = customEntry(d); if (e) onEquip(e); else say(isEn ? 'Cannot create this custom item' : '無法建立這件自訂飾品'); };
+  const equip = (d: CustomItemDef) => { const e = customEntry(d); if (e) onEquip(e); else say(localizedMessage(isEn => isEn ? 'Cannot create this custom item' : '無法建立這件自訂飾品')); };
   const save = () => {
     if (!clean) return;
     const label = clean.name || (isEn ? BASE_EN[clean.baseCode] : CUSTOM_BASES.find((b) => b.code === clean.baseCode)?.label) || (isEn ? 'Custom' : '自訂');
     const next = [{ ...clean, name: label }, ...library.filter((x) => x.name !== label)].slice(0, MAX_LIB);
-    if (storeLibrary(next)) { setLibrary(next); say(isEn ? `Saved: ${label}` : `已存入「${label}」`); } else say(isEn ? 'Cannot save: local storage is blocked or full' : '無法儲存：瀏覽器封鎖了本機儲存（無痕模式或容量已滿）');
+    if (storeLibrary(next)) { setLibrary(next); say(localizedMessage(isEn => isEn ? `Saved: ${label}` : `已存入「${label}」`)); } else say(localizedMessage(isEn => isEn ? 'Cannot save: local storage is blocked or full' : '無法儲存：瀏覽器封鎖了本機儲存（無痕模式或容量已滿）'));
   };
-  const remove = (d: CustomItemDef) => { const next = library.filter((x) => x !== d); if (storeLibrary(next)) setLibrary(next); else say(isEn ? 'Cannot save: local storage is blocked' : '無法儲存：瀏覽器封鎖了本機儲存'); };
+  const remove = (d: CustomItemDef) => { const next = library.filter((x) => x !== d); if (storeLibrary(next)) setLibrary(next); else say(localizedMessage(isEn => isEn ? 'Cannot save: local storage is blocked' : '無法儲存：瀏覽器封鎖了本機儲存')); };
   const load = (d: CustomItemDef) => { setBaseCode(d.baseCode); setName(d.name); setAffixes(d.affixes.length ? d.affixes : [{ code: 'hp', value: 1 }]); };
 
   return (

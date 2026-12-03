@@ -1,3 +1,4 @@
+import { localizedMessage, messageText, type LocalizedMessage } from '../../../utils/動態訊息';
 import React, { useEffect, useState } from 'react';
 import { MF_KIND_ZH, marginalUnique, mfSummary } from '../../../engine/magicFind';
 import { PDR_CAP, survivalSummary } from '../../../engine/survival';
@@ -109,7 +110,7 @@ const AttrInput: React.FC<{ label: string; total: number; base: number; alloc: n
   const { isEn } = useLanguage();
   const [text, setText] = useState(String(total));
   const [focused, setFocused] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<LocalizedMessage | null>(null);
   useEffect(() => { if (!focused) setText(String(total)); }, [total, focused]);
   useEffect(() => { if (!note) return; const t = window.setTimeout(() => setNote(null), 3500); return () => window.clearTimeout(t); }, [note]);
 
@@ -118,8 +119,8 @@ const AttrInput: React.FC<{ label: string; total: number; base: number; alloc: n
     if (!/^-?\d+$/.test(t)) { setText(String(total)); return; } // 不是整數：還原，不改配點
     const n = Number(t);
     const want = Math.round(n) - base; const next = Math.max(0, Math.min(maxAlloc, want));
-    if (want < 0) setNote(isEn ? `Adjusted to minimum ${base} (base + equipment)` : `最低 ${base}（起始＋裝備），已調整`);
-    else if (want > maxAlloc) setNote(isEn ? `Insufficient points; adjusted to maximum ${base + maxAlloc}` : `點數不足，最高 ${base + maxAlloc}，已調整`);
+    if (want < 0) setNote(localizedMessage(isEn => isEn ? `Adjusted to minimum ${base} (base + equipment)` : `最低 ${base}（起始＋裝備），已調整`));
+    else if (want > maxAlloc) setNote(localizedMessage(isEn => isEn ? `Insufficient points; adjusted to maximum ${base + maxAlloc}` : `點數不足，最高 ${base + maxAlloc}，已調整`));
     onCommit(next); setText(String(base + next));
   };
   const step = (d: number) => { const next = Math.max(0, Math.min(maxAlloc, alloc + d)); onCommit(next); setText(String(base + next)); };
@@ -140,7 +141,7 @@ const AttrInput: React.FC<{ label: string; total: number; base: number; alloc: n
           else if (e.key === 'ArrowDown') { e.preventDefault(); step(e.shiftKey ? -10 : -1); }
         }}
       />
-      {note && <span role="status" className="d2-sub" style={{ position: 'absolute', right: 8, bottom: -16, color: 'var(--bad)', whiteSpace: 'nowrap', zIndex: 2 }}>{note}</span>}
+      {note && <span role="status" className="d2-sub" style={{ position: 'absolute', right: 8, bottom: -16, color: 'var(--bad)', whiteSpace: 'nowrap', zIndex: 2 }}>{messageText(note, isEn)}</span>}
     </div>
   );
 };

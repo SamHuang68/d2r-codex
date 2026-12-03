@@ -1,3 +1,5 @@
+import { localizedMessage, type LocalizedMessage } from '../../utils/動態訊息';
+import { DynamicNotice } from '../common/動態提示';
 import React, { useState, useMemo } from 'react';
 import { HolyGrailState } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
@@ -122,6 +124,7 @@ const BIG_FOUR_TROPHIES: BigFourTrophy[] = [
 
 export const HolyGrailTracker: React.FC = () => {
   const { isEn } = useLanguage();
+  const [notice, setNotice] = useState<LocalizedMessage | null>(null);
   const [grailState, setGrailState] = useState<HolyGrailState>(loadHolyGrailState());
   const [lastSaved, setLastSaved] = useState<number | false | null>(null);
   const [filterMode, setFilterMode] = useState<'all' | 'missing' | 'obtained' | 'tc87'>('all');
@@ -349,9 +352,9 @@ export const HolyGrailTracker: React.FC = () => {
         const success = importUserData(content);
         if (success) {
           setGrailState(loadHolyGrailState());
-          alert(isEn ? 'Grail progress restored successfully!' : '打寶進度備份成功還原！');
+          setNotice(localizedMessage(isEn => isEn ? 'Grail progress restored successfully!' : '打寶進度備份成功還原！'));
         } else {
-          alert(isEn ? 'Restore failed: invalid file format.' : '還原失敗：檔案格式不正確。');
+          setNotice(localizedMessage(isEn => isEn ? 'Restore failed: invalid file format.' : '還原失敗：檔案格式不正確。'));
         }
       }
     };
@@ -360,6 +363,7 @@ export const HolyGrailTracker: React.FC = () => {
 
   return (
     <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-fade-in">
+      <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-sanctuary-800 pb-6">
         <div>

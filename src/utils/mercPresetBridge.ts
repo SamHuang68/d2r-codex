@@ -100,7 +100,7 @@ export function applyMercenaryPresetToSimulator(tier: MercTierBuild, classCode?:
     equipped,
   };
 
-  saveDraft(snap);
+  if (!saveDraft(snap)) return { success: false, message: '無法儲存：瀏覽器封鎖了本機儲存或容量已滿。' };
   return {
     success: true,
     message: `已成功將【${tier.label} · ${tier.mercTypeZh}】裝備帶入配裝模擬器！`,

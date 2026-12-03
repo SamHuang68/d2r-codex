@@ -1,3 +1,4 @@
+import { localizedMessage, messageText, type LocalizedMessage } from '../../utils/動態訊息';
 import React, { useState, useMemo } from 'react';
 import {
   MERCENARY_MATRIX_DATA,
@@ -91,7 +92,8 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [tierView, setTierView] = useState<'all' | MercTierKey>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastSuccess, setToastSuccess] = useState(false);
+  const [toastMessage, setToastMessage] = useState<LocalizedMessage | null>(null);
 
   // 複合搜尋與篩選邏輯
   const filteredData = useMemo(() => {
@@ -132,8 +134,9 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
   // 一鍵帶入裝備至配裝模擬器
   const handleApplyPreset = (entry: ClassMercMatrixEntry, tier: MercTierBuild) => {
     const res = applyMercenaryPresetToSimulator(tier, entry.classCode);
-    setCopiedId(`${entry.id}-${tier.tier}`);
-    setToastMessage(res.message);
+    setToastSuccess(res.success);
+    setCopiedId(res.success ? `${entry.id}-${tier.tier}` : null);
+    setToastMessage(localizedMessage(isEn => !isEn ? res.message : res.success ? `Mercenary equipment loaded into the planner: ${TIER_META[tier.tier].labelEn} · ${MERC_TYPE_EN[tier.mercTypeZh] || tier.mercTypeZh}` : 'Unable to save: local storage is blocked or full.'));
 
     setTimeout(() => {
       setCopiedId(null);
@@ -144,7 +147,7 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
     }, 4000);
 
     // 觸發切換到模擬器分頁
-    if (onNavigateToSimulator) {
+    if (res.success && onNavigateToSimulator) {
       onNavigateToSimulator(tier, entry.classCode);
     }
   };
@@ -327,14 +330,14 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
     <div className="space-y-6">
       {/* 提示訊息 Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-sanctuary-900 to-sanctuary-950 border border-amber-500/60 text-amber-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md animate-fade-in">
+        <div role="status" className="fixed bottom-20 right-4 left-4 sm:left-auto sm:max-w-xl z-50 bg-gradient-to-r from-sanctuary-900 to-sanctuary-950 border border-amber-500/60 text-amber-200 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md animate-fade-in">
           <div className="p-1.5 rounded-full bg-amber-500/20 text-amber-400">
-            <Check className="w-4 h-4" />
+            {toastSuccess ? <Check className="w-4 h-4" /> : <span aria-hidden="true">!</span>}
           </div>
           <div>
-            <p className="text-xs font-bold">{toastMessage}</p>
+            <p className="text-xs font-bold">{messageText(toastMessage, isEn)}</p>
             <p className="text-[10px] text-sanctuary-400 mt-0.5">
-              {t('傭兵裝備已就緒，可隨時在「配裝模擬器」查看光環與數值！', 'Mercenary gear loaded! Check auras & stats in Build Planner.')}
+              {toastSuccess ? t('傭兵裝備已就緒，可隨時在「配裝模擬器」查看光環與數值！', 'Mercenary gear loaded! Check auras & stats in Build Planner.') : t('請確認瀏覽器允許儲存網站資料後重試。', 'Allow this site to store browser data, then retry.')}
             </p>
           </div>
         </div>

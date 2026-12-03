@@ -1,3 +1,4 @@
+import { localizedMessage, messageText, type LocalizedMessage } from '../../../utils/動態訊息';
 import { DataVersionNote } from '../../common/DataVersionNote';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeCharacter } from '../../../engine/character';
@@ -58,24 +59,24 @@ const NumSelect: React.FC<{ label: string; value: number; max: number; onChange:
 export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法使', initialTab, onNavigateItem, onClassChange }) => {
   const { isEn } = useLanguage();
   // 啟動還原：網址帶 ?build=... 時優先載入分享配裝；否則若暫存職業與目前一致則還原上次配裝
-  const boot = useMemo<{ snap: SimSnapshot | null; toast: string | null; fromShare: boolean }>(() => {
+  const boot = useMemo<{ snap: SimSnapshot | null; toast: LocalizedMessage | null; fromShare: boolean }>(() => {
     if (typeof window !== 'undefined') {
       const raw = new URLSearchParams(window.location.search).get(SHARE_QUERY_KEY);
       if (raw) {
         const parsed = parseSharePayload(raw, isEn);
         if (typeof parsed === 'string') {
-          return { snap: null, toast: isEn ? `Share link failed: ${parsed}` : `分享連結載入失敗：${parsed}`, fromShare: true };
+          return { snap: null, toast: localizedMessage(isEn => isEn ? `Share link failed: ${parseSharePayload(raw, true)}` : `分享連結載入失敗：${parseSharePayload(raw, false)}`), fromShare: true };
         }
         const r = fromSavedData(parsed.data, isEn);
-        const msg = r.errors.length
+        const msg = localizedMessage(isEn => r.errors.length
           ? (isEn ? `Loaded shared build "${parsed.name}" (${r.errors.length} items skipped)` : `已載入分享配裝「${parsed.name}」（略過 ${r.errors.length} 項）`)
-          : (isEn ? `Loaded shared build "${parsed.name}"` : `已載入分享配裝「${parsed.name}」`);
+          : (isEn ? `Loaded shared build "${parsed.name}"` : `已載入分享配裝「${parsed.name}」`));
         return { snap: r.snap, toast: msg, fromShare: true };
       }
     }
     const want = CLASSES.find((c) => c.zh === initialClass) ?? CLASSES[1];
     const d = loadDraft(); if (!d || d.classCode !== want.code) return { snap: null, toast: null, fromShare: false };
-    const r = fromSavedData(d); return r.errors.length ? { snap: null, toast: null, fromShare: false } : { snap: r.snap, toast: isEn ? 'Restored your previous build' : '已還原離開前的配裝', fromShare: false };
+    const r = fromSavedData(d); return r.errors.length ? { snap: null, toast: null, fromShare: false } : { snap: r.snap, toast: localizedMessage(isEn => isEn ? 'Restored your previous build' : '已還原離開前的配裝'), fromShare: false };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const restored = boot.snap;
   const [cls, setCls] = useState(CLASSES.find((c) => c.code === restored?.classCode) ?? CLASSES.find((c) => c.zh === initialClass) ?? CLASSES[1]);
@@ -95,7 +96,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
   const [mercPickerOpen, setMercPickerOpen] = useState(false);
   const [mercJump, setMercJump] = useState<{ group: Group; seq: number } | null>(null);
   const [pickerJump, setPickerJump] = useState<{ group: Group; seq: number } | null>(null);
-  const [toast, setToast] = useState<string | null>(boot.toast);
+  const [toast, setToast] = useState<LocalizedMessage | null>(boot.toast);
   const [skillPoints, setSkillPoints] = useState<Record<string, number>>(restored?.skillPoints ?? {});
   const [activeSkillId, setActiveSkillId] = useState<string>(restored?.activeSkillId ?? '');
   const [buffsOn, setBuffsOn] = useState<Record<string, boolean>>(restored?.buffsOn ?? {});
@@ -122,7 +123,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
     return undefined;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const say = (m: string) => { setToast(m); window.setTimeout(() => setToast((t) => (t === m ? null : t)), 3500); };
+  const say = (m: LocalizedMessage) => { setToast(m); window.setTimeout(() => setToast((t) => (t === m ? null : t)), 3500); };
 
   // ── 引擎輸入 ──
   const engineItems: EquippedItem[] = useMemo(() => engineItemsOf(equipped, charms, swap, rollMax), [equipped, charms, swap, rollMax]);
@@ -181,37 +182,37 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
       default: return entry.slot as DollSlot;
     }
   };
-  const canDrop = (target: DollSlot | 'charms', entry: CatalogEntry): string | null => {
-    if (target === 'charms') return entry.slot !== 'charm' ? (isEn ? 'Only charms can be placed in the inventory' : '只有咒符能放進背包') : canFitCharm(charms, entry) ? null : (isEn ? 'Not enough inventory space' : '背包空間不足');
-    return slotPlacementError(target, entry, equipped, cls.en, isEn);
+  const canDrop = (target: DollSlot | 'charms', entry: CatalogEntry, english = isEn): string | null => {
+    if (target === 'charms') return entry.slot !== 'charm' ? (english ? 'Only charms can be placed in the inventory' : '只有咒符能放進背包') : canFitCharm(charms, entry) ? null : (english ? 'Not enough inventory space' : '背包空間不足');
+    return slotPlacementError(target, entry, equipped, cls.en, english);
   };
   const place = (target: DollSlot | 'charms', entry: CatalogEntry) => {
     const err = canDrop(target, entry);
-    if (err) { say(err); return; }
+    if (err) { say(localizedMessage(isEn => canDrop(target, entry, isEn) ?? '')); return; }
     if (target === 'charms') { setCharms((c) => [...c, entry]); return; }
     setEquipped((m) => {
       const next: EquippedMap = { ...m, [target]: { entry } };
       if (entry.slot === 'weapon' && entry.twoHanded) {
         const sh = target === 'weaponI' ? 'shieldI' : 'shieldII';
         const wb = baseByCode.get(entry.baseCode);
-        if (next[sh] && !(wb?.oneOrTwoHanded && cls.en === 'Barbarian')) { delete next[sh]; say(isEn ? 'Two-handed weapon: unequipped the off-hand item' : '雙手武器：已卸下同組副手'); }
+        if (next[sh] && !(wb?.oneOrTwoHanded && cls.en === 'Barbarian')) { delete next[sh]; say(localizedMessage(isEn => isEn ? 'Two-handed weapon: unequipped the off-hand item' : '雙手武器：已卸下同組副手')); }
       }
       return next;
     });
     setSelected(target);
   };
-  const equip = (entry: CatalogEntry) => { const t = targetFor(entry); if (!t) { say(isEn ? 'No compatible equipment slot' : '找不到對應槽位'); return; } place(t, entry); };
+  const equip = (entry: CatalogEntry) => { const t = targetFor(entry); if (!t) { say(localizedMessage(isEn => isEn ? 'No compatible equipment slot' : '找不到對應槽位')); return; } place(t, entry); };
   const unequip = (slot: DollSlot) => { setEquipped((m) => { const n = { ...m }; delete n[slot]; return n; }); setSelected(null); };
 
   const selectClass = (c: typeof CLASSES[number]) => {
     setCls(c); onClassChange?.(c.zh); setAlloc(ZERO); setSkillPoints({}); setActiveSkillId(''); setBuffsOn({});
-    const dropped: string[] = [];
+    const dropped: CatalogEntry[] = [];
     setEquipped((m) => {
       const n: EquippedMap = {};
-      (Object.keys(m) as DollSlot[]).forEach((k) => { const e = m[k]!; if (e.entry.classCode && e.entry.classCode !== c.code) dropped.push(isEn ? e.entry.nameEn : e.entry.name); else n[k] = e; });
+      (Object.keys(m) as DollSlot[]).forEach((k) => { const e = m[k]!; if (e.entry.classCode && e.entry.classCode !== c.code) dropped.push(e.entry); else n[k] = e; });
       return n;
     });
-    if (dropped.length) say(isEn ? `Unequipped items restricted to another class: ${dropped.join(', ')}` : `已卸下其他職業專屬裝備：${dropped.join('、')}`);
+    if (dropped.length) say(localizedMessage(isEn => isEn ? `Unequipped items restricted to another class: ${dropped.map(e => e.nameEn).join(', ')}` : `已卸下其他職業專屬裝備：${dropped.map(e => e.name).join('、')}`));
   };
 
   const onAdd = (k: keyof Alloc, n: number) => setAlloc((a) => {
@@ -244,15 +245,15 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
       `抗性 火${result.resist.fire} 冰${result.resist.cold} 電${result.resist.lightning} 毒${result.resist.poison}`,
       ...(Object.keys(equipped) as DollSlot[]).map((k) => `${DOLL_SLOT_ZH[k]}：${equipped[k]!.entry.name}`), ...charms.map((c) => `咒符：${c.name}`),
       ...(merc.on && mercHire && mercResult ? [`傭兵：${hirelingLabel(mercHire)} Lv${mercResult.level}（生命 ${mercResult.life} 防禦 ${mercResult.defense}）`, ...(Object.keys(merc.equipped) as MercSlot[]).map((k) => `傭兵${MERC_SLOT_ZH[k]}：${merc.equipped[k]!.entry.name}`)] : [])];
-    navigator.clipboard?.writeText(lines.join('\n')).then(() => say(isEn ? 'Build summary copied' : '已複製配裝摘要'), () => say(isEn ? 'Cannot copy: clipboard permission unavailable' : '無法複製（瀏覽器未授權）'));
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => say(localizedMessage(isEn => isEn ? 'Build summary copied' : '已複製配裝摘要')), () => say(localizedMessage(isEn => isEn ? 'Cannot copy: clipboard permission unavailable' : '無法複製（瀏覽器未授權）')));
   };
   const patchEquipped = (slot: DollSlot, patch: Partial<Equipped>) => setEquipped((m) => (m[slot] ? { ...m, [slot]: { ...m[slot]!, ...patch } } : m));
   const changeBase = (slot: DollSlot, baseCode: string) => setEquipped((m) => (m[slot] ? { ...m, [slot]: { ...m[slot]!, entry: withBase(m[slot]!.entry, baseCode) } } : m));
 
   // ── 流派範本／自訂 Profile：擷取與套用完整狀態 ──
   const capture = (): SimSnapshot => ({ classCode: cls.code, level, difficulty, quests, alloc, equipped, charms, swap, skillPoints, activeSkillId, buffsOn, targetRes, rollMax, merc });
-  const applySnapshot = (snap: SimSnapshot, parts: ApplyParts, label: string, recordUndo = true) => {
-    const c = CLASSES.find((x) => x.code === snap.classCode); if (!c) { say(isEn ? `Class "${snap.classCode}" was not found` : `找不到職業「${snap.classCode}」`); return; }
+  const applySnapshot = (snap: SimSnapshot, parts: ApplyParts, label: string | LocalizedMessage, recordUndo = true) => {
+    const c = CLASSES.find((x) => x.code === snap.classCode); if (!c) { say(localizedMessage(isEn => isEn ? `Class "${snap.classCode}" was not found` : `找不到職業「${snap.classCode}」`)); return; }
     if (recordUndo) { undoRef.current = capture(); setCanUndo(true); }
     const classChanged = c.code !== cls.code;
     setCls(c); setSelected(null); onClassChange?.(c.zh);
@@ -265,17 +266,17 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
     else if (classChanged) { setSkillPoints({}); setActiveSkillId(''); setBuffsOn({}); }
     if (parts.character) { setLevel(snap.level); setDifficulty(snap.difficulty); setQuests(snap.quests); setAlloc(snap.alloc); setTargetRes(snap.targetRes); }
     else if (classChanged) setAlloc(ZERO);
-    say(isEn ? `Applied: ${label}` : `已套用：${label}`);
+    say(localizedMessage(isEn => isEn ? `Applied: ${messageText(label, isEn)}` : `已套用：${messageText(label, isEn)}`));
   };
-  const undoApply = () => { const prev = undoRef.current; if (!prev) return; undoRef.current = null; setCanUndo(false); applySnapshot(prev, ALL_PARTS, isEn ? 'State before the previous apply' : '上一次套用之前的狀態', false); };
+  const undoApply = () => { const prev = undoRef.current; if (!prev) return; undoRef.current = null; setCanUndo(false); applySnapshot(prev, ALL_PARTS, localizedMessage(isEn => isEn ? 'State before the previous apply' : '上一次套用之前的狀態'), false); };
   const clearAll = () => { setEquipped({}); setCharms([]); setAlloc(ZERO); setSelected(null); setMerc((m) => ({ ...m, equipped: {} })); };
   // 傭兵的裝備：只收頭盔、護甲、武器，放進對應的格子
   const equipMerc = (entry: CatalogEntry) => {
     const slot: MercSlot | null = entry.slot === 'head' ? 'head' : entry.slot === 'body' ? 'body' : entry.slot === 'weapon' ? 'weaponI' : null;
-    if (!slot) { say(isEn ? 'Mercenaries can only equip helms, armor, and weapons' : '傭兵只能穿戴頭盔、護甲與武器'); return; }
-    if (entry.classCode) { say(isEn ? 'Mercenaries cannot equip class-specific items' : '職業專屬裝備傭兵不能穿戴'); return; }
+    if (!slot) { say(localizedMessage(isEn => isEn ? 'Mercenaries can only equip helms, armor, and weapons' : '傭兵只能穿戴頭盔、護甲與武器')); return; }
+    if (entry.classCode) { say(localizedMessage(isEn => isEn ? 'Mercenaries cannot equip class-specific items' : '職業專屬裝備傭兵不能穿戴')); return; }
     setMerc((m) => ({ ...m, equipped: { ...m.equipped, [slot]: { entry } } }));
-    say(isEn ? `Mercenary equipped: ${entry.nameEn}` : `傭兵已裝備：${entry.name}`);
+    say(localizedMessage(isEn => isEn ? `Mercenary equipped: ${entry.nameEn}` : `傭兵已裝備：${entry.name}`));
   };
 
   const selEq = selected ? equipped[selected] : undefined;
@@ -356,7 +357,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
       <p className="d2-sub px-2" role="status">{draftSaved === false ? (isEn ? 'Unable to save in this browser. Export a backup from Profiles.' : '此瀏覽器無法儲存，請從 Profile 匯出備份。') : draftSaved ? (isEn ? `Saved in this browser at ${new Date(draftSaved).toLocaleTimeString('en-US')}. Export a backup before switching devices or clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(draftSaved).toLocaleTimeString('zh-TW')}。換裝置或清除瀏覽資料前請匯出備份。`) : (isEn ? 'Saving in this browser…' : '正在儲存至此瀏覽器…')}</p>
       {profileOpen && <ProfilePanel classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
 
-      {toast && <div role="status" className="d2-toast">{toast}</div>}
+      {toast && <div role="status" className="d2-toast">{messageText(toast, isEn)}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {/* 左半：物品欄 */}
