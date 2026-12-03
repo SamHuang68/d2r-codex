@@ -1,3 +1,4 @@
+import { DataVersionNote } from '../common/DataVersionNote';
 import React, { useState, useMemo } from 'react';
 import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNormalizer';
 import { ItemTooltip } from '../common/ItemTooltip';
@@ -663,6 +664,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
 
   return (
     <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
+      <DataVersionNote />
       {detailHit && (
         <section aria-label={isEn ? detailHit.nameEn : `${detailHit.name} ${detailHit.nameEn}`} className="mb-8 rounded-2xl border border-d2-unique/40 bg-sanctuary-900/70 p-4 sm:p-6 shadow-2xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

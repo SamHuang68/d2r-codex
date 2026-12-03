@@ -1,3 +1,4 @@
+import { DataVersionNote } from '../../common/DataVersionNote';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeCharacter } from '../../../engine/character';
 import { gameData } from '../../../engine/data';
@@ -100,12 +101,13 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
   const [buffsOn, setBuffsOn] = useState<Record<string, boolean>>(restored?.buffsOn ?? {});
   const [targetRes, setTargetRes] = useState(restored?.targetRes ?? 0);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [draftSaved, setDraftSaved] = useState<number | false | null>(null);
   const undoRef = useRef<SimSnapshot | null>(null);
   const [canUndo, setCanUndo] = useState(false);
 
   // 自動暫存目前的配裝（改動後稍等一下再存，避免連續輸入時一直寫）
   useEffect(() => {
-    const timer = window.setTimeout(() => saveDraft({ classCode: cls.code, level, difficulty, quests, alloc, equipped, charms, swap, skillPoints, activeSkillId, buffsOn, targetRes, rollMax, merc }), 400);
+    const timer = window.setTimeout(() => { const ok = saveDraft({ classCode: cls.code, level, difficulty, quests, alloc, equipped, charms, swap, skillPoints, activeSkillId, buffsOn, targetRes, rollMax, merc }); setDraftSaved(ok ? Date.now() : false); }, 400);
     return () => window.clearTimeout(timer);
   }, [cls, level, difficulty, quests, alloc, equipped, charms, swap, skillPoints, activeSkillId, buffsOn, targetRes, rollMax, merc]);
   useEffect(() => {
@@ -321,7 +323,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => setProfileOpen((v) => !v)} aria-expanded={profileOpen} className="d2-btn" title={isEn ? "Load meta build profiles or manage your custom profiles" : "套用職業主流流派（入門／頂裝），或儲存、套用自己的配裝 Profile"}>{isEn ? "Profiles" : "流派與 Profile"} {profileOpen ? '▲' : '▼'}</button>
-              <button type="button" onClick={share} className="d2-btn is-quiet">{isEn ? "Share" : "分享"}</button>
+              <button type="button" onClick={share} className="d2-btn is-quiet">{isEn ? "Copy Build Summary" : "複製配裝摘要"}</button>
               <button type="button" onClick={clearAll} className="d2-btn is-danger">{isEn ? "Clear" : "清空"}</button>
             </div>
           </div>
@@ -350,6 +352,8 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
         </div>
       </div>
 
+      <DataVersionNote calculation />
+      <p className="d2-sub px-2" role="status">{draftSaved === false ? (isEn ? 'Unable to save in this browser. Export a backup from Profiles.' : '此瀏覽器無法儲存，請從 Profile 匯出備份。') : draftSaved ? (isEn ? `Saved in this browser at ${new Date(draftSaved).toLocaleTimeString('en-US')}. Export a backup before switching devices or clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(draftSaved).toLocaleTimeString('zh-TW')}。換裝置或清除瀏覽資料前請匯出備份。`) : (isEn ? 'Saving in this browser…' : '正在儲存至此瀏覽器…')}</p>
       {profileOpen && <ProfilePanel classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
 
       {toast && <div role="status" className="d2-toast">{toast}</div>}

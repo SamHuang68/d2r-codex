@@ -1,3 +1,4 @@
+import { DataVersionNote } from '../common/DataVersionNote';
 import React, { useState, useMemo } from 'react';
 import { RUNEWORDS_DATA, baseTypeCodes } from '../../data/runewords';
 import { RUNE_BY_NUMBER } from '../../data/runes';
@@ -555,6 +556,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
   return (
     <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
+      <DataVersionNote />
       {detailRw && (
         <section aria-label={isEn ? detailRw.nameEn : `${detailRw.name} ${detailRw.nameEn}`} className="mb-8 rounded-2xl border border-d2-rune/40 bg-sanctuary-900/70 p-4 sm:p-6 shadow-2xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

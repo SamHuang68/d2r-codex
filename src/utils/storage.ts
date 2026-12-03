@@ -21,14 +21,16 @@ export const loadHolyGrailState = (): HolyGrailState => {
   };
 };
 
-export const saveHolyGrailState = (state: HolyGrailState): void => {
+export const saveHolyGrailState = (state: HolyGrailState): boolean => {
   try {
     localStorage.setItem(GRAIL_STORAGE_KEY, JSON.stringify({
       ...state,
       lastUpdated: new Date().toISOString()
     }));
+    return true;
   } catch (err) {
     console.error('Failed to save Holy Grail state to localStorage:', err);
+    return false;
   }
 };
 
@@ -52,8 +54,7 @@ export const saveBuildPlans = (plans: CharacterBuildPlan[]): void => {
   }
 };
 
-export const exportAllUserData = (): string => {
-  const grail = loadHolyGrailState();
+export const exportAllUserData = (grail: HolyGrailState = loadHolyGrailState()): string => {
   const builds = loadBuildPlans();
   const exportPayload = {
     version: '1.0',

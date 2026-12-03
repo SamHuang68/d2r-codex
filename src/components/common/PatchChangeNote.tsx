@@ -1,3 +1,4 @@
+import meta from '../../data/game/meta.json';
 import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -31,6 +32,7 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
       className={`rounded-xl border border-purple-600/40 bg-gradient-to-br from-purple-950/40 via-sanctuary-950/90 to-sanctuary-950 p-3 text-xs shadow-md transition-all ${className}`}
       aria-label={t('天梯第16季調整預覽', 'Ladder Season 16 Adjustment Preview')}
     >
+      <p className="mb-2 text-sanctuary-200">{isEn ? `Base stats: ${meta.gameVersion} · comparison only; not applied to calculations` : `基本數值：${meta.gameVersion} · 此處僅為改動對照，未套用計算`}</p>
       {/* 標題與適用模式提示列 */}
       <div className="flex flex-col gap-1 pb-2 border-b border-purple-900/40">
         <div className="flex items-center justify-between gap-2 flex-wrap">

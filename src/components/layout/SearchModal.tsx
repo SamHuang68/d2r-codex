@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, X, Shield } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
 import { searchOmni, SearchResultItem } from '../../utils/search';
 import { searchCodex } from '../../utils/searchCodex';
 import { expandLegacyQuery } from '../../utils/termAliases';
+import { pathForTab } from '../../utils/routes';
+import { isPlainLeftClick } from './navConfig';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface SearchModalProps {
@@ -22,44 +24,56 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [scope, setScope] = useState('all');
+  const [visibleCount, setVisibleCount] = useState(30);
+  const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const scopes = [
+    { id: 'all', zh: '全部', en: 'All', types: [] },
+    { id: 'gear', zh: '裝備', en: 'Equipment', types: ['unique', 'set'] },
+    { id: 'runeword', zh: '符文之語', en: 'Runewords', types: ['runeword'] },
+    { id: 'base', zh: '底材', en: 'Bases', types: ['base'] },
+    { id: 'skill', zh: '技能', en: 'Skills', types: ['skill'] },
+    { id: 'area', zh: '場景', en: 'Areas', types: ['area'] },
+    { id: 'other', zh: '其他', en: 'Other', types: [] },
+  ];
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-    } else {
-      setQuery('');
-      setResults([]);
-    }
+    const dialog = dialogRef.current;
+    if (isOpen) { dialog?.showModal(); inputRef.current?.focus(); }
+    else { dialog?.close(); setQuery(''); setResults([]); setScope('all'); }
   }, [isOpen]);
+  useEffect(() => { setVisibleCount(30); }, [query, scope]);
+  const filtered = useMemo(() => {
+    const queries = expandLegacyQuery(query).map(q => q.trim().toLowerCase());
+    const rank = (r: SearchResultItem) => {
+      const names = [r.title, r.titleEn].map(n => n.toLowerCase());
+      if (r.badge === "Best Match" || r.badge === "最佳匹配" || names.some(n => queries.includes(n))) return 0;
+      if (names.some(n => queries.some(q => n.startsWith(q)))) return 1;
+      return 2;
+    };
+    const types = scopes.find(s => s.id === scope)!.types;
+    const primary = scopes.flatMap(s => s.types);
+    return results.filter(r => scope === 'all' || (scope === 'other' ? !primary.includes(r.type) : types.includes(r.type)))
+      .sort((a, b) => rank(a) - rank(b));
+  }, [query, scope, results]);
 
   useEffect(() => {
-    if (!query.trim()) { setResults([]); return undefined; }
+    if (!query.trim()) { setResults([]); setLoading(false); setLoadFailed(false); return undefined; }
+    setLoading(true); setLoadFailed(false);
     // 查詢字串裡若有舊寫法（站內用字已統一成遊戲字串），也用遊戲寫法搜一次；原查詢的結果在前，附加的結果依 id 去重
     const queries = expandLegacyQuery(query);
     const dedupe = (list: SearchResultItem[]) => { const seen = new Set<string>(); return list.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true))); };
-    const hits = dedupe(queries.flatMap((q) => searchOmni(q, isEn)));
+    const hits = dedupe(queries.flatMap((q) => searchOmni(q, isEn, Infinity)));
     setResults(hits);
     // 怪物、詞綴、聖壇、經驗值表的資料較大，輸入之後才載入；結果附加在原本的結果後面。輸入又變了就丟掉舊的結果
     let alive = true;
-    Promise.all(queries.map((q) => searchCodex(q, isEn)))
+    Promise.all(queries.map((q) => searchCodex(q, isEn, Infinity)))
       .then((lists) => { const more = dedupe(lists.flat()); if (alive && more.length) setResults(dedupe([...hits, ...more])); })
-      .catch(() => undefined);
+      .catch(() => { if (alive) setLoadFailed(true); })
+      .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [query, isEn]);
-
-  // Handle ESC key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const getTypeIcon = (type: SearchResultItem['type']) => {
     switch (type) {
@@ -138,16 +152,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 md:pt-24 px-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <dialog ref={dialogRef} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} aria-label={t("搜尋資料庫", "Search Database")} onCancel={(e) => { e.preventDefault(); onClose(); }} className="search-dialog rounded-xl border-0 p-0 bg-transparent text-sanctuary-100 w-[calc(100%-2rem)] max-w-2xl">
       <div 
         className="w-full max-w-2xl bg-sanctuary-900 border border-sanctuary-700/80 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex items-center justify-between px-4 pt-3">
+          <h1 className="text-base font-bold">{t('搜尋資料庫', 'Search Database')}</h1>
+          <button type="button" onClick={onClose} className="min-h-11 px-3 rounded focus-visible:outline" aria-label={t('關閉搜尋', 'Close Search')}>{t('關閉', 'Close')}</button>
+        </div>
         {/* Search Input Bar */}
         <div className="relative flex items-center px-4 py-3.5 border-b border-sanctuary-800 bg-sanctuary-950">
           <Search className="w-5 h-5 text-sanctuary-400 mr-3 shrink-0" />
           <input
             ref={inputRef}
+            autoFocus
+            aria-label={t("搜尋關鍵字", "Search keywords")}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -156,7 +176,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           />
           {query ? (
             <button
-              onClick={() => setQuery('')}
+              onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+              aria-label={t('清除搜尋', 'Clear Search')}
               className="p-1 text-sanctuary-400 hover:text-sanctuary-200 rounded"
             >
               <X className="w-4 h-4" />
@@ -168,6 +189,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           )}
         </div>
 
+        <div className="flex flex-wrap gap-1 px-3 py-2 border-b border-sanctuary-800" role="group" aria-label={t('搜尋類型', 'Search type')}>
+          {scopes.map(s => <button key={s.id} type="button" aria-pressed={scope === s.id} onClick={() => setScope(s.id)} className={`px-3 min-h-11 rounded-lg text-sm focus-visible:outline ${scope === s.id ? 'bg-d2-gold text-sanctuary-950' : 'bg-sanctuary-800 text-sanctuary-200'}`}>{isEn ? s.en : s.zh}</button>)}
+        </div>
+        {loadFailed && <p role="status" className="px-4 py-2 text-amber-300 text-sm">{t('部分資料載入失敗，請重新輸入查詢。下方仍保留已載入結果。', 'Some data could not load. Re-enter your query to retry; available results remain below.')}</p>}
         {/* Results Body */}
         <div className="overflow-y-auto flex-1 divide-y divide-sanctuary-800/60 p-2">
           {query.trim() === '' ? (
@@ -181,7 +206,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <span className="text-d2-magic font-medium">{isEn ? 'Sockets' : '打孔'}</span>{isEn ? ', ' : '、'}
               <span className="text-d2-fire font-medium">{isEn ? 'The Pit' : '地穴'}</span>
             </div>
-          ) : results.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="py-12 text-center text-sanctuary-400 text-sm">
               {isEn ? (
                 <>No game data found matching &ldquo;<span className="text-sanctuary-200 font-semibold">{query}</span>&rdquo;</>
@@ -190,13 +215,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               )}
             </div>
           ) : (
-            results.map((item) => {
+            filtered.slice(0, visibleCount).map((item) => {
               const mainTitle = isEn && item.titleEn ? item.titleEn : item.title;
               const subTitle = isEn ? undefined : item.titleEn;
               return (
-                <div
+                <a
+                  href={pathForTab(item.targetTab, ["items", "runewords"].includes(item.targetTab) ? item.id : undefined)}
                   key={item.id}
-                  onClick={() => {
+                  onClick={(e) => {
+                    if (!isPlainLeftClick(e)) return;
+                    e.preventDefault();
                     let runeNum: number | undefined;
                     if (item.type === 'rune') {
                       const match = item.id.match(/\d+/);
@@ -205,7 +233,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     onSelectResult(item.targetTab, item.id, item.title, runeNum);
                     onClose();
                   }}
-                  className="p-3 hover:bg-sanctuary-800/60 rounded-lg cursor-pointer transition-colors duration-150 group"
+                  className="block focus-visible:outline p-3 hover:bg-sanctuary-800/60 rounded-lg cursor-pointer transition-colors duration-150 group"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -226,18 +254,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <div className="text-xs text-sanctuary-400 mt-1 pl-6 truncate font-sans">
                     {item.category} • <span className="text-sanctuary-300">{item.preview}</span>
                   </div>
-                </div>
+                </a>
               );
             })
           )}
         </div>
 
+        {filtered.length > visibleCount && <button type="button" onClick={() => setVisibleCount(filtered.length)} className="min-h-11 text-d2-gold border-t border-sanctuary-700">{t(`查看全部 ${filtered.length} 筆結果`, `Show all ${filtered.length} results`)}</button>}
         {/* Footer info */}
         <div className="px-4 py-2 border-t border-sanctuary-800 bg-sanctuary-950 flex items-center justify-between text-xs text-sanctuary-400">
-          <span>{isEn ? `Found ${results.length} results` : `共找到 ${results.length} 筆資料`}</span>
+          <span role="status">{loading ? t("正在搜尋…", "Searching…") : t(`顯示 ${Math.min(visibleCount, filtered.length)}／${filtered.length} 筆結果`, `Showing ${Math.min(visibleCount, filtered.length)} of ${filtered.length} results`)}</span>
           <span className="text-[11px]">{t('按「Q」鍵隨時喚出此視窗', 'Press "Q" anytime to search')}</span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };

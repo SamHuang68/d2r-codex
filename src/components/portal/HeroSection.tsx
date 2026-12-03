@@ -94,6 +94,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTab, onOpenS
           <ArrowRight aria-hidden="true" className="w-4 h-4 text-sanctuary-400" />
         </button>
 
+        <nav aria-label={t('快速任務', 'Quick tasks')} className="mt-3 flex flex-wrap justify-center gap-2">
+          {[['items', '查裝備', 'Find equipment'], ['runewords', '找符文之語', 'Find runewords'], ['planner', '調整配裝', 'Plan a build'], ['farming', '查打寶地點', 'Find farming areas']].map(([id, zh, en]) => <button key={id} type="button" onClick={() => onNavigateTab(id)} className="rounded-lg border border-sanctuary-700 px-3 min-h-11 text-sm text-sanctuary-200 hover:border-d2-gold focus-visible:outline">{t(zh, en)}</button>)}
+        </nav>
         {/* Action CTAs */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button

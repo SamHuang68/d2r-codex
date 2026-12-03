@@ -46,3 +46,8 @@
 .safe-area-pb {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+/* 搜尋使用原生模態對話框，保留瀏覽器焦點與背景互動管理。 */
+.search-dialog { margin: 4rem auto auto; max-height: calc(100dvh - 5rem); }
+.search-dialog:modal { overscroll-behavior: contain; }
+.search-dialog::backdrop { background: rgb(0 0 0 / 80%); overflow: hidden; overscroll-behavior: contain; }

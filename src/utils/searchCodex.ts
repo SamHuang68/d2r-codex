@@ -12,7 +12,7 @@ const rank = (name: string, nameEn: string, q: string): number => {
   return a === q || b === q ? 0 : a.startsWith(q) || b.startsWith(q) ? 1 : 2;
 };
 
-export async function searchCodex(query: string, isEn = false): Promise<SearchResultItem[]> {
+export async function searchCodex(query: string, isEn = false, limit = MAX_PER_KIND): Promise<SearchResultItem[]> {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const [mon, aff, shr, exp] = await Promise.all([
@@ -24,7 +24,7 @@ export async function searchCodex(query: string, isEn = false): Promise<SearchRe
   // 英文名比對遊戲內顯示名（Spike Fiend）與內部名稱（SpikeFiend），兩種寫法都搜得到
   const monsters = mon.MONSTERS.filter((m) => m.name.toLowerCase().includes(q) || m.nameEn.toLowerCase().includes(q) || mon.monsterNameEn(m).toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
     .sort((a, b) => rank(a.name, mon.monsterNameEn(a), q) - rank(b.name, mon.monsterNameEn(b), q) || a.name.localeCompare(b.name, 'zh-Hant'))
-    .slice(0, MAX_PER_KIND);
+    .slice(0, limit);
   for (const m of monsters) {
     const imm = mon.immunitiesOf(m, 2).map((e) => (isEn ? e : mon.ELEM_ZH[e]));
     out.push({
@@ -43,7 +43,7 @@ export async function searchCodex(query: string, isEn = false): Promise<SearchRe
   }
   const affixHits = [...groups.values()]
     .sort((x, y) => rank(x[0].name, x[0].nameEn, q) - rank(y[0].name, y[0].nameEn, q) || y.length - x.length || x[0].name.localeCompare(y[0].name, 'zh-Hant'))
-    .slice(0, MAX_PER_KIND);
+    .slice(0, limit);
   for (const rows of affixHits) {
     const a = rows[0];
     out.push({
@@ -54,7 +54,7 @@ export async function searchCodex(query: string, isEn = false): Promise<SearchRe
   }
 
   // 聖壇：名稱與效果說明
-  const shrines = shr.SHRINES.filter((s) => s.name.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q) || shr.shrineSummary(s).toLowerCase().includes(q)).slice(0, 4);
+  const shrines = shr.SHRINES.filter((s) => s.name.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q) || shr.shrineSummary(s).toLowerCase().includes(q)).slice(0, limit === MAX_PER_KIND ? 4 : limit);
   for (const s of shrines) {
     const sec = shr.durationSeconds(s);
     out.push({

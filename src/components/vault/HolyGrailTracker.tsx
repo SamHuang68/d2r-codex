@@ -123,6 +123,7 @@ const BIG_FOUR_TROPHIES: BigFourTrophy[] = [
 export const HolyGrailTracker: React.FC = () => {
   const { isEn } = useLanguage();
   const [grailState, setGrailState] = useState<HolyGrailState>(loadHolyGrailState());
+  const [lastSaved, setLastSaved] = useState<number | false | null>(null);
   const [filterMode, setFilterMode] = useState<'all' | 'missing' | 'obtained' | 'tc87'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sel, setSel] = useState<string>('all');
@@ -205,7 +206,7 @@ export const HolyGrailTracker: React.FC = () => {
         nextObtained[id] = true;
       }
       const updated = { ...prev, obtainedItemIds: nextObtained };
-      saveHolyGrailState(updated);
+      setLastSaved(saveHolyGrailState(updated) ? Date.now() : false);
       return updated;
     });
   };
@@ -219,7 +220,7 @@ export const HolyGrailTracker: React.FC = () => {
         nextEth[id] = true;
       }
       const updated = { ...prev, etherealItemIds: nextEth };
-      saveHolyGrailState(updated);
+      setLastSaved(saveHolyGrailState(updated) ? Date.now() : false);
       return updated;
     });
   };
@@ -327,7 +328,7 @@ export const HolyGrailTracker: React.FC = () => {
 
   // Export JSON
   const handleExport = () => {
-    const json = exportAllUserData();
+    const json = exportAllUserData(grailState);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -393,6 +394,7 @@ export const HolyGrailTracker: React.FC = () => {
         </div>
       </div>
 
+      <p className="text-sm text-sanctuary-300" role="status">{lastSaved === false ? (isEn ? 'Unable to save progress in this browser. Export a backup now.' : '無法儲存至此瀏覽器，請立即匯出備份。') : lastSaved ? (isEn ? `Saved in this browser at ${new Date(lastSaved).toLocaleTimeString('en-US')}. Export a backup before clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(lastSaved).toLocaleTimeString('zh-TW')}。清除瀏覽資料前請匯出備份。`) : (isEn ? 'Progress is stored only in this browser. Export a backup before switching devices or clearing browser data.' : '進度只儲存在此瀏覽器；換裝置或清除瀏覽資料前，請先匯出備份。')}</p>
       {/* Main Progress Dashboard */}
       <div className="p-6 rounded-3xl bg-sanctuary-950 border border-sanctuary-800 shadow-2xl space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

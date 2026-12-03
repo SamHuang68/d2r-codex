@@ -236,6 +236,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
     <div className="d2-panel" aria-label={isEn ? 'Builds & Profiles' : '流派與 Profile'}>
       <div className="d2-title">{isEn ? 'BUILDS & PROFILES' : '流 派 與 配 裝 Profile'}</div>
       <div className="d2-panel-body space-y-4">
+        <ProfileCompare classCode={classCode} capture={capture} profiles={profiles} />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="d2-sub" style={{ letterSpacing: '.2em' }}>{isEn ? 'SCOPE' : '套用範圍'}</span>
           {PARTS.map((p) => (
@@ -420,9 +421,12 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
               type="button"
               className="d2-btn is-quiet"
               onClick={shareCurrent}
-              title={isEn ? 'Copy a compressed shareable URL for the current build' : '將目前配裝壓縮成短網址並複製，可直接貼到 Discord / LINE 分享'}
+              title={isEn ? 'Copy a compressed shareable URL for the current build' : '複製包含目前配裝的分享網址，可貼到 Discord / LINE；不等於本機備份'}
             >
-              {isEn ? 'Share Link' : '分享連結'}
+              {isEn ? 'Copy Build Link' : '複製配裝連結'}
+            </button>
+            <button type="button" className="d2-btn is-quiet" onClick={() => copy(newProfile(name.trim() || (isEn ? `${classNameDisplay} Build` : `${classNameDisplay}配裝`), capture()))}>
+              {isEn ? 'Copy Current Backup JSON' : '複製目前配裝備份 JSON'}
             </button>
             <button
               type="button"
@@ -487,10 +491,10 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                       {isEn ? 'Apply' : '套用'}
                     </button>
                     <button type="button" className="d2-btn is-quiet" onClick={() => shareProfile(p)}>
-                      {isEn ? 'Share' : '分享'}
+                      {isEn ? 'Copy Build Link' : '複製配裝連結'}
                     </button>
                     <button type="button" className="d2-btn is-quiet" onClick={() => copy(p)}>
-                      {isEn ? 'Export' : '匯出'}
+                      {isEn ? 'Copy Backup JSON' : '複製備份 JSON'}
                     </button>
                     <button
                       type="button"
@@ -507,7 +511,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
           )}
         </section>
 
-        <ProfileCompare classCode={classCode} capture={capture} profiles={profiles} />
+
       </div>
     </div>
   );

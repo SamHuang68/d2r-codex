@@ -52,7 +52,7 @@ export interface SearchResultItem {
   targetTab: string;
 }
 
-export const searchOmni = (query: string, isEn = false): SearchResultItem[] => {
+export const searchOmni = (query: string, isEn = false, limit = 30): SearchResultItem[] => {
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
@@ -710,5 +710,5 @@ export const searchOmni = (query: string, isEn = false): SearchResultItem[] => {
     }
   }
 
-  return results.slice(0, 30);
+  return results.slice(0, limit);
 };

@@ -179,8 +179,8 @@ export const newProfile = (name: string, snap: SimSnapshot): SavedProfile => ({
 const DRAFT_KEY = 'd2sim.draft.v1';
 
 /** 自動暫存：離開配裝頁（例如跳去百科）再回來時還原目前的配裝。只存一份，下一次變更就覆蓋 */
-export function saveDraft(snap: SimSnapshot): void {
-  try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, name: '暫存', savedAt: Date.now(), data: toSavedData(snap) })); } catch { /* 無痕或容量滿時略過，不影響使用 */ }
+export function saveDraft(snap: SimSnapshot): boolean {
+  try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, name: '暫存', savedAt: Date.now(), data: toSavedData(snap) })); return true; } catch { return false; }
 }
 
 /** 讀出暫存；結構不對（損壞或舊版）就當作沒有 */
