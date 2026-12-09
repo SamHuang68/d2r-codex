@@ -132,7 +132,9 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
     setSelectedSlot('all');
   };
 
-  const allUnifiedItems = useMemo(() => getAllUnifiedItems(), []);
+  // 跨裝備屬性篩選面板收合時完全用不到這份索引（要讀每件物品的全部屬性文字，成本高），展開或啟用篩選才建立
+  const crossActive = isCrossOpen || selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all';
+  const allUnifiedItems = useMemo(() => (crossActive ? getAllUnifiedItems() : []), [crossActive]);
 
   // 當前部位與搜尋字串下的裝備池（用於屬性數量統計）
   const contextUnifiedItems = useMemo(() => {
@@ -860,7 +862,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
       {/* 跨裝備特殊屬性篩選列：預設收合，展開時才掛載面板避免隱藏空的 heading */}
       <details
         className="mb-5 group"
-        open={isCrossOpen || selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all'}
+        open={crossActive}
         onToggle={(e) => setIsCrossOpen((e.currentTarget as HTMLDetailsElement).open)}
       >
         <summary className="cursor-pointer select-none rounded-xl border border-sanctuary-800 bg-sanctuary-900/60 px-4 min-h-11 py-2.5 text-sm text-sanctuary-200 hover:border-sanctuary-600 flex items-center">
@@ -869,7 +871,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             <span className="ml-2 text-d2-unique">{isEn ? 'active' : '已套用'}</span>
           )}
         </summary>
-        {(isCrossOpen || selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all') && (
+        {crossActive && (
           <div className="mt-3">
             <CrossPropertyFilterBar
               selectedPropertyIds={selectedPropertyIds}
