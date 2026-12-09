@@ -581,6 +581,36 @@ async function runOnce(base, browser) {
         } catch (e) { failures.push(`[手機] 傭兵分頁打不開：${String(e.message).split('\n')[0]}`); }
       }
     }
+    // 手機視窗的 axe：代表性頁面（中文與英文）＋展開的全站功能抽屜。只在 Chromium 跑
+    if (browserName === 'chromium') {
+      const axeHere = async (label) => {
+        try {
+          await page.evaluate(axeSource);
+          const found = await page.evaluate(async () => {
+            const res = await window.axe.run(document, { resultTypes: ['violations'] });
+            return res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, n: v.nodes.length, sample: (v.nodes[0]?.html ?? '').slice(0, 120) }));
+          });
+          for (const v of found) if (!AXE_KNOWN_DEBT.has(v.id)) failures.push(`[無障礙·手機] ${label} ${v.id}（${v.n} 處）例：${v.sample}`);
+        } catch (e) { failures.push(`[無障礙·手機] ${label} axe 執行失敗：${String(e.message).split('\n')[0]}`); }
+      };
+      for (const route of ['', 'items/', 'runewords/', 'planner/', 'patches/', 'en/', 'en/items/', 'en/planner/']) {
+        try {
+          await page.goto(new URL(route, base).href, { waitUntil: 'load', timeout: 45000 });
+          await page.waitForFunction(() => (document.body?.innerText ?? '').length > 800 && !(document.body?.innerText ?? '').includes('載入中') && !(document.body?.innerText ?? '').includes('Loading…'), null, { timeout: 20000 });
+        } catch { /* 下面的 axe 仍會跑，內容不足由其他檢查回報 */ }
+        await sleep(400);
+        await axeHere(`/${route}`);
+      }
+      try {
+        await page.getByRole('button', { name: /^(全站功能|Menu)$/ }).click();
+        await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5000 });
+        await axeHere('全站功能抽屜');
+        await page.keyboard.press('Escape');
+        await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 5000 });
+        const back = await page.evaluate(() => /^(全站功能|Menu)$/.test((document.activeElement?.textContent ?? '').trim()));
+        if (!back) failures.push('[手機] 抽屜按 Esc 關閉後，焦點沒有回到「全站功能」鈕');
+      } catch (e) { failures.push(`[手機] 全站功能抽屜無法開啟／以 Esc 關閉：${String(e.message).split('\n')[0]}`); }
+    }
     await ctx.close();
   }
   return failures;
