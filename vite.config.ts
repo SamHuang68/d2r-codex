@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { ROUTES, ITEM_TABS, SITE_ORIGIN } from './src/utils/routes';
 import { itemPages } from './src/utils/staticItemPages';
 import { staticSummary } from './src/utils/staticSummaries';
@@ -28,6 +29,20 @@ const prefetchDataChunks = (): Plugin => ({
     },
   },
 });
+
+/**
+ * sitemap 的 lastmod：優先用最後一次提交的日期（內容沒變就不會每次部署都宣稱全站更新），
+ * 取不到（沒有 .git、git 不存在、tarball 下載）時依序退回 SOURCE_DATE_EPOCH、建置當天；任何失敗都不得讓建置中斷。
+ */
+const lastModDate = (): string => {
+  try {
+    const iso = execFileSync('git', ['log', '-1', '--format=%cI'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim();
+    if (/^\d{4}-\d{2}-\d{2}T/.test(iso)) return iso.slice(0, 10);
+  } catch { /* 沒有 git 歷史，往下退回 */ }
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH);
+  if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000).toISOString().slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
+};
 
 const SITE_TITLE = '聖休亞瑞典藏中樞 | D2R Sanctuary Codex';
 const SITE_TITLE_EN = 'Sanctuary Codex | D2R Database';
@@ -171,7 +186,7 @@ const staticRoutes = (): Plugin => {
         const extra = [...ROUTES.filter((r) => r.id !== 'overview').map((r) => `/${r.id}/`), ...ITEM_TABS.map((t) => `/${t}/*`), '/en/*'].map((p) => `${p}${nl}  Cache-Control: no-cache${nl}`).join(nl);
         fs.appendFileSync(headersPath, `${nl}# 各分頁的靜態外殼（vite.config.ts 的 staticRoutes 產生）：和首頁一樣每次重新確認${nl}${extra}`);
       }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = lastModDate();
       // sitemap：每個網址附上兩種語言的 alternate（xhtml:link），與頁面裡的 hreflang 一致
       const urls = pages.map((pg) => `  <url><loc>${urlOf(pg.path)}</loc><lastmod>${today}</lastmod>${altOf(pg).map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join('')}</url>`).join('\n');
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`);
