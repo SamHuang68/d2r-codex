@@ -510,6 +510,8 @@ async function runOnce(base, browser) {
       const box = page.locator('input[placeholder*="搜尋符文之語"]');
       let stage = '開啟搜尋面板';
       try {
+        // WebKit 在原生 dialog 剛關閉後的第一個按鍵偶爾不會送到頁面：沒開就再按一次（第一次開面板的檢查已證明 Q 熱鍵本身可用）
+        for (let i = 0; i < 3 && !(await box.isVisible()); i++) { await sleep(400); if (!(await box.isVisible())) await page.keyboard.press('q'); }
         await box.waitFor({ timeout: 10000 });
         await box.fill('安達莉爾');
         stage = '等怪物結果';
