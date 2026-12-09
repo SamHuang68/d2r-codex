@@ -98,31 +98,60 @@ const setPages = (): ItemPage[] => SET_ITEMS_DATA.flatMap((set) => {
 
 
 /**
- * 英文版單品頁：只放英文事實（名稱、底材、需求等級、符文組合）。屬性文字的英文資料不存在（資料表只有繁體中文的屬性字串），
- * 所以靜態頁不放屬性；互動頁（有 JavaScript）仍會顯示完整內容。
+ * 英文版單品頁：名稱、底材、需求等級、符文組合，加上完整英文屬性清單。
+ * 屬性文字來自資料層的 attributesEn（由 engine/describe 的英文模板在載入時產生，純 Node 可執行；本站翻譯，非官方字串），
+ * 與互動頁顯示的內容相同。沒有 attributesEn 的項目（目前沒有）才退回只放事實並附註。
  */
-const enFacts = (head: string, facts: string, note = true, extra = '') => `<section><h2>${esc(head)}</h2><p>${esc(facts)}</p>${extra}${note ? '<p>Full stats are shown on the interactive page.</p>' : ''}</section>`;
 const kindOf = { runeword: 'Runeword', unique: 'Unique Item', set: 'Set', piece: 'Set Item' };
+/** 屬性清單：【Body Armor】這類分組標題獨立成小標，其餘為清單項目 */
+const enList = (lines: string[]): string => {
+  let out = '';
+  let open = false;
+  for (const l of lines) {
+    const tag = l.match(/^【(.*)】$/);
+    if (tag) { if (open) out += '</ul>'; out += `<h4>${esc(tag[1])}</h4><ul>`; open = true; continue; }
+    if (!open) { out += '<ul>'; open = true; }
+    out += `<li>${esc(l)}</li>`;
+  }
+  return open ? `${out}</ul>` : '';
+};
+/** 描述只取實際屬性：略過需求／耐久／傷害基底這類表頭行與分組標題 */
+const isStatEn = (a: string) => !/^(Defense:|One-Hand Damage|Two-Hand Damage|Throw Damage|Chance to Block|Smite Damage|Kick Damage|Required |Durability|Maximum Stack|Belt Slots|Range:|Weapon Base Speed)/.test(a) && !/^【.*】$/.test(a);
+/** 從屬性取整行放進描述，直到接近長度上限為止（不從句子中間截斷） */
+const statSummary = (lines: string[], budget = 120) => {
+  const out: string[] = [];
+  let len = 0;
+  for (const l of lines.filter(isStatEn)) { if (out.length && len + l.length + 2 > budget) break; out.push(l); len += l.length + 2; }
+  return out.join('; ');
+};
+const stats = (head: string, facts: string, lines: string[] | undefined, extra: string) => `<section><h2>${esc(head)}</h2><p>${esc(facts)}</p>${extra}${lines?.length ? `<h3>Stats</h3>${enList(lines)}` : '<p>Full stats are shown on the interactive page.</p>'}</section>`;
 
 const runewordPagesEn = (): ItemPage[] => RUNEWORDS_DATA.map((rw) => {
   const facts = `Runeword ${rw.nameEn}: runes ${rw.runes.join(' + ')}, ${rw.sockets} sockets, required level ${rw.requiredLevel}, for ${(rw.allowedBasesEn ?? rw.allowedBases).join(', ')}${rw.ladderOnly ? ' (ladder only)' : ''}.`;
-  return { lang: 'en', tab: 'runewords', id: rw.id, name: rw.nameEn, nameEn: rw.nameEn, title: `${rw.nameEn} ${kindOf.runeword}`, description: clip(facts, 200), bodyHtml: enFacts(rw.nameEn, facts, true, patch34Html(rw.nameEn, 'en')) };
+  const sum = rw.attributesEn ? statSummary(rw.attributesEn, 200 - facts.length - 2) : '';
+  return { lang: 'en', tab: 'runewords', id: rw.id, name: rw.nameEn, nameEn: rw.nameEn, title: `${rw.nameEn} ${kindOf.runeword}`, description: clip(sum ? `${facts} ${sum}.` : facts, 200), bodyHtml: stats(rw.nameEn, facts, rw.attributesEn, patch34Html(rw.nameEn, 'en')) };
 });
 
 const uniquePagesEn = (): ItemPage[] => UNIQUE_ITEMS_DATA.map((u) => {
   const facts = `Unique ${u.baseItemEn ?? u.baseItem}, required level ${u.requiredLevel}${u.ladderOnly ? ', ladder only' : ''}.`;
-  return { lang: 'en', tab: 'items', id: u.id, name: u.nameEn, nameEn: u.nameEn, title: `${u.nameEn} ${kindOf.unique}`, description: clip(`${u.nameEn}: ${facts}`, 200), bodyHtml: enFacts(u.nameEn, facts, true, patch34Html(u.nameEn, 'en')) };
+  const sum = u.attributesEn ? statSummary(u.attributesEn) : '';
+  return { lang: 'en', tab: 'items', id: u.id, name: u.nameEn, nameEn: u.nameEn, title: `${u.nameEn} ${kindOf.unique}`, description: clip(`${u.nameEn}: ${facts}${sum ? ` ${sum}.` : ''}`, 200), bodyHtml: stats(u.nameEn, facts, u.attributesEn, patch34Html(u.nameEn, 'en')) };
 });
 
 const setPagesEn = (): ItemPage[] => SET_ITEMS_DATA.flatMap((set) => {
   const setFacts = `${set.nameEn} set, ${set.pieces.length} pieces: ${set.pieces.map((p) => p.nameEn).join(', ')}.`;
+  const bonusesEn = [
+    ...(set.partialBonusesEn ?? []).map((b) => `${b.count} pieces: ${b.bonus}`),
+    ...(set.fullBonusesEn?.length ? [`Full set: ${set.fullBonusesEn.join(', ')}`] : []),
+  ];
   const setPage: ItemPage = {
-    lang: 'en', tab: 'items', id: set.id, name: set.nameEn, nameEn: set.nameEn, title: `${set.nameEn} ${kindOf.set}`, description: clip(setFacts, 200),
-    bodyHtml: `<section><h2>${esc(set.nameEn)}</h2><p>${esc(setFacts)}</p>${patch34Html(set.nameEn, 'en')}<ul>${set.pieces.map((p) => `<li><a href="en/items/${encodeURIComponent(p.id)}/">${esc(p.nameEn)}</a></li>`).join('')}</ul></section>`,
+    lang: 'en', tab: 'items', id: set.id, name: set.nameEn, nameEn: set.nameEn, title: `${set.nameEn} ${kindOf.set}`, description: clip(bonusesEn.length ? `${setFacts} ${bonusesEn.slice(0, 2).join('; ')}.` : setFacts, 200),
+    bodyHtml: `<section><h2>${esc(set.nameEn)}</h2><p>${esc(setFacts)}</p>${patch34Html(set.nameEn, 'en')}<h3>Pieces</h3><ul>${set.pieces.map((p) => `<li><a href="en/items/${encodeURIComponent(p.id)}/">${esc(p.nameEn)}</a></li>`).join('')}</ul>${bonusesEn.length ? `<h3>Set Bonuses</h3>${ul(bonusesEn)}` : ''}</section>`,
   };
   const pieces = set.pieces.map((p): ItemPage => {
     const facts = `${set.nameEn} set ${p.baseItemEn ?? p.baseItem}, required level ${p.requiredLevel}.`;
-    return { lang: 'en', tab: 'items', id: p.id, name: p.nameEn, nameEn: p.nameEn, title: `${p.nameEn} ${kindOf.piece} - ${set.nameEn}`, description: clip(`${p.nameEn}: ${facts}`, 200), bodyHtml: enFacts(p.nameEn, facts, true, patch34Html(p.nameEn, 'en')) };
+    const sum = p.attributesEn ? statSummary(p.attributesEn) : '';
+    return { lang: 'en', tab: 'items', id: p.id, name: p.nameEn, nameEn: p.nameEn, title: `${p.nameEn} ${kindOf.piece} - ${set.nameEn}`, description: clip(`${p.nameEn}: ${facts}${sum ? ` ${sum}.` : ''}`, 200), bodyHtml: stats(p.nameEn, facts, p.attributesEn, `${patch34Html(p.nameEn, 'en')}`) + `<p><a href="en/items/${encodeURIComponent(set.id)}/">${esc(set.nameEn)}</a></p>` };
   });
   return [setPage, ...pieces];
 });
