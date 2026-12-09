@@ -49,7 +49,7 @@ export const Footer: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNav
             <button
               type="button"
               onClick={() => onNavigate('about')}
-              className="underline underline-offset-2 hover:text-d2-unique transition-colors cursor-pointer"
+              className="inline-flex items-center min-h-11 px-2 underline underline-offset-2 hover:text-d2-unique transition-colors cursor-pointer"
             >
               {isEn ? 'Sources & Copyright' : '資料來源與版權聲明'}
             </button>
@@ -57,7 +57,7 @@ export const Footer: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNav
           <button
             type="button"
             onClick={scrollToTop}
-            className="px-3 py-1.5 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-300 hover:text-d2-unique transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ml-2"
+            className="min-h-11 px-3 py-1.5 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-300 hover:text-d2-unique transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ml-2"
             title={isEn ? "Back to top (or press Home key)" : "回到頁面頂端 (或按 Home 鍵)"}
           >
             <ArrowUp className="w-3.5 h-3.5" />
