@@ -508,10 +508,18 @@ async function runOnce(base, browser) {
     try {
       await page.keyboard.press('q');
       const box = page.locator('input[placeholder*="搜尋符文之語"]');
-      await box.waitFor({ timeout: 10000 });
-      await box.fill('安達莉爾');
+      let stage = '開啟搜尋面板';
+      try {
+        await box.waitFor({ timeout: 10000 });
+        await box.fill('安達莉爾');
+        stage = '等怪物結果';
+        const hit0 = page.getByText('怪物圖鑑 ·').first();
+        await hit0.waitFor({ timeout: 10000 });
+      } catch (e2) {
+        const info = await page.evaluate(() => `${location.pathname} dialogOpen=${document.querySelector('dialog')?.open} active=${document.activeElement?.tagName} body=${document.body.innerText.slice(0, 120).replace(/\s+/g, ' ')}`).catch(() => '?');
+        throw new Error(`${stage}：${String(e2.message).split('\n')[0]} [${info}]`);
+      }
       const hit = page.getByText('怪物圖鑑 ·').first();
-      await hit.waitFor({ timeout: 10000 });
       await hit.click();
       await page.waitForFunction(() => location.pathname.endsWith('/monsters/') && [...document.querySelectorAll('input[type=search]')].some((i) => i.value === '安達莉爾'), null, { timeout: 10000 });
     } catch (e) {
