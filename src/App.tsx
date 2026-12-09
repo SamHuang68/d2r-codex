@@ -218,6 +218,14 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-sanctuary-950 text-sanctuary-100 flex flex-col font-sans selection:bg-d2-unique/25 selection:text-d2-unique">
+      {/* 鍵盤使用者：Tab 第一站，直接跳到主要內容 */}
+      <a
+        href="#main-content"
+        onClick={(e) => { e.preventDefault(); const m = document.getElementById('main-content'); m?.focus(); m?.scrollIntoView({ block: 'start' }); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-sanctuary-900 focus:text-d2-unique focus:border focus:border-d2-unique"
+      >
+        {t('跳到主要內容', 'Skip to main content')}
+      </a>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -228,7 +236,7 @@ const AppContent: React.FC = () => {
       <div className="flex-1 flex min-w-0">
       <SideNav activeTab={activeTab} setActiveTab={(t) => handleNavigate(t)} />
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 pb-16 lg:pb-0">
+      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
         <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入中…', 'Loading…')}</div>}>
         {activeTab === 'overview' && (
           <div>
