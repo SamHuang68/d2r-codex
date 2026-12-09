@@ -4,6 +4,7 @@ import { MobileNav } from './components/layout/MobileNav';
 import { ALL_NAV_MODULES } from './components/layout/navConfig';
 import { Footer } from './components/layout/Footer';
 import { BackToTop } from './components/common/BackToTop';
+import { PageSkeleton } from './components/common/PageSkeleton';
 import { CLASS_ZH } from './engine/slots';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
@@ -236,8 +237,8 @@ const AppContent: React.FC = () => {
       <div className="flex-1 flex min-w-0">
       <SideNav activeTab={activeTab} setActiveTab={(t) => handleNavigate(t)} />
       {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="focus:outline-none flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
-        <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入中…', 'Loading…')}</div>}>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none scroll-mt-14 flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
+        <Suspense fallback={<PageSkeleton />}>
         {activeTab === 'overview' && (
           <div>
             <HeroSection onNavigateTab={(tab) => handleNavigate(tab)} onOpenSearch={() => setIsSearchOpen(true)} />

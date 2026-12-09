@@ -54,7 +54,7 @@ export const CategoryTiles: React.FC<CategoryTilesProps> = ({
           type="button"
           onClick={() => onSelect(t.id)}
           aria-pressed={activeId == null ? undefined : active}
-          className={`relative flex flex-col items-center justify-end gap-1.5 rounded-xl border px-2 pt-3 pb-2.5 text-center transition-all bg-gradient-to-b ${tone.glow} to-sanctuary-950 ${
+          className={`relative flex flex-col items-center justify-end gap-1.5 rounded-xl border px-2 pt-3 pb-2.5 text-center d2-interactive hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 bg-gradient-to-b ${tone.glow} to-sanctuary-950 ${
             active ? 'border-d2-gold shadow-glow-gold' : `border-sanctuary-800 ${tone.border}`
           }`}
         >
