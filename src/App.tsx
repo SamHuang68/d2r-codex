@@ -221,7 +221,8 @@ const AppContent: React.FC = () => {
     <div className="min-h-screen bg-sanctuary-950 text-sanctuary-100 flex flex-col font-sans selection:bg-d2-unique/25 selection:text-d2-unique">
       {/* 鍵盤使用者：Tab 第一站，直接跳到主要內容 */}
       <a
-        href="#main-content"
+        // 頁面有 <base href>，單純的 "#main-content" 會解析成網站根目錄；用目前的路徑組出完整連結，開新分頁、複製連結與 JS 尚未載入時按 Enter 才會指對地方
+        href={`${window.location.pathname}${window.location.search}#main-content`}
         onClick={(e) => { e.preventDefault(); const m = document.getElementById('main-content'); m?.focus(); m?.scrollIntoView({ block: 'start' }); }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-sanctuary-900 focus:text-d2-unique focus:border focus:border-d2-unique"
       >
@@ -380,7 +381,7 @@ const AppContent: React.FC = () => {
             </div>
 
             {plannerSubMode === 'armory' ? (
-              <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入配裝模擬器…', 'Loading Armory Simulator…')}</div>}>
+              <Suspense fallback={<PageSkeleton />}>
                 <SimulatorV2 initialClass={selectedInitialClass} initialTab={simInitialTab} onNavigateItem={handleItemOrRunewordNavigate} onClassChange={setSelectedInitialClass} />
               </Suspense>
             ) : (
