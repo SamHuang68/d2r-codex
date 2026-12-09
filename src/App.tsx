@@ -228,7 +228,7 @@ const AppContent: React.FC = () => {
       <div className="flex-1 flex min-w-0">
       <SideNav activeTab={activeTab} setActiveTab={(t) => handleNavigate(t)} />
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 pb-16 lg:pb-0">
+      <main className="flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
         <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入中…', 'Loading…')}</div>}>
         {activeTab === 'overview' && (
           <div>
