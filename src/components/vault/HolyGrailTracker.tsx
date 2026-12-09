@@ -1,11 +1,11 @@
 import { localizedMessage, type LocalizedMessage } from '../../utils/動態訊息';
 import { DynamicNotice } from '../common/動態提示';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { HolyGrailState } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { loadHolyGrailState, saveHolyGrailState, exportAllUserData, importUserData } from '../../utils/storage';
 import { ItemIcon } from '../common/ItemIcon';
-import { TreeIndex, Crumbs, SectionHead, crumbsOf } from '../common/TreeIndex';
+import { TreeIndex, Crumbs, SectionHead, MoreButton, crumbsOf, useDetailBudget } from '../common/TreeIndex';
 import { TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } from '../../utils/equipTaxonomy';
 import { ITEM_TREE_DEFS, CHARM_LABEL, CHARM_LABEL_EN, U_ENTRIES, S_ENTRIES } from '../../utils/itemIndex';
 import { 
@@ -122,6 +122,106 @@ const BIG_FOUR_TROPHIES: BigFourTrophy[] = [
   },
 ];
 
+const GRAIL_BATCH = 96;
+
+type GrailItem = {
+  id: string;
+  name: string;
+  nameEn: string;
+  category: string;
+  categoryEn: string;
+  slot: string;
+  isSet: boolean;
+  isTC87: boolean;
+  imageUrl?: string;
+  leaf: string;
+  group: string;
+  groupEn: string;
+};
+
+/** 單一收藏列：只在自己的勾選狀態或語言改變時重繪，勾一件不會重畫其餘幾百列 */
+const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, onToggle, onToggleEth }: {
+  item: GrailItem; isObtained: boolean; isEth: boolean; isEn: boolean;
+  onToggle: (id: string) => void; onToggleEth: (id: string) => void;
+}) {
+  return (
+    <div
+      className={`p-3.5 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-3 focus-within:opacity-100 ${
+        isObtained
+          ? 'bg-sanctuary-900/80 border-d2-set/50 shadow-md ring-1 ring-d2-set/20'
+          : item.isTC87
+          ? 'bg-sanctuary-950 border-amber-500/40 [&_img]:opacity-80 hover:[&_img]:opacity-100 hover:border-amber-400'
+          : 'bg-sanctuary-950 border-sanctuary-800/80 [&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
+      }`}
+    >
+      <button
+        type="button"
+        aria-pressed={isObtained}
+        onClick={() => onToggle(item.id)}
+        className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950"
+      >
+        <span className="shrink-0">
+          {isObtained ? (
+            <CheckCircle2 className="w-5 h-5 text-d2-set" />
+          ) : (
+            <Circle className={`w-5 h-5 ${item.isTC87 ? 'text-amber-400/60' : 'text-sanctuary-500'}`} />
+          )}
+        </span>
+
+        <ItemIcon
+          as="span"
+          name={item.name}
+          nameEn={item.nameEn}
+          slot={item.slot}
+          rarity={item.isSet ? 'set' : 'unique'}
+          imageUrl={item.imageUrl}
+          size="sm"
+        />
+
+        <span className="block min-w-0">
+          <span className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`font-diablo font-bold text-sm truncate ${
+                item.isSet
+                  ? 'text-d2-set'
+                  : item.isTC87
+                  ? 'text-amber-300'
+                  : 'text-d2-unique'
+              }`}
+            >
+              {isEn ? item.nameEn : item.name}
+            </span>
+            {item.isTC87 && (
+              <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-700">
+                TC87
+              </span>
+            )}
+          </span>
+          <span className="block text-[10px] font-mono text-sanctuary-400 truncate">
+            {isEn ? item.categoryEn : `${item.nameEn} • ${item.category}`}
+          </span>
+        </span>
+      </button>
+
+      {/* 獨立的無形收藏切換 */}
+      <button
+        type="button"
+        onClick={() => onToggleEth(item.id)}
+        aria-label={isEn ? `ETH ${item.nameEn} Ethereal collection` : `ETH ${item.name}（${item.nameEn}）無形收藏`}
+        aria-pressed={isEth}
+        title={isEn ? "Mark as obtained in Ethereal (ETH)" : "標記是否打到無形 (ETH) 版本"}
+        className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950 ${
+          isEth
+            ? 'bg-cyan-950 text-cyan-300 border-cyan-500 shadow-sm'
+            : 'bg-sanctuary-900 text-sanctuary-500 border-sanctuary-800 hover:text-sanctuary-300'
+        }`}
+      >
+        ETH
+      </button>
+    </div>
+  );
+});
+
 export const HolyGrailTracker: React.FC = () => {
   const { isEn } = useLanguage();
   const [notice, setNotice] = useState<LocalizedMessage | null>(null);
@@ -200,7 +300,7 @@ export const HolyGrailTracker: React.FC = () => {
   }, []);
 
   // Save changes
-  const toggleObtained = (id: string) => {
+  const toggleObtained = useCallback((id: string) => {
     setGrailState((prev) => {
       const nextObtained = { ...prev.obtainedItemIds };
       if (nextObtained[id]) {
@@ -212,9 +312,9 @@ export const HolyGrailTracker: React.FC = () => {
       setLastSaved(saveHolyGrailState(updated) ? Date.now() : false);
       return updated;
     });
-  };
+  }, []);
 
-  const toggleEthereal = (id: string) => {
+  const toggleEthereal = useCallback((id: string) => {
     setGrailState((prev) => {
       const nextEth = { ...prev.etherealItemIds };
       if (nextEth[id]) {
@@ -226,7 +326,7 @@ export const HolyGrailTracker: React.FC = () => {
       setLastSaved(saveHolyGrailState(updated) ? Date.now() : false);
       return updated;
     });
-  };
+  }, []);
 
   // Stats calculation
   const totalCount = allGrailItems.length;
@@ -327,6 +427,17 @@ export const HolyGrailTracker: React.FC = () => {
     return { done: all.filter((i) => grailState.obtainedItemIds[i.id]).length, total: all.length };
   };
   const nodeProgress = progressOf(node.id);
+  // 各分類的顯示列：一次分好，避免每個分類都掃全部 549 筆
+  const rowsByLeaf = useMemo(() => {
+    const m = new Map<string, GrailItem[]>();
+    displayedItems.forEach((i) => { const a = m.get(i.leaf); if (a) a.push(i); else m.set(i.leaf, [i]); });
+    return m;
+  }, [displayedItems]);
+  // 分批顯示（與其他頁的「顯示更多」同一套慣例）：換節點、搜尋或篩選就回到第一批
+  const budget = useDetailBudget(`${node.id}|${searchQuery}|${filterMode}`, GRAIL_BATCH);
+  let left = budget.n;
+  let shownN = 0;
+  const totalN = leaves.reduce((n, l) => n + (rowsByLeaf.get(l.id)?.length ?? 0), 0);
   const crumbs = crumbsOf(isEn ? 'All Holy Grail' : '全部聖杯', tree, sel, isEn);
 
   // Export JSON
@@ -666,8 +777,8 @@ export const HolyGrailTracker: React.FC = () => {
             </div>
           ) : (
             leaves.map((leaf) => {
-              const rows = displayedItems.filter((i) => i.leaf === leaf.id);
-              if (rows.length === 0) return null;
+              const rows = rowsByLeaf.get(leaf.id) ?? [];
+              if (rows.length === 0 || left <= 0) return null;
               const prog = progressOf(leaf.id);
               const groups: { key: string; keyEn: string; rows: typeof rows }[] = [];
               rows.forEach((r) => {
@@ -692,92 +803,21 @@ export const HolyGrailTracker: React.FC = () => {
                       const all = allGrailItems.filter((i) => i.leaf === leaf.id && i.group === g.key);
                       return { done: all.filter((i) => grailState.obtainedItemIds[i.id]).length, total: all.length };
                     })() : null;
+                    if (left <= 0) return null;
+                    const shownRows = g.rows.length > left ? g.rows.slice(0, left) : g.rows;
+                    left -= shownRows.length; shownN += shownRows.length;
                     return (
                       <div key={g.key || 'all'} className="mb-5 last:mb-0">
                         {g.key && gProg && (
                           <SectionHead title={isEn ? (g.keyEn || g.key) : g.key} sub={`${gProg.done}/${gProg.total}`} count={g.rows.length} tone={isSetLeaf ? 'set' : 'unique'} level={3} tag="h3" />
                         )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
-                          {g.rows.map((item) => {
+                          {shownRows.map((item) => {
                             const isObtained = Boolean(grailState.obtainedItemIds[item.id]);
                             const isEth = Boolean(grailState.etherealItemIds[item.id]);
 
                             return (
-                              <div
-                                key={item.id}
-                                className={`p-3.5 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-3 focus-within:opacity-100 ${
-                                  isObtained
-                                    ? 'bg-sanctuary-900/80 border-d2-set/50 shadow-md ring-1 ring-d2-set/20'
-                                    : item.isTC87
-                                    ? 'bg-sanctuary-950 border-amber-500/40 [&_img]:opacity-80 hover:[&_img]:opacity-100 hover:border-amber-400'
-                                    : 'bg-sanctuary-950 border-sanctuary-800/80 [&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
-                                }`}
-                              >
-                                <button
-                                  type="button"
-                                  aria-pressed={isObtained}
-                                  onClick={() => toggleObtained(item.id)}
-                                  className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950"
-                                >
-                                  <span className="shrink-0">
-                                    {isObtained ? (
-                                      <CheckCircle2 className="w-5 h-5 text-d2-set" />
-                                    ) : (
-                                      <Circle className={`w-5 h-5 ${item.isTC87 ? 'text-amber-400/60' : 'text-sanctuary-500'}`} />
-                                    )}
-                                  </span>
-
-                                  <ItemIcon
-                                    as="span"
-                                    name={item.name}
-                                    nameEn={item.nameEn}
-                                    slot={item.slot}
-                                    rarity={item.isSet ? 'set' : 'unique'}
-                                    imageUrl={item.imageUrl}
-                                    size="sm"
-                                  />
-
-                                  <span className="block min-w-0">
-                                    <span className="flex items-center gap-1.5 flex-wrap">
-                                      <span
-                                        className={`font-diablo font-bold text-sm truncate ${
-                                          item.isSet
-                                            ? 'text-d2-set'
-                                            : item.isTC87
-                                            ? 'text-amber-300'
-                                            : 'text-d2-unique'
-                                        }`}
-                                      >
-                                        {isEn ? item.nameEn : item.name}
-                                      </span>
-                                      {item.isTC87 && (
-                                        <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-700">
-                                          TC87
-                                        </span>
-                                      )}
-                                    </span>
-                                    <span className="block text-[10px] font-mono text-sanctuary-400 truncate">
-                                      {isEn ? item.categoryEn : `${item.nameEn} • ${item.category}`}
-                                    </span>
-                                  </span>
-                                </button>
-
-                                {/* 獨立的無形收藏切換 */}
-                                <button
-                                  type="button"
-                                  onClick={() => toggleEthereal(item.id)}
-                                  aria-label={isEn ? `ETH ${item.nameEn} Ethereal collection` : `ETH ${item.name}（${item.nameEn}）無形收藏`}
-                                  aria-pressed={isEth}
-                                  title={isEn ? "Mark as obtained in Ethereal (ETH)" : "標記是否打到無形 (ETH) 版本"}
-                                  className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950 ${
-                                    isEth
-                                      ? 'bg-cyan-950 text-cyan-300 border-cyan-500 shadow-sm'
-                                      : 'bg-sanctuary-900 text-sanctuary-500 border-sanctuary-800 hover:text-sanctuary-300'
-                                  }`}
-                                >
-                                  ETH
-                                </button>
-                              </div>
+                              <GrailRow key={item.id} item={item} isObtained={isObtained} isEth={isEth} isEn={isEn} onToggle={toggleObtained} onToggleEth={toggleEthereal} />
                             );
                           })}
                         </div>
@@ -787,6 +827,12 @@ export const HolyGrailTracker: React.FC = () => {
                 </section>
               );
             })
+          )}
+          {shownN < totalN && (
+            <MoreButton
+              onClick={budget.more}
+              label={isEn ? `Show more (${shownN} / ${totalN} shown)` : `顯示更多（已顯示 ${shownN} / ${totalN} 件）`}
+            />
           )}
         </div>
       </TreeIndex>

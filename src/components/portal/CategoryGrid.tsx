@@ -71,7 +71,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onNavigateTab }) => 
                 key={m.id}
                 href={tabHref(m.id)}
                 onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); onNavigateTab(m.id); }}
-                className="group flex items-center gap-3 p-3 rounded-xl border border-transparent bg-sanctuary-950/60 hover:border-d2-gold/60 hover:bg-sanctuary-850 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-d2-gold focus-visible:outline-offset-2"
+                className="group flex items-center gap-3 p-3 rounded-xl border border-transparent bg-sanctuary-950/60 hover:border-d2-gold/60 hover:bg-sanctuary-850 text-left d2-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-d2-gold focus-visible:outline-offset-2"
               >
                 <span className="p-2.5 rounded-lg bg-sanctuary-950 border border-sanctuary-800 [&_svg]:w-7 [&_svg]:h-7 [&_img]:w-7 [&_img]:h-7">{m.icon}</span>
                 <span className="min-w-0 flex-1">

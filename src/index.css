@@ -51,3 +51,42 @@
 .search-dialog { margin: 4rem auto auto; max-height: calc(100dvh - 5rem); }
 .search-dialog:modal { overscroll-behavior: contain; }
 .search-dialog::backdrop { background: rgb(0 0 0 / 80%); overflow: hidden; overscroll-behavior: contain; }
+
+/* ---- 視覺與互動 token（色盤沿用 tailwind.config.js，不新增顏色） ---- */
+
+/* 骨架：只動 opacity，不造成版面位移 */
+.d2-skeleton {
+  background-color: #171b26; /* sanctuary-800 */
+  animation: d2-skeleton-pulse 1.6s ease-in-out infinite;
+}
+@keyframes d2-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* 內容淡入：只用 opacity，不位移、不延遲內容出現（起點 0.6 已可讀） */
+.d2-fade-in { animation: d2-fade-in 160ms ease-out both; }
+@keyframes d2-fade-in {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+/* 卡片互動統一：hover 抬升邊框與陰影、active 輕壓、focus 用全域 :focus-visible。時間 150ms */
+.d2-interactive {
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.d2-interactive:hover { transform: translateY(-2px); }
+/* 已選取的磚（aria-pressed）本來就有金色光暈，不要被 hover 的陰影蓋掉；按下時只壓回原位，陰影不動，回饋才不會錯亂 */
+.d2-interactive:not([aria-pressed="true"]):hover { box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8); }
+.d2-interactive:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .d2-interactive:hover, .d2-interactive:active { transform: none; } }
+
+/* 減少動態：關閉所有動畫與過渡（骨架改為靜態，淡入直接顯示） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

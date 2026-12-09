@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
 
@@ -19,6 +19,31 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 }) => {
   const { t } = useLanguage();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+
+  // 抽屜開啟：焦點移到關閉鈕；Esc 關閉；Tab 在抽屜內循環；關閉後焦點回到「全站功能」鈕
+  useEffect(() => {
+    if (isDrawerOpen) {
+      wasOpen.current = true;
+      closeRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') { setIsDrawerOpen(false); return; }
+        if (e.key !== 'Tab' || !drawerRef.current) return;
+        const f = Array.from(drawerRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')).filter((el) => el.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      };
+      document.addEventListener('keydown', onKey);
+      return () => document.removeEventListener('keydown', onKey);
+    }
+    if (wasOpen.current) { wasOpen.current = false; toggleRef.current?.focus(); }
+    return undefined;
+  }, [isDrawerOpen]);
 
   // 底部快捷直達鍵 (最常用的 5 大模組)
   const quickTabs = [
@@ -41,7 +66,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   return (
     <>
       {/* 底部浮動導航條 (Mobile Dock) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-sanctuary-950/95 backdrop-blur-lg border-t border-sanctuary-800 px-1 py-1.5 grid grid-cols-7 items-center shadow-2xl safe-area-pb">
+      <nav aria-label={t('快速導覽', 'Quick navigation')} className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-sanctuary-950/95 backdrop-blur-lg border-t border-sanctuary-800 px-1 py-1.5 grid grid-cols-7 items-center shadow-2xl safe-area-pb">
         {quickTabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -64,6 +89,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
         {/* 更多模組抽屜切換鍵 */}
         <button
+          ref={toggleRef}
+          type="button"
+          aria-expanded={isDrawerOpen}
+          aria-controls="mobile-drawer"
           onClick={() => setIsDrawerOpen(!isDrawerOpen)}
           className={`flex flex-col items-center justify-center min-h-11 min-w-0 py-1 px-0.5 rounded-xl transition-all duration-150 shrink-0 ${
             isDrawerOpen ? 'text-d2-gold font-bold scale-105' : 'text-sanctuary-400 hover:text-sanctuary-200'
@@ -75,6 +104,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
         {/* 全域快速搜尋按鈕 */}
         <button
+          type="button"
           onClick={onOpenSearch}
           className="flex flex-col items-center justify-center min-h-11 min-w-0 py-1 px-0.5 text-d2-unique rounded-xl shrink-0"
         >
@@ -83,11 +113,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           </div>
           <span className="text-[10px] mt-0.5 font-bold">{t('搜尋', 'Search')}</span>
         </button>
-      </div>
+      </nav>
 
       {/* 全功能清單抽屜面板 (Mobile Drawer) */}
       {isDrawerOpen && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-black/80 backdrop-blur-md flex flex-col justify-end animate-fade-in">
+        <div id="mobile-drawer" ref={drawerRef} role="dialog" aria-label={t('全站功能選單', 'Site menu')} className="lg:hidden fixed inset-0 z-30 bg-black/80 backdrop-blur-md flex flex-col justify-end animate-fade-in">
           <div 
             className="flex-1"
             onClick={() => setIsDrawerOpen(false)}
@@ -104,9 +134,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               <div className="flex items-center gap-2">
                 <LanguageToggle />
                 <button
+                  ref={closeRef}
+                  type="button"
                   onClick={() => setIsDrawerOpen(false)}
                   aria-label={t('關閉選單', 'Close menu')}
-                  className="w-8 h-8 rounded-full bg-sanctuary-900 border border-sanctuary-750 flex items-center justify-center text-sanctuary-400 hover:text-white"
+                  className="w-11 h-11 rounded-full bg-sanctuary-900 border border-sanctuary-750 flex items-center justify-center text-sanctuary-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>

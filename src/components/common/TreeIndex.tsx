@@ -410,7 +410,7 @@ export function useDetailBudget(resetKey: string, step = DETAIL_BATCH) {
 
 export const MoreButton: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
   <div className="text-center mt-2 mb-8">
-    <button type="button" onClick={onClick} className="px-6 py-2.5 rounded-xl bg-sanctuary-900 border border-sanctuary-700 hover:border-d2-unique text-sm text-sanctuary-200">
+    <button type="button" onClick={onClick} className="px-6 py-2.5 rounded-xl bg-sanctuary-900 border border-sanctuary-700 hover:border-d2-unique text-sm text-sanctuary-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-d2-unique">
       {label}
     </button>
   </div>

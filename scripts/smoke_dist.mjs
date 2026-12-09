@@ -500,6 +500,7 @@ async function runOnce(base, browser) {
       await page.keyboard.press('q');
       await page.waitForSelector('input[placeholder*="搜尋符文之語"]', { timeout: 10000 });
       await page.keyboard.press('Escape');
+      await page.waitForSelector('input[placeholder*="搜尋符文之語"]', { state: 'hidden', timeout: 10000 });
     } catch (e) {
       failures.push(`[桌面] 按 Q 打不開搜尋面板：${String(e.message).split('\n')[0]}`);
     }
@@ -507,10 +508,20 @@ async function runOnce(base, browser) {
     try {
       await page.keyboard.press('q');
       const box = page.locator('input[placeholder*="搜尋符文之語"]');
-      await box.waitFor({ timeout: 10000 });
-      await box.fill('安達莉爾');
+      let stage = '開啟搜尋面板';
+      try {
+        // WebKit 在原生 dialog 剛關閉後的第一個按鍵偶爾不會送到頁面：沒開就再按一次（第一次開面板的檢查已證明 Q 熱鍵本身可用）
+        for (let i = 0; i < 3 && !(await box.isVisible()); i++) { await sleep(400); if (!(await box.isVisible())) await page.keyboard.press('q'); }
+        await box.waitFor({ timeout: 10000 });
+        await box.fill('安達莉爾');
+        stage = '等怪物結果';
+        const hit0 = page.getByText('怪物圖鑑 ·').first();
+        await hit0.waitFor({ timeout: 10000 });
+      } catch (e2) {
+        const info = await page.evaluate(() => `${location.pathname} dialogOpen=${document.querySelector('dialog')?.open} active=${document.activeElement?.tagName} body=${document.body.innerText.slice(0, 120).replace(/\s+/g, ' ')}`).catch(() => '?');
+        throw new Error(`${stage}：${String(e2.message).split('\n')[0]} [${info}]`);
+      }
       const hit = page.getByText('怪物圖鑑 ·').first();
-      await hit.waitFor({ timeout: 10000 });
       await hit.click();
       await page.waitForFunction(() => location.pathname.endsWith('/monsters/') && [...document.querySelectorAll('input[type=search]')].some((i) => i.value === '安達莉爾'), null, { timeout: 10000 });
     } catch (e) {
@@ -580,6 +591,36 @@ async function runOnce(base, browser) {
           if (m2.sw > m2.w + 1) failures.push(`[手機] 傭兵分頁有橫向捲動：scrollWidth ${m2.sw} > ${m2.w}`);
         } catch (e) { failures.push(`[手機] 傭兵分頁打不開：${String(e.message).split('\n')[0]}`); }
       }
+    }
+    // 手機視窗的 axe：代表性頁面（中文與英文）＋展開的全站功能抽屜。只在 Chromium 跑
+    if (browserName === 'chromium') {
+      const axeHere = async (label) => {
+        try {
+          await page.evaluate(axeSource);
+          const found = await page.evaluate(async () => {
+            const res = await window.axe.run(document, { resultTypes: ['violations'] });
+            return res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => ({ id: v.id, n: v.nodes.length, sample: (v.nodes[0]?.html ?? '').slice(0, 120) }));
+          });
+          for (const v of found) if (!AXE_KNOWN_DEBT.has(v.id)) failures.push(`[無障礙·手機] ${label} ${v.id}（${v.n} 處）例：${v.sample}`);
+        } catch (e) { failures.push(`[無障礙·手機] ${label} axe 執行失敗：${String(e.message).split('\n')[0]}`); }
+      };
+      for (const route of ['', 'items/', 'runewords/', 'planner/', 'patches/', 'en/', 'en/items/', 'en/planner/']) {
+        try {
+          await page.goto(new URL(route, base).href, { waitUntil: 'load', timeout: 45000 });
+          await page.waitForFunction(() => (document.body?.innerText ?? '').length > 800 && !(document.body?.innerText ?? '').includes('載入中') && !(document.body?.innerText ?? '').includes('Loading…'), null, { timeout: 20000 });
+        } catch { /* 下面的 axe 仍會跑，內容不足由其他檢查回報 */ }
+        await sleep(400);
+        await axeHere(`/${route}`);
+      }
+      try {
+        await page.getByRole('button', { name: /^(全站功能|Menu)$/ }).click();
+        await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 5000 });
+        await axeHere('全站功能抽屜');
+        await page.keyboard.press('Escape');
+        await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 5000 });
+        const back = await page.evaluate(() => /^(全站功能|Menu)$/.test((document.activeElement?.textContent ?? '').trim()));
+        if (!back) failures.push('[手機] 抽屜按 Esc 關閉後，焦點沒有回到「全站功能」鈕');
+      } catch (e) { failures.push(`[手機] 全站功能抽屜無法開啟／以 Esc 關閉：${String(e.message).split('\n')[0]}`); }
     }
     await ctx.close();
   }
