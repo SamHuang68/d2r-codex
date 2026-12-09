@@ -401,7 +401,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
                           onNavigateToBase?.(base);
                         }}
                         className="text-sanctuary-300 hover:text-d2-socket hover:underline cursor-pointer transition-colors whitespace-nowrap"
-                        title={isEn ? `Click to view [${base}] Runeword Base Guide` : `點擊查看【${base}】頂級符文底材指南`}
+                        title={isEn ? `Click to view [${rw.allowedBasesEn?.[bIdx] ?? base}] Runeword Base Guide` : `點擊查看【${base}】頂級符文底材指南`}
                       >
                         {isEn && rw.allowedBasesEn?.[bIdx] ? rw.allowedBasesEn[bIdx] : base}
                       </button>

@@ -37,7 +37,8 @@ const prefetchDataChunks = (): Plugin => ({
 const lastModDate = (): string => {
   try {
     const iso = execFileSync('git', ['log', '-1', '--format=%cI'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim();
-    if (/^\d{4}-\d{2}-\d{2}T/.test(iso)) return iso.slice(0, 10);
+    const d = new Date(iso);
+    if (/^\d{4}-\d{2}-\d{2}T/.test(iso) && !Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10); // 一律換成 UTC 日期
   } catch { /* 沒有 git 歷史，往下退回 */ }
   const epoch = Number(process.env.SOURCE_DATE_EPOCH);
   if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000).toISOString().slice(0, 10);
