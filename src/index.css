@@ -75,14 +75,11 @@
 .d2-interactive {
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-.d2-interactive:hover { box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8); }
-.d2-interactive:active { transform: translateY(1px); box-shadow: none; }
-
-/* 長文可讀性：行寬約 70 字元、較寬鬆的行高；表格在窄螢幕可橫向捲動而不撐破版面 */
-.d2-prose { max-width: 70ch; line-height: 1.75; overflow-wrap: anywhere; }
-.d2-prose p + p { margin-top: 0.75em; }
-.d2-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
-.d2-table-scroll > table { min-width: max-content; }
+.d2-interactive:hover { transform: translateY(-2px); }
+/* 已選取的磚（aria-pressed）本來就有金色光暈，不要被 hover 的陰影蓋掉；按下時只壓回原位，陰影不動，回饋才不會錯亂 */
+.d2-interactive:not([aria-pressed="true"]):hover { box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8); }
+.d2-interactive:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .d2-interactive:hover, .d2-interactive:active { transform: none; } }
 
 /* 減少動態：關閉所有動畫與過渡（骨架改為靜態，淡入直接顯示） */
 @media (prefers-reduced-motion: reduce) {
