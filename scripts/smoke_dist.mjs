@@ -500,6 +500,7 @@ async function runOnce(base, browser) {
       await page.keyboard.press('q');
       await page.waitForSelector('input[placeholder*="搜尋符文之語"]', { timeout: 10000 });
       await page.keyboard.press('Escape');
+      await page.waitForSelector('input[placeholder*="搜尋符文之語"]', { state: 'hidden', timeout: 10000 });
     } catch (e) {
       failures.push(`[桌面] 按 Q 打不開搜尋面板：${String(e.message).split('\n')[0]}`);
     }
