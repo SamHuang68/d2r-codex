@@ -19,7 +19,7 @@ export interface NormalizedItemTarget {
 /**
  * 玩家社群常見俗稱、簡稱與黑話映射字典
  */
-const COMMUNITY_ALIASES: Record<string, string> = {
+export const COMMUNITY_ALIASES: Record<string, string> = {
   // 暗金防具/武器
   '軍帽': 'harlequin_crest',
   '諧角之冠': 'harlequin_crest',
@@ -55,9 +55,10 @@ const COMMUNITY_ALIASES: Record<string, string> = {
   '塔格奧手': 'trangouls_claws',
   '卓古拉': 'draculs_grasp',
   '卓古拉之握': 'draculs_grasp',
-  '基德': 'gheeds_wager',
-  '基德的運氣': 'gheeds_wager',
-  '基德的財富': 'gheeds_wager',
+  // 基德的運氣是 Gheed's Fortune（咒符）的舊譯名、基德的財富是同一件的常見寫法；Gheed's Wager（腰帶）現名基德的賭注
+  '基德': 'gheeds_fortune',
+  '基德的運氣': 'gheeds_fortune',
+  '基德的財富': 'gheeds_fortune',
   '基德的賭注': 'gheeds_wager',
   '眼球': 'the_oculus',
   '怪異': 'eschutas_temper',
@@ -91,7 +92,6 @@ const COMMUNITY_ALIASES: Record<string, string> = {
   '鹿角': 'antlers',
   '巨角獸帽': 'antlers',
   '2-20 pelts': 'antlers',
-  '骨盾': 'grim_shield',
   '近身刃': 'suwayyah',
   '穿擊拳刃': 'suwayyah',
   '符紋爪': 'runic_talons',
@@ -215,7 +215,6 @@ const COMMUNITY_ALIASES: Record<string, string> = {
   '執法者': 'lawbringer',
   '烙印': 'brand',
   '狂風': 'wind',
-  '毀滅': 'annihilus',
   '火炬': 'hellfire_torch',
   '地獄火炬': 'hellfire_torch',
   '破火': 'flame_rift',
@@ -225,7 +224,65 @@ const COMMUNITY_ALIASES: Record<string, string> = {
   '破電': 'crack_of_the_heavens',
   '破毒': 'rotting_fissure',
   '破物': 'bone_break',
-  '破魔': 'black_cleft'
+  '破魔': 'black_cleft',
+
+  // 英文社群簡稱（交易與攻略常用，來源：rpgstash D2R glossary、交易術語表）
+  // 刻意不收：wf（Windforce／Wire Fleece）、ss、eth（符文／無形）、bk、ww 等一詞多義的縮寫
+  'coh': 'chains_of_honor',
+  'cta': 'call_to_arms',
+  'hoz': 'herald_of_zakarum',
+  'anni': 'annihilus',
+  'torch': 'hellfire_torch',
+  'griffon': 'griffons_eye',
+  'griffons': 'griffons_eye',
+  'occy': 'the_oculus',
+  'oculus': 'the_oculus',
+  'botd': 'breath_of_the_dying',
+  'mara': 'maras_kaleidoscope',
+  'maras': 'maras_kaleidoscope',
+  "mara's": 'maras_kaleidoscope',
+  'arach': 'arachnid_mesh',
+  'travs': 'war_traveler',
+  'war trav': 'war_traveler',
+  'wt': 'war_traveler',
+  'gores': 'gore_rider',
+  'tgods': 'thundergods_vigor',
+  'tgod': 'thundergods_vigor',
+  'dracs': 'draculs_grasp',
+  'gface': 'guillaumes_face',
+  'loh': 'laying_of_hands',
+  'dweb': 'deaths_web',
+  'andy': 'andariels_visage',
+  'andys': 'andariels_visage',
+  'bk ring': 'bulkathos_wedding_band',
+  'bkwb': 'bulkathos_wedding_band',
+  'homu': 'homunculus',
+  'homo': 'homunculus',
+  'eni': 'enigma',
+  'deli': 'delirium',
+  'hoj': 'hand_of_justice',
+  'tstroke': 'thunderstroke',
+  'nw': 'nightwings_veil',
+  'df': 'deaths_fathom',
+  'dungos': 'verdungos_hearty_cord',
+  'strings': 'string_of_ears',
+  'reaper': 'the_reapers_toll',
+  'reapers toll': 'the_reapers_toll',
+  'wisp': 'wisp_projector',
+  'vmagi': 'skin_of_the_vipermagi',
+  'gheed': 'gheeds_fortune',
+  "gheed's": 'gheeds_fortune',
+  'lw': 'last_wish',
+  'fort': 'fortitude',
+
+  // 中文社群俗稱（來源：gamemad D2R 術語介紹）
+  '破隱': 'deaths_web',
+  '安臉': 'andariels_visage',
+  '蟲殼': 'duriels_shell',
+  '婚戒': 'bulkathos_wedding_band',
+  '7+': 'tal_rashas_guardianship',
+  'glf': 'griffons_eye',
+  '銳利斧': 'thresher'
 };
 
 /**
@@ -264,8 +321,57 @@ export function cleanSearchQuery(raw: string): string[] {
   return [trimmed];
 }
 
+type NamedItem = { id: string; name: string; nameEn: string; nameClassic?: string };
+type ItemKind = Pick<NormalizedItemTarget, 'type' | 'targetTab'>;
+
+const RUNEWORD: ItemKind = { type: 'runeword', targetTab: 'runewords' };
+const UNIQUE: ItemKind = { type: 'unique', targetTab: 'items' };
+const SET: ItemKind = { type: 'set', targetTab: 'items' };
+const BASE: ItemKind = { type: 'base', targetTab: 'bases' };
+
+// 名稱完全相符時的分類優先順序：符文之語 → 暗金 → 套裝單件 → 套裝組 → 底材
+const EXACT_ORDER: [NamedItem[], ItemKind][] = [[RUNEWORDS_DATA, RUNEWORD], [UNIQUE_ITEMS_DATA, UNIQUE], [ALL_SET_PIECES, SET], [SET_ITEMS_DATA, SET], [BASE_ITEMS_DATA, BASE]];
+// 別名目標 id 的查找順序沿用舊版：符文之語 → 暗金 → 底材 → 套裝單件 → 套裝組
+const ALIAS_ORDER: [NamedItem[], ItemKind][] = [[RUNEWORDS_DATA, RUNEWORD], [UNIQUE_ITEMS_DATA, UNIQUE], [BASE_ITEMS_DATA, BASE], [ALL_SET_PIECES, SET], [SET_ITEMS_DATA, SET]];
+
+const toTarget = (item: NamedItem, kind: ItemKind): NormalizedItemTarget => ({ id: item.id, type: kind.type, name: item.name, nameEn: item.nameEn, targetTab: kind.targetTab });
+
+// 忽略撇號、連字號與空白的比對鍵
+const looseKey = (s: string) => s.toLowerCase().replace(/['’`]/g, '').replace(/[\s-]+/g, '');
+
+let looseIndex: Map<string, Set<NormalizedItemTarget>> | null = null;
+const looseMatch = (cand: string): NormalizedItemTarget | null => {
+  if (!looseIndex) {
+    looseIndex = new Map();
+    for (const [list, kind] of EXACT_ORDER) for (const item of list) {
+      const target = toTarget(item, kind);
+      for (const n of [item.name, item.nameEn, item.nameClassic]) {
+        if (!n) continue;
+        // 物品名另外收一個去掉所有格「's」的鍵，讓「Death web」也對得到 Death's Web；查詢端不去，免得「death's」被當成 Death
+        for (const k of new Set([looseKey(n), looseKey(n.replace(/['’`]s\b/gi, ''))])) {
+          if (!looseIndex.has(k)) looseIndex.set(k, new Set());
+          looseIndex.get(k)!.add(target);
+        }
+      }
+    }
+  }
+  const hits = looseIndex.get(looseKey(cand));
+  return hits?.size === 1 ? [...hits][0] : null;
+};
+
+// 符文之語名稱出現在較長的查詢裡（例如「Infinity giant thresher」、「精神盾」）。
+// 英文名要整個字相符，「wind」不會吃到「windforce」、「death」不會吃到「death's web」；中文沒有字界，照舊用子字串。
+const containsName = (text: string, name: string): boolean => {
+  const n = name.toLowerCase();
+  if (!n) return false;
+  if (!/^[\x00-\x7f]+$/.test(n)) return text.includes(n);
+  const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\w'’])${escaped}(?![\\w'’])`).test(text);
+};
+
 /**
- * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標
+ * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標。每個候選詞依序嘗試：
+ * 1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符 4. 符文之語名稱包含在查詢中
  */
 export function normalizeItemQuery(rawQuery: string): NormalizedItemTarget | null {
   if (!rawQuery) return null;
@@ -274,155 +380,28 @@ export function normalizeItemQuery(rawQuery: string): NormalizedItemTarget | nul
   for (const cand of candidates) {
     const cleanCand = cand.toLowerCase().trim();
 
-    // 1. 檢查社群別名字典
-    if (COMMUNITY_ALIASES[cleanCand]) {
-      const targetId = COMMUNITY_ALIASES[cleanCand];
-      // 搜尋 runewords
-      const rw = RUNEWORDS_DATA.find(r => r.id === targetId);
-      if (rw) {
-        return {
-          id: rw.id,
-          type: 'runeword',
-          name: rw.name,
-          nameEn: rw.nameEn,
-          targetTab: 'runewords'
-        };
-      }
-      // 搜尋 uniques
-      const uq = UNIQUE_ITEMS_DATA.find(u => u.id === targetId);
-      if (uq) {
-        return {
-          id: uq.id,
-          type: 'unique',
-          name: uq.name,
-          nameEn: uq.nameEn,
-          targetTab: 'items'
-        };
-      }
-      // 搜尋 bases
-      const bs = BASE_ITEMS_DATA.find(b => b.id === targetId);
-      if (bs) {
-        return {
-          id: bs.id,
-          type: 'base',
-          name: bs.name,
-          nameEn: bs.nameEn,
-          targetTab: 'bases'
-        };
-      }
-      // 搜尋 set pieces
-      const sp = ALL_SET_PIECES.find(p => p.id === targetId);
-      if (sp) {
-        return {
-          id: sp.id,
-          type: 'set',
-          name: sp.name,
-          nameEn: sp.nameEn,
-          targetTab: 'items'
-        };
-      }
-      // 搜尋 set collections
-      const st = SET_ITEMS_DATA.find(s => s.id === targetId);
-      if (st) {
-        return {
-          id: st.id,
-          type: 'set',
-          name: st.name,
-          nameEn: st.nameEn,
-          targetTab: 'items'
-        };
+    // 1. 社群別名字典
+    const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cleanCand) ? COMMUNITY_ALIASES[cleanCand] : undefined;
+    if (aliasId) {
+      for (const [list, kind] of ALIAS_ORDER) {
+        const item = list.find((x) => x.id === aliasId);
+        if (item) return toTarget(item, kind);
       }
     }
 
-    // 2. 搜尋符文之語 (Runewords)
-    for (const rw of RUNEWORDS_DATA) {
-      if (
-        rw.id.toLowerCase() === cleanCand ||
-        rw.name.toLowerCase() === cleanCand ||
-        rw.nameEn.toLowerCase() === cleanCand ||
-        (rw.nameClassic && rw.nameClassic.toLowerCase() === cleanCand) ||
-        cleanCand.includes(rw.name.toLowerCase()) ||
-        cleanCand.includes(rw.nameEn.toLowerCase())
-      ) {
-        return {
-          id: rw.id,
-          type: 'runeword',
-          name: rw.name,
-          nameEn: rw.nameEn,
-          targetTab: 'runewords'
-        };
-      }
+    // 2. 名稱完全相符
+    for (const [list, kind] of EXACT_ORDER) {
+      const item = list.find((x) => [x.id, x.name, x.nameEn, x.nameClassic].some((n) => n && n.toLowerCase() === cleanCand));
+      if (item) return toTarget(item, kind);
     }
 
-    // 3. 搜尋暗金裝備 (Uniques)
-    for (const uq of UNIQUE_ITEMS_DATA) {
-      if (
-        uq.id.toLowerCase() === cleanCand ||
-        uq.name.toLowerCase() === cleanCand ||
-        uq.nameEn.toLowerCase() === cleanCand ||
-        (uq.nameClassic && uq.nameClassic.toLowerCase() === cleanCand)
-      ) {
-        return {
-          id: uq.id,
-          type: 'unique',
-          name: uq.name,
-          nameEn: uq.nameEn,
-          targetTab: 'items'
-        };
-      }
-    }
+    // 3. 忽略撇號、連字號與空白（Deaths Web、Griffons Eye、Ancient's Pledge），只有唯一一件相符才採用
+    const loose = looseMatch(cleanCand);
+    if (loose) return loose;
 
-    // 4. 搜尋套裝單件 (Set Pieces)
-    for (const piece of ALL_SET_PIECES) {
-      if (
-        piece.id.toLowerCase() === cleanCand ||
-        piece.name.toLowerCase() === cleanCand ||
-        piece.nameEn.toLowerCase() === cleanCand ||
-        (piece.nameClassic && piece.nameClassic.toLowerCase() === cleanCand)
-      ) {
-        return {
-          id: piece.id,
-          type: 'set',
-          name: piece.name,
-          nameEn: piece.nameEn,
-          targetTab: 'items'
-        };
-      }
-    }
-
-    // 5. 搜尋套裝組 (Set Collections)
-    for (const set of SET_ITEMS_DATA) {
-      if (
-        set.id.toLowerCase() === cleanCand ||
-        set.name.toLowerCase() === cleanCand ||
-        set.nameEn.toLowerCase() === cleanCand
-      ) {
-        return {
-          id: set.id,
-          type: 'set',
-          name: set.name,
-          nameEn: set.nameEn,
-          targetTab: 'items'
-        };
-      }
-    }
-
-    // 6. 搜尋基礎底材 (Bases)
-    for (const b of BASE_ITEMS_DATA) {
-      if (
-        b.id.toLowerCase() === cleanCand ||
-        b.name.toLowerCase() === cleanCand ||
-        b.nameEn.toLowerCase() === cleanCand
-      ) {
-        return {
-          id: b.id,
-          type: 'base',
-          name: b.name,
-          nameEn: b.nameEn,
-          targetTab: 'bases'
-        };
-      }
-    }
+    // 4. 符文之語名稱包含在查詢中
+    const rw = RUNEWORDS_DATA.find((r) => containsName(cleanCand, r.name) || containsName(cleanCand, r.nameEn));
+    if (rw) return toTarget(rw, RUNEWORD);
   }
 
   return null;

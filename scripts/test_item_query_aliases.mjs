@@ -1,0 +1,141 @@
+// 社群別名與物品名稱解析測試。以 esbuild 打包 src/utils/itemQueryNormalizer 後執行：node scripts/test_item_query_aliases.mjs
+// 驗證：（a）社群別名的目標 id 都存在；（b）別名不得等於「另一件物品」的現行正式名稱（刻意覆蓋的列入允許清單並印出理由）；
+// （c）每一件物品的正式名稱／英文名／舊譯名都解析回該物品或同名物品（防止「Windforce → 狂風」這類子字串劫持再發）；
+// （d）本次修正與新增的別名、以及既有搜尋行為。
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2alias-')), 'aliases.mjs');
+await build({
+  stdin: { contents: "export { normalizeItemQuery, COMMUNITY_ALIASES } from './src/utils/itemQueryNormalizer'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { BASE_ITEMS_DATA } from './src/data/bases';", resolveDir: process.cwd(), loader: 'ts' },
+  bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' },
+});
+const { normalizeItemQuery, COMMUNITY_ALIASES, RUNEWORDS_DATA, UNIQUE_ITEMS_DATA, SET_ITEMS_DATA, ALL_SET_PIECES, BASE_ITEMS_DATA } = await import(pathToFileURL(out).href);
+
+let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log('  ✓', name); } catch (e) { console.error('  ✗', name, '\n   ', e.message); process.exitCode = 1; } };
+const rf = (q) => normalizeItemQuery(q)?.id ?? null;
+const norm = (s) => s.toLowerCase().trim();
+
+const CATEGORIES = { runeword: RUNEWORDS_DATA, unique: UNIQUE_ITEMS_DATA, setPiece: ALL_SET_PIECES, set: SET_ITEMS_DATA, base: BASE_ITEMS_DATA };
+const ALL_ITEMS = Object.entries(CATEGORIES).flatMap(([cat, list]) => list.map((item) => ({ cat, item })));
+const ALL_IDS = new Set(ALL_ITEMS.map(({ item }) => item.id));
+
+// 名稱 → 擁有這個名稱的物品 id（同名物品，例如各元素的彩虹刻面，都算正確答案）
+const NAME_FIELDS = ['name', 'nameEn', 'nameClassic'];
+const idsByName = new Map();
+for (const { item } of ALL_ITEMS) for (const f of NAME_FIELDS) {
+  if (!item[f]) continue;
+  const k = norm(item[f]);
+  if (!idsByName.has(k)) idsByName.set(k, new Set());
+  idsByName.get(k).add(item.id);
+}
+
+// 刻意的社群覆蓋：底材 Shako 的遊戲名就是「軍帽／Shako」，但玩家說軍帽、shako 幾乎都指暗金諧角之冠（Harlequin Crest）
+const OVERRIDES = {
+  '軍帽': ['harlequin_crest', '底材 Shako 的現行名稱為「軍帽」，玩家口語的「軍帽」指暗金 Harlequin Crest'],
+  'shako': ['harlequin_crest', '底材英文名為 Shako，玩家口語的 shako 指暗金 Harlequin Crest'],
+};
+
+console.log('【社群別名表】');
+t('每個別名的目標 id 都存在於遊戲資料', () => {
+  const missing = Object.entries(COMMUNITY_ALIASES).filter(([, id]) => !ALL_IDS.has(id));
+  assert.deepEqual(missing, []);
+});
+t('別名不得等於另一件物品的現行正式名稱（允許清單除外）', () => {
+  const official = new Map(); // 現行名稱（name／nameEn）→ id
+  for (const { item } of ALL_ITEMS) for (const f of ['name', 'nameEn']) {
+    const k = norm(item[f] ?? ''); if (!k) continue;
+    if (!official.has(k)) official.set(k, new Set());
+    official.get(k).add(item.id);
+  }
+  const bad = [];
+  for (const [key, target] of Object.entries(COMMUNITY_ALIASES)) {
+    const owners = official.get(norm(key));
+    if (!owners || owners.has(target)) continue;
+    if (OVERRIDES[key]?.[0] === target) { console.log(`    允許：${key} → ${target}（${OVERRIDES[key][1]}）`); continue; }
+    bad.push(`${key} → ${target}，但它是 ${[...owners].join('、')} 的現行名稱`);
+  }
+  assert.deepEqual(bad, []);
+});
+t('別名鍵都是小寫（查詢時會先轉小寫）', () => {
+  assert.deepEqual(Object.keys(COMMUNITY_ALIASES).filter((k) => k !== k.toLowerCase()), []);
+});
+
+console.log('【正式名稱不被其他物品劫持】');
+t('符文之語、暗金、套裝單件、套裝、底材的名稱／英文名／舊譯名都解析回自己或同名物品', () => {
+  const wrong = [];
+  let total = 0;
+  for (const { cat, item } of ALL_ITEMS) {
+    const names = new Set(NAME_FIELDS.map((f) => item[f]).filter(Boolean));
+    for (const n of names) {
+      total++;
+      const got = rf(n);
+      if (OVERRIDES[norm(n)]?.[0] === got) continue;
+      if (got !== null && idsByName.get(norm(n))?.has(got)) continue;
+      // 名稱內含「/」時會拆成多個候選（例如舊譯名「狂躁 / 催促」），解析回本物品也算對
+      if (got === item.id) continue;
+      wrong.push(`${cat}:${item.id} 「${n}」→ ${got}`);
+    }
+  }
+  console.log(`    檢查 ${total} 個名稱，解析錯誤 ${wrong.length} 個`);
+  assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
+});
+
+console.log('【本次修正：原本會被子字串或錯誤別名劫持的名稱】');
+const FIXED = [
+  ['Windforce', 'windforce'], ['The Stone of Jordan', 'the_stone_of_jordan'], ["Death's Fathom", 'deaths_fathom'],
+  ["Death's Web", 'deaths_web'], ["Nature's Peace", 'natures_peace'], ['大自然的和平', 'natures_peace'], ['Carrion Wind', 'carrion_wind'],
+  ['Bone Shield', 'bone_shield'], ['骨盾', 'bone_shield'], ['基德的運氣', 'gheeds_fortune'], ['毀滅', 'destruction'],
+  ["Templar's Might", 'templars_might'], ['聖堂騎士之力', 'templars_might'], ["Ancients' Pledge", 'ancients_pledge'],
+  ["The Reaper's Toll", 'the_reapers_toll'], ['死神喪鐘', 'the_reapers_toll'], ['死神的喪鐘', 'the_reapers_toll'], ['毀滅投索', 'doomslinger'],
+  ["Death's Web 無形", 'deaths_web'], ['Windforce 6os', 'windforce'],
+];
+for (const [q, id] of FIXED) t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+
+console.log('【標點與空白差異】');
+for (const [q, id] of [['Deaths Web', 'deaths_web'], ['Death web', 'deaths_web'], ["Ancient's Pledge", 'ancients_pledge'], ['Griffons Eye', 'griffons_eye'], ['Natures Peace', 'natures_peace']])
+  t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+
+console.log('【新增社群別名】');
+const ADDED = {
+  coh: 'chains_of_honor', cta: 'call_to_arms', hoz: 'herald_of_zakarum', anni: 'annihilus', torch: 'hellfire_torch',
+  griffon: 'griffons_eye', griffons: 'griffons_eye', occy: 'the_oculus', oculus: 'the_oculus', botd: 'breath_of_the_dying',
+  mara: 'maras_kaleidoscope', maras: 'maras_kaleidoscope', "mara's": 'maras_kaleidoscope', arach: 'arachnid_mesh',
+  travs: 'war_traveler', 'war trav': 'war_traveler', wt: 'war_traveler', gores: 'gore_rider', tgods: 'thundergods_vigor',
+  tgod: 'thundergods_vigor', dracs: 'draculs_grasp', gface: 'guillaumes_face', loh: 'laying_of_hands', dweb: 'deaths_web',
+  andy: 'andariels_visage', andys: 'andariels_visage', 'bk ring': 'bulkathos_wedding_band', bkwb: 'bulkathos_wedding_band',
+  homu: 'homunculus', homo: 'homunculus', eni: 'enigma', deli: 'delirium', hoj: 'hand_of_justice', tstroke: 'thunderstroke',
+  nw: 'nightwings_veil', df: 'deaths_fathom', dungos: 'verdungos_hearty_cord', strings: 'string_of_ears',
+  reaper: 'the_reapers_toll', 'reapers toll': 'the_reapers_toll', wisp: 'wisp_projector', vmagi: 'skin_of_the_vipermagi',
+  gheed: 'gheeds_fortune', "gheed's": 'gheeds_fortune', lw: 'last_wish', fort: 'fortitude',
+  '破隱': 'deaths_web', '安臉': 'andariels_visage', '蟲殼': 'duriels_shell', '婚戒': 'bulkathos_wedding_band',
+  '7+': 'tal_rashas_guardianship', glf: 'griffons_eye', '銳利斧': 'thresher',
+};
+for (const [q, id] of Object.entries(ADDED)) t(`${q} → ${id}`, () => { assert.equal(COMMUNITY_ALIASES[q], id, '別名表'); assert.equal(rf(q), id); });
+
+console.log('【既有行為】');
+t('帶說明文字、括號、【】的裝備名仍解析到烏鴉之霜', () => {
+  for (const q of ['烏鴉之霜', 'Raven Frost', '烏鴉之霜 (Raven Frost)', '烏鴉之霜 (Raven Frost) 無法被凍結', '烏鴉之霜（Raven Frost）無法凍結', '烏鴉之霜 無法被凍結', '【烏鴉之霜】'])
+    assert.equal(rf(q), 'raven_frost', q);
+});
+t('斜線二選一、未知名稱、空字串', () => {
+  assert.equal(rf('巨骷髏/安頭'), 'giant_skull');
+  assert.equal(normalizeItemQuery('這不是任何物品的名字 (Not An Item)'), null);
+  assert.equal(normalizeItemQuery(''), null);
+});
+for (const [q, id] of [['軍帽', 'harlequin_crest'], ['shako', 'harlequin_crest'], ['soj', 'the_stone_of_jordan'], ['謎團', 'enigma'], ['銳利之斧', 'thresher'],
+  ['Infinity giant thresher', 'infinity'], ['Spirit monarch', 'spirit'], ['Enigma armor', 'enigma'], ['信心 (Faith GMB)', 'faith'], ['Faith GMB', 'faith'],
+  ['戰爭召喚 (Call to Arms) +1 全部技能', 'call_to_arms'], ['精神 (Spirit) 符文之語', 'spirit'], ['剛毅甲', 'fortitude']])
+  t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+t('回傳形狀與分頁不變', () => {
+  assert.deepEqual(normalizeItemQuery('Windforce'), { id: 'windforce', type: 'unique', name: normalizeItemQuery('Windforce').name, nameEn: 'Windforce', targetTab: 'items' });
+  assert.equal(normalizeItemQuery('謎團').targetTab, 'runewords');
+  assert.equal(normalizeItemQuery('骨盾').targetTab, 'bases');
+  assert.equal(normalizeItemQuery('塔格奧').targetTab, 'items');
+});
+
+console.log(`\n${pass} 項通過${process.exitCode ? '，有失敗' : ''}`);
