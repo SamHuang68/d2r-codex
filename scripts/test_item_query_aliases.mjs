@@ -2,6 +2,7 @@
 // 驗證：（a）社群別名的目標 id 都存在；（b）別名不得等於「另一件物品」的現行名稱或舊譯名（刻意覆蓋的列入允許清單並印出理由）；
 // （c）每一件物品的正式名稱／英文名／舊譯名都解析回該物品或同名物品（防止「Windforce → 狂風」這類子字串劫持再發）；
 // （d）正式名稱後面接說明文字（「 eth」「 無形」「 6os」）時，只能解析回該物品、同名物品或找不到，不得變成別件物品；
+// （d2）正式名稱前面接說明詞（「無形 」「eth 」「6os 」等）時同上，且原有候選詞都保留在前面（其他搜尋頁的子字串篩選不會變少）；
 // （e）本次修正與新增的別名、以及既有搜尋行為。
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -12,10 +13,10 @@ import { pathToFileURL } from 'node:url';
 
 const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2alias-')), 'aliases.mjs');
 await build({
-  stdin: { contents: "export { normalizeItemQuery, COMMUNITY_ALIASES } from './src/utils/itemQueryNormalizer'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { BASE_ITEMS_DATA } from './src/data/bases';", resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: "export { normalizeItemQuery, cleanSearchQuery, COMMUNITY_ALIASES } from './src/utils/itemQueryNormalizer'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { BASE_ITEMS_DATA } from './src/data/bases';", resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' },
 });
-const { normalizeItemQuery, COMMUNITY_ALIASES, RUNEWORDS_DATA, UNIQUE_ITEMS_DATA, SET_ITEMS_DATA, ALL_SET_PIECES, BASE_ITEMS_DATA } = await import(pathToFileURL(out).href);
+const { normalizeItemQuery, cleanSearchQuery, COMMUNITY_ALIASES, RUNEWORDS_DATA, UNIQUE_ITEMS_DATA, SET_ITEMS_DATA, ALL_SET_PIECES, BASE_ITEMS_DATA } = await import(pathToFileURL(out).href);
 
 let pass = 0; const t = (name, fn) => { try { fn(); pass++; console.log('  ✓', name); } catch (e) { console.error('  ✗', name, '\n   ', e.message); process.exitCode = 1; } };
 const rf = (q) => normalizeItemQuery(q)?.id ?? null;
@@ -106,6 +107,43 @@ t(`正式名稱接說明文字（${SUFFIXES.map((x) => `「${x.trim()}」`).join
   assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
 });
 
+// 名稱前面接說明詞：結果只能是本物品、同名物品或 null。
+// 唯一例外是查詢開頭本身就是另一件物品的完整名稱（「ethereal Edge」就是暗金 Ethereal Edge），整句較長的候選優先，列出供檢視。
+const PREFIXES = ['無形 ', 'eth ', 'ethereal ', 'sup ', '6os ', '4孔 ', 'eth 6os '];
+const startsWithName = (q, id) => [...idsByName].some(([n, ids]) => ids.has(id) && (norm(q) === n || norm(q).startsWith(n + ' ')));
+t(`正式名稱前接說明詞（${PREFIXES.map((x) => `「${x.trim()}」`).join('')}）不被別件物品劫持`, () => {
+  const wrong = [], exempt = [];
+  let total = 0, unresolved = 0;
+  for (const { cat, item } of ALL_ITEMS) {
+    const names = new Set(NAME_FIELDS.map((f) => item[f]).filter(Boolean));
+    for (const n of names) for (const pfx of PREFIXES) {
+      total++;
+      const got = rf(pfx + n);
+      if (got === null) { unresolved++; continue; }
+      if (got === item.id || idsByName.get(norm(n))?.has(got) || OVERRIDES[norm(n)]?.[0] === got) continue;
+      if (startsWithName(pfx + n, got)) { exempt.push(`「${pfx}${n}」→ ${got}`); continue; }
+      wrong.push(`${cat}:${item.id} 「${pfx}${n}」→ ${got}`);
+    }
+  }
+  console.log(`    檢查 ${total} 個查詢，被劫持 ${wrong.length} 個，找不到 ${unresolved} 個`);
+  for (const e of exempt) console.log(`    允許：${e}（查詢開頭就是該物品的完整名稱）`);
+  assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
+});
+t('前接說明詞時原有候選詞都保留在前面（其他搜尋頁篩選不變少），沒有說明詞時候選詞不變', () => {
+  const dropTail = (q) => { const ws = q.replace(/\s+/g, ' ').trim().split(' '); return ws.map((_, i) => ws.slice(0, ws.length - i).join(' ')); };
+  const bad = [];
+  for (const { item } of ALL_ITEMS) for (const n of new Set(NAME_FIELDS.map((f) => item[f]).filter(Boolean))) {
+    if (/[/(（【]| 或 /.test(n)) continue; // 斜線、括號、「或」走別的分支，不在這裡比對
+    for (const q of [n, n + ' eth', ...PREFIXES.map((p) => p + n)]) {
+      const old = [...new Set(dropTail(q))], got = cleanSearchQuery(q);
+      if (JSON.stringify(got.slice(0, old.length)) !== JSON.stringify(old)) bad.push(`${q}：${JSON.stringify(got)}`);
+      // 開頭不是說明詞的查詢不得多出候選（Ethereal Edge 的 Ethereal 本身是說明詞，會多出「Edge」，屬預期）
+      if (!/^(eth|ethereal|無形|sup|6os|4孔) /i.test(q) && got.length !== old.length) bad.push(`${q} 多了候選：${JSON.stringify(got)}`);
+    }
+  }
+  assert.deepEqual(bad.slice(0, 20), [], `共 ${bad.length} 個`);
+});
+
 console.log('【本次修正：原本會被子字串或錯誤別名劫持的名稱】');
 const FIXED = [
   ['Windforce', 'windforce'], ['The Stone of Jordan', 'the_stone_of_jordan'], ["Death's Fathom", 'deaths_fathom'],
@@ -117,6 +155,10 @@ const FIXED = [
   // 名稱後接說明文字：較短的候選詞不得先被別名或符文之語名稱搶走
   ["Gheed's Wager eth", 'gheeds_wager'], ['Griffon Headdress eth', 'griffon_headdress'], ['Torch of Iro eth', 'torch_of_iro'],
   ['大自然的和平 無形', 'natures_peace'], ['死神喪鐘 無形', 'the_reapers_toll'], ["Griswold's Edge eth", 'griswolds_edge'], ['Windforce eth', 'windforce'],
+  // 說明詞放在名稱前面：去掉開頭的說明詞再比對，不得被整句裡的符文之語名稱搶走
+  ['無形 死神喪鐘', 'the_reapers_toll'], ['eth Windforce', 'windforce'], ['eth 6os Windforce', 'windforce'], ["無形 Griswold's Edge", 'griswolds_edge'],
+  ['6os 血紅新月', 'blood_crescent'], ['sup Spirit monarch', 'spirit'], ['eth Infinity giant thresher', 'infinity'], ['4孔 Monarch', 'monarch'],
+  ['eth Ethereal Edge', 'ethereal_edge'], ['ethereal Edge', 'ethereal_edge'],
 ];
 for (const [q, id] of FIXED) t(`${q} → ${id}`, () => assert.equal(rf(q), id));
 
@@ -149,6 +191,9 @@ t('帶說明文字、括號、【】的裝備名仍解析到烏鴉之霜', () =>
 t('單獨輸入的英文簡稱仍解析到該物品', () => {
   for (const [q, id] of [['torch', 'hellfire_torch'], ['Torch sorc', 'hellfire_torch'], ['griffon', 'griffons_eye'], ['griffons', 'griffons_eye'], ['gheed', 'gheeds_fortune'], ["gheed's", 'gheeds_fortune']])
     assert.equal(rf(q), id, q);
+});
+t('單獨輸入說明詞時維持原本結果（找不到）', () => {
+  for (const q of ['eth', 'Eth', '無形', 'ethereal', 'sup', 'superior', '6os', '4孔']) assert.equal(rf(q), null, q);
 });
 t('不收錄貶義的 homo 簡稱', () => {
   assert.equal(COMMUNITY_ALIASES.homo, undefined);

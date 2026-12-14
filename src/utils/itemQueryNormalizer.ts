@@ -288,6 +288,7 @@ export const COMMUNITY_ALIASES: Record<string, string> = {
  * 清理與正規化搜尋關鍵字，回傳依序嘗試的候選詞。
  * - 「烏鴉之霜 (Raven Frost) 無法被凍結」：括號可以在句中，後面接說明文字也沒關係，取括號前的主名、括號內的英文名與其第一個字
  * - 「Griffon Headdress eth」：沒有括號時，從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），越長的候選越先試
+ * - 「無形 死神喪鐘」、「eth Windforce」：開頭是已知說明詞（無形、特等、孔數）時，再補上去掉開頭說明詞後的候選，排在原有候選之後
  * - 斜線、「或」分隔的二選一，拆成各自的候選
  */
 export function cleanSearchQuery(raw: string): string[] {
@@ -315,8 +316,16 @@ export function cleanSearchQuery(raw: string): string[] {
 
   // 沒有括號但帶了說明文字：整句 → 去掉最後一個詞 → … → 第一個詞
   const words = trimmed.split(' ');
-  return words.map((_, i) => words.slice(0, words.length - i).join(' '));
+  const dropTail = (ws: string[]) => ws.map((_, i) => ws.slice(0, ws.length - i).join(' '));
+  const candidates = dropTail(words);
+  // 說明詞放在名稱前面（「無形 死神喪鐘」、「eth 6os Windforce」）：逐次去掉開頭的說明詞，新候選接在原有候選之後，
+  // 原有候選先比對，結果不變；只去掉已知說明詞，「Spirit monarch」這類名稱在前的查詢不受影響
+  for (let i = 0; i < words.length - 1 && LEADING_DESCRIPTOR.test(words[i]); i++) candidates.push(...dropTail(words.slice(i + 1)));
+  return [...new Set(candidates)];
 }
+
+// 交易時常放在物品名前面的說明詞：無形（eth／ethereal）、特等（sup／superior，本站標示為「特等的」）、孔數（6os、4孔）
+const LEADING_DESCRIPTOR = /^(eth|ethereal|無形|sup|superior|特等|特等的|\d+os|\d+孔)$/i;
 
 type NamedItem = { id: string; name: string; nameEn: string; nameClassic?: string };
 type ItemKind = Pick<NormalizedItemTarget, 'type' | 'targetTab'>;
