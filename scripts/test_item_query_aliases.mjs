@@ -144,6 +144,38 @@ t('前接說明詞時原有候選詞都保留在前面（其他搜尋頁篩選�
   assert.deepEqual(bad.slice(0, 20), [], `共 ${bad.length} 個`);
 });
 
+// 底材名接符文之語名（「Monarch Spirit」、「統盾 精神」）：查的是符文之語，不得停在較短候選命中的底材。
+// 唯一例外是整句忽略空白後就是另一件物品的名稱（「Blade Bone」＝暗金 Bladebone），列出供檢視。
+const looseKey = (s) => s.toLowerCase().replace(/['’`]/g, '').replace(/[\s-]+/g, '');
+const idsByLoose = new Map();
+for (const [n, ids] of idsByName) idsByLoose.set(looseKey(n), new Set([...(idsByLoose.get(looseKey(n)) ?? []), ...ids]));
+t('底材名＋符文之語名（中文、英文各自組合）解析到該符文之語', () => {
+  const plain = (n) => n && !/[/(（【]| 或 /.test(n);
+  const wrong = [], exempt = [];
+  let total = 0;
+  for (const b of BASE_ITEMS_DATA) for (const rw of RUNEWORDS_DATA) for (const f of ['name', 'nameEn']) {
+    if (!plain(b[f]) || !plain(rw[f])) continue;
+    const q = `${b[f]} ${rw[f]}`, got = rf(q);
+    total++;
+    if (got === rw.id) continue;
+    if (idsByLoose.get(looseKey(q))?.has(got)) { exempt.push(`「${q}」→ ${got}`); continue; }
+    wrong.push(`「${q}」→ ${got}（應為 ${rw.id}）`);
+  }
+  console.log(`    檢查 ${total} 個查詢，未解析到符文之語 ${wrong.length} 個`);
+  for (const e of exempt) console.log(`    允許：${e}（整句忽略空白後就是該物品的名稱）`);
+  assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
+});
+for (const [q, id] of [['Monarch Spirit', 'spirit'], ['Phase Blade Grief', 'grief'], ['Thresher Infinity', 'infinity'], ['Archon Plate Enigma', 'enigma'],
+  ['Archon Plate Chains of Honor', 'chains_of_honor'], ['Giant Thresher eth Infinity', 'infinity'], ['Blade Fury', 'fury'], ['eth Monarch Spirit', 'spirit'],
+  ['統盾 精神', 'spirit'], ['幻化之刃 悔恨', 'grief'], ['統治者大盾 精神', 'spirit'], ['無形 巨型斬鐮 無限', 'infinity']])
+  t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+
+console.log('【物件原型屬性名不會被當成別名或名稱】');
+t('__proto__、constructor 等查詢找不到', () => {
+  for (const q of ['__proto__', 'constructor', 'prototype', 'toString', 'hasOwnProperty', 'valueOf', '__proto__ eth', 'eth constructor', 'Monarch constructor'])
+    assert.equal(rf(q), q === 'Monarch constructor' ? 'monarch' : null, q);
+});
+
 console.log('【本次修正：原本會被子字串或錯誤別名劫持的名稱】');
 const FIXED = [
   ['Windforce', 'windforce'], ['The Stone of Jordan', 'the_stone_of_jordan'], ["Death's Fathom", 'deaths_fathom'],

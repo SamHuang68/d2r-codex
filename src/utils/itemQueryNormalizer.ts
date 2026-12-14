@@ -395,6 +395,7 @@ const getIndex = (): QueryIndex => {
 /**
  * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標。
  * 第一輪逐一對每個候選詞（越長越先）嘗試：1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符；
+ * 第一輪命中的是較短的候選、而且去掉的尾巴含有符文之語名稱時（「Monarch Spirit」），改回該符文之語。
  * 全部候選都沒有命中，第二輪才比對符文之語名稱包含在候選詞中。
  * 分兩輪是為了讓「死神喪鐘 無形」先由後面的候選「死神喪鐘」完全相符，而不是被整句裡的「死神」搶走。
  */
@@ -403,23 +404,29 @@ export function normalizeItemQuery(rawQuery: string): NormalizedItemTarget | nul
   const candidates = cleanSearchQuery(rawQuery).map((c) => c.toLowerCase().trim());
   const { aliasTargets, exact, loose, runewordMatchers } = getIndex();
 
+  const findRuneword = (text: string) => runewordMatchers.find((r) => r.matchers.some((m) => m(text)))?.target;
+
   for (const cand of candidates) {
     const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cand) ? COMMUNITY_ALIASES[cand] : undefined;
-    const aliased = aliasId ? aliasTargets.get(aliasId) : undefined;
-    if (aliased) return aliased;
-
-    const hit = exact.get(cand);
-    if (hit) return hit;
-
     // 忽略撇號、連字號與空白（Deaths Web、Griffons Eye、Ancient's Pledge），只有唯一一件相符才採用
     const looseHits = loose.get(looseKey(cand));
-    if (looseHits?.size === 1) return [...looseHits][0];
+    const hit = (aliasId ? aliasTargets.get(aliasId) : undefined) ?? exact.get(cand) ?? (looseHits?.size === 1 ? [...looseHits][0] : undefined);
+    if (!hit) continue;
+    // 「Monarch Spirit」、「統盾 精神」：命中的是去尾後的底材等物品，而去掉的尾巴含有符文之語名稱時，查的是那個符文之語。
+    // 只看去掉的尾巴、不看命中的名稱本身，「死神喪鐘 無形」不會被名稱裡的「死神」搶走；命中的已是符文之語（「Spirit monarch」）就照舊
+    return (hit.type !== 'runeword' && findRuneword(droppedTail(candidates[0], cand))) || hit;
   }
 
   for (const cand of candidates) {
-    const rw = runewordMatchers.find((r) => r.matchers.some((m) => m(cand)));
-    if (rw) return rw.target;
+    const rw = findRuneword(cand);
+    if (rw) return rw;
   }
 
   return null;
 }
+
+// 候選詞在整句（第一個候選）裡之後被去掉的文字。括號、斜線分支的候選不是由整句去尾而來，通常找不到，回傳空字串
+const droppedTail = (full: string, cand: string): string => {
+  const i = ` ${full} `.indexOf(` ${cand} `);
+  return i < 0 ? '' : full.slice(i + cand.length).trim();
+};
