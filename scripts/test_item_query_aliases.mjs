@@ -1,7 +1,8 @@
 // 社群別名與物品名稱解析測試。以 esbuild 打包 src/utils/itemQueryNormalizer 後執行：node scripts/test_item_query_aliases.mjs
-// 驗證：（a）社群別名的目標 id 都存在；（b）別名不得等於「另一件物品」的現行正式名稱（刻意覆蓋的列入允許清單並印出理由）；
+// 驗證：（a）社群別名的目標 id 都存在；（b）別名不得等於「另一件物品」的現行名稱或舊譯名（刻意覆蓋的列入允許清單並印出理由）；
 // （c）每一件物品的正式名稱／英文名／舊譯名都解析回該物品或同名物品（防止「Windforce → 狂風」這類子字串劫持再發）；
-// （d）本次修正與新增的別名、以及既有搜尋行為。
+// （d）正式名稱後面接說明文字（「 eth」「 無形」「 6os」）時，只能解析回該物品、同名物品或找不到，不得變成別件物品；
+// （e）本次修正與新增的別名、以及既有搜尋行為。
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -38,6 +39,7 @@ for (const { item } of ALL_ITEMS) for (const f of NAME_FIELDS) {
 const OVERRIDES = {
   '軍帽': ['harlequin_crest', '底材 Shako 的現行名稱為「軍帽」，玩家口語的「軍帽」指暗金 Harlequin Crest'],
   'shako': ['harlequin_crest', '底材英文名為 Shako，玩家口語的 shako 指暗金 Harlequin Crest'],
+  '地獄火炬': ['hellfire_torch', '是咒符 Hellfire Torch 的現行名稱；套裝單件 Infernal Torch 的舊譯名也是「地獄火炬」，玩家說地獄火炬指的是咒符'],
 };
 
 console.log('【社群別名表】');
@@ -45,19 +47,19 @@ t('每個別名的目標 id 都存在於遊戲資料', () => {
   const missing = Object.entries(COMMUNITY_ALIASES).filter(([, id]) => !ALL_IDS.has(id));
   assert.deepEqual(missing, []);
 });
-t('別名不得等於另一件物品的現行正式名稱（允許清單除外）', () => {
-  const official = new Map(); // 現行名稱（name／nameEn）→ id
-  for (const { item } of ALL_ITEMS) for (const f of ['name', 'nameEn']) {
+t('別名不得等於另一件物品的現行名稱或舊譯名（允許清單除外）', () => {
+  const official = new Map(); // 名稱（name／nameEn／nameClassic）→ id
+  for (const { item } of ALL_ITEMS) for (const f of NAME_FIELDS) {
     const k = norm(item[f] ?? ''); if (!k) continue;
     if (!official.has(k)) official.set(k, new Set());
     official.get(k).add(item.id);
   }
   const bad = [];
   for (const [key, target] of Object.entries(COMMUNITY_ALIASES)) {
-    const owners = official.get(norm(key));
-    if (!owners || owners.has(target)) continue;
+    const others = [...(official.get(norm(key)) ?? [])].filter((id) => id !== target);
+    if (!others.length) continue;
     if (OVERRIDES[key]?.[0] === target) { console.log(`    允許：${key} → ${target}（${OVERRIDES[key][1]}）`); continue; }
-    bad.push(`${key} → ${target}，但它是 ${[...owners].join('、')} 的現行名稱`);
+    bad.push(`${key} → ${target}，但它也是 ${others.join('、')} 的名稱`);
   }
   assert.deepEqual(bad, []);
 });
@@ -85,6 +87,25 @@ t('符文之語、暗金、套裝單件、套裝、底材的名稱／英文名�
   assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
 });
 
+// 名稱後面接說明文字：結果只能是本物品、同名物品或 null
+const SUFFIXES = [' eth', ' 無形', ' 6os'];
+t(`正式名稱接說明文字（${SUFFIXES.map((x) => `「${x.trim()}」`).join('')}）不被別件物品劫持`, () => {
+  const wrong = [];
+  let total = 0, unresolved = 0;
+  for (const { cat, item } of ALL_ITEMS) {
+    const names = new Set(NAME_FIELDS.map((f) => item[f]).filter(Boolean));
+    for (const n of names) for (const sfx of SUFFIXES) {
+      total++;
+      const got = rf(n + sfx);
+      if (got === null) { unresolved++; continue; }
+      if (got === item.id || idsByName.get(norm(n))?.has(got) || OVERRIDES[norm(n)]?.[0] === got) continue;
+      wrong.push(`${cat}:${item.id} 「${n}${sfx}」→ ${got}`);
+    }
+  }
+  console.log(`    檢查 ${total} 個查詢，被劫持 ${wrong.length} 個，找不到 ${unresolved} 個`);
+  assert.deepEqual(wrong.slice(0, 40), [], `共 ${wrong.length} 個`);
+});
+
 console.log('【本次修正：原本會被子字串或錯誤別名劫持的名稱】');
 const FIXED = [
   ['Windforce', 'windforce'], ['The Stone of Jordan', 'the_stone_of_jordan'], ["Death's Fathom", 'deaths_fathom'],
@@ -93,6 +114,9 @@ const FIXED = [
   ["Templar's Might", 'templars_might'], ['聖堂騎士之力', 'templars_might'], ["Ancients' Pledge", 'ancients_pledge'],
   ["The Reaper's Toll", 'the_reapers_toll'], ['死神喪鐘', 'the_reapers_toll'], ['死神的喪鐘', 'the_reapers_toll'], ['毀滅投索', 'doomslinger'],
   ["Death's Web 無形", 'deaths_web'], ['Windforce 6os', 'windforce'],
+  // 名稱後接說明文字：較短的候選詞不得先被別名或符文之語名稱搶走
+  ["Gheed's Wager eth", 'gheeds_wager'], ['Griffon Headdress eth', 'griffon_headdress'], ['Torch of Iro eth', 'torch_of_iro'],
+  ['大自然的和平 無形', 'natures_peace'], ['死神喪鐘 無形', 'the_reapers_toll'], ["Griswold's Edge eth", 'griswolds_edge'], ['Windforce eth', 'windforce'],
 ];
 for (const [q, id] of FIXED) t(`${q} → ${id}`, () => assert.equal(rf(q), id));
 
@@ -108,7 +132,7 @@ const ADDED = {
   travs: 'war_traveler', 'war trav': 'war_traveler', wt: 'war_traveler', gores: 'gore_rider', tgods: 'thundergods_vigor',
   tgod: 'thundergods_vigor', dracs: 'draculs_grasp', gface: 'guillaumes_face', loh: 'laying_of_hands', dweb: 'deaths_web',
   andy: 'andariels_visage', andys: 'andariels_visage', 'bk ring': 'bulkathos_wedding_band', bkwb: 'bulkathos_wedding_band',
-  homu: 'homunculus', homo: 'homunculus', eni: 'enigma', deli: 'delirium', hoj: 'hand_of_justice', tstroke: 'thunderstroke',
+  homu: 'homunculus', eni: 'enigma', deli: 'delirium', hoj: 'hand_of_justice', tstroke: 'thunderstroke',
   nw: 'nightwings_veil', df: 'deaths_fathom', dungos: 'verdungos_hearty_cord', strings: 'string_of_ears',
   reaper: 'the_reapers_toll', 'reapers toll': 'the_reapers_toll', wisp: 'wisp_projector', vmagi: 'skin_of_the_vipermagi',
   gheed: 'gheeds_fortune', "gheed's": 'gheeds_fortune', lw: 'last_wish', fort: 'fortitude',
@@ -122,6 +146,14 @@ t('帶說明文字、括號、【】的裝備名仍解析到烏鴉之霜', () =>
   for (const q of ['烏鴉之霜', 'Raven Frost', '烏鴉之霜 (Raven Frost)', '烏鴉之霜 (Raven Frost) 無法被凍結', '烏鴉之霜（Raven Frost）無法凍結', '烏鴉之霜 無法被凍結', '【烏鴉之霜】'])
     assert.equal(rf(q), 'raven_frost', q);
 });
+t('單獨輸入的英文簡稱仍解析到該物品', () => {
+  for (const [q, id] of [['torch', 'hellfire_torch'], ['Torch sorc', 'hellfire_torch'], ['griffon', 'griffons_eye'], ['griffons', 'griffons_eye'], ['gheed', 'gheeds_fortune'], ["gheed's", 'gheeds_fortune']])
+    assert.equal(rf(q), id, q);
+});
+t('不收錄貶義的 homo 簡稱', () => {
+  assert.equal(COMMUNITY_ALIASES.homo, undefined);
+  assert.equal(rf('homo'), null);
+});
 t('斜線二選一、未知名稱、空字串', () => {
   assert.equal(rf('巨骷髏/安頭'), 'giant_skull');
   assert.equal(normalizeItemQuery('這不是任何物品的名字 (Not An Item)'), null);
@@ -132,7 +164,7 @@ for (const [q, id] of [['軍帽', 'harlequin_crest'], ['shako', 'harlequin_crest
   ['戰爭召喚 (Call to Arms) +1 全部技能', 'call_to_arms'], ['精神 (Spirit) 符文之語', 'spirit'], ['剛毅甲', 'fortitude']])
   t(`${q} → ${id}`, () => assert.equal(rf(q), id));
 t('回傳形狀與分頁不變', () => {
-  assert.deepEqual(normalizeItemQuery('Windforce'), { id: 'windforce', type: 'unique', name: normalizeItemQuery('Windforce').name, nameEn: 'Windforce', targetTab: 'items' });
+  assert.deepEqual(normalizeItemQuery('Windforce'), { id: 'windforce', type: 'unique', name: '風之力', nameEn: 'Windforce', targetTab: 'items' });
   assert.equal(normalizeItemQuery('謎團').targetTab, 'runewords');
   assert.equal(normalizeItemQuery('骨盾').targetTab, 'bases');
   assert.equal(normalizeItemQuery('塔格奧').targetTab, 'items');

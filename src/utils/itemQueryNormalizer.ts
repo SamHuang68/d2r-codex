@@ -257,7 +257,6 @@ export const COMMUNITY_ALIASES: Record<string, string> = {
   'bk ring': 'bulkathos_wedding_band',
   'bkwb': 'bulkathos_wedding_band',
   'homu': 'homunculus',
-  'homo': 'homunculus',
   'eni': 'enigma',
   'deli': 'delirium',
   'hoj': 'hand_of_justice',
@@ -288,7 +287,7 @@ export const COMMUNITY_ALIASES: Record<string, string> = {
 /**
  * 清理與正規化搜尋關鍵字，回傳依序嘗試的候選詞。
  * - 「烏鴉之霜 (Raven Frost) 無法被凍結」：括號可以在句中，後面接說明文字也沒關係，取括號前的主名、括號內的英文名與其第一個字
- * - 「烏鴉之霜 無法被凍結」：沒有括號時，依序嘗試整句、第一個詞、前兩個詞（遇到說明文字時，物品名通常在最前面）
+ * - 「Griffon Headdress eth」：沒有括號時，從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），越長的候選越先試
  * - 斜線、「或」分隔的二選一，拆成各自的候選
  */
 export function cleanSearchQuery(raw: string): string[] {
@@ -314,11 +313,9 @@ export function cleanSearchQuery(raw: string): string[] {
     return [...new Set([mainPart, subPart, subWords[0]].filter(Boolean))];
   }
 
-  // 沒有括號但帶了說明文字：整句 → 第一個詞 → 前兩個詞
+  // 沒有括號但帶了說明文字：整句 → 去掉最後一個詞 → … → 第一個詞
   const words = trimmed.split(' ');
-  if (words.length > 1) return [...new Set([trimmed, words[0], words.slice(0, 2).join(' ')])];
-
-  return [trimmed];
+  return words.map((_, i) => words.slice(0, words.length - i).join(' '));
 }
 
 type NamedItem = { id: string; name: string; nameEn: string; nameClassic?: string };
@@ -339,69 +336,80 @@ const toTarget = (item: NamedItem, kind: ItemKind): NormalizedItemTarget => ({ i
 // 忽略撇號、連字號與空白的比對鍵
 const looseKey = (s: string) => s.toLowerCase().replace(/['’`]/g, '').replace(/[\s-]+/g, '');
 
-let looseIndex: Map<string, Set<NormalizedItemTarget>> | null = null;
-const looseMatch = (cand: string): NormalizedItemTarget | null => {
-  if (!looseIndex) {
-    looseIndex = new Map();
-    for (const [list, kind] of EXACT_ORDER) for (const item of list) {
-      const target = toTarget(item, kind);
-      for (const n of [item.name, item.nameEn, item.nameClassic]) {
-        if (!n) continue;
-        // 物品名另外收一個去掉所有格「's」的鍵，讓「Death web」也對得到 Death's Web；查詢端不去，免得「death's」被當成 Death
-        for (const k of new Set([looseKey(n), looseKey(n.replace(/['’`]s\b/gi, ''))])) {
-          if (!looseIndex.has(k)) looseIndex.set(k, new Set());
-          looseIndex.get(k)!.add(target);
-        }
+// 符文之語名稱出現在較長的查詢裡（例如「Infinity giant thresher」、「精神盾」）。
+// 英文名要整個字相符，「wind」不會吃到「windforce」、「death」不會吃到「death's web」；中文沒有字界，照舊用子字串。
+const nameMatcher = (name: string): ((text: string) => boolean) | null => {
+  const n = name.toLowerCase();
+  if (!n) return null;
+  if (!/^[\x00-\x7f]+$/.test(n)) return (text) => text.includes(n);
+  const re = new RegExp(`(?<![\\w'’])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'’])`);
+  return (text) => re.test(text);
+};
+
+interface QueryIndex {
+  aliasTargets: Map<string, NormalizedItemTarget>;
+  exact: Map<string, NormalizedItemTarget>;
+  loose: Map<string, Set<NormalizedItemTarget>>;
+  runewordMatchers: { target: NormalizedItemTarget; matchers: ((text: string) => boolean)[] }[];
+}
+
+// 資料是靜態匯入，第一次查詢時建一次索引，之後每次查詢只做 Map 查找
+let queryIndex: QueryIndex | null = null;
+const getIndex = (): QueryIndex => {
+  if (queryIndex) return queryIndex;
+  const aliasTargets = new Map<string, NormalizedItemTarget>();
+  for (const [list, kind] of ALIAS_ORDER) for (const item of list) if (!aliasTargets.has(item.id)) aliasTargets.set(item.id, toTarget(item, kind));
+
+  const exact = new Map<string, NormalizedItemTarget>();
+  const loose = new Map<string, Set<NormalizedItemTarget>>();
+  for (const [list, kind] of EXACT_ORDER) for (const item of list) {
+    const target = toTarget(item, kind);
+    // 先放進索引的優先：分類依 EXACT_ORDER，同分類依資料順序
+    for (const n of [item.id, item.name, item.nameEn, item.nameClassic]) if (n && !exact.has(n.toLowerCase())) exact.set(n.toLowerCase(), target);
+    for (const n of [item.name, item.nameEn, item.nameClassic]) {
+      if (!n) continue;
+      // 物品名另外收一個去掉所有格「's」的鍵，讓「Death web」也對得到 Death's Web；查詢端不去，免得「death's」被當成 Death
+      for (const k of new Set([looseKey(n), looseKey(n.replace(/['’`]s\b/gi, ''))])) {
+        if (!loose.has(k)) loose.set(k, new Set());
+        loose.get(k)!.add(target);
       }
     }
   }
-  const hits = looseIndex.get(looseKey(cand));
-  return hits?.size === 1 ? [...hits][0] : null;
-};
 
-// 符文之語名稱出現在較長的查詢裡（例如「Infinity giant thresher」、「精神盾」）。
-// 英文名要整個字相符，「wind」不會吃到「windforce」、「death」不會吃到「death's web」；中文沒有字界，照舊用子字串。
-const containsName = (text: string, name: string): boolean => {
-  const n = name.toLowerCase();
-  if (!n) return false;
-  if (!/^[\x00-\x7f]+$/.test(n)) return text.includes(n);
-  const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?<![\\w'’])${escaped}(?![\\w'’])`).test(text);
+  const runewordMatchers = RUNEWORDS_DATA.map((rw) => ({
+    target: toTarget(rw, RUNEWORD),
+    matchers: [nameMatcher(rw.name), nameMatcher(rw.nameEn)].filter((m): m is (text: string) => boolean => m !== null),
+  }));
+  return (queryIndex = { aliasTargets, exact, loose, runewordMatchers });
 };
 
 /**
- * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標。每個候選詞依序嘗試：
- * 1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符 4. 符文之語名稱包含在查詢中
+ * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標。
+ * 第一輪逐一對每個候選詞（越長越先）嘗試：1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符；
+ * 全部候選都沒有命中，第二輪才比對符文之語名稱包含在候選詞中。
+ * 分兩輪是為了讓「死神喪鐘 無形」先由後面的候選「死神喪鐘」完全相符，而不是被整句裡的「死神」搶走。
  */
 export function normalizeItemQuery(rawQuery: string): NormalizedItemTarget | null {
   if (!rawQuery) return null;
-  const candidates = cleanSearchQuery(rawQuery);
+  const candidates = cleanSearchQuery(rawQuery).map((c) => c.toLowerCase().trim());
+  const { aliasTargets, exact, loose, runewordMatchers } = getIndex();
 
   for (const cand of candidates) {
-    const cleanCand = cand.toLowerCase().trim();
+    const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cand) ? COMMUNITY_ALIASES[cand] : undefined;
+    const aliased = aliasId ? aliasTargets.get(aliasId) : undefined;
+    if (aliased) return aliased;
 
-    // 1. 社群別名字典
-    const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cleanCand) ? COMMUNITY_ALIASES[cleanCand] : undefined;
-    if (aliasId) {
-      for (const [list, kind] of ALIAS_ORDER) {
-        const item = list.find((x) => x.id === aliasId);
-        if (item) return toTarget(item, kind);
-      }
-    }
+    const hit = exact.get(cand);
+    if (hit) return hit;
 
-    // 2. 名稱完全相符
-    for (const [list, kind] of EXACT_ORDER) {
-      const item = list.find((x) => [x.id, x.name, x.nameEn, x.nameClassic].some((n) => n && n.toLowerCase() === cleanCand));
-      if (item) return toTarget(item, kind);
-    }
+    // 忽略撇號、連字號與空白（Deaths Web、Griffons Eye、Ancient's Pledge），只有唯一一件相符才採用
+    const looseHits = loose.get(looseKey(cand));
+    if (looseHits?.size === 1) return [...looseHits][0];
+  }
 
-    // 3. 忽略撇號、連字號與空白（Deaths Web、Griffons Eye、Ancient's Pledge），只有唯一一件相符才採用
-    const loose = looseMatch(cleanCand);
-    if (loose) return loose;
-
-    // 4. 符文之語名稱包含在查詢中
-    const rw = RUNEWORDS_DATA.find((r) => containsName(cleanCand, r.name) || containsName(cleanCand, r.nameEn));
-    if (rw) return toTarget(rw, RUNEWORD);
+  for (const cand of candidates) {
+    const rw = runewordMatchers.find((r) => r.matchers.some((m) => m(cand)));
+    if (rw) return rw.target;
   }
 
   return null;
