@@ -330,8 +330,10 @@ const MAX_EXPANDED_WORDS = 12;
  * - 「Griffon Headdress eth」：從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），記下去掉的尾巴
  * - 「無形 死神喪鐘」、「eth Windforce」：開頭是已知說明詞（無形、特等、孔數）時，再補上去掉開頭說明詞後的候選，排在原有候選之後；
  *   原有候選先比對，結果不變；只去掉已知說明詞，「Spirit monarch」這類名稱在前的查詢不受影響
- * 長查詢：開頭說明詞不論多長都先整串掃過，起點只取開頭、以及整串說明詞最後 MAX_EXPANDED_WORDS 個位置（含去掉整串之後），
- * 名稱本身以說明詞開頭（「eth eth … Ethereal Edge」）也找得到；每個起點保留到結尾的整段，其餘只從起點後 MAX_EXPANDED_WORDS 個詞產生。
+ * 長查詢：開頭說明詞不論多長都先整串掃過，起點只取開頭、整串說明詞最前面 MAX_EXPANDED_WORDS 個位置（中間夾著別種說明詞時，
+ * 單獨的「eth」「6os」這類候選仍在，其他搜尋頁的篩選不變少），以及最後 MAX_EXPANDED_WORDS 個位置（含去掉整串之後，
+ * 名稱本身以說明詞開頭的「eth eth … Ethereal Edge」也找得到）；每個起點保留到結尾的整段，其餘只從起點後 MAX_EXPANDED_WORDS 個詞產生，
+ * 所以一個選項最多 (1 + 2 × MAX_EXPANDED_WORDS) × (MAX_EXPANDED_WORDS + 1) = 325 個候選，與查詢長度無關。
  */
 const wordCandidates = (text: string): Candidate[] => {
   const words = text.split(' ');
@@ -349,7 +351,8 @@ const wordCandidates = (text: string): Candidate[] => {
     }
   };
   fromStart(0);
-  for (let start = Math.max(1, run - MAX_EXPANDED_WORDS + 1); start <= run; start++) fromStart(start);
+  for (let start = 1; start <= Math.min(run, MAX_EXPANDED_WORDS); start++) fromStart(start);
+  for (let start = Math.max(MAX_EXPANDED_WORDS + 1, run - MAX_EXPANDED_WORDS + 1); start <= run; start++) fromStart(start);
   return out.filter((c) => c.text);
 };
 

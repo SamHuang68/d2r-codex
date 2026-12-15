@@ -188,10 +188,13 @@ for (const [q, id] of [['喬丹之石 The Stone of Jordan', 'the_stone_of_jordan
   t(`${q} → ${id}`, () => assert.equal(rf(q), id));
 
 console.log('【長查詢的候選詞數量有上限】');
-t('200 個詞的查詢、200 個說明詞接名稱，候選詞都不超過 169 個；13 個詞以內不受上限影響', () => {
+t('200 個詞的查詢、200 個說明詞接名稱，候選詞都不超過 325 個；13 個詞以內不受上限影響', () => {
   const unknown = Array.from({ length: 200 }, (_, i) => `zzword${i}`).join(' ');
-  for (const [q, id] of [[unknown, null], [`${'eth '.repeat(200)}Windforce`, 'windforce']]) {
-    assert.ok(cleanSearchQuery(q).length <= 169, `${q.slice(0, 20)}…：${cleanSearchQuery(q).length}`);
+  // 一個選項最多 (1 + 2 × 12) 個起點 × 每個起點 13 個候選 = 325；200 個互不相同的孔數說明詞接 20 個未知詞剛好到上限
+  const worst = `${Array.from({ length: 200 }, (_, i) => `${i}os`).join(' ')} ${Array.from({ length: 20 }, (_, i) => `zz${i}`).join(' ')}`;
+  assert.equal(cleanSearchQuery(worst).length, 325);
+  for (const [q, id] of [[unknown, null], [`${'eth '.repeat(200)}Windforce`, 'windforce'], [`${'eth '.repeat(1000)}Windforce`, 'windforce'], [worst, null]]) {
+    assert.ok(cleanSearchQuery(q).length <= 325, `${q.slice(0, 20)}…：${cleanSearchQuery(q).length}`);
     assert.equal(rf(q), id, q.slice(0, 20));
   }
   assert.equal(cleanSearchQuery(unknown.split(' ').slice(0, 13).join(' ')).length, 13);
@@ -205,8 +208,14 @@ for (const [q, id] of [[`${'eth '.repeat(13)}Windforce`, 'windforce'], [`${'eth 
   [`${'eth '.repeat(13)}無形 死神喪鐘`, 'the_reapers_toll'], [`${'eth '.repeat(20)}Ethereal Edge`, 'ethereal_edge'], [`${'6os '.repeat(30)}Monarch Spirit`, 'spirit']])
   t(`${q.slice(0, 12)}…${q.slice(-16)} → ${id}`, () => assert.equal(rf(q), id));
 t('長串說明詞後面的名稱仍在候選詞裡（其他搜尋頁篩選不變少）', () => {
-  for (const [q, bare] of [[`${'6os '.repeat(13)}精神`, '精神'], [`${'eth '.repeat(200)}Windforce`, 'Windforce'], [`${'eth '.repeat(13)}無形 死神喪鐘`, '死神喪鐘']])
+  for (const [q, bare] of [[`${'6os '.repeat(13)}精神`, '精神'], [`${'6os '.repeat(13)}法力`, '法力'], [`${'eth '.repeat(200)}Windforce`, 'Windforce'], [`${'eth '.repeat(13)}無形 死神喪鐘`, '死神喪鐘']])
     assert.ok(cleanSearchQuery(q).includes(bare), `${q.slice(0, 12)}… 缺少 ${bare}`);
+});
+for (const [q, id] of [[`6os eth ${'6os '.repeat(20)}Windforce`, 'windforce'], [`無形 eth ${'無形 '.repeat(15)}死神喪鐘`, 'the_reapers_toll'], [`eth 6os ${'eth '.repeat(30)}精神`, 'spirit']])
+  t(`${q.slice(0, 12)}…${q.slice(-12)} → ${id}`, () => assert.equal(rf(q), id));
+t('開頭夾著別種說明詞的長串：單獨的說明詞候選仍在（其他搜尋頁用 eth、6os 篩選不變少）', () => {
+  for (const [q, word] of [[`6os eth ${'6os '.repeat(20)}Windforce`, 'eth'], [`無形 eth ${'無形 '.repeat(15)}死神喪鐘`, 'eth'], [`eth 6os ${'eth '.repeat(30)}精神`, '6os']])
+    assert.ok(cleanSearchQuery(q).includes(word), `${q.slice(0, 12)}… 缺少 ${word}`);
 });
 
 console.log('【物件原型屬性名不會被當成別名或名稱】');
