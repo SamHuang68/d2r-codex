@@ -285,44 +285,71 @@ export const COMMUNITY_ALIASES: Record<string, string> = {
 };
 
 /**
- * 清理與正規化搜尋關鍵字，回傳依序嘗試的候選詞。
- * - 「烏鴉之霜 (Raven Frost) 無法被凍結」：括號可以在句中，後面接說明文字也沒關係，取括號前的主名、括號內的英文名與其第一個字
- * - 「Griffon Headdress eth」：沒有括號時，從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），越長的候選越先試
- * - 「無形 死神喪鐘」、「eth Windforce」：開頭是已知說明詞（無形、特等、孔數）時，再補上去掉開頭說明詞後的候選，排在原有候選之後
- * - 斜線、「或」分隔的二選一，拆成各自的候選
+ * 清理與正規化搜尋關鍵字，回傳依序嘗試的候選詞（各組候選依序攤平、去重，供其他搜尋頁做子字串篩選）。
+ * 分組與每組的候選規則見 queryGroups。
  */
 export function cleanSearchQuery(raw: string): string[] {
+  return [...new Set(queryGroups(raw).flat().map((c) => c.text))];
+}
+
+// 一個候選詞，以及它在所屬選項裡被去掉的尾巴（例如「Monarch Spirit」的候選「Monarch」，尾巴是「Spirit」）
+interface Candidate { text: string; tail: string }
+
+/**
+ * 把查詢拆成依序嘗試的選項，每個選項是一組候選詞：
+ * - 斜線、「或」分隔的二選一（「巨骷髏/安頭」）：每一段是一個選項
+ * - 「烏鴉之霜 (Raven Frost) 無法被凍結」：括號可以在句中，後面的說明文字忽略；括號前的主名是第一個選項，括號內的英文名與其第一個字是第二個選項
+ * - 其餘整句是一個選項
+ * 斜線各段與括號前的主名再依 wordCandidates 展開成逐次去尾、去掉開頭說明詞的候選。
+ */
+const queryGroups = (raw: string): Candidate[][] => {
   if (!raw) return [];
   const trimmed = raw.replace(/[【】]/g, '').replace(/\s+/g, ' ').trim();
   if (!trimmed) return [];
 
-  // 若含有斜線二選一（例如 "巨骷髏/安頭"），拆分成兩個候選詞
-  if (trimmed.includes('/')) {
-    return trimmed.split('/').map(s => s.trim()).filter(Boolean);
-  }
-  if (trimmed.includes(' 或 ')) {
-    return trimmed.split(' 或 ').map(s => s.trim()).filter(Boolean);
-  }
+  const alternatives = trimmed.includes('/') ? trimmed.split('/') : trimmed.includes(' 或 ') ? trimmed.split(' 或 ') : null;
+  if (alternatives) return alternatives.map((s) => s.trim()).filter(Boolean).map(wordCandidates);
 
-  // 括號註釋：主名（括號前）＋括號內的英文名；括號後的說明文字一律忽略
   const bracketMatch = trimmed.match(/^([^(（]+?)\s*[(（]([^)）]+)[)）]/);
   if (bracketMatch) {
     const mainPart = bracketMatch[1].trim();
     const subPart = bracketMatch[2].trim();
-    // 檢查 subPart 內是否有英文字詞（例如 "Faith GMB" -> 拆出 "Faith"）
-    const subWords = subPart.split(/\s+/);
-    return [...new Set([mainPart, subPart, subWords[0]].filter(Boolean))];
+    // 括號內取整段與第一個字（例如 "Faith GMB" -> 拆出 "Faith"）
+    const sub = [...new Set([subPart, subPart.split(' ')[0]])].filter(Boolean).map((text) => ({ text, tail: '' }));
+    return [wordCandidates(mainPart), sub].filter((g) => g.length);
   }
 
-  // 沒有括號但帶了說明文字：整句 → 去掉最後一個詞 → … → 第一個詞
-  const words = trimmed.split(' ');
-  const dropTail = (ws: string[]) => ws.map((_, i) => ws.slice(0, ws.length - i).join(' '));
-  const candidates = dropTail(words);
-  // 說明詞放在名稱前面（「無形 死神喪鐘」、「eth 6os Windforce」）：逐次去掉開頭的說明詞，新候選接在原有候選之後，
-  // 原有候選先比對，結果不變；只去掉已知說明詞，「Spirit monarch」這類名稱在前的查詢不受影響
-  for (let i = 0; i < words.length - 1 && LEADING_DESCRIPTOR.test(words[i]); i++) candidates.push(...dropTail(words.slice(i + 1)));
-  return [...new Set(candidates)];
-}
+  return [wordCandidates(trimmed)];
+};
+
+// 長查詢只展開前面這麼多個詞，候選數量有上限；13 個詞以內的候選與不設上限時完全相同
+const MAX_EXPANDED_WORDS = 12;
+
+/**
+ * 一個選項的候選詞，越長越先：
+ * - 「Griffon Headdress eth」：從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），記下去掉的尾巴
+ * - 「無形 死神喪鐘」、「eth Windforce」：開頭是已知說明詞（無形、特等、孔數）時，再補上去掉開頭說明詞後的候選，排在原有候選之後；
+ *   原有候選先比對，結果不變；只去掉已知說明詞，「Spirit monarch」這類名稱在前的查詢不受影響
+ * 超過上限的長查詢仍保留整句，其餘候選只從前 MAX_EXPANDED_WORDS 個詞產生。
+ */
+const wordCandidates = (text: string): Candidate[] => {
+  const words = text.split(' ');
+  const limit = Math.min(words.length - 1, MAX_EXPANDED_WORDS);
+  const ends = [words.length];
+  for (let e = limit; e >= 1; e--) ends.push(e);
+  const seen = new Set<string>();
+  const out: Candidate[] = [];
+  const fromStart = (start: number) => {
+    for (const end of ends) {
+      if (end <= start) continue;
+      const cand = words.slice(start, end).join(' ');
+      if (!seen.has(cand)) { seen.add(cand); out.push({ text: cand, tail: words.slice(end).join(' ') }); }
+    }
+  };
+  fromStart(0);
+  for (let i = 0; i < limit && LEADING_DESCRIPTOR.test(words[i]); i++) fromStart(i + 1);
+  return out.filter((c) => c.text);
+};
 
 // 交易時常放在物品名前面的說明詞：無形（eth／ethereal）、特等（sup／superior，本站標示為「特等的」）、孔數（6os、4孔）
 const LEADING_DESCRIPTOR = /^(eth|ethereal|無形|sup|superior|特等|特等的|\d+os|\d+孔)$/i;
@@ -392,41 +419,47 @@ const getIndex = (): QueryIndex => {
   return (queryIndex = { aliasTargets, exact, loose, runewordMatchers });
 };
 
+// 名稱完全命中：1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符（Deaths Web、Griffons Eye、Ancient's Pledge）
+const exactHit = (cand: string): NormalizedItemTarget | undefined => {
+  const { aliasTargets, exact, loose } = getIndex();
+  const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cand) ? COMMUNITY_ALIASES[cand] : undefined;
+  const hit = (aliasId ? aliasTargets.get(aliasId) : undefined) ?? exact.get(cand);
+  if (hit) return hit;
+  const looseHits = loose.get(looseKey(cand));
+  return looseHits?.size === 1 ? [...looseHits][0] : undefined;
+};
+
+// 符文之語名稱出現在文字裡（依資料順序取第一個）
+const findRuneword = (text: string) => getIndex().runewordMatchers.find((r) => r.matchers.some((m) => m(text)))?.target;
+
+// 去掉的尾巴指向的符文之語（「Monarch Spirit」的「Spirit」、「Giant Thresher eth Infinity」的「eth Infinity」）。
+// 尾巴開頭本身就是別件物品的名稱時不算：「Ravenlore Sky Spirit」的 Sky Spirit 是底材，「喬丹之石 The Stone of Jordan」的尾巴是同一件的英文名
+const tailRuneword = (tail: string): NormalizedItemTarget | undefined => {
+  for (const { text } of wordCandidates(tail)) {
+    const hit = exactHit(text);
+    if (hit) return hit.type === 'runeword' ? hit : undefined;
+  }
+  return findRuneword(tail);
+};
+
 /**
  * 根據查詢字串智能解析對應的裝備/符文之語/套裝目標。
- * 第一輪逐一對每個候選詞（越長越先）嘗試：1. 社群別名字典 2. 名稱完全相符（id／中文名／英文名／舊譯名）3. 忽略撇號與空白後唯一相符；
- * 第一輪命中的是較短的候選、而且去掉的尾巴含有符文之語名稱時（「Monarch Spirit」），改回該符文之語。
- * 全部候選都沒有命中，第二輪才比對符文之語名稱包含在候選詞中。
- * 分兩輪是為了讓「死神喪鐘 無形」先由後面的候選「死神喪鐘」完全相符，而不是被整句裡的「死神」搶走。
+ * 選項（斜線、「或」的各段；括號前的主名、括號內容）依序處理，一個選項完整比對完沒有結果，才換下一個選項：
+ * 第一輪逐一對該選項的每個候選詞（越長越先）找名稱完全命中（見 exactHit）；
+ * 命中的是去尾後的較短候選、命中的不是符文之語，而去掉的尾巴指向符文之語時（「Monarch Spirit」，見 tailRuneword），改回該符文之語。
+ * 第一輪沒有命中，第二輪才比對符文之語名稱包含在該選項中。同一選項的候選都是整段的一部分，只要比對整段即可。
+ * 分兩輪是為了讓「死神喪鐘 無形」先由後面的候選「死神喪鐘」完全相符，而不是被整句裡的「死神」搶走；
+ * 依選項分開是為了讓「Infinity thresher / 安頭」先查完第一段（Infinity），不被第二段的完全命中搶走。
  */
 export function normalizeItemQuery(rawQuery: string): NormalizedItemTarget | null {
   if (!rawQuery) return null;
-  const candidates = cleanSearchQuery(rawQuery).map((c) => c.toLowerCase().trim());
-  const { aliasTargets, exact, loose, runewordMatchers } = getIndex();
-
-  const findRuneword = (text: string) => runewordMatchers.find((r) => r.matchers.some((m) => m(text)))?.target;
-
-  for (const cand of candidates) {
-    const aliasId = Object.prototype.hasOwnProperty.call(COMMUNITY_ALIASES, cand) ? COMMUNITY_ALIASES[cand] : undefined;
-    // 忽略撇號、連字號與空白（Deaths Web、Griffons Eye、Ancient's Pledge），只有唯一一件相符才採用
-    const looseHits = loose.get(looseKey(cand));
-    const hit = (aliasId ? aliasTargets.get(aliasId) : undefined) ?? exact.get(cand) ?? (looseHits?.size === 1 ? [...looseHits][0] : undefined);
-    if (!hit) continue;
-    // 「Monarch Spirit」、「統盾 精神」：命中的是去尾後的底材等物品，而去掉的尾巴含有符文之語名稱時，查的是那個符文之語。
-    // 只看去掉的尾巴、不看命中的名稱本身，「死神喪鐘 無形」不會被名稱裡的「死神」搶走；命中的已是符文之語（「Spirit monarch」）就照舊
-    return (hit.type !== 'runeword' && findRuneword(droppedTail(candidates[0], cand))) || hit;
-  }
-
-  for (const cand of candidates) {
-    const rw = findRuneword(cand);
+  for (const group of queryGroups(rawQuery.toLowerCase())) {
+    for (const { text, tail } of group) {
+      const hit = exactHit(text);
+      if (hit) return (hit.type !== 'runeword' && tail && tailRuneword(tail)) || hit;
+    }
+    const rw = findRuneword(group[0].text);
     if (rw) return rw;
   }
-
   return null;
 }
-
-// 候選詞在整句（第一個候選）裡之後被去掉的文字。括號、斜線分支的候選不是由整句去尾而來，通常找不到，回傳空字串
-const droppedTail = (full: string, cand: string): string => {
-  const i = ` ${full} `.indexOf(` ${cand} `);
-  return i < 0 ? '' : full.slice(i + cand.length).trim();
-};

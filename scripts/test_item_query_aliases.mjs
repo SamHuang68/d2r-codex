@@ -170,6 +170,31 @@ for (const [q, id] of [['Monarch Spirit', 'spirit'], ['Phase Blade Grief', 'grie
   ['統盾 精神', 'spirit'], ['幻化之刃 悔恨', 'grief'], ['統治者大盾 精神', 'spirit'], ['無形 巨型斬鐮 無限', 'infinity']])
   t(`${q} → ${id}`, () => assert.equal(rf(q), id));
 
+console.log('【斜線、「或」、括號的選項依序處理：前一個選項完整比對完，才輪到下一個】');
+for (const [q, id] of [['Infinity thresher / 安頭', 'infinity'], ['Infinity thresher 或 安頭', 'infinity'], ['Spirit shield (Monarch)', 'spirit'],
+  ['巨骷髏/安頭', 'giant_skull'], ['烏鴉之霜 (Raven Frost) 無法被凍結', 'raven_frost'], ['eth Windforce (WF)', 'windforce'], ['無形 死神喪鐘 (eth)', 'the_reapers_toll']])
+  t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+t('選項展開後，原本的各段與括號內容仍在候選詞裡（其他搜尋頁篩選不變少）', () => {
+  for (const [q, old] of [['Infinity thresher / 安頭', ['Infinity thresher', '安頭']], ['Infinity thresher 或 安頭', ['Infinity thresher', '安頭']],
+    ['Spirit shield (Monarch)', ['Spirit shield', 'Monarch']], ['信心 (Faith GMB)', ['信心', 'Faith GMB', 'Faith']]]) {
+    const got = cleanSearchQuery(q);
+    assert.deepEqual(old.filter((c) => !got.includes(c)), [], q);
+  }
+});
+
+console.log('【去掉的尾巴本身是一件物品的名稱時，不改成尾巴裡的符文之語】');
+for (const [q, id] of [['喬丹之石 The Stone of Jordan', 'the_stone_of_jordan'], ['Ravenlore Sky Spirit', 'ravenlore'], ['Ethereal Edge Ethereal Edge', 'ethereal_edge'],
+  ['無形 Ravenlore Sky Spirit / Ravenlore', 'ravenlore'], ['Ravenlore Sky Spirit eth', 'ravenlore']])
+  t(`${q} → ${id}`, () => assert.equal(rf(q), id));
+
+console.log('【長查詢的候選詞數量有上限】');
+t('200 個詞的查詢、200 個說明詞接名稱，候選詞都不超過 169 個；13 個詞以內不受上限影響', () => {
+  const unknown = Array.from({ length: 200 }, (_, i) => `zzword${i}`).join(' ');
+  for (const q of [unknown, `${'eth '.repeat(200)}Windforce`]) assert.ok(cleanSearchQuery(q).length <= 169, `${q.slice(0, 20)}…：${cleanSearchQuery(q).length}`);
+  assert.equal(cleanSearchQuery(unknown.split(' ').slice(0, 13).join(' ')).length, 13);
+  assert.equal(cleanSearchQuery('eth ethereal 無形 sup superior 特等 特等的 6os 4孔 5os 3孔 2os Windforce').length, 13 * 14 / 2);
+});
+
 console.log('【物件原型屬性名不會被當成別名或名稱】');
 t('__proto__、constructor 等查詢找不到', () => {
   for (const q of ['__proto__', 'constructor', 'prototype', 'toString', 'hasOwnProperty', 'valueOf', '__proto__ eth', 'eth constructor', 'Monarch constructor'])
