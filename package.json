@@ -12,6 +12,7 @@
     "data:build": "node scripts/data-pipeline/build_game_data.mjs",
     "data:audit": "node scripts/data-pipeline/audit_game_data.mjs src/data/game",
     "test:engine": "node scripts/test_engine.mjs",
+    "test:aliases": "node scripts/test_item_query_aliases.mjs",
     "check:chunks": "node scripts/check_chunk_cycles.mjs",
     "check:links": "node scripts/check_static_links.mjs",
     "check:patches": "node scripts/check_patch_notes_applied.mjs",

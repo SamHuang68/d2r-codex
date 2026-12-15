@@ -231,15 +231,16 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
   // Filter logic（搜尋與篩選；分類由分類索引負責）
   const filteredRunewords = useMemo(() => {
+    // 搜尋字串只解析一次，不在每一件符文之語的篩選裡重算
+    const hasQuery = Boolean(searchQuery.trim());
+    const norm = hasQuery ? normalizeItemQuery(searchQuery) : null;
+    const queryTerms = hasQuery ? Array.from(new Set(expandLegacyQuery(searchQuery).flatMap((q) => cleanSearchQuery(q)))) : [];
     return RUNEWORDS_DATA.filter((rw) => {
       // Search
-      if (searchQuery.trim()) {
-        const norm = normalizeItemQuery(searchQuery);
+      if (hasQuery) {
         if (norm && norm.type === 'runeword' && rw.id === norm.id) {
           // Exact alias or normalized match (e.g. 剛毅甲 -> fortitude, 信心弓 -> faith)
         } else {
-          const expanded = expandLegacyQuery(searchQuery);
-          const queryTerms = Array.from(new Set(expanded.flatMap((q) => cleanSearchQuery(q))));
           const matchesQuery = queryTerms.some((term) => {
             const q = term.toLowerCase().trim();
             const matchesName = rw.name.toLowerCase().includes(q) || 
