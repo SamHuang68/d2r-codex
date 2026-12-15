@@ -322,7 +322,7 @@ const queryGroups = (raw: string): Candidate[][] => {
   return [wordCandidates(trimmed)];
 };
 
-// 長查詢只展開前面這麼多個詞，候選數量有上限；13 個詞以內的候選與不設上限時完全相同
+// 長查詢每個起點只展開後面這麼多個詞，候選數量有上限；13 個詞以內的候選與不設上限時完全相同
 const MAX_EXPANDED_WORDS = 12;
 
 /**
@@ -330,24 +330,26 @@ const MAX_EXPANDED_WORDS = 12;
  * - 「Griffon Headdress eth」：從整句開始逐次去掉最後一個詞（物品名通常在最前面，後面才接說明文字），記下去掉的尾巴
  * - 「無形 死神喪鐘」、「eth Windforce」：開頭是已知說明詞（無形、特等、孔數）時，再補上去掉開頭說明詞後的候選，排在原有候選之後；
  *   原有候選先比對，結果不變；只去掉已知說明詞，「Spirit monarch」這類名稱在前的查詢不受影響
- * 超過上限的長查詢仍保留整句，其餘候選只從前 MAX_EXPANDED_WORDS 個詞產生。
+ * 長查詢：開頭說明詞不論多長都先整串掃過，起點只取開頭、以及整串說明詞最後 MAX_EXPANDED_WORDS 個位置（含去掉整串之後），
+ * 名稱本身以說明詞開頭（「eth eth … Ethereal Edge」）也找得到；每個起點保留到結尾的整段，其餘只從起點後 MAX_EXPANDED_WORDS 個詞產生。
  */
 const wordCandidates = (text: string): Candidate[] => {
   const words = text.split(' ');
-  const limit = Math.min(words.length - 1, MAX_EXPANDED_WORDS);
-  const ends = [words.length];
-  for (let e = limit; e >= 1; e--) ends.push(e);
+  // 開頭整串說明詞的長度（至少留下一個詞）
+  let run = 0;
+  while (run < words.length - 1 && LEADING_DESCRIPTOR.test(words[run])) run++;
   const seen = new Set<string>();
   const out: Candidate[] = [];
   const fromStart = (start: number) => {
+    const ends = [words.length];
+    for (let e = Math.min(words.length - 1, start + MAX_EXPANDED_WORDS); e > start; e--) ends.push(e);
     for (const end of ends) {
-      if (end <= start) continue;
       const cand = words.slice(start, end).join(' ');
       if (!seen.has(cand)) { seen.add(cand); out.push({ text: cand, tail: words.slice(end).join(' ') }); }
     }
   };
   fromStart(0);
-  for (let i = 0; i < limit && LEADING_DESCRIPTOR.test(words[i]); i++) fromStart(i + 1);
+  for (let start = Math.max(1, run - MAX_EXPANDED_WORDS + 1); start <= run; start++) fromStart(start);
   return out.filter((c) => c.text);
 };
 

@@ -190,9 +190,23 @@ for (const [q, id] of [['喬丹之石 The Stone of Jordan', 'the_stone_of_jordan
 console.log('【長查詢的候選詞數量有上限】');
 t('200 個詞的查詢、200 個說明詞接名稱，候選詞都不超過 169 個；13 個詞以內不受上限影響', () => {
   const unknown = Array.from({ length: 200 }, (_, i) => `zzword${i}`).join(' ');
-  for (const q of [unknown, `${'eth '.repeat(200)}Windforce`]) assert.ok(cleanSearchQuery(q).length <= 169, `${q.slice(0, 20)}…：${cleanSearchQuery(q).length}`);
+  for (const [q, id] of [[unknown, null], [`${'eth '.repeat(200)}Windforce`, 'windforce']]) {
+    assert.ok(cleanSearchQuery(q).length <= 169, `${q.slice(0, 20)}…：${cleanSearchQuery(q).length}`);
+    assert.equal(rf(q), id, q.slice(0, 20));
+  }
   assert.equal(cleanSearchQuery(unknown.split(' ').slice(0, 13).join(' ')).length, 13);
-  assert.equal(cleanSearchQuery('eth ethereal 無形 sup superior 特等 特等的 6os 4孔 5os 3孔 2os Windforce').length, 13 * 14 / 2);
+  const q13 = 'eth ethereal 無形 sup superior 特等 特等的 6os 4孔 5os 3孔 2os Windforce';
+  assert.equal(cleanSearchQuery(q13).length, 13 * 14 / 2);
+  assert.equal(rf(q13), 'windforce');
+});
+
+console.log('【開頭說明詞不論多長都整串去掉，候選上限只套用在剩下的詞】');
+for (const [q, id] of [[`${'eth '.repeat(13)}Windforce`, 'windforce'], [`${'eth '.repeat(12)}Windforce eth`, 'windforce'], [`${'eth '.repeat(200)}Windforce`, 'windforce'],
+  [`${'eth '.repeat(13)}無形 死神喪鐘`, 'the_reapers_toll'], [`${'eth '.repeat(20)}Ethereal Edge`, 'ethereal_edge'], [`${'6os '.repeat(30)}Monarch Spirit`, 'spirit']])
+  t(`${q.slice(0, 12)}…${q.slice(-16)} → ${id}`, () => assert.equal(rf(q), id));
+t('長串說明詞後面的名稱仍在候選詞裡（其他搜尋頁篩選不變少）', () => {
+  for (const [q, bare] of [[`${'6os '.repeat(13)}精神`, '精神'], [`${'eth '.repeat(200)}Windforce`, 'Windforce'], [`${'eth '.repeat(13)}無形 死神喪鐘`, '死神喪鐘']])
+    assert.ok(cleanSearchQuery(q).includes(bare), `${q.slice(0, 12)}… 缺少 ${bare}`);
 });
 
 console.log('【物件原型屬性名不會被當成別名或名稱】');
