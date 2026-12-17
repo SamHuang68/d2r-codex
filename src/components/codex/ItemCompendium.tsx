@@ -475,7 +475,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               <div>
                 <div className="text-d2-set font-bold mb-1">{isEn ? 'Partial Set Bonuses:' : '部分套裝加成效果:'}</div>
                 {(isEn ? set.partialBonusesEn ?? set.partialBonuses : set.partialBonuses).map((pb, idx) => (
-                  <div key={idx} className="text-sanctuary-300">({pb.count} {isEn ? 'Pieces' : '件'}) {pb.bonus}</div>
+                  <div key={idx} className="text-d2-set">({pb.count} {isEn ? 'Pieces' : '件'}) {pb.bonus}</div>
                 ))}
               </div>
               <div>
