@@ -417,7 +417,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
                 level={level} onEquip={equip} say={say} />
             )}
             {tab === 'merc' && (
-              <MercenaryTab merc={merc} onChange={setMerc} result={mercResult} playerLevel={level}
+              <MercenaryTab merc={merc} onChange={setMerc} result={mercResult} playerLevel={level} classCode={cls.code} playerWeaponEn={equipped.weaponI?.entry.nameEn} say={say}
                 onPick={(slot) => { setMercJump((j) => ({ group: slot === 'weaponI' ? 'weapon' : 'armor', seq: (j?.seq ?? 0) + 1 })); setMercPickerOpen(true); }} />
             )}
             {tab === 'skills' && (
