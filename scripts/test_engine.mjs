@@ -527,6 +527,22 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.equal(w('nec-poison-nova', 'damage'), 'Insight'); assert.equal(w('pal-hammerdin', 'damage'), 'Insight'); assert.equal(w('bar-berserk', 'damage'), 'Pride');
     assert.equal(w('pal-zealot', 'tank'), "The Reaper's Toll"); assert.equal(w('nec-bone-spear', 'tank'), 'Insight');
     assert.equal(mercArchetype(BUILDS.find((b) => b.id === 'ass-mosaic')), 'elemental');
+    // 顯示用的三項：副手劍有自己的傷害（悔恨的固定傷害只算在副手）、+所有技能加進技能與原生光環等級、沒有全隊數值的光環（庇護）也列出
+    {
+      const run = (id, goal, title) => { const a = adviseMercOptions(BUILDS.find((b) => b.id === id), goal).find((x) => x.titleEn === title); const { merc } = mercStateFromAdvice(a, 92); const h = hirelingById(merc.id); return { merc, h, r: computeMercenary(gameData, { hireling: h, level: merc.level, items: E.engineItemsOf(merc.equipped, [], 'I', true) }) }; };
+      const fz = run('bar-whirlwind', 'damage', 'Frenzy Barbarian + Lawbringer + Grief');
+      assert.ok(fz.r.weaponDamage && fz.r.offhandDamage); assert.ok(fz.r.offhandDamage.min >= fz.r.weaponDamage.min + 340, `悔恨 ${fz.r.offhandDamage.min} 應比執法者 ${fz.r.weaponDamage.min} 多出固定傷害`);
+      const swapped = computeMercenary(gameData, { hireling: fz.h, level: 92, items: E.engineItemsOf({ ...fz.merc.equipped, weaponI: fz.merc.equipped.shieldI, shieldI: fz.merc.equipped.weaponI }, [], 'I', true) });
+      assert.deepEqual([swapped.weaponDamage, swapped.offhandDamage], [fz.r.offhandDamage, fz.r.weaponDamage], '主副手對調後兩把的傷害應該互換');
+      const sanc = fz.r.auras.find((x) => x.skill.nameEn === 'Sanctuary'); assert.ok(sanc && sanc.source === 'item' && !sanc.skill.auraStats);
+      assert.ok(!E.buffCandidates('bar', {}, { all: 0, classSkills: {}, tabs: {}, single: {} }, {}, fz.r.auras.map((x) => ({ skill: x.skill, level: x.level }))).some((c) => c.skill.nameEn === 'Sanctuary'), '沒有數值的光環不該進增益面板');
+      const wolf = run('sor-blizzard', 'sustain', 'Cold Iron Wolf + Spirit sword and shield'); assert.equal(wolf.r.plusSkills, 7); assert.equal(wolf.r.offhandDamage, undefined);
+      for (const [i, sk] of wolf.r.skills.entries()) assert.equal(sk.level, wolf.r.base.skills[i].level + 7, sk.nameEn);
+      const might = run('bar-whirlwind', 'damage', 'Might + Pride'); assert.equal(might.r.plusSkills, 2); // 安達莉爾的面貌 +2 所有技能
+      const nat = might.r.auras.find((x) => x.skill.nameEn === 'Might'); assert.equal(nat.level, might.r.base.skills.find((x) => x.nameEn === 'Might').level + 2);
+      const conc = might.r.auras.find((x) => x.skill.nameEn === 'Concentration'); assert.ok(conc && conc.source === 'item' && conc.level <= 20, '裝備給的光環等級不受 +技能影響');
+      const bare = computeMercenary(gameData, { hireling: might.h, level: 92, items: [] }); assert.equal(bare.plusSkills, 0); assert.deepEqual(bare.skills, bare.base.skills);
+    }
     // 範本：每一檔都帶傭兵，目標依檔位；閃電魔法使頂裝自持無限，傭兵拿靈光；存檔往返後傭兵還在
     for (const p of SIM_PRESETS) {
       const { snap, notes } = stateFromPreset(p); assert.ok(snap.merc && snap.merc.on && Object.keys(snap.merc.equipped).length >= 3, p.id); assert.ok(!notes.some((x) => x.startsWith('傭兵：')), p.id);

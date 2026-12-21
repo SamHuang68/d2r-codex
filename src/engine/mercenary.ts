@@ -79,6 +79,12 @@ export interface MercResult {
   rawResist: { fire: number; cold: number; lightning: number; poison: number };
   /** 武器傷害（含強化傷害、力量敏捷加成）；沒武器時沒有 */
   weaponDamage?: { min: number; max: number; twoHanded: boolean };
+  /** 副手武器的傷害（雙持野蠻人的第二把劍），算法同主手 */
+  offhandDamage?: { min: number; max: number; twoHanded: boolean };
+  /** 裝備給的「+所有技能」，已加進 skills 與原生光環的等級 */
+  plusSkills: number;
+  /** 傭兵的技能（等級已含 +所有技能）；base.skills 是未加裝備的原始值 */
+  skills: MercSkillAt[];
   /** 其他裝備提供的數值（已合計），供顯示 */
   bonuses: StatEntry[];
   auras: MercAura[];
@@ -91,7 +97,7 @@ const RES_CAP = 75;
 const BONUS_STATS = ['item_fasterattackrate', 'item_fastergethitrate', 'lifedrainmindam', 'manadrainmindam', 'item_crushingblow', 'item_deadlystrike', 'item_openwounds', 'item_magicbonus', 'damageresist', 'normal_damage_reduction', 'magic_damage_reduction', 'item_cannotbefrozen', 'item_slow', 'item_attackertakesdamage', 'item_tohit_percent'];
 
 /**
- * 傭兵 ＋ 裝備（頭盔、護甲、武器，以及鐵狼的盾或雙持野蠻人的副手劍）→ 數值。副手劍的屬性照算，但它自己的傷害強化與固定傷害不加到主手的武器傷害上。裝備展開、防禦與武器傷害和玩家共用同一組公式。
+ * 傭兵 ＋ 裝備（頭盔、護甲、武器，以及鐵狼的盾或雙持野蠻人的副手劍）→ 數值。主手與副手劍各自只吃自己的傷害強化與固定傷害，其餘屬性共用。裝備展開、防禦與武器傷害和玩家共用同一組公式。
  * 沒有納入的規則（遊戲內有，但沒有可核對的來源）：敏捷帶來的防禦、命中率公式、傭兵本身傷害與武器傷害如何合併。
  */
 export function computeMercenary(data: GameData, input: { hireling: Hireling; level: number; items: EquippedItem[] }): MercResult {
@@ -126,25 +132,31 @@ export function computeMercenary(data: GameData, input: { hireling: Hireling; le
     resist[k] = Math.min(RES_CAP + (bag[maxStat] ?? 0), rawResist[k]);
   }
 
-  let weaponDamage: MercResult['weaponDamage'];
-  const wi = input.items.find((i) => i.slot === 'weapon'); const wb = wi && baseByCode.get(wi.baseCode);
-  if (wi && hasWeaponDamage(wb)) {
-    // 副手武器自己的傷害詞綴只屬於那一把，從主手的武器傷害扣掉
-    const off = calcs.find((c) => c.item.slot === 'weapon2');
-    const main = (stat: string) => (bag[stat] ?? 0) - (off ? off.entries.filter((e) => e.stat === stat && e.param === undefined).reduce((s, e) => s + e.value, 0) : 0);
-    const r = weaponRangeOf(wb, wi.ethereal, str, dex, { minPct: main('item_mindamage_percent'), maxPct: main('item_maxdamage_percent'), minFlat: main('mindamage'), maxFlat: main('maxdamage') });
-    weaponDamage = { ...r, twoHanded: !!(wb.twoHanded && wb.minDam2h !== undefined) };
-  }
+  // 每把武器只吃自己的傷害詞綴：另一把（主手看副手、副手看主手）的強化傷害與固定傷害要扣掉
+  const own = (c: (typeof calcs)[number] | undefined, stat: string) => (c ? c.entries.filter((e) => e.stat === stat && e.param === undefined).reduce((s, e) => s + e.value, 0) : 0);
+  const damageOf = (slot: 'weapon' | 'weapon2'): MercResult['weaponDamage'] => {
+    const c = calcs.find((x) => x.item.slot === slot); const wb = c && baseByCode.get(c.item.baseCode);
+    if (!c || !hasWeaponDamage(wb)) return undefined;
+    const other = calcs.find((x) => x.item.slot === (slot === 'weapon' ? 'weapon2' : 'weapon'));
+    const v = (stat: string) => (bag[stat] ?? 0) - own(other, stat);
+    // item_normaldamage＝「傷害 +N」（悔恨），最小與最大傷害各加 N
+    return { ...weaponRangeOf(wb, c.item.ethereal, str, dex, { minPct: v('item_mindamage_percent'), maxPct: v('item_maxdamage_percent'), minFlat: v('mindamage') + v('item_normaldamage'), maxFlat: v('maxdamage') + v('item_normaldamage') }), twoHanded: !!(wb.twoHanded && wb.minDam2h !== undefined) };
+  };
+  const weaponDamage = damageOf('weapon'); const offhandDamage = damageOf('weapon2');
 
+  // 裝備的「+所有技能」會提高傭兵自己的技能與原生光環等級（裝備給的光環等級固定，不受影響）
+  const plusSkills = Math.floor(bag.item_allskills ?? 0);
+  const skills = base.skills.map((s) => ({ ...s, level: s.level + plusSkills }));
   const auras: MercAura[] = [];
   const addAura = (name: string, lvl: number, source: MercAura['source']) => {
-    const sk = skillByName(name); if (!sk?.auraStats) return;
+    // 沒有全隊數值的光環（例如庇護：只對不死怪物有效）也列出來，才看得到傭兵身上有它
+    const sk = skillByName(name); if (!sk || !(sk.auraStats || sk.aura)) return;
     const cur = auras.find((a) => a.skill.id === sk.id);
     if (cur) { if (lvl > cur.level) { cur.level = lvl; cur.source = source; } } else auras.push({ skill: sk, level: lvl, source });
   };
-  for (const s of base.skills) if (s.mode === 1) addAura(s.nameEn, s.level, 'native');
+  for (const s of skills) if (s.mode === 1) addAura(s.nameEn, s.level, 'native');
   for (const [name, lvl] of auraLevels) addAura(name, lvl, 'item');
 
   const bonuses = BONUS_STATS.map((stat) => ({ stat, value: bag[stat] ?? 0 })).filter((b) => b.value);
-  return { hireling, level, base, life, defense: base.defense + gearDefense + setDefense, ar, str, dex, resist, rawResist, weaponDamage, bonuses, auras, unhandled };
+  return { hireling, level, base, life, defense: base.defense + gearDefense + setDefense, ar, str, dex, resist, rawResist, weaponDamage, offhandDamage, plusSkills, skills, bonuses, auras, unhandled };
 }
