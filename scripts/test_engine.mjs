@@ -449,7 +449,9 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
       if (want && b.id !== 'bar-frenzy') assert.ok(b.sunder.includes(want), `${b.id} 應帶 ${want}`);
       for (const t of ['bis', 'mfEff', 'tankEff', 'tankMax']) {
         const p = SIM_PRESETS.find((x) => x.id === `${b.id}:${t}`); const r = resolvePreset(p); assert.deepEqual(r.errors, [], p.id);
-        const names = r.charms.map((c) => c.nameEn); const skillers = r.charms.filter((c) => c.custom);
+        const names = r.charms.map((c) => c.nameEn); const skillers = r.charms.filter((c) => c.custom?.baseCode === 'cm3'); const smalls = r.charms.filter((c) => c.custom?.baseCode === 'cm1');
+        assert.equal(smalls.length, 9, `${p.id} 小型咒符 9 片`); assert.ok(r.charms.reduce((a, c) => a + c.width * c.height, 0) <= 40, `${p.id} 超過背包 40 格`);
+        for (const c of smalls) assert.ok(E.checkCustomItem(c.custom).fit, `${p.id} 的小型咒符詞綴在遊戲詞綴表長不出來`);
         if (t === 'tankMax') assert.ok(!b.sunder.some((x) => names.includes(x)), `${p.id} 不帶破免符`); else for (const x of b.sunder) assert.ok(names.includes(x), `${p.id} 缺 ${x}`);
         assert.equal(skillers.length, t === 'tankMax' ? 9 : 8 - b.sunder.length, p.id);
         for (const c of skillers) assert.deepEqual(c.custom.affixes, [{ code: 'skilltab', par: tabId(main.charClass, main.page), value: 1 }, { code: 'hp', value: 45 }], p.id);
@@ -462,9 +464,13 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     // 技能板的技能頁加成真的計入：冰暴頂裝的冰寒法術頁（魔法使頁 3）比沒有技能板時多 7
     const p = SIM_PRESETS.find((x) => x.id === 'sor-blizzard:bis'); const { snap } = stateFromPreset(p);
     const tabBonus = (charms) => { const r = c3(gameData, { className: 'Sorceress', level: p.level, allocated: snap.alloc, items: E.engineItemsOf(snap.equipped, charms, 'I', true), difficulty: 'hell' }); assert.deepEqual(r.unhandled.filter((u) => /skilltab|addskill_tab/.test(JSON.stringify(u))), []); return r; };
-    const withS = tabBonus(snap.charms); const without = tabBonus(snap.charms.filter((c) => !c.custom));
+    const withS = tabBonus(snap.charms); const without = tabBonus(snap.charms.filter((c) => c.custom?.baseCode !== 'cm3'));
     assert.ok(withS.life - without.life >= 7 * 45, '7 片技能板各 +45 生命（另受生命百分比加成）');
     assert.equal(withS.rawResist.cold - tabBonus(snap.charms.filter((c) => c.nameEn !== 'Cold Rupture')).rawResist.cold, -70, '冰寒裂縫照實扣自己的冰抗');
+    // 小型咒符把破免符扣掉的抗性補回來：每個流派頂裝的最低抗性都不低於沒放小型咒符時，且多數回到 75%
+    const low = [];
+    for (const b of BUILDS) { const bp = SIM_PRESETS.find((x) => x.id === `${b.id}:bis`); const a = E.previewPreset(bp).survival.minRes; const z = E.previewPreset({ ...bp, charms: bp.charms.filter((c) => !c.small) }).survival.minRes; assert.ok(a >= z, b.id); if (a < 75) low.push(b.id); }
+    assert.deepEqual(low.sort(), ['ass-lightning-trap', 'ass-mosaic', 'nec-poison-nova', 'sor-blizzard', 'sor-fire'], '達不到 75% 的流派清單（有變動要同步更新範本說明）');
     // 存檔往返後技能頁編號還在
     const back = fromSavedData(JSON.parse(JSON.stringify(toSavedData(snap))));
     assert.deepEqual(back.snap.charms.filter((c) => c.custom)[0].mods[0], { code: 'skilltab', par: tabId('sor', 3), min: 1, max: 1 });
