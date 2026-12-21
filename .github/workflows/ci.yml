@@ -48,6 +48,10 @@ jobs:
       - name: Engine tests
         run: npm run test:engine
 
+      # 社群別名與物品正式名稱的解析：別名目標存在、不搶別件物品的正式名稱、每個正式名稱都解析回自己
+      - name: Item query alias tests
+        run: npm run test:aliases
+
       # 建置也要過，而且 chunk 之間不能有循環匯入：循環在開發伺服器與建置都不會報錯，
       # 但上線後會整頁空白（Cannot access 'x' before initialization）。
       - name: Build

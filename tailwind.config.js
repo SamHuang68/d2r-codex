@@ -58,5 +58,18 @@ export default {
       }
     },
   },
-  plugins: [],
+  plugins: [
+    // 使用者在系統設定要求減少動態效果時，關掉動畫、轉場與平滑捲動（WCAG 2.3.3）
+    ({ addBase }) => addBase({
+      '@media (prefers-reduced-motion: reduce)': {
+        'html': { scrollBehavior: 'auto !important' },
+        '*, *::before, *::after': {
+          animationDuration: '0.01ms !important',
+          animationIterationCount: '1 !important',
+          transitionDuration: '0.01ms !important',
+          scrollBehavior: 'auto !important',
+        },
+      },
+    }),
+  ],
 }

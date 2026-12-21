@@ -59,6 +59,13 @@ for (const file of pages) {
     if (!altFile || !fs.existsSync(altFile)) { bad.push(`${rel || '/'}：hreflang ${m[1]} 指到不存在的頁面（${m[2]}）`); continue; }
     if (!fs.readFileSync(altFile, 'utf8').includes(`hreflang="${m[1] === 'x-default' ? 'x-default' : m[1]}" href="${m[2]}"`)) bad.push(`${m[2]}：沒有指回 ${here}（hreflang 要互相指向）`);
   }
+  // 英文單品頁（/en/items/<id>/、/en/runewords/<id>/）要有完整英文屬性清單：不能再是「Full stats are shown…」佔位，也不能殘留中文
+  if (/^en\/(items|runewords)\/[^/]+$/.test(rel)) {
+    if (ns.includes('Full stats are shown')) bad.push(`${rel}：英文單品頁仍是「Full stats are shown…」佔位，沒有英文屬性`);
+    else if (!/<h3>Stats<\/h3>|<h3>Set Bonuses<\/h3>/.test(ns)) bad.push(`${rel}：英文單品頁沒有屬性清單（Stats／Set Bonuses）`);
+    if (/[\u3400-\u9fff]/.test(ns)) bad.push(`${rel}：英文單品頁的 <noscript> 殘留中文`);
+    if (/[\u3400-\u9fff]/.test(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')) bad.push(`${rel}：英文頁 meta description 殘留中文`);
+  }
   // 每個靜態頁都要在 sitemap.xml 裡
   if (rel && !sitemap.includes(`/${encodeURI(rel)}/</loc>`)) bad.push(`${rel}：不在 sitemap.xml 裡`);
 }

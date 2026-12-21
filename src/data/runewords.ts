@@ -12,6 +12,7 @@ import { gameData } from '../engine/data';
 import type { Modifier } from '../engine/types';
 import { overlay, slug, uniqueId } from './codex/common';
 import { modLines } from './codex/itemLines';
+import { lazyFields } from './codex/lazy';
 
 interface Row { id: string; nameEn: string; nameEnUS?: string; name: string; patch?: string; itypes: string[]; etypes: string[]; runes: string[]; runeNamesEn: string[]; sockets: number; mods: Modifier[] }
 const rows = runewordsJson as unknown as Row[];
@@ -114,7 +115,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         armorMods.push(...onlyA);
       }
 
-      const attributes: string[] = [
+      const attributes = (): string[] => [
         '【護甲】',
         ...modLines(armorMods),
         '【武器】',
@@ -137,12 +138,13 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: true,
         isNewDLC: true,
-        attributes,
-        attributesEn: ['【Body Armor】', ...modLines(armorMods, undefined, { lang: 'en' }), '【Weapon】', ...modLines(weaponMods, undefined, { lang: 'en' }), '【Common】', ...modLines(commonMods, undefined, { lang: 'en' })],
+        attributes: [],
+        attributesEn: [],
         tags: o?.tags ?? ['攻速', '靈氣', '跑步速度', '打擊恢復'],
         recommendedBases: '幻化之刃 / 統御者鎧甲 / 灰暮罩衣',
         description: '2.6 新增符文之語。武器版賦予狂熱靈氣與擊中觸發速度爆發，為絕佳副手或起步武器；防具版提供極高跑速、攻速與打擊恢復。',
       });
+      lazyFields(out[out.length - 1], { attributes, attributesEn: () => ['【Body Armor】', ...modLines(armorMods, undefined, { lang: 'en' }), '【Weapon】', ...modLines(weaponMods, undefined, { lang: 'en' }), '【Common】', ...modLines(commonMods, undefined, { lang: 'en' })] });
       continue;
     }
 
@@ -150,7 +152,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
       // 變化（Metamorphosis）：頭盔，但具備狼之印記與熊之印記兩種形態加成
       const commonMods: Modifier[] = [...r.mods.filter((m) => m.code !== 'hit-skill')];
       for (const code of r.runes) commonMods.push(...eff(code, 'armor'));
-      const attributes: string[] = [
+      const attributes = (): string[] => [
         '【共通】',
         '狼人變化的攻擊會賦予印記，持續 180 秒',
         '熊人變化的攻擊會賦予印記，持續 180 秒',
@@ -176,12 +178,13 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: o?.ladderOnly ?? false,
         isNewDLC: o?.isNewDLC ?? true,
-        attributes,
-        attributesEn: ['【Common】', 'Werewolf Strikes Grant a Mark for 180 Seconds', 'Werebear Strikes Grant a Mark for 180 Seconds', ...modLines(commonMods, undefined, { lang: 'en' }), '【Mark of the Wolf】', '+30% Bonus to Attack Rating', 'Increase Maximum Life 40%', '【Mark of the Bear】', '+25% Increased Attack Speed', 'Physical Damage Received Reduced by 8%'],
+        attributes: [],
+        attributesEn: [],
         tags: o?.tags ?? [],
         recommendedBases: o?.recommendedBases,
         description: o?.description,
       });
+      lazyFields(out[out.length - 1], { attributes, attributesEn: () => ['【Common】', 'Werewolf Strikes Grant a Mark for 180 Seconds', 'Werebear Strikes Grant a Mark for 180 Seconds', ...modLines(commonMods, undefined, { lang: 'en' }), '【Mark of the Wolf】', '+30% Bonus to Attack Rating', 'Increase Maximum Life 40%', '【Mark of the Bear】', '+25% Increased Attack Speed', 'Physical Damage Received Reduced by 8%'] });
       continue;
     }
 
@@ -208,7 +211,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         otherMods.push(...onlyO);
       }
 
-      const attributes: string[] = [
+      const attributes = (): string[] => [
         `【${otherLabel}】`,
         ...modLines(otherMods),
         '【武器】',
@@ -231,12 +234,13 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
         ladderOnly: o?.ladderOnly ?? false,
         isNewDLC: o?.isNewDLC,
-        attributes,
-        attributesEn: [`【${hasArmor ? 'Body Armor' : 'Shield'}】`, ...modLines(otherMods, undefined, { lang: 'en' }), '【Weapon】', ...modLines(weaponMods, undefined, { lang: 'en' }), '【Common】', ...modLines(commonMods, undefined, { lang: 'en' })],
+        attributes: [],
+        attributesEn: [],
         tags: o?.tags ?? [],
         recommendedBases: o?.recommendedBases,
         description: o?.description,
       });
+      lazyFields(out[out.length - 1], { attributes, attributesEn: () => [`【${hasArmor ? 'Body Armor' : 'Shield'}】`, ...modLines(otherMods, undefined, { lang: 'en' }), '【Weapon】', ...modLines(weaponMods, undefined, { lang: 'en' }), '【Common】', ...modLines(commonMods, undefined, { lang: 'en' })] });
       continue;
     }
 
@@ -255,7 +259,7 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
         if (cats.has('shield')) common.push(...eff(code, 'shield'));
       }
     }
-    const attributes = [...modLines(common), ...Object.entries(tagged).flatMap(([tag, ms]) => modLines(ms).map((l) => `${l} （只限${tag}）`))];
+    const attributes = () => [...modLines(common), ...Object.entries(tagged).flatMap(([tag, ms]) => modLines(ms).map((l) => `${l} （只限${tag}）`))];
     out.push({
       id: o?.id ?? uniqueId(slug(r.nameEnUS ?? r.nameEn), used, r.id),
       name: r.name,
@@ -270,12 +274,13 @@ export const RUNEWORDS_DATA: RunewordData[] = (() => {
       requiredLevel: Math.max(0, ...r.runes.map((c) => runeLevel.get(c) ?? 0)),
       ladderOnly: o?.ladderOnly ?? false,
       isNewDLC: o?.isNewDLC,
-      attributes,
-      attributesEn: [...modLines(common, undefined, { lang: 'en' }), ...Object.entries(tagged).flatMap(([tag, ms]) => modLines(ms, undefined, { lang: 'en' }).map(l => `${l} (${tag === '盾牌' ? 'Shields' : tag === '頭盔' ? 'Helms' : 'Body Armor'} Only)`))],
+      attributes: [],
+      attributesEn: [],
       tags: o?.tags ?? [],
       recommendedBases: o?.recommendedBases,
       description: o?.description,
     });
+    lazyFields(out[out.length - 1], { attributes, attributesEn: () => [...modLines(common, undefined, { lang: 'en' }), ...Object.entries(tagged).flatMap(([tag, ms]) => modLines(ms, undefined, { lang: 'en' }).map(l => `${l} (${tag === '盾牌' ? 'Shields' : tag === '頭盔' ? 'Helms' : 'Body Armor'} Only)`))] });
   }
   return out;
 })();

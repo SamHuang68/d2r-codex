@@ -4,6 +4,7 @@ import { MobileNav } from './components/layout/MobileNav';
 import { ALL_NAV_MODULES } from './components/layout/navConfig';
 import { Footer } from './components/layout/Footer';
 import { BackToTop } from './components/common/BackToTop';
+import { PageSkeleton } from './components/common/PageSkeleton';
 import { CLASS_ZH } from './engine/slots';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
@@ -218,6 +219,15 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-sanctuary-950 text-sanctuary-100 flex flex-col font-sans selection:bg-d2-unique/25 selection:text-d2-unique">
+      {/* 鍵盤使用者：Tab 第一站，直接跳到主要內容 */}
+      <a
+        // 頁面有 <base href>，單純的 "#main-content" 會解析成網站根目錄；用目前的路徑組出完整連結，開新分頁、複製連結與 JS 尚未載入時按 Enter 才會指對地方
+        href={`${window.location.pathname}${window.location.search}#main-content`}
+        onClick={(e) => { e.preventDefault(); const m = document.getElementById('main-content'); m?.focus(); m?.scrollIntoView({ block: 'start' }); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-sanctuary-900 focus:text-d2-unique focus:border focus:border-d2-unique"
+      >
+        {t('跳到主要內容', 'Skip to main content')}
+      </a>
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -228,8 +238,8 @@ const AppContent: React.FC = () => {
       <div className="flex-1 flex min-w-0">
       <SideNav activeTab={activeTab} setActiveTab={(t) => handleNavigate(t)} />
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 pb-16 lg:pb-0">
-        <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入中…', 'Loading…')}</div>}>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none scroll-mt-14 flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
+        <Suspense fallback={<PageSkeleton />}>
         {activeTab === 'overview' && (
           <div>
             <HeroSection onNavigateTab={(tab) => handleNavigate(tab)} onOpenSearch={() => setIsSearchOpen(true)} />
@@ -371,7 +381,7 @@ const AppContent: React.FC = () => {
             </div>
 
             {plannerSubMode === 'armory' ? (
-              <Suspense fallback={<div className="p-8 text-center text-sanctuary-400" role="status">{t('載入配裝模擬器…', 'Loading Armory Simulator…')}</div>}>
+              <Suspense fallback={<PageSkeleton />}>
                 <SimulatorV2 initialClass={selectedInitialClass} initialTab={simInitialTab} onNavigateItem={handleItemOrRunewordNavigate} onClassChange={setSelectedInitialClass} />
               </Suspense>
             ) : (

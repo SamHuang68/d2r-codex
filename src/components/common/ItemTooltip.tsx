@@ -169,7 +169,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
             <div className="mt-3 pt-2 border-t border-d2-set/30 text-left text-xs space-y-1">
               <div className="text-d2-set font-semibold">{isEn ? 'Partial Set Bonuses:' : '部分套裝獎勵:'}</div>
               {setBonuses.map((sb, idx) => (
-                <div key={idx} className="text-d2-set-dark">
+                <div key={idx} className="text-d2-set">
                   ({sb.count} {isEn ? 'Items' : '件'}) {sb.bonus}
                 </div>
               ))}
