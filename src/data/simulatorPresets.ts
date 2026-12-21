@@ -19,7 +19,10 @@ export interface PresetItem {
   socketCount?: number;
   /** 技能板（只用在咒符）：填技能英文名稱，載入時做成「+1 該技能所在技能頁、+45 生命」的特大咒符 */
   skillerOf?: string;
+  /** 小型咒符（只用在咒符）：all＝全抗 +5，fire／cold／ltng／pois＝單項抗性 +11；都另帶 +20 生命 */
+  small?: SmallKind;
 }
+export type SmallKind = 'all' | 'fire' | 'cold' | 'ltng' | 'pois';
 
 export type PresetTier = 'start' | 'bis' | 'mfEff' | 'mfMax' | 'tankEff' | 'tankMax';
 export const PRESET_TIER_ZH: Record<PresetTier, string> = { start: '入門', bis: '頂裝', mfEff: '效率 MF', mfMax: '極致 MF', tankEff: '平衡減傷', tankMax: '極致減傷' };
@@ -306,13 +309,36 @@ BUILDS.forEach((b) => {
 //    10×4 背包每一行放得下一片特大咒符（1×3），地獄火炬（1×2）要佔掉一行，所以特大咒符最多 9 片：
 //    基德的財運 1 片＋破免符 N 片＋技能板（8−N）片。小型咒符的位置留空，由使用者依缺的抗性自行補。
 const GRAND_SLOTS = 9;
+// 小型咒符：特大咒符、地獄火炬、滅絕放完後剩 9 個小格，放「抗性＋20 生命」的小型咒符（全抗 +5 或單項抗性 +11，都是詞綴表的上限）。
+// 每個流派的分配由引擎數值逐片挑選（每一片都選讓「最低抗性」提高最多的那種，四項都到上限後放全抗；沒補滿的流派另外窮舉過所有分配），目的是把破免符扣掉的抗性補回來。
+// 冰暴、火焰魔法使、劇毒新星、閃電陷阱、嵌飾武學用滿 9 片仍達不到 75%。
+// 沒列出的流派＝9 片全抗。
+const SMALL_SLOTS = 9;
+const BIS_SMALL: Record<string, Partial<Record<SmallKind, number>>> = {
+  'ama-lightning-fury': { ltng: 6, all: 3 },
+  'sor-blizzard': { cold: 6, all: 3 },
+  'sor-lightning': { ltng: 6, all: 3 },
+  'sor-fire': { fire: 5, all: 4 },
+  'nec-poison-nova': { pois: 6, all: 3 },
+  'pal-foh': { ltng: 5, all: 4 },
+  'bar-berserk': { pois: 2, all: 7 },
+  'dru-fire': { fire: 6, all: 3 },
+  'ass-lightning-trap': { ltng: 6, all: 3 },
+  'ass-mosaic': { cold: 4, ltng: 4, all: 1 },
+  'ass-blade-fury': { pois: 1, all: 8 },
+  'war-demon-enslavement': { fire: 2, all: 7 },
+  'war-chaos-apocalypse': { fire: 8, all: 1 },
+  'war-eldritch-blade': { pois: 2, all: 7 },
+};
+const smallCharms = (mix: Partial<Record<SmallKind, number>> = { all: SMALL_SLOTS }): PresetItem[] =>
+  (Object.keys(mix) as SmallKind[]).flatMap((k) => Array.from({ length: mix[k] ?? 0 }, (): PresetItem => ({ nameEn: 'Small Charm', small: k })));
 const bisCharms = (b: BuildDef): PresetItem[] => [
   n("Gheed's Fortune"), ...b.sunder.map((x) => n(x)),
   ...Array.from({ length: GRAND_SLOTS - 1 - b.sunder.length }, (): PresetItem => ({ nameEn: 'Skiller', skillerOf: b.skill.main })),
-  n('Hellfire Torch'), n('Annihilus'),
+  n('Hellfire Torch'), n('Annihilus'), ...smallCharms(BIS_SMALL[b.id]),
 ];
 BUILDS.forEach((b) => {
-  b.bis = { ...b.bis, charms: bisCharms(b), notes: `${b.bis.notes} 背包帶破免符 ${b.sunder.length} 片與技能板 ${GRAND_SLOTS - 1 - b.sunder.length} 片；破免符會降低自己的同屬性抗性（分筋裂骨為物理減免），已計入數值。` };
+  b.bis = { ...b.bis, charms: bisCharms(b), notes: `${b.bis.notes} 背包帶破免符 ${b.sunder.length} 片與技能板 ${GRAND_SLOTS - 1 - b.sunder.length} 片；破免符會降低自己的同屬性抗性（分筋裂骨為物理減免），已計入數值。剩下的小格放 9 片抗性＋生命小型咒符補抗性。` };
 });
 
 // ── 尋寶（MF）檔位 ──
@@ -360,7 +386,7 @@ const TANK_MAX_BOUND: Record<string, Items> = {
   'ass-mosaic': { head: n("Kira's Guardian"), neck: n("Saracen's Chance"), body: n('Shaftstop'), belt: n("Verdugo's Hearty Cord"), ring1: n('Dwarf Star'), ring2: n('Dwarf Star') },
 };
 // 極致減傷的背包：特大咒符的 9 個位置全部放技能板（每片 +45 生命，等同最高的生命特大咒符）、地獄火炬、滅絕；破免符會降低自己的抗性或物理減免，所以不帶
-const tankCharms = (b: BuildDef): PresetItem[] => [...Array.from({ length: GRAND_SLOTS }, (): PresetItem => ({ nameEn: 'Skiller', skillerOf: b.skill.main })), n('Hellfire Torch'), n('Annihilus')];
+const tankCharms = (b: BuildDef): PresetItem[] => [...Array.from({ length: GRAND_SLOTS }, (): PresetItem => ({ nameEn: 'Skiller', skillerOf: b.skill.main })), n('Hellfire Torch'), n('Annihilus'), ...smallCharms()];
 
 function deriveTank(b: BuildDef, mode: 'tankEff' | 'tankMax'): Tier {
   const bis = b.bis;
@@ -368,10 +394,10 @@ function deriveTank(b: BuildDef, mode: 'tankEff' | 'tankMax'): Tier {
     return { level: bis.level, items: { ...bis.items, ...(TANK_EFF[b.id] ?? {}) }, charms: bis.charms, notes: '保留武器、盾、頭盔、護甲與施法／攻速來源，只換手套、腰帶、戒指、鞋子；全技能、傳送術、快速施法、攻擊速度都不低於頂裝。換法由引擎數值搜尋得出，不是社群公認配裝。' };
   }
   if (b.weaponBound) {
-    return { level: bis.level, items: { ...bis.items, ...(TANK_MAX_BOUND[b.id] ?? {}) }, charms: tankCharms(b), notes: '此流派的技能綁定武器類型，主手與副手保留頂裝的設定，其餘欄位換成生存力最高的組合（不顧技能加成）；沒有暴風之盾，物理減免達不到上限。背包的特大咒符位置全部放技能板（每片 +45 生命），不帶破免符。' };
+    return { level: bis.level, items: { ...bis.items, ...(TANK_MAX_BOUND[b.id] ?? {}) }, charms: tankCharms(b), notes: '此流派的技能綁定武器類型，主手與副手保留頂裝的設定，其餘欄位換成生存力最高的組合（不顧技能加成）；沒有暴風之盾，物理減免達不到上限。背包的特大咒符位置全部放技能板（每片 +45 生命），小格放 9 片全抗＋生命小型咒符，不帶破免符。' };
   }
   const items: Items = { ...bis.items, ...TANK_MAX };
-  return { level: bis.level, items, charms: tankCharms(b), blockTarget: 75, notes: '全身換成生存力最高的組合，不顧輸出與技能；武器為單手的「巫師之刺」（全抗 +75），副手暴風之盾（35% 物理減免、格擋）。雙手武器不能搭配盾，所以此檔不用雙手武器。背包的特大咒符位置全部放技能板（每片 +45 生命），不帶破免符。' };
+  return { level: bis.level, items, charms: tankCharms(b), blockTarget: 75, notes: '全身換成生存力最高的組合，不顧輸出與技能；武器為單手的「巫師之刺」（全抗 +75），副手暴風之盾（35% 物理減免、格擋）。雙手武器不能搭配盾，所以此檔不用雙手武器。背包的特大咒符位置全部放技能板（每片 +45 生命），小格放 9 片全抗＋生命小型咒符，不帶破免符。' };
 }
 
 export const tierOf = (b: BuildDef, t: PresetTier): Tier => (t === 'mfEff' || t === 'mfMax' ? deriveMf(b, t) : t === 'tankEff' || t === 'tankMax' ? deriveTank(b, t) : b[t]);
