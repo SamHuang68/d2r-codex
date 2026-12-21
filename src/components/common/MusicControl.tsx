@@ -132,7 +132,7 @@ export const MusicControl: React.FC = () => {
             <span>{t('瀏覽場景或任務時，自動切換到該章的音樂', 'Follow the act you browse in Areas and Quests')}</span>
           </label>
           {error && <p role="alert" className="text-red-400">{t('這個瀏覽器無法播放音樂。', 'This browser cannot play audio.')}</p>}
-          <p className="text-[11px] leading-relaxed text-sanctuary-400">
+          <p className="text-xs leading-relaxed text-sanctuary-400">
             {t('氛圍音樂由程式即時合成，是原創的，不是遊戲原聲帶；預設關閉，不會自動播放。', 'Ambient music is synthesized live in your browser. It is original, not the game soundtrack. Off by default, never autoplays.')}
           </p>
           <a href={STEAM_OST} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-d2-unique hover:underline">

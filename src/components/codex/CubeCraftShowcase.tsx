@@ -1,7 +1,8 @@
+import { ShowcaseHeader } from '../common/ShowcaseHeader';
 import React, { useEffect, useState } from 'react';
 import { ItemIcon } from '../common/ItemIcon';
 import { RUNE_BY_NUMBER } from '../../data/runes';
-import { Sparkles, ArrowRight, Dices, ChevronDown, ChevronUp, Flame, Award, Plus } from 'lucide-react';
+import { Sparkles, ArrowRight, Dices, Plus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export type CubeShowcaseTab = 'crafts' | 'upgrades' | 'roulette';
@@ -468,21 +469,18 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
           border: 'border-purple-600/40 hover:border-purple-400/80',
           badgeBg: 'bg-purple-950/70 text-purple-300 border-purple-600/50',
           titleColor: 'text-purple-300',
-          halo: 'from-purple-950/30 to-sanctuary-950',
         };
       case 'red':
         return {
           border: 'border-red-600/40 hover:border-red-400/80',
           badgeBg: 'bg-red-950/70 text-red-300 border-red-600/50',
           titleColor: 'text-red-300',
-          halo: 'from-red-950/30 to-sanctuary-950',
         };
       case 'gold':
         return {
           border: 'border-amber-600/40 hover:border-amber-400/80',
           badgeBg: 'bg-amber-950/70 text-amber-300 border-amber-600/50',
           titleColor: 'text-amber-300',
-          halo: 'from-amber-950/30 to-sanctuary-950',
         };
       case 'cyan':
       default:
@@ -490,105 +488,34 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
           border: 'border-cyan-600/40 hover:border-cyan-400/80',
           badgeBg: 'bg-cyan-950/70 text-cyan-300 border-cyan-600/50',
           titleColor: 'text-cyan-300',
-          halo: 'from-cyan-950/30 to-sanctuary-950',
         };
     }
   };
 
   return (
-    <div className="mb-8 rounded-3xl bg-sanctuary-900/80 border border-sanctuary-800 shadow-2xl overflow-hidden transition-all duration-300">
-      {/* 展廳頂部導航列 */}
-      <div className="p-4 sm:p-5 border-b border-sanctuary-800/80 bg-gradient-to-r from-sanctuary-950 via-sanctuary-900 to-sanctuary-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-d2-magic/10 border border-d2-magic/30 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(105,105,255,0.25)]">
-            <Sparkles className="w-5 h-5 text-d2-magic animate-pulse" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-diablo text-lg sm:text-xl font-bold text-sanctuary-100 flex items-center gap-2">
-                <span>{isEn ? 'Horadric Transmutation Master Hall' : '方塊煉金極品工藝與跨階升級展廳'}</span>
-                <span className="text-[11px] whitespace-nowrap px-2 py-0.5 rounded-full bg-d2-magic/20 text-d2-magic border border-d2-magic/40 font-mono font-bold">
-                  MASTER ALCHEMY
-                </span>
-              </h2>
-            </div>
-            <p className="text-xs text-sanctuary-400 mt-0.5">
-              {isEn
-                ? 'Spotlight on GG Crafted Item rolls, iconic Unique upgrades, and Base Socketing odds.'
-                : '四大極品手工神裝追求、經典暗金裝備跨階升級效益，以及白色底材打孔博弈輪盤精確機率。'}
-            </p>
-          </div>
-        </div>
-
-        {/* 分頁切換與展開收合控制項 */}
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-          <div className="inline-flex rounded-xl border border-sanctuary-750 bg-sanctuary-950 p-1 text-xs" role="tablist">
-            {showTab('crafts') && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'crafts'}
-              onClick={() => setActiveTab('crafts')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'crafts'
-                  ? 'bg-purple-950/80 text-purple-300 border border-purple-600/50 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <Award className="w-3.5 h-3.5" />
-              <span>{isEn ? 'GG Crafts (4)' : '四大手工神裝 (4)'}</span>
-            </button>
-            )}
-            {showTab('upgrades') && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'upgrades'}
-              onClick={() => setActiveTab('upgrades')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'upgrades'
-                  ? 'bg-amber-950/80 text-amber-300 border border-amber-600/50 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5 text-d2-fire" />
-              <span>{isEn ? 'Unique Upgrades (4)' : '經典暗金升級 (4)'}</span>
-            </button>
-            )}
-            {showTab('roulette') && (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'roulette'}
-              onClick={() => setActiveTab('roulette')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'roulette'
-                  ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <Dices className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{isEn ? 'Socket Roulette' : '打孔博弈輪盤'}</span>
-            </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="p-2 rounded-xl bg-sanctuary-950 border border-sanctuary-750 text-sanctuary-400 hover:text-white transition-colors"
-            title={isExpanded ? (isEn ? 'Collapse' : '收合展廳') : (isEn ? 'Expand' : '展開展廳')}
-            aria-label={isExpanded ? (isEn ? 'Collapse showcase' : '收合展廳') : (isEn ? 'Expand showcase' : '展開展廳')}
-          >
-            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
-        </div>
-      </div>
+    <div className="mb-8">
+      <ShowcaseHeader
+        title={isEn ? 'Horadric Transmutation Master Hall' : '方塊煉金極品工藝與跨階升級展廳'}
+        desc={isEn
+          ? 'Spotlight on GG Crafted Item rolls, iconic Unique upgrades, and Base Socketing odds.'
+          : '四大極品手工神裝追求、經典暗金裝備跨階升級效益，以及白色底材打孔博弈輪盤精確機率。'}
+        tabsLabel={isEn ? 'Showcase topics' : '展廳主題'}
+        tabs={([
+          { id: 'crafts', label: isEn ? 'GG Crafts (4)' : '四大手工神裝 (4)' },
+          { id: 'upgrades', label: isEn ? 'Unique Upgrades (4)' : '經典暗金升級 (4)' },
+          { id: 'roulette', label: isEn ? 'Socket Roulette' : '打孔博弈輪盤' },
+        ] as const).filter((x) => showTab(x.id))}
+        active={activeTab}
+        onSelect={setActiveTab}
+        expanded={isExpanded}
+        onToggle={() => setIsExpanded(!isExpanded)}
+        toggleLabel={isExpanded ? (isEn ? 'Collapse showcase' : '收合展廳') : (isEn ? 'Expand showcase' : '展開展廳')}
+        panelId="cube-showcase-panel"
+      />
 
       {/* 展廳內容主體 */}
       {isExpanded && (
-        <div className="p-4 sm:p-6 bg-sanctuary-950/50">
+        <div id="cube-showcase-panel" className="pt-5">
           {/* Tab 1: 四大極品手工神裝 (GG Crafts) */}
           {showTab('crafts') && activeTab === 'crafts' && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -597,7 +524,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`rounded-2xl bg-gradient-to-b ${styles.halo} border ${styles.border} p-5 shadow-xl flex flex-col justify-between transition-all duration-300 hover:translate-y-[-2px] hover:shadow-2xl`}
+                    className={`rounded-2xl border ${styles.border} p-5 flex flex-col justify-between transition-all duration-300`}
                   >
                     <div>
                       {/* 卡片標題與榮譽標籤 */}
@@ -617,16 +544,16 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                             {isEn ? item.taglineEn : item.tagline}
                           </div>
                         </div>
-                        <span className={`text-[11px] whitespace-nowrap px-2 py-0.5 rounded-full border font-mono font-bold shrink-0 ${styles.badgeBg}`}>
+                        <span className={`text-xs whitespace-nowrap px-2 py-0.5 border font-mono font-bold shrink-0 ${styles.badgeBg}`}>
                           {isEn ? item.badgeEn : item.badge}
                         </span>
                       </div>
 
                       {/* 投入材料插槽視覺化 (Input Ingredients) */}
-                      <div className="my-3 p-2.5 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800/80 shadow-inner">
+                      <div className="border-t border-sanctuary-800 pt-2.5 my-3">
                         <div className="text-xs text-sanctuary-400 font-mono mb-2 flex items-center justify-between">
                           <span>{isEn ? 'Required Ingredients:' : '方塊煉金材料：'}</span>
-                          <span className="text-[11px] whitespace-nowrap text-d2-magic">{isEn ? 'All 4 Required' : '4件齊全'}</span>
+                          <span className="text-xs whitespace-nowrap text-d2-magic">{isEn ? 'All 4 Required' : '4件齊全'}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {item.inputs.map((inp, idx) => (
@@ -642,7 +569,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                                     e.stopPropagation();
                                     onNavigateToRune?.(inp.runeNum!);
                                   }}
-                                  className="group/rune flex items-center gap-1 px-2 py-1 rounded-lg bg-sanctuary-900 border border-d2-rune/40 hover:border-d2-rune text-xs text-d2-rune hover:text-white font-mono transition-all cursor-pointer shadow-sm"
+                                  className="group/rune flex items-center gap-1 px-2 py-1 rounded-lg bg-sanctuary-900 border border-d2-rune/40 hover:border-d2-rune text-xs text-d2-rune hover:text-white font-mono transition-all cursor-pointer"
                                   title={isEn ? `View Rune #${inp.runeNum}` : `點擊查看 ${inp.runeNum}# 符文`}
                                 >
                                   <ItemIcon runeNumber={inp.runeNum} name={rune?.name} nameEn={rune?.nameEn} size="xs" showBorder={false} />
@@ -662,9 +589,9 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
 
                       {/* 固定詞綴與畢業天花板詞綴 */}
                       <div className="space-y-3 my-3">
-                        <div className="p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850">
+                        <div className="border-t border-sanctuary-800 pt-2.5">
                           <div className="text-xs font-mono text-sanctuary-400 font-bold mb-1">
-                            {isEn ? 'Inherent Base Affixes (Guaranteed):' : '✨ 方塊固有詞綴 (每次必出)：'}
+                            {isEn ? 'Inherent Base Affixes (Guaranteed):' : '方塊固有詞綴 (每次必出)：'}
                           </div>
                           {(isEn ? item.inherentAffixesEn : item.inherentAffixes).map((aff, aIdx) => (
                             <div key={aIdx} className="text-xs text-sanctuary-200 leading-snug flex items-center gap-1">
@@ -674,7 +601,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                           ))}
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-sanctuary-900/80 border border-amber-600/30">
+                        <div className="border-t border-sanctuary-800 pt-2.5">
                           <div className="text-xs font-mono text-d2-gold font-bold mb-1 flex items-center gap-1">
                             <Sparkles className="w-3 h-3 text-d2-gold" />
                             <span>{isEn ? 'High affix targets:' : '較佳隨機詞綴目標：'}</span>
@@ -689,8 +616,8 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                       </div>
 
                       {/* 專家戰略提示 */}
-                      <p className="text-xs text-sanctuary-400 italic bg-sanctuary-900/40 p-2 rounded-lg border border-sanctuary-850/60 leading-relaxed mb-4">
-                        💡 {isEn ? item.tacticalTipEn : item.tacticalTip}
+                      <p className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-400 italic leading-relaxed mb-4">
+                        {isEn ? item.tacticalTipEn : item.tacticalTip}
                       </p>
                     </div>
 
@@ -715,7 +642,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
               {UPGRADE_ITEMS.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl bg-gradient-to-b from-amber-950/30 to-sanctuary-950 border border-amber-600/40 hover:border-amber-400/80 p-5 shadow-xl flex flex-col justify-between transition-all duration-300 hover:translate-y-[-2px] hover:shadow-2xl"
+                  className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between"
                 >
                   <div>
                     {/* 標題與階層跨越標籤 */}
@@ -730,13 +657,13 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-600/50 font-mono font-bold shrink-0">
+                      <span className="text-xs whitespace-nowrap px-2 py-0.5 bg-amber-950/80 text-amber-300 border border-amber-600/50 font-mono font-bold shrink-0">
                         {isEn ? item.tierChangeEn : item.tierChange}
                       </span>
                     </div>
 
                     {/* 前後底材對照徽章 */}
-                    <div className="my-3 p-3 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800 flex items-center justify-between text-xs">
+                    <div className="border-t border-sanctuary-800 pt-2.5 my-3 flex items-center justify-between text-xs">
                       <div className="text-center space-y-1">
                         <div className="text-xs text-sanctuary-400 font-mono">{isEn ? 'Original Base' : '原版底材'}</div>
                         <div className="text-sanctuary-200 font-bold">{isEn ? item.beforeItemEn : item.beforeItem}</div>
@@ -749,7 +676,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                     </div>
 
                     {/* 升級公式原料圖騰 */}
-                    <div className="my-3 p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 text-xs">
+                    <div className="border-t border-sanctuary-800 pt-2.5 my-3 text-xs">
                       <div className="text-xs text-sanctuary-400 font-mono mb-1.5">
                         {isEn ? 'Upgrade Formula:' : '升級所需材料：'}
                       </div>
@@ -780,7 +707,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                     </div>
 
                     {/* 升級核心增益 */}
-                    <div className="space-y-1.5 my-3 p-2.5 rounded-xl bg-sanctuary-900/40 border border-sanctuary-850">
+                    <div className="border-t border-sanctuary-800 pt-2.5 space-y-1.5 my-3">
                       <div className="text-xs font-mono text-sanctuary-400 font-bold mb-1">
                         {isEn ? 'Key Upgrade Benefits:' : '升級核心增益：'}
                       </div>
@@ -793,8 +720,8 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                     </div>
 
                     {/* 為何值得升級 */}
-                    <p className="text-xs text-sanctuary-400 italic bg-sanctuary-900/40 p-2 rounded-lg border border-sanctuary-850/60 leading-relaxed mb-4">
-                      💡 <strong>{isEn ? 'Why Upgrade: ' : '為何值得升級：'}</strong>{isEn ? item.whyUpgradeEn : item.whyUpgrade}
+                    <p className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-400 italic leading-relaxed mb-4">
+                      <strong>{isEn ? 'Why Upgrade: ' : '為何值得升級：'}</strong>{isEn ? item.whyUpgradeEn : item.whyUpgrade}
                     </p>
                   </div>
 
@@ -818,7 +745,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
               {SOCKET_ROULETTE.map((item, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-gradient-to-b from-emerald-950/20 to-sanctuary-950 border border-emerald-600/40 hover:border-emerald-400/80 p-5 shadow-xl flex flex-col justify-between transition-all duration-300 hover:translate-y-[-2px] hover:shadow-2xl"
+                  className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between"
                 >
                   <div>
                     {/* 標題與類型 */}
@@ -834,13 +761,13 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-[11px] whitespace-nowrap px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 font-mono font-bold shrink-0">
+                      <span className="text-xs whitespace-nowrap px-2 py-0.5 bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 font-mono font-bold shrink-0">
                         {isEn ? `Max ${item.maxSockets} Sockets` : `最大 ${item.maxSockets} 孔`}
                       </span>
                     </div>
 
                     {/* 打孔公式材料 */}
-                    <div className="my-3 p-2.5 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800/80">
+                    <div className="border-t border-sanctuary-800 pt-2.5 my-3">
                       <div className="text-xs text-sanctuary-400 font-mono mb-1.5">
                         {isEn ? 'Socketing Ingredients:' : '打孔固定材料：'}
                       </div>
@@ -873,9 +800,9 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                     </div>
 
                     {/* 機率與規則 */}
-                    <div className="p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 text-xs space-y-1.5 my-3">
+                    <div className="border-t border-sanctuary-800 pt-2.5 text-xs space-y-1.5 my-3">
                       <div className="text-xs font-mono text-emerald-400 font-bold">
-                        {isEn ? '🎲 Rolling & Cap Mechanics:' : '🎲 擲骰與截斷機制：'}
+                        {isEn ? 'Rolling & Cap Mechanics:' : '擲骰與截斷機制：'}
                       </div>
                       <p className="text-xs text-sanctuary-200 leading-relaxed">
                         {isEn ? item.rollDetailsEn : item.rollDetails}
@@ -883,9 +810,9 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                     </div>
 
                     {/* 最佳底材用途 */}
-                    <div className="p-2.5 rounded-xl bg-sanctuary-900/40 border border-sanctuary-850 text-xs space-y-1 my-3">
+                    <div className="border-t border-sanctuary-800 pt-2.5 text-xs space-y-1 my-3">
                       <div className="text-xs font-mono text-sanctuary-400 font-bold">
-                        {isEn ? '🎯 Premier Targets:' : '🎯 最常打孔目標：'}
+                        {isEn ? 'Premier Targets:' : '最常打孔目標：'}
                       </div>
                       <p className="text-xs text-amber-200/90 leading-relaxed font-mono">
                         {isEn ? item.bestUseEn : item.bestUse}
@@ -896,8 +823,8 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                   {/* 提示備註 */}
                   <div className="text-xs text-sanctuary-500 font-mono pt-2 border-t border-sanctuary-850">
                     {isEn
-                      ? '⚠ Normal & Eth plain bases only (Superior cannot be cube-socketed, use Larzuk)'
-                      : '⚠ 僅限白色普通與無形白裝（特等 Superior 無法方塊打孔，需找第五章拉蘇克）'}
+                      ? 'Normal & Eth plain bases only (Superior cannot be cube-socketed, use Larzuk)'
+                      : '僅限白色普通與無形白裝（特等 Superior 無法方塊打孔，需找第五章拉蘇克）'}
                   </div>
                 </div>
               ))}

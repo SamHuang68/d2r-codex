@@ -9,9 +9,9 @@ import { BASE_ITEMS_DATA } from '../../data/bases';
 import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
 import { PageHeader } from '../common/PageHeader';
 import { GameIcon } from '../common/GameIcons';
-import { TreeIndex, Crumbs, SectionHead, DirChip, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
+import { TreeIndex, Crumbs, SectionHead, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
 import { TaxDef, TreeNode, buildTree, recount, findNode } from '../../utils/equipTaxonomy';
-import { Search, Sparkles, Filter, X, ArrowRight } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { RunewordShowcase } from './RunewordShowcase';
 import { useLanguage } from '../../context/LanguageContext';
 import { pathForTab } from '../../utils/routes';
@@ -19,6 +19,7 @@ import { isPlainLeftClick } from '../layout/navConfig';
 import { PATCH_34_ENTRIES_BY_NAME } from '../../data/patchNotes';
 import { PatchChangeNote } from '../common/PatchChangeNote';
 import { FactGrid, RelatedLinks } from './DetailAside';
+import { ListDetail, ListRow, useWide } from '../common/ListDetail';
 
 export interface RunewordFinderProps {
   initialQuery?: string;
@@ -311,7 +312,11 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   const here = useMemo(() => filteredRunewords
     .filter((rw) => (!selGroup || selGroup.types.some((t) => rw.baseTypes.includes(t))) && (!selSockets || rw.sockets === Number(selSockets)))
     .sort(byLevel), [filteredRunewords, selGroup, selSockets]);
-  const dirMode = dir.isDir(isLeaf, here.length);
+  // 預設一律是清單（點一列看提示框）；切到「詳細」才攤開整張卡
+  const dirMode = dir.view !== 'detail';
+  const wide = useWide();
+  const [picked, setPicked] = useState<string | null>(null);
+  const pickedRw = here.find((rw) => rw.id === picked) ?? (wide || here.length === 1 ? here[0] : undefined);
   // 詳細模式分批畫卡（每批 48 張），換節點或篩選就回到第一批
   const budget = useDetailBudget(`${sel}|${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${dirMode}`);
   let left = dirMode ? Infinity : budget.n;
@@ -338,18 +343,35 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     };
   });
 
-  const rwChip = (rw: RW) => {
-    const g = selGroup ?? groupsOf(rw)[0];
+  const rwRow = (rw: RW) => {
+    const open = pickedRw?.id === rw.id;
+    const bases = isEn && rw.allowedBasesEn ? rw.allowedBasesEn : rw.allowedBases;
     return (
-      <DirChip
+      <ListRow
         key={rw.id}
-        tone="rune"
-        icon={<ItemIcon {...repFor(rw)} rarity="runeword" size="sm" showBorder={false} imageUrl={rw.imageUrl || repFor(rw).imageUrl} />}
-        title={isEn ? rw.nameEn : rw.name}
-        sub={`Lv${rw.requiredLevel} · ${rw.runes.join(' ')}`}
-        hint={isEn ? `${rw.nameEn} | ${rw.sockets} Sockets | ${isEn && rw.allowedBasesEn ? rw.allowedBasesEn.join(', ') : rw.allowedBases.join('、')}` : `${rw.name}（${rw.nameEn}）｜${rw.sockets} 孔｜${rw.allowedBases.join('、')}`}
-        onClick={() => dir.jump(`rw-${rw.id}`, `${g?.id ?? 'melee'}/${rw.sockets}`, go)}
-      />
+        id={`rw-${rw.id}`}
+        href={pathForTab('runewords', rw.id)}
+        open={open}
+        wide={wide}
+        onPick={() => setPicked(open && !wide ? null : rw.id)}
+        onOpen={onOpenItem && (() => onOpenItem(rw.id))}
+        hint={`${isEn ? rw.nameEn : `${rw.name}（${rw.nameEn}）`}｜${rw.runes.join(' ')}`}
+        className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[9.5rem_minmax(0,1.3fr)_minmax(0,1fr)_2.5rem] items-center gap-x-3"
+        detail={() => runewordCard(rw)}
+      >
+        <span className="flex row-start-2 col-start-1 sm:row-start-1">
+          {rw.runeNumbers.map((n, i) => <span key={i} className="w-6 h-7"><ItemIcon as="span" runeNumber={n} name={RUNE_BY_NUMBER.get(n)?.name} nameEn={rw.runes[i]} fit="fill" showBorder={false} className="[&_img]:!p-0" /></span>)}
+        </span>
+        <span className="col-start-1 sm:col-start-2 row-start-1 min-w-0">
+          <span className="font-diablo text-lg font-bold leading-snug text-d2-unique">{isEn ? rw.nameEn : rw.name}</span>
+          {!isEn && <span className="ml-2 text-xs text-sanctuary-400">{rw.nameEn}</span>}
+          {rw.isNewDLC && <span className="ml-2 text-xs text-d2-fire whitespace-nowrap">RotW</span>}
+          {rw.ladderOnly && <span className="ml-2 text-xs text-d2-gold whitespace-nowrap">{t('天梯', 'Ladder')}</span>}
+          {PATCH_34_ENTRIES_BY_NAME[rw.nameEn] && <span className="ml-2 text-xs text-purple-300 whitespace-nowrap">S16</span>}
+        </span>
+        <span className="row-start-2 sm:row-start-1 col-start-2 sm:col-start-3 text-xs text-sanctuary-300 text-right sm:text-left">{bases.join(isEn ? ', ' : '、')}</span>
+        <span className="row-start-1 col-start-2 sm:col-start-4 text-sm text-right"><span className="sm:sr-only text-sanctuary-400">{t('需求等級 ', 'Req Lv ')}</span>{rw.requiredLevel}</span>
+      </ListRow>
     );
   };
 
@@ -358,184 +380,96 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     return (
       <div
         key={rw.id}
-        id={`rw-${rw.id}`}
-        className={`bg-sanctuary-950 border border-sanctuary-800 hover:border-d2-unique/50 rounded-xl p-5 shadow-lg transition-all duration-200 flex flex-col justify-between group scroll-mt-20 ${dir.flash === `rw-${rw.id}` ? 'ring-2 ring-d2-unique' : ''} ${patch34 ? 'xl:col-span-2' : ''}`}
+        id={dirMode ? undefined : `rw-${rw.id}`}
+        className={`d2-tip px-5 py-6 scroll-mt-40 ${dir.flash === `rw-${rw.id}` ? 'outline outline-2 outline-d2-gold' : ''}`}
       >
-        <div>
-          {/* Header: Title & Runes Badges */}
-          <div className="flex items-start justify-between gap-3 pb-3 border-b border-sanctuary-850">
-            <div className="flex items-start gap-3 min-w-0">
-              <ItemIcon
-                {...repFor(rw)}
-                rarity="runeword"
-                size="lg"
-                imageUrl={rw.imageUrl || repFor(rw).imageUrl}
-              />
-              <div className="min-w-0">
-                <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap">
-                  <h3 className="font-diablo text-lg font-bold text-d2-unique group-hover:text-amber-300 transition-colors break-normal">
-                    <a
-                      href={pathForTab('runewords', rw.id)}
-                      onClick={(e) => { if (!onOpenItem || !isPlainLeftClick(e)) return; e.preventDefault(); onOpenItem(rw.id); }}
-                      className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold rounded"
-                    >
-                      {isEn && rw.nameEn ? rw.nameEn : rw.name}
-                    </a>
-                  </h3>
-                  {!isEn && rw.nameEn && (
-                    <span className="text-xs text-sanctuary-400 font-mono italic whitespace-nowrap">
-                      {rw.nameEn}
-                    </span>
-                  )}
-                </div>
-                {/* 短數值列：等級／孔數為不可拆單位，每個底材名稱 nowrap，只在底材之間換行 */}
-                <div className="text-xs text-sanctuary-300 mt-1 flex items-center gap-1.5 flex-wrap">
-                  <span className="whitespace-nowrap">{isEn ? 'Req Level:' : '需求等級:'} <strong className="text-sanctuary-100">{rw.requiredLevel}</strong> • {rw.sockets} {isEn ? 'Sockets' : '孔'}</span>
-                  <span>(</span>
-                  {rw.allowedBases.map((base, bIdx) => (
-                    <React.Fragment key={bIdx}>
-                      {bIdx > 0 && <span className="text-sanctuary-500">/</span>}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onNavigateToBase?.(base);
-                        }}
-                        className="text-sanctuary-300 hover:text-d2-socket hover:underline cursor-pointer transition-colors whitespace-nowrap"
-                        title={isEn ? `Click to view [${rw.allowedBasesEn?.[bIdx] ?? base}] Runeword Base Guide` : `點擊查看【${base}】頂級符文底材指南`}
-                      >
-                        {isEn && rw.allowedBasesEn?.[bIdx] ? rw.allowedBasesEn[bIdx] : base}
-                      </button>
-                    </React.Fragment>
-                  ))}
-                  <span>)</span>
-                </div>
-              </div>
+        <div className="text-center">
+          <ItemIcon {...repFor(rw)} rarity="runeword" size="md" showBorder={false} imageUrl={rw.imageUrl || repFor(rw).imageUrl} className="mx-auto" />
+          <h3 className="mt-1 font-diablo text-[1.625rem] font-bold leading-tight text-d2-unique">
+            <a
+              href={pathForTab('runewords', rw.id)}
+              onClick={(e) => { if (!onOpenItem || !isPlainLeftClick(e)) return; e.preventDefault(); onOpenItem(rw.id); }}
+              className="hover:underline underline-offset-4"
+            >
+              {isEn ? rw.nameEn : rw.name}
+            </a>
+          </h3>
+          {!isEn && <div className="text-xs text-sanctuary-400">{rw.nameEn}</div>}
+          {(patch34 || rw.isNewDLC || rw.ladderOnly) && (
+            <div className="mt-1 flex flex-wrap justify-center gap-x-3 text-xs font-bold">
+              {patch34 && <span className="text-purple-300">{t('S16 改動預覽', 'S16 Preview')}</span>}
+              {rw.isNewDLC && <span className="text-d2-fire">RotW DLC</span>}
+              {rw.ladderOnly && <span className="text-d2-gold">{t('天梯限定', 'Ladder Only')}</span>}
             </div>
+          )}
 
-            {/* Badges */}
-            <div className="flex flex-col items-end gap-1 shrink-0">
-              {patch34 && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-purple-900/60 text-purple-200 border border-purple-500/40 font-semibold font-mono whitespace-nowrap">
-                  {isEn ? 'S16 Preview' : 'S16 改動預覽'}
-                </span>
-              )}
-              {rw.isNewDLC && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-d2-fire/20 text-d2-fire border border-d2-fire/40 font-bold font-mono whitespace-nowrap">
-                  RotW DLC
-                </span>
-              )}
-              {rw.ladderOnly && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-d2-unique/20 text-d2-unique border border-d2-unique/40 font-medium whitespace-nowrap">
-                  {isEn ? 'Ladder Only' : '天梯限定'}
-                </span>
-              )}
-            </div>
+          {/* 符文順序：由左到右 */}
+          <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+            {rw.runes.map((r, i) => {
+              const runeNum = rw.runeNumbers[i];
+              const authRune = RUNE_BY_NUMBER.get(runeNum);
+              const runeZh = authRune?.name ?? r;
+              const runeEn = authRune?.nameEn ?? r;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onNavigateToRune?.(runeNum); }}
+                  title={isEn ? `Click to view Rune #${runeNum} details & recipes` : `點擊跳轉查看 ${runeNum}號 符文詳細屬性與方塊合成`}
+                  className="group/rune flex flex-col items-center px-1 pb-1 min-w-[3.25rem] border border-sanctuary-700 bg-[radial-gradient(#0a0806_45%,#241d13)] hover:border-d2-rune"
+                >
+                  <span className="text-xs text-sanctuary-400">{i + 1}</span>
+                  <ItemIcon runeNumber={runeNum} name={runeZh} nameEn={runeEn} size="xs" showBorder={false} />
+                  <span className="text-xs leading-tight text-d2-rune group-hover/rune:underline">{isEn ? runeEn : runeZh}</span>
+                  {!isEn && <span className="text-xs leading-tight text-sanctuary-400">{runeEn}</span>}
+                  <span className="text-xs leading-tight text-sanctuary-400">{runeNum}#</span>
+                </button>
+              );
+            })}
           </div>
+          <p className="mt-1.5 text-xs text-d2-gold">{t('必須依序鑲嵌，順序錯誤無法成形', 'Strict order required')}</p>
 
-                {/* Rune Inscription Sockets Sequence */}
-                <div className="my-3 p-3 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800 shadow-inner">
-                  {/* 兩段提示各自 nowrap；放不下時右側提示整段換到下一行 */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-sanctuary-400 font-mono mb-2">
-                    <span className="flex items-center gap-1.5 font-bold text-d2-rune whitespace-nowrap">
-                      <Sparkles className="w-3.5 h-3.5 text-d2-rune shrink-0" />
-                      {isEn ? 'Socket Inscription Order:' : '符文鑲嵌槽位先後順序：'}
-                    </span>
-                    <span className="text-[10px] text-amber-500/80 font-mono whitespace-nowrap">
-                      {isEn ? '⚠ Strict Order Required' : '⚠ 必須依序鑲嵌・順序錯誤無法成形'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {rw.runes.map((r, i) => {
-                      const runeNum = rw.runeNumbers[i];
-                      const authRune = RUNE_BY_NUMBER.get(runeNum);
-                      const runeZh = authRune?.name ?? r;
-                      const runeEn = authRune?.nameEn ?? r;
-                      return (
-                      <React.Fragment key={i}>
-                        {i > 0 && (
-                          <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 text-d2-rune/60 shrink-0" />
-                        )}
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigateToRune?.(runeNum);
-                          }}
-                          className="group/rune flex flex-col items-center gap-1 px-2.5 pt-1.5 pb-2 rounded-lg bg-sanctuary-900/90 hover:bg-d2-rune/20 border border-sanctuary-750 hover:border-d2-rune transition-all hover:scale-105 cursor-pointer min-w-[66px] shadow-sm"
-                          title={isEn ? `Click to view Rune #${runeNum} details & recipes` : `點擊跳轉查看 ${runeNum}號 符文詳細屬性與方塊合成`}
-                        >
-                          <span className="text-[9px] font-mono text-sanctuary-500 leading-none group-hover/rune:text-amber-300">
-                            #{i + 1}
-                          </span>
-                          <ItemIcon runeNumber={runeNum} name={runeZh} nameEn={runeEn} size="sm" showBorder={false} />
-                          <span className="text-[11px] font-mono font-bold text-d2-rune group-hover/rune:text-white leading-none mt-0.5 whitespace-nowrap">
-                            {runeNum}# {isEn ? runeEn : `${runeZh} (${runeEn})`}
-                          </span>
-                        </button>
-                      </React.Fragment>
-                      );
-                    })}
-                  </div>
-                </div>
+          <p className="mt-3 text-sm">
+            {rw.allowedBases.map((base, bIdx) => (
+              <React.Fragment key={bIdx}>
+                {bIdx > 0 && t('、', ', ')}
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onNavigateToBase?.(base); }}
+                  title={isEn ? `Click to view [${rw.allowedBasesEn?.[bIdx] ?? base}] Runeword Base Guide` : `點擊查看【${base}】頂級符文底材指南`}
+                  className="whitespace-nowrap underline underline-offset-4 decoration-sanctuary-600 hover:text-amber-200"
+                >
+                  {isEn && rw.allowedBasesEn?.[bIdx] ? rw.allowedBasesEn[bIdx] : base}
+                </button>
+              </React.Fragment>
+            ))}
+            {t(`・${rw.sockets} 孔`, ` · ${rw.sockets} sockets`)}
+            <br />
+            {t('需求等級：', 'Required level: ')}{rw.requiredLevel}
+          </p>
+        </div>
 
-                {/* Description / Playstyle */}
-                {rw.description && (
-                  <p className="text-xs text-sanctuary-300 italic bg-sanctuary-900/60 p-2.5 rounded-lg border border-sanctuary-850 mb-3">
-                    {isEn && rw.id === 'hustle' ? 'Added in patch 2.6. The weapon grants Fanaticism and casts Burst of Speed on striking, making it useful for prebuffing or early progression. The armor provides high movement speed, attack speed, and hit recovery.' : rw.description}
-                  </p>
-                )}
+        <ul className="mt-3.5 pt-3.5 border-t border-sanctuary-600 text-center text-base text-d2-magic">
+          {(isEn ? rw.attributesEn ?? rw.attributes : rw.attributes).map((attr, idx) => (
+            <li key={idx} className={/^【.+】$/.test(attr) ? 'text-d2-gold font-bold pt-1.5 first:pt-0' : undefined}>{attr}</li>
+          ))}
+        </ul>
 
-                {/* Attributes List & S16 Note */}
-                <div className={patch34 ? "grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 items-start" : "space-y-1 text-xs text-d2-magic font-sans pt-1"}>
-                  <div className="space-y-1 text-xs text-d2-magic font-sans min-w-0">
-                    {(isEn ? rw.attributesEn ?? rw.attributes : rw.attributes).map((attr, idx) => {
-                      const isSection = /^【.+】$/.test(attr);
-                      if (isSection) {
-                        return (
-                          <div key={idx} className="text-amber-400 font-bold font-diablo text-xs pt-2 pb-0.5 border-b border-sanctuary-850/60 first:pt-0">
-                            {attr}
-                          </div>
-                        );
-                      }
-                      return (
-                        <div key={idx} className="leading-relaxed pl-1">
-                          • {attr}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* S16 改動預覽附註（置於原物品說明右側） */}
-                  {patch34 && (
-                    <div className="min-w-0">
-                      <PatchChangeNote entry={patch34} onOpenPatches={onNavigatePatches} />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Recommended Bases & Tags Footer */}
-              <div className="mt-4 pt-3 border-t border-sanctuary-850/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-sanctuary-400">
-                {rw.recommendedBases ? (
-                  <div
-                    className="truncate min-w-0"
-                    title={`${isEn ? 'Recommended Bases: ' : '推薦底材：'}${isEn && rw.id === 'hustle' ? 'Phase Blade / Archon Plate / Dusk Shroud' : rw.recommendedBases}`}
-                  >
-                    <strong className="text-sanctuary-300">{isEn ? 'Recommended Bases: ' : '推薦底材：'}</strong>
-                    <span className="text-d2-white font-medium">{isEn && rw.id === 'hustle' ? 'Phase Blade / Archon Plate / Dusk Shroud' : rw.recommendedBases}</span>
-                  </div>
-                ) : <div />}
-                <div className="flex items-center gap-1 flex-wrap shrink-0">
-                  {rw.tags.map((t, i) => (
-                    <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-sanctuary-900 text-sanctuary-400 border border-sanctuary-800 whitespace-nowrap">
-                      #{isEn ? ({ '攻速': 'IAS', '靈氣': 'Aura', '跑步速度': 'FRW', '打擊恢復': 'FHR' } as Record<string, string>)[t] ?? t : t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
+        {patch34 && <div className="mt-4"><PatchChangeNote entry={patch34} onOpenPatches={onNavigatePatches} /></div>}
+        {rw.description && (
+          <p className="mt-4 text-sm text-sanctuary-200">
+            {isEn && rw.id === 'hustle' ? 'Added in patch 2.6. The weapon grants Fanaticism and casts Burst of Speed on striking, making it useful for prebuffing or early progression. The armor provides high movement speed, attack speed, and hit recovery.' : rw.description}
+          </p>
+        )}
+        {rw.recommendedBases && (
+          <p className="mt-3 text-sm"><span className="text-sanctuary-400">{t('推薦底材：', 'Recommended bases: ')}</span>{isEn && rw.id === 'hustle' ? 'Phase Blade / Archon Plate / Dusk Shroud' : rw.recommendedBases}</p>
+        )}
+        {rw.tags.length > 0 && (
+          <p className="mt-2 text-xs text-sanctuary-400">
+            {rw.tags.map((tag) => `#${isEn ? ({ '攻速': 'IAS', '靈氣': 'Aura', '跑步速度': 'FRW', '打擊恢復': 'FHR' } as Record<string, string>)[tag] ?? tag : tag}`).join('　')}
+          </p>
+        )}
+      </div>
     );
   };
 
@@ -556,10 +490,9 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   };
 
   return (
-    <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-      <DataVersionNote />
+    <div className="d2-page">
       {detailRw && (
-        <section aria-label={isEn ? detailRw.nameEn : `${detailRw.name} ${detailRw.nameEn}`} className="mb-8 rounded-2xl border border-d2-rune/40 bg-sanctuary-900/70 p-4 sm:p-6 shadow-2xl space-y-4">
+        <section aria-label={isEn ? detailRw.nameEn : `${detailRw.name} ${detailRw.nameEn}`} className="space-y-4 border-b border-sanctuary-600 pb-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav aria-label={isEn ? 'Breadcrumb' : '麵包屑導覽'} className="flex flex-wrap items-center gap-1.5 text-xs text-sanctuary-400">
               {/* 根層「全部符文之語」就是 /runewords/ 的預設畫面，可用真連結；底材、孔數等分類節點沒有自己的網址，用按鈕切換下方清單 */}
@@ -608,7 +541,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
             </a>
           </div>
 
-          <h1 className="font-diablo text-2xl sm:text-3xl font-bold text-d2-unique flex flex-wrap items-baseline gap-x-3">
+          <h1 className="font-diablo text-[1.625rem] sm:text-[2.125rem] font-bold leading-tight text-d2-unique flex flex-wrap items-baseline gap-x-3">
             {isEn ? (
               detailRw.nameEn
             ) : (
@@ -638,6 +571,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
             ]}
           />
 
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] items-start">
           {runewordCard(detailRw)}
 
           <div className="space-y-4">
@@ -670,16 +604,17 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
               });
             })()}
           </div>
+          </div>
         </section>
       )}
 
       <PageHeader
         headingTag={detailRw ? 'h2' : 'h1'}
-        icon={<GameIcon name="rune" className="w-7 h-7" />}
+        icon={<GameIcon name="rune" className="w-8 h-8" />}
         title={t('符文之語全能檢索手冊', 'Runewords Complete Codex')}
         desc={t('包含全經典、天梯限定及最新《術士軍臨》DLC 符文之語，支援按底材孔數與關鍵屬性即時交叉篩選。依「底材類型 → 孔數」分層，每層內依需求等級排序。', 'Complete database of Classic, Ladder-only, and Reign of the Warlock DLC runewords with multi-dimensional filtering by sockets, bases, and affixes.')}
         right={
-          <div className="text-xs text-sanctuary-400 font-mono self-start max-w-full px-3 py-1.5 rounded-lg bg-sanctuary-900 border border-sanctuary-800">
+          <div className="text-sm text-sanctuary-400">
             {isEn ? (
               <>Recorded <span className="text-d2-unique font-bold">{RUNEWORDS_DATA.length}</span> • Matched <span className="text-d2-set font-bold">{filteredRunewords.length}</span></>
             ) : (
@@ -689,6 +624,8 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
         }
       />
 
+      <DataVersionNote />
+
       {/* 四大終極信仰神裝名人堂 & 四大平民拓荒神器展廳 */}
       <RunewordShowcase
         onSelectRuneword={(rwId, sockets) => {
@@ -696,22 +633,23 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           if (!targetRw) return;
           resetFilters();
           const g = groupsOf(targetRw)[0];
+          setPicked(targetRw.id);
           dir.jump(`rw-${targetRw.id}`, `${g?.id ?? 'melee'}/${sockets}`, go);
         }}
         onNavigateToRune={onNavigateToRune}
         onNavigateToBase={onNavigateToBase}
       />
 
-      <div className="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2 mb-3 bg-sanctuary-950/95 backdrop-blur-md border-b border-sanctuary-800/70">
-        <div className="relative">
-          <Search aria-hidden="true" className="w-4 h-4 text-sanctuary-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="d2-bar lg:sticky lg:top-14 z-30">
+        <div className="relative basis-full sm:basis-44 grow sm:max-w-sm">
+          <Search aria-hidden="true" className="w-4 h-4 text-d2-gold absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             aria-label={t('搜尋符文之語', 'Search Runewords')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('快速搜尋符文之語 (例如：謎團、精神、悔恨、Jah、FCR、Teleport...)', 'Search Runewords (e.g. Enigma, Spirit, Grief, Jah, FCR, Teleport...)')}
-            className="w-full min-h-11 bg-sanctuary-950 border border-sanctuary-750 rounded-lg pl-10 pr-12 py-2 text-sm text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none focus:border-d2-unique/60 focus-visible:ring-2 focus-visible:ring-d2-gold"
+            placeholder={t('搜尋名稱、符文或屬性', 'Search name, rune or stat')}
+            className="d2-field w-full pl-9 pr-11"
           />
           {searchQuery && (
             <button
@@ -724,126 +662,52 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
             </button>
           )}
         </div>
-      </div>
-
-      {/* Filter Toolbar */}
-      <div className="p-4 rounded-xl bg-sanctuary-900/90 border border-sanctuary-800 shadow-xl space-y-4 mb-8">
-        {/* Filter Selectors */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 text-xs">
-          {/* Socket Filter */}
-          <div>
-            <label className="block text-sanctuary-400 mb-1 font-medium">{t('孔數 (Sockets)', 'Sockets')}</label>
-            <select
-              aria-label={t('孔數 (Sockets)', 'Sockets')}
-              value={selectedSockets}
-              onChange={(e) => setSelectedSockets(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-              className="w-full min-h-11 bg-sanctuary-950 border border-sanctuary-750 rounded px-2.5 py-1.5 text-sanctuary-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold"
-            >
-              <option value="all">{isEn ? 'All Sockets' : '全部孔數'}</option>
-              <option value="2">2 {isEn ? 'Sockets' : '孔'}</option>
-              <option value="3">3 {isEn ? 'Sockets' : '孔'}</option>
-              <option value="4">4 {isEn ? 'Sockets' : '孔'}</option>
-              <option value="5">5 {isEn ? 'Sockets' : '孔'}</option>
-              <option value="6">6 {isEn ? 'Sockets' : '孔'}</option>
-            </select>
-          </div>
-
-          {/* Base Type Filter */}
-          <div>
-            <label className="block text-sanctuary-400 mb-1 font-medium">{t('底材類別 (Bases)', 'Bases')}</label>
-            <select
-              aria-label={t('底材類別 (Bases)', 'Bases')}
-              value={selectedBase}
-              onChange={(e) => setSelectedBase(e.target.value)}
-              className="w-full min-h-11 bg-sanctuary-950 border border-sanctuary-750 rounded px-2.5 py-1.5 text-sanctuary-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold"
-            >
+        <div className="d2-seg" role="group" aria-label={t('孔數', 'Sockets')}>
+          {(['all', 2, 3, 4, 5, 6] as const).map((n) => (
+            <button key={n} type="button" aria-pressed={selectedSockets === n} onClick={() => setSelectedSockets(n)} className="!px-3">
+              {n === 'all' ? t('全部孔數', 'All sockets') : n}
+            </button>
+          ))}
+        </div>
+        <select aria-label={t('底材類別', 'Bases')} value={selectedBase} onChange={(e) => setSelectedBase(e.target.value)} className="d2-field">
               <option value="all">{isEn ? 'All Bases' : '全部底材'}</option>
               {allBases.map((b) => (
                 <option key={b} value={b}>{isEn ? (BASE_ZH_TO_EN[b] ?? b) : b}</option>
               ))}
-            </select>
-          </div>
-
-          {/* Tag Filter */}
-          <div>
-            <label className="block text-sanctuary-400 mb-1 font-medium">{t('核心詞綴 (Tags)', 'Key Affixes')}</label>
-            <select
-              aria-label={t('核心詞綴 (Tags)', 'Key Affixes')}
-              value={selectedTag}
-              onChange={(e) => setSelectedTag(e.target.value)}
-              className="w-full min-h-11 bg-sanctuary-950 border border-sanctuary-750 rounded px-2.5 py-1.5 text-sanctuary-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold"
-            >
+        </select>
+        <select aria-label={t('核心詞綴', 'Key Affixes')} value={selectedTag} onChange={(e) => setSelectedTag(e.target.value)} className="d2-field">
               <option value="all">{isEn ? 'All Tags' : '全部標籤'}</option>
               {allTags.map((t) => (
                 <option key={t} value={t}>{isEn ? (TAG_ZH_TO_EN[t] ?? t) : t}</option>
               ))}
-            </select>
-          </div>
-
-          {/* Ladder toggle */}
-          <div className="flex items-end pb-1.5">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-sanctuary-300 min-h-11">
-              <input
-                type="checkbox"
-                aria-label={isEn ? 'Ladder Only' : '只看天梯限定 (Ladder)'}
-                checked={onlyLadder}
-                onChange={(e) => setOnlyLadder(e.target.checked)}
-                className="w-5 h-5 rounded bg-sanctuary-950 border-sanctuary-700 text-d2-unique focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-d2-gold"
-              />
-              <span>{isEn ? 'Ladder Only' : '天梯限定 (Ladder)'}</span>
-            </label>
-          </div>
-
-          {/* DLC RotW toggle */}
-          <div className="flex items-end pb-1.5">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-d2-fire min-h-11">
-              <input
-                type="checkbox"
-                aria-label={isEn ? 'Reign of the Warlock (RotW)' : '只看術士軍臨 (RotW)'}
-                checked={onlyDLC}
-                onChange={(e) => setOnlyDLC(e.target.checked)}
-                className="w-5 h-5 rounded bg-sanctuary-950 border-sanctuary-700 text-d2-fire focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-d2-gold"
-              />
-              <span>{isEn ? 'Reign of the Warlock (RotW)' : '術士軍臨 (RotW)'}</span>
-            </label>
-          </div>
-
-          {/* S16 Patch 3.4 toggle */}
-          <div className="flex items-end pb-1.5">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-purple-300 min-h-11">
-              <input
-                type="checkbox"
-                aria-label={isEn ? 'S16 Changes' : '只看 S16 改動'}
-                checked={onlyS16}
-                onChange={(e) => {
-                  const next = e.target.checked;
-                  setOnlyS16(next);
-                  if (next) setSel('all');
-                }}
-                className="w-5 h-5 rounded bg-sanctuary-950 border-sanctuary-700 text-purple-400 focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-d2-gold"
-              />
-              <span>{isEn ? 'S16 Changes' : '只看 S16 改動'}</span>
-            </label>
-          </div>
-
-          {/* Reset Filters */}
-          <div className="flex items-end">
-            <button
-              onClick={resetFilters}
-              className="w-full min-h-11 px-3 rounded bg-sanctuary-800 hover:bg-sanctuary-750 text-sanctuary-300 text-xs flex items-center justify-center gap-1.5 border border-sanctuary-700"
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span>{t('清除篩選', 'Reset')}</span>
-            </button>
-          </div>
-        </div>
+        </select>
+        <label className="d2-check">
+          <input type="checkbox" checked={onlyLadder} onChange={(e) => setOnlyLadder(e.target.checked)} />
+          {t('天梯限定', 'Ladder only')}
+        </label>
+        <label className="d2-check">
+          <input type="checkbox" checked={onlyDLC} onChange={(e) => setOnlyDLC(e.target.checked)} />
+          {t('術士軍臨', 'Reign of the Warlock')}
+        </label>
+        <label className="d2-check">
+          <input
+            type="checkbox"
+            checked={onlyS16}
+            onChange={(e) => {
+              setOnlyS16(e.target.checked);
+              if (e.target.checked) setSel('all');
+            }}
+          />
+          {t('S16 改動', 'S16 changes')}
+        </label>
+        <button type="button" onClick={resetFilters} className="min-h-11 px-1 text-sm text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:text-amber-200">{t('清除篩選', 'Reset')}</button>
       </div>
 
       <TreeIndex title={t('底材索引', 'Base Index')} rootLabel={t('全部符文之語', 'All Runewords')} rootCount={root.count} nodes={tree} activeId={node.id} onSelect={go} tone="rune" initialOpen="none">
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Crumbs crumbs={crumbs} onSelect={go} tone="rune" />
-            {!isLeaf && here.length > 0 && <ViewToggle dir={dirMode} onChange={dir.setView} />}
+            {here.length > 0 && <ViewToggle dir={dirMode} onChange={dir.setView} />}
           </div>
 
           {tiles.length > 0 && (
@@ -851,13 +715,13 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
               tiles={tiles}
               activeId={null}
               onSelect={go}
-              iconSize="lg"
-              className={tiles.length <= 5 ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-8'}
+              iconSize="sm"
+              className={tiles.length <= 5 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-4 xl:grid-cols-8'}
             />
           )}
 
           {here.length === 0 ? (
-            <div className="p-12 text-center text-sanctuary-400 bg-sanctuary-900/40 rounded-xl border border-sanctuary-800 space-y-3">
+            <div className="p-12 text-center text-sanctuary-400 bg-sanctuary-900/40 border border-sanctuary-750 space-y-3">
               <div>
                 {root.count > 0 && node.id !== 'all'
                   ? (isEn ? `No runewords matching in "${node.en || node.label}", ${root.count} match in other categories.` : `「${node.label}」底下沒有符合目前條件的符文之語，其他分類共 ${root.count} 組符合，請看分類索引的數量。`)
@@ -870,14 +734,14 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
               )}
             </div>
           ) : (
-            <>
+            <ListDetail wide={wide && dirMode} label={t('符文之語詳情', 'Runeword details')} detail={pickedRw && runewordCard(pickedRw)}>
             {sections.map(({ n, rows: allRows }) => {
               const take = Math.min(allRows.length, left);
               if (take <= 0) return null;
               left -= take; shownN += take;
               const rows = allRows.slice(0, take);
               return (
-              <section key={n} id={`sec-${selGroupId || 'all'}-${n}`} className="mb-9 scroll-mt-20">
+              <section key={n} id={`sec-${selGroupId || 'all'}-${n}`} className="mb-7 scroll-mt-40">
                 <SectionHead
                   title={isEn ? `${n} Sockets` : `${n} 孔`}
                   sub={selGroup ? (isEn ? selGroup.labelEn : selGroup.label) : undefined}
@@ -888,9 +752,9 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
                   openLabel={isEn ? `Enter "${selGroup?.labelEn ?? selGroup?.label ?? ''} ${n} Sockets"` : `進入「${selGroup?.label ?? ''} ${n} 孔」`}
                 />
                 {dirMode ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{rows.map(rwChip)}</div>
+                  <div>{rows.map(rwRow)}</div>
                 ) : (
-                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{rows.map(runewordCard)}</div>
+                  <div className="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">{rows.map(runewordCard)}</div>
                 )}
               </section>
               );
@@ -901,7 +765,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
                 label={isEn ? `Show more (${shownN} / ${here.length} shown)` : `顯示更多（已顯示 ${shownN} / ${here.length} 組）`}
               />
             )}
-            </>
+            </ListDetail>
           )}
         </div>
       </TreeIndex>

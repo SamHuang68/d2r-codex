@@ -106,8 +106,8 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     }
     // 預設暗金 (Unique)
     return {
-      border: 'border-amber-600/70 hover:border-d2-unique',
-      bg: 'bg-stone-950/60',
+      border: 'border-sanctuary-700 hover:border-d2-unique',
+      bg: 'bg-[radial-gradient(#0a0806_45%,#241d13)]',
       glow: 'shadow-amber-900/30',
       accent: '#c79b32',
     };
@@ -147,14 +147,12 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
 
   return (
     <Container
-      className={`relative flex items-center justify-center rounded transition-all duration-200 select-none overflow-hidden ${
+      className={`relative flex items-center justify-center select-none overflow-hidden ${
         fill ? 'w-full h-full' : 'shrink-0'
-      } ${showBorder ? `border ${colorConfig.border} ${colorConfig.bg} ${colorConfig.glow} shadow-sm` : ''} ${className}`}
+      } ${showBorder ? `border ${colorConfig.border} ${colorConfig.bg} ${colorConfig.glow}` : ''} ${className}`}
       style={boxStyle}
       title={alt}
     >
-      <Container className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70 pointer-events-none" />
-
       {!imgError && imageSrc ? (
         <img
           src={imageSrc}
@@ -165,7 +163,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
             const el = e.currentTarget;
             if (!isRemote && !fill && el.naturalHeight > 0 && px / el.naturalHeight > 2.5) setSmooth(true);
           }}
-          className={`relative z-10 object-contain p-1 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] ${
+          className={`d2-art relative object-contain p-1 ${
             isRemote || smooth ? '' : '[image-rendering:pixelated]'
           } ${
             fill ? 'w-full h-full' : 'h-full w-auto max-w-full'

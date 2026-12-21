@@ -76,25 +76,11 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
     }
   };
 
-  const getBorderColor = () => {
-    switch (rarity) {
-      case 'unique':
-        return 'border-d2-unique/40 shadow-glow-gold';
-      case 'set':
-        return 'border-d2-set/40 shadow-glow-green';
-      case 'rune':
-      case 'crafted':
-        return 'border-d2-rune/40';
-      default:
-        return 'border-sanctuary-700';
-    }
-  };
-
   const row = layout === 'row';
 
   const header = (
     <>
-      <div className={`font-diablo text-lg md:text-xl font-bold tracking-wide leading-tight ${getTitleColor()}`}>
+      <div className={`font-diablo font-bold leading-tight ${row ? 'text-xl' : 'text-[1.625rem]'} ${getTitleColor()}`}>
         {titleHref ? (
           <a
             href={titleHref}
@@ -106,13 +92,13 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
         ) : primaryTitle}
       </div>
       {secondaryTitle && (
-        <div className="text-xs text-sanctuary-400 font-mono italic mb-1">
+        <div className="text-sm text-sanctuary-400">
           {secondaryTitle}
         </div>
       )}
 
       {primaryBase && (
-        <div className={`text-xs text-sanctuary-300 font-medium pb-2 border-b border-sanctuary-800 ${row ? '' : ''}`}>
+        <div className="text-sm text-sanctuary-200">
           {onNavigateToBase ? (
             <button
               type="button"
@@ -125,7 +111,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
             >
               <span>{primaryBase}</span>
               {secondaryBase && <span className="text-sanctuary-400">({secondaryBase})</span>}
-              <span className="text-[10px] text-d2-socket opacity-60 group-hover/base:opacity-100">↗</span>
+              <span className="text-xs text-d2-socket opacity-60 group-hover/base:opacity-100">↗</span>
             </button>
           ) : (
             <span>
@@ -138,14 +124,14 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
       {badges && badges.length > 0 && (
         <div className={`flex flex-wrap gap-1 pt-1.5 ${row ? '' : 'justify-center'}`}>
           {badges.map((b) => (
-            <span key={b} className="text-[10px] px-1.5 py-0.5 rounded bg-sanctuary-900 text-sanctuary-300 border border-sanctuary-800 font-mono">
+            <span key={b} className="text-xs px-1.5 text-d2-gold border border-sanctuary-600">
               {b}
             </span>
           ))}
         </div>
       )}
 
-      <div className="text-xs text-sanctuary-400 py-1 space-x-2">
+      <div className={`text-sm text-sanctuary-400 py-1.5 flex flex-wrap gap-x-4 ${row ? '' : 'justify-center'}`}>
         {requiredLevel !== undefined && requiredLevel > 0 && (
           <span>{isEn ? 'Required Level: ' : '需求等級: '}<strong className="text-sanctuary-200">{requiredLevel}</strong></span>
         )}
@@ -157,8 +143,8 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
         )}
       </div>
 
-      <div className={rightAddon ? "grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 border-t border-sanctuary-800/80 pt-2 items-start" : "space-y-1 text-xs text-d2-magic font-sans text-left mt-2 border-t border-sanctuary-800/80 pt-2"}>
-        <div className="space-y-1 text-xs text-d2-magic font-sans text-left min-w-0">
+      <div className={`border-t border-[#5a4c2f] pt-3 ${rightAddon ? `grid gap-4 items-start ${row ? 'md:grid-cols-2' : ''}` : ''}`}>
+        <div className={`space-y-0.5 text-sm text-d2-magic min-w-0 ${row ? '' : 'text-center'}`}>
           {attributes.map((attr, idx) => (
             <div key={idx} className="leading-snug">
               {attr}
@@ -166,7 +152,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
           ))}
 
           {setBonuses && setBonuses.length > 0 && (
-            <div className="mt-3 pt-2 border-t border-d2-set/30 text-left text-xs space-y-1">
+            <div className="mt-3 pt-2 border-t border-d2-set/30 space-y-0.5">
               <div className="text-d2-set font-semibold">{isEn ? 'Partial Set Bonuses:' : '部分套裝獎勵:'}</div>
               {setBonuses.map((sb, idx) => (
                 <div key={idx} className="text-d2-set">
@@ -177,7 +163,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
           )}
 
           {fullSetBonuses && fullSetBonuses.length > 0 && (
-            <div className="mt-2 pt-1 border-t border-d2-set/30 text-left text-xs space-y-1">
+            <div className="mt-2 pt-1 border-t border-d2-set/30 space-y-0.5">
               <div className="text-d2-set font-bold">{isEn ? 'Full Set Bonuses:' : '完整套裝獎勵:'}</div>
               {fullSetBonuses.map((fb, idx) => (
                 <div key={idx} className="text-d2-set font-medium">
@@ -188,7 +174,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
           )}
 
           {flavorText && (
-            <div className="mt-3 pt-2 border-t border-sanctuary-800 text-xs text-sanctuary-400 italic text-left">
+            <div className="mt-3 pt-2 border-t border-sanctuary-800 text-sanctuary-400">
               "{flavorText}"
             </div>
           )}
@@ -203,38 +189,17 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
     </>
   );
 
+  const icon = <ItemIcon name={title} nameEn={titleEn} baseItem={baseItem} rarity={rarity} size={row ? 'lg' : 'xl'} showBorder={false} imageUrl={imageUrl} />;
   return (
-    <div
-      className={`bg-sanctuary-950 border rounded-2xl p-4 transition-all duration-200 ${getBorderColor()} ${className}`}
-    >
+    <div className={`d2-tip p-5 ${className}`}>
       {row ? (
         <div className="flex items-start gap-4">
-          <div className="shrink-0 p-2 bg-sanctuary-900/60 rounded-xl border border-sanctuary-800/80 flex items-center justify-center">
-            <ItemIcon
-              name={title}
-              nameEn={titleEn}
-              baseItem={baseItem}
-              rarity={rarity}
-              size="lg"
-              showBorder={false}
-              imageUrl={imageUrl}
-            />
-          </div>
+          <div className="shrink-0">{icon}</div>
           <div className="flex-1 min-w-0">{header}</div>
         </div>
       ) : (
-        <div className="text-center space-y-2">
-          <div className="flex justify-center p-3 bg-sanctuary-900/40 rounded-xl border border-sanctuary-800/50">
-            <ItemIcon
-              name={title}
-              nameEn={titleEn}
-              baseItem={baseItem}
-              rarity={rarity}
-              size="xl"
-              showBorder={false}
-              imageUrl={imageUrl}
-            />
-          </div>
+        <div className="text-center">
+          <div className="flex justify-center mb-2">{icon}</div>
           {header}
         </div>
       )}

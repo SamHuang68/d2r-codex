@@ -18,7 +18,7 @@ export const SourcesPage: React.FC = () => {
   const sections = getAboutSections(lang);
 
   const Section: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode }> = ({ icon, title, children }) => (
-    <section className="rounded-2xl border border-sanctuary-800 bg-sanctuary-950/70 p-5 sm:p-6">
+    <section className="border-t border-sanctuary-600 pt-4">
       <h2 className="flex items-center gap-2 font-diablo text-lg font-bold text-d2-unique mb-3">{icon}<span>{title}</span></h2>
       <div className="space-y-2.5 text-sm leading-relaxed text-sanctuary-300">{children}</div>
     </section>
@@ -30,6 +30,7 @@ export const SourcesPage: React.FC = () => {
         icon={<Scale className="w-6 h-6" />}
         title={header.title}
         desc={header.desc}
+        keepDesc
       />
 
       {sections.map((sec) => (

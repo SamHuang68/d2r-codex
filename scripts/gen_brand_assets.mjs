@@ -11,7 +11,7 @@ const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2brand-')), 'shape
 await build({ entryPoints: ['src/components/common/gameIconPaths.ts'], bundle: true, format: 'esm', outfile: tmp, logLevel: 'error' });
 const { GAME_ICON_SHAPES: S } = await import(pathToFileURL(tmp).href);
 
-const GOLD = '#cbb87f'; const GOLD_DARK = '#8e7f53'; const FIRE = '#f97316'; const BG = '#060709'; const PANEL = '#0b0d12';
+const GOLD = '#d2b877'; const GOLD_DARK = '#8e7f53'; const FIRE = '#f97316'; const BG = '#0c0906'; const PANEL = '#15110c';
 const gate = S.gate.stroke;
 // 圖標：深色圓角方塊、金色描邊的傳送門、門心一團橙色火種
 const iconSvg = (full = false) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" ${full ? '' : 'rx="13"'} fill="${PANEL}"/>${full ? '' : `<rect x="1.5" y="1.5" width="61" height="61" rx="11.5" fill="none" stroke="${GOLD_DARK}" stroke-width="2"/>`}<g transform="translate(10 10) scale(1.9)" fill="none" stroke="${GOLD}" stroke-width="1.9" stroke-linejoin="miter" stroke-linecap="square"><path d="${gate[0]}"/><path d="${gate[1]}" fill="${FIRE}" stroke="${FIRE}"/></g></svg>`;
@@ -24,7 +24,7 @@ html,body{margin:0}body{width:1200px;height:630px;background:radial-gradient(900
 .mark{flex:none;width:300px;height:300px;background:${PANEL};border:3px solid ${GOLD_DARK};display:flex;align-items:center;justify-content:center;box-shadow:0 0 80px rgba(203,184,127,.18)}
 h1{font-size:76px;margin:0 0 14px;letter-spacing:4px;font-weight:700}
 .en{font-size:34px;letter-spacing:6px;color:${GOLD_DARK};margin-bottom:34px;font-family:Georgia,serif;text-transform:uppercase}
-.sub{font-size:30px;color:#9ca3af;line-height:1.6}
+.sub{font-size:30px;color:#b0a487;line-height:1.6}
 .chips{display:flex;gap:14px;margin-top:30px}.chip{border:1px solid ${GOLD_DARK};color:${GOLD};padding:6px 16px;font-size:24px}
 </style><div class="frame"></div>
 <div class="mark"><svg viewBox="0 0 24 24" width="220" height="220" fill="none" stroke="${GOLD}" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="square"><path d="${gate[0]}"/><path d="${gate[1]}" fill="${FIRE}" stroke="${FIRE}"/></svg></div>

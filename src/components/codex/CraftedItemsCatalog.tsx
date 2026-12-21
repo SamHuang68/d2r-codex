@@ -79,7 +79,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
     <section
       id="crafted-compendium"
       aria-label={t('手工合成物品完整 36 配方', 'Complete 36 Crafted Item Recipes')}
-      className="rounded-3xl bg-sanctuary-950/90 border border-orange-500/30 p-5 sm:p-6 shadow-2xl space-y-6"
+      className="border-t border-sanctuary-600 pt-4 space-y-6"
     >
       {/* 標題列 */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-sanctuary-800 pb-4">
@@ -88,7 +88,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
             <Sparkles className="w-4 h-4" />
             <span>{t('橙色手工藝品全典藏（4 大系列 × 9 部位）', 'Complete Crafted Items Compendium (4 Families × 9 Slots)')}</span>
           </div>
-          <h3 className="font-diablo text-xl sm:text-2xl font-bold text-orange-300">
+          <h3 className="d2-h2">
             {t('手工合成物品全 36 條配方與 ilvl 機制', 'All 36 Crafted Recipes & ilvl Mechanics')}
           </h3>
           <p className="text-xs text-sanctuary-400 max-w-3xl leading-relaxed">
@@ -98,14 +98,14 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
             )}
           </p>
         </div>
-        <div className="text-xs font-mono px-3 py-1.5 rounded-lg bg-orange-950/40 border border-orange-500/30 text-orange-300 shrink-0 self-start">
+        <div className="border-t border-sanctuary-800 pt-2.5 text-xs font-mono text-orange-300 shrink-0 self-start">
           {isEn ? `Showing ${filtered.length} / ${allRecipes.length} recipes` : `顯示 ${filtered.length} / ${allRecipes.length} 條配方`}
         </div>
       </div>
 
       {/* 手工機制與互動式 ilvl 計算器 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 p-4 rounded-2xl bg-sanctuary-900/70 border border-sanctuary-800 space-y-3">
+        <div className="border-t border-sanctuary-600 pt-4 lg:col-span-7 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-orange-300">
             <Calculator className="w-4 h-4" />
             <span>{t('手工成品 ilvl 與詞綴數即時試算', 'Crafted ilvl & Random Affix Calculator')}</span>
@@ -119,7 +119,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                 max={99}
                 value={clvl}
                 onChange={(e) => setClvl(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
-                className="w-full rounded-lg bg-sanctuary-950 border border-sanctuary-750 px-2.5 py-1.5 font-mono text-sanctuary-100"
+                className="d2-field w-full"
               />
             </label>
             <label className="space-y-1">
@@ -130,14 +130,14 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                 max={99}
                 value={inputIlvl}
                 onChange={(e) => setInputIlvl(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
-                className="w-full rounded-lg bg-sanctuary-950 border border-sanctuary-750 px-2.5 py-1.5 font-mono text-sanctuary-100"
+                className="d2-field w-full"
               />
             </label>
-            <div className="p-2 rounded-xl bg-sanctuary-950 border border-orange-500/30 text-center">
+            <div className="border-t border-sanctuary-800 pt-2.5 text-center">
               <div className="text-xs text-sanctuary-400">{t('成品 ilvl', 'Crafted ilvl')}</div>
               <div className="text-lg font-mono font-bold text-orange-300">{craftedIlvl}</div>
             </div>
-            <div className="p-2 rounded-xl bg-sanctuary-950 border border-sanctuary-800 text-center">
+            <div className="border-t border-sanctuary-800 pt-2.5 text-center">
               <div className="text-xs text-sanctuary-400">{t('項鍊 +2 職業技能', 'Amulet +2 Skills')}</div>
               <div className={`text-xs font-bold mt-1 ${craftedIlvl >= 90 ? 'text-emerald-400' : 'text-sanctuary-400'}`}>
                 {craftedIlvl >= 90 ? t('✓ 已達標 (≥ 90)', '✓ Eligible (≥ 90)') : t(`尚差 ${90 - craftedIlvl} 級`, `Need +${90 - craftedIlvl}`)}
@@ -157,7 +157,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
           </div>
         </div>
 
-        <div className="lg:col-span-5 p-4 rounded-2xl bg-sanctuary-900/70 border border-sanctuary-800 text-xs space-y-2">
+        <div className="border-t border-sanctuary-600 pt-4 lg:col-span-5 text-xs space-y-2">
           <div className="font-bold text-sanctuary-200">{t('手工裝備必知規則', 'Key Crafting Rules')}</div>
           <ul className="space-y-1 text-xs text-sanctuary-300 leading-relaxed list-disc pl-4">
             <li>
@@ -188,12 +188,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
           <button
             type="button"
             onClick={() => setFamily('all')}
-            aria-pressed={family === 'all'}
-            className={`px-3 py-1.5 rounded-lg border font-medium transition-colors cursor-pointer ${
-              family === 'all'
-                ? 'bg-orange-950/60 border-orange-400 text-orange-200'
-                : 'bg-sanctuary-900 border-sanctuary-800 text-sanctuary-300 hover:text-white'
-            }`}
+            aria-pressed={family === 'all'} className="d2-tog"
           >
             {t(`全部系列 (${allRecipes.length})`, `All Families (${allRecipes.length})`)}
           </button>
@@ -204,10 +199,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                 key={f.id}
                 type="button"
                 onClick={() => setFamily(f.id)}
-                aria-pressed={active}
-                className={`px-3 py-1.5 rounded-lg border font-medium transition-colors cursor-pointer ${
-                  active ? f.badgeCls : 'bg-sanctuary-900 border-sanctuary-800 text-sanctuary-300 hover:text-white'
-                }`}
+                aria-pressed={active} className="d2-tog"
               >
                 {isEn ? `${f.labelEn} · ${f.gemNameEn} (9)` : `${f.label}・${f.gemName} (9)`}
               </button>
@@ -216,12 +208,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
           <button
             type="button"
             onClick={() => setOnlyMeta((v) => !v)}
-            aria-pressed={onlyMeta}
-            className={`ml-auto px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer ${
-              onlyMeta
-                ? 'bg-amber-950/70 border-d2-gold text-d2-gold'
-                : 'bg-sanctuary-900 border-sanctuary-800 text-sanctuary-300 hover:border-d2-gold/50'
-            }`}
+            aria-pressed={onlyMeta} className="d2-tog"
           >
             {t(`★ 只看終局熱門 (${metaCount})`, `★ Meta Crafts (${metaCount})`)}
           </button>
@@ -232,7 +219,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
             aria-label={t('依部位篩選', 'Filter by slot')}
             value={slot}
             onChange={(e) => setSlot(e.target.value as 'all' | CraftSlotId)}
-            className="sm:w-44 rounded-lg bg-sanctuary-900 border border-sanctuary-750 px-3 py-2 text-sanctuary-100"
+            className="d2-field sm:w-44"
           >
             <option value="all">{t('全部 9 個部位', 'All 9 Slots')}</option>
             {CRAFT_SLOTS.map((s) => (
@@ -248,7 +235,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('搜尋手工配方、底材、符文或固定屬性（如：壓碎、擊退、格擋、吸血鬼骸骨手套、Ral…）', 'Search crafted recipes, bases, runes, or fixed stats (e.g. Crushing Blow, Knockback, Block, Ral...)')}
-              className="w-full rounded-lg bg-sanctuary-900 border border-sanctuary-750 pl-9 pr-8 py-2 text-sanctuary-100 placeholder-sanctuary-500"
+              className="d2-field w-full pl-9 pr-8"
             />
             {query && (
               <button
@@ -266,7 +253,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
 
       {/* 配方卡片網格 */}
       {filtered.length === 0 ? (
-        <div className="py-10 text-center text-sm text-sanctuary-400 border border-dashed border-sanctuary-800 rounded-2xl">
+        <div className="border-t border-sanctuary-600 pt-4 text-center text-sm text-sanctuary-400">
           {t('找不到符合條件的手工合成配方。', 'No crafted recipes match the current filter.')}
         </div>
       ) : (
@@ -278,7 +265,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
             return (
               <div
                 key={r.id}
-                className="p-4 rounded-2xl bg-sanctuary-900/60 border border-sanctuary-800 hover:border-orange-500/50 transition-colors flex flex-col justify-between gap-3"
+                className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2.5">
                   {/* 卡片標題與系列標籤 */}
@@ -290,11 +277,11 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                       {!isEn && <div className="text-xs font-mono text-sanctuary-400 italic">{r.nameEn}</div>}
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className={`text-[11px] whitespace-nowrap px-2 py-0.5 rounded border font-mono ${fam.badgeCls}`}>
+                      <span className={`text-xs whitespace-nowrap px-2 py-0.5 rounded border font-mono ${fam.badgeCls}`}>
                         {isEn ? fam.labelEn : fam.label}
                       </span>
                       {r.highlight && (
-                        <span className="text-[11px] whitespace-nowrap px-1.5 py-0.5 rounded bg-amber-950/70 text-d2-gold border border-d2-gold/40 font-semibold">
+                        <span className="text-xs whitespace-nowrap px-1.5 py-0.5 rounded bg-amber-950/70 text-d2-gold border border-d2-gold/40 font-semibold">
                           ★ {isEn ? r.highlight.tagEn : r.highlight.tag}
                         </span>
                       )}
@@ -334,7 +321,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                   </div>
 
                   {/* 固定手工屬性 */}
-                  <div className="p-2.5 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800/80 space-y-1 text-xs">
+                  <div className="border-t border-sanctuary-800 pt-2.5 space-y-1 text-xs">
                     {mods.map((line, i) => (
                       <div key={i} className="text-orange-200 leading-snug">
                         • {line}
@@ -347,7 +334,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                 </div>
 
                 {r.highlight && (
-                  <p className="text-xs text-sanctuary-300 bg-amber-950/20 border border-d2-gold/20 rounded-lg px-2.5 py-2 leading-relaxed">
+                  <p className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 leading-relaxed">
                     {isEn ? r.highlight.tipEn : r.highlight.tip}
                   </p>
                 )}

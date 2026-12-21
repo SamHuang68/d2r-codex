@@ -4,10 +4,11 @@ import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNorma
 import { ItemTooltip } from '../common/ItemTooltip';
 import { ItemIcon } from '../common/ItemIcon';
 import { GameIcon } from '../common/GameIcons';
-import { Search, X, ArrowUpDown, RotateCcw } from 'lucide-react';
+import { Search, X, ArrowUpDown, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
+import { ListDetail, ListRow, useWide } from '../common/ListDetail';
 import { PageHeader } from '../common/PageHeader';
-import { TreeIndex, Crumbs, SectionHead, DirChip, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
+import { TreeIndex, Crumbs, SectionHead, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
 import type { SetItemCollection, UniqueItemData, GearSlot } from '../../types';
 import { CLASS_ZH_TO_EN } from '../../engine/slots';
 import { TIER_LABEL, TIER_LABEL_EN, DEFAULT_TIER, TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } from '../../utils/equipTaxonomy';
@@ -118,6 +119,8 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
   const [selectedPropertyIds, setSelectedPropertyIds] = useState<string[]>([]);
   const [selectedRarity, setSelectedRarity] = useState<'all' | UnifiedItemRarity>('all');
   const [selectedSlot, setSelectedSlot] = useState<'all' | GearSlot | 'multiple'>('all');
+  const wide = useWide();
+  const [picked, setPicked] = useState<string | null>(null);
   const [crossSortBy, setCrossSortBy] = useState<'level-desc' | 'level-asc' | 'name'>('level-desc');
 
   const handleToggleProperty = (propId: string) => {
@@ -280,6 +283,15 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
   let left = dirMode ? Infinity : budget.n;
   let shownN = 0;
 
+  // 目錄模式的選取：寬畫面右側一定有一件，沒選過或已被篩掉時用第一列；窄畫面只剩一筆結果時直接展開
+  const autoPick = dirMode && (wide || total === 1);
+  const pickedUnique = dirMode ? uHere.find((e) => e.item.id === picked) : undefined;
+  const pickedSet = dirMode && !pickedUnique ? sHere.find((r) => r.set.id === picked) : undefined;
+  const firstLeaf = leaves[0]?.id;
+  const panelUnique = pickedUnique ?? (autoPick && !pickedSet ? uHere.find((e) => e.leaf === firstLeaf) : undefined);
+  const panelSet = panelUnique ? undefined : pickedSet ?? (autoPick ? sHere.find((r) => r.leaf === firstLeaf) : undefined);
+  const pickedId = panelUnique?.item.id ?? panelSet?.set.id ?? null;
+
   // 分類磚的代表圖
   const repIcon = (n: TreeNode): CategoryTile['icon'] => {
     if (n.id === 's' || n.id.startsWith('s/')) {
@@ -320,14 +332,14 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
 
   const flashCls = (id: string) => (dir.flash === id ? 'ring-2 ring-d2-unique rounded-xl transition-shadow' : '');
 
-  const uniqueCard = (e: UEntry) => {
+  const uniqueCard = (e: UEntry, _i?: number, _all?: UEntry[], panel = false) => {
     const item = e.item;
     const aid = `item-${item.id}`;
     const patch34 = PATCH_34_ENTRIES_BY_NAME[item.nameEn];
     return (
-      <div key={item.id} id={aid} className={`scroll-mt-20 flex flex-col justify-between ${flashCls(aid)} ${patch34 ? 'xl:col-span-2' : ''}`}>
+      <div key={item.id} id={panel ? undefined : aid} className={panel ? undefined : `scroll-mt-40 ${flashCls(aid)} ${patch34 ? 'xl:col-span-2' : ''}`}>
         <ItemTooltip
-          layout="row"
+          layout={panel ? 'stack' : 'row'}
           title={item.name}
           titleEn={item.nameEn}
           titleHref={pathForTab('items', item.id)}
@@ -351,69 +363,99 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             ...(patch34 ? [isEn ? 'S16 Preview' : 'S16 改動預覽'] : []),
           ]}
           rightAddon={patch34 ? <PatchChangeNote entry={patch34} onOpenPatches={onNavigatePatches} /> : undefined}
-          className="h-full hover:border-d2-unique"
+          className={panel ? '' : 'h-full'}
         />
       </div>
     );
   };
 
-  /** 目錄模式的單件：小圖 + 名稱 + 需求等級，點了進入該分類並捲到該件 */
-  const uniqueChip = (e: UEntry) => {
+  /** 目錄模式的一列：小圖、名稱、底材、需求等級；選取後詳情顯示在右側（窄畫面在列下方） */
+  const row = (id: string, anchor: string, tone: string, icon: React.ReactNode, name: string, nameEn: string, flags: React.ReactNode, base: string, lv: number, detail: () => React.ReactNode) => (
+    <ListRow
+      key={id}
+      id={anchor}
+      href={pathForTab('items', id)}
+      open={pickedId === id}
+      wide={wide}
+      onPick={() => setPicked(pickedId === id && !wide ? null : id)}
+      onOpen={onOpenItem && (() => onOpenItem(id))}
+      hint={`${isEn ? nameEn : `${name}（${nameEn}）`}｜${base}`}
+      className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:grid-cols-[2.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.5rem] items-center gap-x-3"
+      detail={detail}
+    >
+      <span className="row-span-2 sm:row-span-1">{icon}</span>
+      <span className="min-w-0">
+        <span className={`font-diablo text-lg font-bold leading-snug ${tone}`}>{isEn ? nameEn : name}</span>
+        {!isEn && <span className="ml-2 text-xs text-sanctuary-400">{nameEn}</span>}
+        {flags}
+      </span>
+      <span className="col-start-2 sm:col-start-3 row-start-2 sm:row-start-1 min-w-0 text-xs text-sanctuary-300">{base}</span>
+      <span className="col-start-3 sm:col-start-4 row-start-1 text-sm text-right"><span className="sm:sr-only text-sanctuary-400">{t('需求等級 ', 'Req Lv ')}</span>{lv}</span>
+    </ListRow>
+  );
+  const flag = (text: string, tone = 'text-sanctuary-400') => <span className={`ml-2 text-xs whitespace-nowrap ${tone}`}>{text}</span>;
+
+  const uniqueRow = (e: UEntry) => {
     const item = e.item;
-    return (
-      <DirChip
-        key={item.id}
-        icon={<ItemIcon name={item.name} nameEn={item.nameEn} baseItem={item.baseItem} slot={item.slot} rarity="unique" size="sm" imageUrl={item.imageUrl} showBorder={false} />}
-        title={isEn ? item.nameEn : item.name}
-        sub={`Lv${item.requiredLevel} · ${isEn && item.baseItemEn ? item.baseItemEn : item.baseItem}${item.classOnly ? (isEn ? ` · ${CLASS_ZH_TO_EN[item.classOnly] || item.classOnly}` : ` · ${item.classOnly}`) : ''}`}
-        hint={isEn ? `${item.nameEn} | ${item.baseItemEn || item.baseItem}` : `${item.name}（${item.nameEn}）｜${item.baseItem}`}
-        onClick={() => dir.jump(`item-${item.id}`, e.leaf, go)}
-      />
+    return row(
+      item.id, `item-${item.id}`, 'text-d2-unique',
+      <ItemIcon name={item.name} nameEn={item.nameEn} baseItem={item.baseItem} slot={item.slot} rarity="unique" size="sm" imageUrl={item.imageUrl} showBorder={false} />,
+      item.name, item.nameEn,
+      <>
+        {item.classOnly && flag(isEn ? (CLASS_ZH_TO_EN[item.classOnly] || item.classOnly) : item.classOnly)}
+        {item.ladderOnly && flag(t('天梯', 'Ladder'), 'text-d2-gold')}
+        {item.isNewDLC && flag('RotW', 'text-d2-fire')}
+        {PATCH_34_ENTRIES_BY_NAME[item.nameEn] && flag('S16', 'text-purple-300')}
+      </>,
+      isEn && item.baseItemEn ? item.baseItemEn : item.baseItem,
+      item.requiredLevel,
+      () => uniqueCard(e, 0, [], true),
     );
   };
 
-  const setChip = (r: SEntry) => {
+  const setRow = (r: SEntry) => {
     const p = r.set.pieces.find((x) => x.imageUrl) ?? r.set.pieces[0];
-    return (
-      <DirChip
-        key={r.set.id}
-        tone="set"
-        icon={<ItemIcon name={p?.name} nameEn={p?.nameEn} baseItem={p?.baseItem} slot={p?.slot} rarity="set" size="sm" imageUrl={p?.imageUrl} showBorder={false} />}
-        title={isEn ? r.set.nameEn : r.set.name}
-        sub={isEn ? `${r.set.pieces.length} Pieces · Req Lv${r.minLv}${r.set.class ? ` · ${CLASS_ZH_TO_EN[r.set.class] || r.set.class}` : ''}` : `${r.set.pieces.length} 件 · Lv${r.minLv} 起${r.set.class ? ` · ${r.set.class}` : ''}`}
-        hint={isEn ? r.set.nameEn : `${r.set.name}（${r.set.nameEn}）`}
-        onClick={() => dir.jump(`set-${r.set.id}`, r.leaf, go)}
-      />
+    return row(
+      r.set.id, `set-${r.set.id}`, 'text-d2-set',
+      <ItemIcon name={p?.name} nameEn={p?.nameEn} baseItem={p?.baseItem} slot={p?.slot} rarity="set" size="sm" imageUrl={p?.imageUrl} showBorder={false} />,
+      r.set.name, r.set.nameEn,
+      <>
+        {r.set.class && flag(isEn ? (CLASS_ZH_TO_EN[r.set.class] || r.set.class) : r.set.class)}
+        {hasS16Set(r.set) && flag('S16', 'text-purple-300')}
+      </>,
+      t(`${r.set.pieces.length} 件`, `${r.set.pieces.length} Pieces`),
+      r.minLv,
+      () => setCard(r.set, true),
     );
   };
 
-  const setCard = (set: SetItemCollection) => {
+  const setCard = (set: SetItemCollection, panel = false) => {
     const setPatch34 = PATCH_34_ENTRIES_BY_NAME[set.nameEn];
     return (
-      <div key={set.id} id={`set-${set.id}`} className={`bg-sanctuary-950 border border-d2-set/30 rounded-xl p-4 sm:p-5 shadow-xl scroll-mt-20 ${dir.flash === `set-${set.id}` ? 'ring-2 ring-d2-set' : ''}`}>
+      <div key={set.id} id={panel ? undefined : `set-${set.id}`} className={`d2-tip p-5 scroll-mt-40 ${dir.flash === `set-${set.id}` ? 'outline outline-2 outline-d2-set' : ''}`}>
         {/* Set Header */}
-        <div className="border-b border-sanctuary-800 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="border-b border-[#5a4c2f] pb-3 mb-2">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-diablo text-xl font-bold text-d2-set">{itemLink(set.id, isEn && set.nameEn ? set.nameEn : set.name)}</h4>
+              <h3 className="font-diablo text-[1.625rem] font-bold leading-tight text-d2-set">{itemLink(set.id, isEn && set.nameEn ? set.nameEn : set.name)}</h3>
               {setPatch34 && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-900/70 text-purple-200 border border-purple-500/40 font-semibold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-purple-900/70 text-purple-200 border border-purple-500/40 font-semibold">
                   {isEn ? 'S16 Preview' : 'S16 改動預覽'}
                 </span>
               )}
             </div>
-            <div className="text-xs text-sanctuary-400 font-mono italic">
+            <div className="text-sm text-sanctuary-400">
               {isEn ? '' : (set.nameEn ? `${set.nameEn} • ` : '')}{isEn ? `${set.pieces.length} Pieces` : `${set.pieces.length} 件套裝`}{set.class ? ` • ${isEn ? `${CLASS_NAME_EN[set.class] || set.class} Only` : `${set.class}專用`}` : ''}
             </div>
           </div>
         </div>
 
         {/* Set Pieces Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+        <div className={panel ? 'mb-3' : 'grid xl:grid-cols-2 gap-x-8 mb-3'}>
           {set.pieces.map((piece) => {
             const piecePatch34 = PATCH_34_ENTRIES_BY_NAME[piece.nameEn];
             return (
-              <div key={piece.id} className="p-3 rounded-lg bg-sanctuary-900/60 border border-sanctuary-800 text-xs flex flex-col justify-between">
+              <div key={piece.id} className="py-3 border-b border-sanctuary-800 text-sm">
                 <div className="flex gap-3 items-start">
                   <ItemIcon
                     name={piece.name}
@@ -425,15 +467,15 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                     imageUrl={piece.imageUrl}
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-diablo font-bold text-d2-set text-sm flex items-center justify-between gap-1 flex-wrap">
+                    <div className="font-diablo font-bold text-d2-set text-lg leading-snug flex items-center justify-between gap-1 flex-wrap">
                       <span>{itemLink(piece.id, isEn && piece.nameEn ? piece.nameEn : piece.name)} {!isEn && piece.nameEn && <span className="font-sans text-xs text-sanctuary-400 font-normal">({piece.nameEn})</span>}</span>
                       {piecePatch34 && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-900/60 text-purple-300 border border-purple-500/40">
+                        <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-purple-900/60 text-purple-300 border border-purple-500/40">
                           {isEn ? 'S16' : 'S16 改動'}
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-sanctuary-400 mb-2 font-medium">
+                    <div className="text-xs text-sanctuary-400 mb-2 font-medium">
                       {onNavigateToBase ? (
                         <button
                           type="button"
@@ -442,14 +484,14 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                           title={isEn ? `Click to view base item guide` : `點擊查看【${piece.baseItem}】符文底材指南`}
                         >
                           <span>{isEn && piece.baseItemEn ? piece.baseItemEn : piece.baseItem}</span>
-                          <span className="text-[9px] text-d2-socket">↗</span>
+                          <span className="text-xs text-d2-socket">↗</span>
                         </button>
                       ) : (
                         <span>{isEn && piece.baseItemEn ? piece.baseItemEn : piece.baseItem}</span>
                       )}{' '}
                       ({isEn ? 'Req Level:' : '需求等級:'} {piece.requiredLevel})
                     </div>
-                    <div className={piecePatch34 ? "grid grid-cols-1 md:grid-cols-2 gap-3 items-start" : "space-y-0.5 text-d2-magic"}>
+                    <div className={piecePatch34 && !panel ? 'grid md:grid-cols-2 gap-3 items-start' : 'space-y-2'}>
                       <div className="space-y-0.5 text-d2-magic min-w-0">
                         {(isEn ? piece.attributesEn ?? piece.attributes : piece.attributes).map((attr, i) => (
                           <div key={i}>• {attr}</div>
@@ -469,9 +511,9 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
         </div>
 
         {/* Set Bonuses Footer */}
-        <div className="p-3 rounded-lg bg-sanctuary-900 border border-sanctuary-800 text-xs">
-          <div className={setPatch34 ? "grid grid-cols-1 lg:grid-cols-2 gap-4 items-start" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+        <div className="text-sm">
+          <div className={setPatch34 && !panel ? 'grid lg:grid-cols-2 gap-6 items-start' : 'space-y-4'}>
+            <div className={`grid gap-4 min-w-0 ${panel ? '' : 'md:grid-cols-2'}`}>
               <div>
                 <div className="text-d2-set font-bold mb-1">{isEn ? 'Partial Set Bonuses:' : '部分套裝加成效果:'}</div>
                 {(isEn ? set.partialBonusesEn ?? set.partialBonuses : set.partialBonuses).map((pb, idx) => (
@@ -496,8 +538,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
     );
   };
 
-  const LIST_GRID = 'grid grid-cols-1 xl:grid-cols-2 gap-4';
-  const CHIP_GRID = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2';
+  const LIST_GRID = 'mt-4 grid grid-cols-1 xl:grid-cols-2 gap-5';
 
   /** 一個葉節點的暗金段落：目錄模式只列名稱小圖；詳細模式列完整卡片（咒符再依尺寸分段） */
   const uniqueSection = (leaf: TreeNode) => {
@@ -518,7 +559,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
     }
     const showSecHeads = secs.some((x) => x.label);
     return (
-      <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-9 scroll-mt-20">
+      <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-7 scroll-mt-40">
         <SectionHead
           title={isEn ? (leaf.en || leaf.label) : (isLeaf ? leaf.label : labelPath(leaf.id))}
           sub={isEn ? undefined : leaf.en}
@@ -529,14 +570,14 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
           openLabel={isEn ? `Enter "${leaf.en || leaf.label}"` : `進入「${leaf.label}」`}
         />
         {!dirMode && showSecHeads && secs.length > 1 && (
-          <div className="flex flex-wrap items-center gap-1.5 mb-3 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 mt-3 text-xs">
             <span className="text-sanctuary-500">{isEn ? 'Jump to:' : '跳到：'}</span>
             {secs.map((x) => (
               <button
                 key={x.key}
                 type="button"
                 onClick={() => document.getElementById(`sec-${leaf.id}-${x.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="px-2.5 py-1 rounded-full bg-sanctuary-900 border border-sanctuary-700 text-sanctuary-200 hover:border-d2-unique"
+                className="min-h-9 px-2.5 border border-sanctuary-700 text-sanctuary-200 hover:border-d2-unique"
               >
                 {x.label} <span className="font-mono text-sanctuary-500">{x.rows.length}</span>
               </button>
@@ -548,7 +589,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             {showSecHeads && x.label && (
               <SectionHead title={x.label} count={x.rows.length} tone="unique" level={3} />
             )}
-            <div className={dirMode ? CHIP_GRID : LIST_GRID}>{x.rows.map(dirMode ? uniqueChip : uniqueCard)}</div>
+            <div className={dirMode ? undefined : LIST_GRID}>{x.rows.map(dirMode ? uniqueRow : uniqueCard)}</div>
           </div>
         ))}
       </section>
@@ -563,7 +604,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
     left -= take * 3; shownN += take;
     const rows = allRows.slice(0, take);
     return (
-      <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-9 scroll-mt-20">
+      <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-7 scroll-mt-40">
         <SectionHead
           title={isEn ? (leaf.en || leaf.label) : (isLeaf ? leaf.label : labelPath(leaf.id))}
           count={allRows.length}
@@ -573,19 +614,19 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
           openLabel={isEn ? `Enter "${leaf.en || leaf.label}"` : `進入「${leaf.label}」`}
         />
         {dirMode ? (
-          <div className={CHIP_GRID}>{rows.map(setChip)}</div>
+          <div>{rows.map(setRow)}</div>
         ) : (
           <>
             {/* 套裝目錄：快速跳到該套裝 */}
             {rows.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5 mb-3 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 mt-3 text-xs">
                 <span className="text-sanctuary-500">{isEn ? 'Sets in section:' : '本段套裝：'}</span>
                 {rows.map((r) => (
                   <button
                     key={r.set.id}
                     type="button"
                     onClick={() => document.getElementById(`set-${r.set.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                    className="px-2.5 py-1 rounded-full bg-sanctuary-900 border border-sanctuary-700 text-d2-set hover:border-d2-set"
+                    className="min-h-9 px-2.5 border border-sanctuary-700 text-d2-set hover:border-d2-set"
                   >
                     {isEn && r.set.nameEn ? r.set.nameEn : r.set.name} <span className="font-mono text-sanctuary-500">Lv{r.minLv}</span>
                   </button>
@@ -665,10 +706,9 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
   };
 
   return (
-    <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-      <DataVersionNote />
+    <div className="d2-page">
       {detailHit && (
-        <section aria-label={isEn ? detailHit.nameEn : `${detailHit.name} ${detailHit.nameEn}`} className="mb-8 rounded-2xl border border-d2-unique/40 bg-sanctuary-900/70 p-4 sm:p-6 shadow-2xl space-y-4">
+        <section aria-label={isEn ? detailHit.nameEn : `${detailHit.name} ${detailHit.nameEn}`} className="mb-8 pb-8 border-b border-sanctuary-600 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav aria-label={isEn ? 'Breadcrumb' : '麵包屑導覽'} className="flex flex-wrap items-center gap-1.5 text-xs text-sanctuary-400">
               {/* 分類節點沒有自己的網址（/items/ 本身停在暗金·菁英，不是「全部裝備」），所以用按鈕切換下方清單，不放會導到別處的 href */}
@@ -800,11 +840,11 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
 
       <PageHeader
         headingTag={detailHit ? 'h2' : 'h1'}
-        icon={<GameIcon name="sword" className="w-7 h-7" />}
-        title={t('裝備寶典 (暗金 · 套裝 · 符文之語)', 'Equipment Codex (Uniques · Sets · Runewords)')}
+        icon={<GameIcon name="sword" className="w-8 h-8" />}
+        title={t('裝備寶典', 'Equipment Codex (Uniques · Sets · Runewords)')}
         desc={t('收錄暗黑破壞神二代各部位指標性暗金裝備、全套套裝與經典符文之語，支援跨裝備特殊屬性（永不毀損、+全技能、全抗、MF 等）一鍵篩選。未選取特殊屬性時保留階層式分類樹。', 'Comprehensive codex of iconic Unique gear, complete Sets, and Runewords. Supports one-click cross-equipment filtering by key special properties (Indestructible, +All Skills, All Res, MF, etc.).')}
         right={
-          <div className="text-xs text-sanctuary-400 font-mono px-3 py-1.5 rounded-lg bg-sanctuary-900 border border-sanctuary-800 self-start max-w-full">
+          <div className="text-sm text-sanctuary-400">
             {isCrossPropertyMode
               ? (isEn ? `Matched: ${filteredCrossItems.length} (Uniques ${rarityCounts.unique} · Sets ${rarityCounts.set} · Runewords ${rarityCounts.runeword})` : `跨裝備符合: ${filteredCrossItems.length} (暗金 ${rarityCounts.unique} · 套裝 ${rarityCounts.set} · 符文組 ${rarityCounts.runeword})`)
               : (isEn ? `Category: Uniques ${uHere.length} · Sets ${sHere.length}` : `目前分類：暗金 ${uHere.length} ・ 套裝 ${sHere.length}`)}
@@ -812,67 +852,47 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
         }
       />
 
-      <div className="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2 mb-2 bg-sanctuary-950/95 backdrop-blur-md border-b border-sanctuary-800/70">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div className="relative flex-1 min-w-0">
-            <Search aria-hidden="true" className="w-4 h-4 text-sanctuary-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              aria-label={t('搜尋暗金、套裝或符文之語', 'Search Uniques, Sets, or Runewords')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('搜尋名稱、底材或屬性', 'Search name, base, or affix')}
-              className="w-full min-h-11 bg-sanctuary-950 border border-sanctuary-750 rounded-lg pl-10 pr-12 py-2.5 text-sm text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none focus:border-d2-unique/60 focus-visible:ring-2 focus-visible:ring-d2-gold"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} aria-label={isEn ? "Clear search" : "清除搜尋"} className="absolute right-0 top-1/2 -translate-y-1/2 min-w-11 min-h-11 flex items-center justify-center text-sanctuary-400 hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setOnlyS16((prev) => {
-                const next = !prev;
-                if (next) setSel('all');
-                return next;
-              });
-            }}
-            aria-pressed={onlyS16}
-            className={`shrink-0 min-h-11 px-3.5 rounded-lg border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
-              onlyS16
-                ? 'bg-purple-900/70 border-purple-400 text-purple-100 shadow-sm'
-                : 'bg-sanctuary-950 border-sanctuary-750 text-purple-300 hover:border-purple-500/60 hover:bg-purple-950/30'
-            }`}
-            title={t('僅顯示天梯第 16 季（Patch 3.4）有數值調整的暗金與套裝', 'Show only Unique & Set items adjusted in Ladder Season 16 (Patch 3.4)')}
-          >
-            <span>✦</span>
-            <span>{t(`只看 S16 改動 (${s16TotalCount})`, `S16 Changes (${s16TotalCount})`)}</span>
-          </button>
-        </div>
-      </div>
-        <p className="mb-3 text-xs text-sanctuary-400">
-          {t(
-            '範例：軍帽、獅鷲、塔拉夏、精神、謎團、SOJ；索引數量會即時對應。',
-            'Examples: Shako, Griffon, Tal Rasha, Spirit, Enigma, SOJ; tree counts update live.'
-          )}
-        </p>
+      <DataVersionNote />
 
-      {/* 跨裝備特殊屬性篩選列：預設收合，展開時才掛載面板避免隱藏空的 heading */}
-      <details
-        className="mb-5 group"
-        open={crossActive}
-        onToggle={(e) => setIsCrossOpen((e.currentTarget as HTMLDetailsElement).open)}
-      >
-        <summary className="cursor-pointer select-none rounded-xl border border-sanctuary-800 bg-sanctuary-900/60 px-4 min-h-11 py-2.5 text-sm text-sanctuary-200 hover:border-sanctuary-600 flex items-center">
-          {isEn ? 'Cross-item special property filter' : '跨裝備特殊屬性篩選（永不毀損、全技能、全抗、MF…）'}
-          {(selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all') && (
-            <span className="ml-2 text-d2-unique">{isEn ? 'active' : '已套用'}</span>
+      <div className="d2-bar lg:sticky lg:top-14 z-30">
+        <div className="relative grow basis-full sm:basis-64">
+          <Search aria-hidden="true" className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            aria-label={t('搜尋暗金、套裝或符文之語', 'Search Uniques, Sets, or Runewords')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t('搜尋名稱、底材或屬性', 'Search name, base, or affix')}
+            className="d2-field w-full pl-9 pr-12"
+          />
+          {searchQuery && (
+            <button type="button" onClick={() => setSearchQuery('')} aria-label={isEn ? "Clear search" : "清除搜尋"} className="absolute right-0 top-1/2 -translate-y-1/2 min-w-11 min-h-11 flex items-center justify-center text-sanctuary-400 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
           )}
-        </summary>
+        </div>
+        <label className="d2-check" title={t('僅顯示天梯第 16 季（Patch 3.4）有數值調整的暗金與套裝', 'Show only Unique & Set items adjusted in Ladder Season 16 (Patch 3.4)')}>
+          <input
+            type="checkbox"
+            checked={onlyS16}
+            onChange={(e) => { setOnlyS16(e.target.checked); if (e.target.checked) setSel('all'); }}
+          />
+          {t(`只看 S16 改動 (${s16TotalCount})`, `S16 Changes (${s16TotalCount})`)}
+        </label>
+        <button type="button" aria-expanded={crossActive} aria-controls="items-cross-filter" onClick={() => { if (crossActive) { setIsCrossOpen(false); handleClearCrossFilters(); } else setIsCrossOpen(true); }} className="d2-field inline-flex items-center gap-2 text-sanctuary-200 hover:border-d2-gold">
+          <SlidersHorizontal className="w-4 h-4 text-d2-gold" aria-hidden="true" />
+          {t('特殊屬性篩選', 'Special properties')}
+          {(selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all') && <span className="text-d2-gold">{t('已套用', 'active')}</span>}
+        </button>
+      </div>
+      <p className="!mt-2 text-xs text-sanctuary-400">
+        {t('範例：軍帽、獅鷲、塔拉夏、精神、謎團、SOJ；索引數量會即時對應。特殊屬性篩選可跨暗金、套裝與符文之語找永不毀損、全技能、全抗、MF 等。', 'Examples: Shako, Griffon, Tal Rasha, Spirit, Enigma, SOJ; tree counts update live.')}
+      </p>
+
+      {/* 跨裝備特殊屬性篩選：展開時才掛載，收合時不建立索引 */}
+      <div id="items-cross-filter" hidden={!crossActive}>
         {crossActive && (
-          <div className="mt-3">
+          <div>
             <CrossPropertyFilterBar
               selectedPropertyIds={selectedPropertyIds}
               onToggleProperty={handleToggleProperty}
@@ -887,12 +907,12 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             />
           </div>
         )}
-      </details>
+      </div>
 
       {isCrossPropertyMode ? (
         <div className="space-y-4">
           {/* 跨裝備檢索工具列 */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sanctuary-950/60 p-3 rounded-xl border border-sanctuary-800 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sanctuary-200">
                 {isEn ? `Found ${filteredCrossItems.length} matching items` : `共找到 ${filteredCrossItems.length} 件符合條件的裝備`}
@@ -906,7 +926,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               <button
                 type="button"
                 onClick={handleClearCrossFilters}
-                className="px-2.5 py-1 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-800 text-sanctuary-300 border border-sanctuary-750 flex items-center gap-1 cursor-pointer transition-colors"
+                className="d2-field inline-flex items-center gap-2 hover:border-d2-gold"
               >
                 <RotateCcw className="w-3 h-3 text-d2-unique" />
                 <span>{t('返回分類樹', 'Back to Tree')}</span>
@@ -918,7 +938,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                   aria-label={t('排序方式', 'Sort items')}
                   value={crossSortBy}
                   onChange={(e) => setCrossSortBy(e.target.value as any)}
-                  className="bg-sanctuary-900 border border-sanctuary-750 rounded px-2 py-0.5 text-sanctuary-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold"
+                  className="d2-field"
                 >
                   <option value="level-desc">{isEn ? 'Req Level (High to Low)' : '需求等級 (高至低)'}</option>
                   <option value="level-asc">{isEn ? 'Req Level (Low to High)' : '需求等級 (低至高)'}</option>
@@ -978,7 +998,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               onSelect={go}
               iconSize="lg"
               className={
-                tiles.length <= 3 ? 'grid-cols-2 sm:grid-cols-3'
+                tiles.length <= 2 ? 'grid-cols-2' : tiles.length === 3 ? 'grid-cols-3'
                   : tiles.length === 4 ? 'grid-cols-2 sm:grid-cols-4'
                   : tiles.length === 5 ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5'
                   : 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-6'
@@ -1000,7 +1020,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               )}
             </div>
           ) : (
-            <div>
+            <ListDetail wide={wide && dirMode} label={t('裝備詳情', 'Item details')} detail={panelUnique ? uniqueCard(panelUnique, 0, [], true) : panelSet && setCard(panelSet.set, true)}>
               {leaves.map((l) => (l.id.startsWith('s/') ? setSection(l) : uniqueSection(l)))}
               {!dirMode && shownN < total && (
                 <MoreButton
@@ -1008,7 +1028,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                   label={isEn ? `Show more (${shownN} / ${total} shown)` : `顯示更多（已顯示 ${shownN} / ${total} 件）`}
                 />
               )}
-            </div>
+            </ListDetail>
           )}
         </div>
         </TreeIndex>

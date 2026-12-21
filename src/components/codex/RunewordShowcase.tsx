@@ -2,7 +2,8 @@ import React, { useId, useState } from 'react';
 import { ItemIcon } from '../common/ItemIcon';
 import { BASE_ITEMS_DATA } from '../../data/bases';
 import { RUNE_BY_NUMBER } from '../../data/runes';
-import { Crown, ShieldCheck, Sparkles, ArrowRight, ChevronDown, ChevronUp, Zap, Flame } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Flame } from 'lucide-react';
+import { ShowcaseHeader } from '../common/ShowcaseHeader';
 import { useLanguage } from '../../context/LanguageContext';
 
 export interface RunewordShowcaseProps {
@@ -344,9 +345,6 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
 ];
 
 // 分頁標籤：nowrap 不拆字；窄螢幕縮 padding 並保留約 44px 觸控高度
-const TAB_BASE_CLASS =
-  'shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5';
-
 export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
   onSelectRuneword,
   onNavigateToRune,
@@ -378,164 +376,35 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
     return { name: b?.name, nameEn: b?.nameEn, baseItem: b?.name, rarity: 'normal' as const, imageUrl: b?.imageUrl };
   };
 
-  const getAccentStyles = (accent: ShowcaseItem['accentColor']) => {
-    switch (accent) {
-      case 'gold':
-        return {
-          border: 'border-amber-600/40 hover:border-amber-400/80',
-          badgeBg: 'bg-amber-950/70 text-amber-300 border-amber-600/50',
-          titleColor: 'text-amber-300',
-          halo: 'from-amber-950/30 to-sanctuary-950',
-          slotBorder: 'border-amber-700/50',
-          arrowColor: 'text-amber-400',
-        };
-      case 'emerald':
-        return {
-          border: 'border-emerald-600/40 hover:border-emerald-400/80',
-          badgeBg: 'bg-emerald-950/70 text-emerald-300 border-emerald-600/50',
-          titleColor: 'text-emerald-300',
-          halo: 'from-emerald-950/30 to-sanctuary-950',
-          slotBorder: 'border-emerald-700/50',
-          arrowColor: 'text-emerald-400',
-        };
-      case 'purple':
-        return {
-          border: 'border-purple-600/40 hover:border-purple-400/80',
-          badgeBg: 'bg-purple-950/70 text-purple-300 border-purple-600/50',
-          titleColor: 'text-purple-300',
-          halo: 'from-purple-950/30 to-sanctuary-950',
-          slotBorder: 'border-purple-700/50',
-          arrowColor: 'text-purple-400',
-        };
-      case 'cyan':
-      default:
-        return {
-          border: 'border-cyan-600/40 hover:border-cyan-400/80',
-          badgeBg: 'bg-cyan-950/70 text-cyan-300 border-cyan-600/50',
-          titleColor: 'text-cyan-300',
-          halo: 'from-cyan-950/30 to-sanctuary-950',
-          slotBorder: 'border-cyan-700/50',
-          arrowColor: 'text-cyan-400',
-        };
-    }
-  };
-
   return (
-    <div className="mb-8 rounded-3xl bg-sanctuary-900/80 border border-sanctuary-800 shadow-2xl overflow-hidden transition-all duration-300">
-      {/* 展廳頂部導航列 */}
-      {/* flex-wrap：標題區優先佔寬（basis 32rem），放不下時控制列整列換到下一行，不擠壓標題 */}
-      <div className="p-4 sm:p-5 border-b border-sanctuary-800/80 bg-gradient-to-r from-sanctuary-950 via-sanctuary-900 to-sanctuary-950 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0 grow basis-full lg:basis-[32rem]">
-          <div className="w-10 h-10 rounded-xl bg-d2-gold/10 border border-d2-gold/30 flex items-center justify-center shrink-0 shadow-glow-gold/20">
-            <Zap className="w-5 h-5 text-d2-gold animate-pulse" />
-          </div>
-          <div className="min-w-0 flex-1">
-            {/* 標題與徽章為兩個 flex-wrap 單位：徽章 nowrap 不可拆，空間不足整顆換到標題下一行 */}
-            <h2 className="font-diablo text-base sm:text-lg font-bold text-sanctuary-100 flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
-              {isEn ? (
-                <span className="min-w-0 [text-wrap:balance]">Runeword Hall of Fame &amp; Inscription Orders</span>
-              ) : (
-                // 中文以詞組為單位 nowrap，只允許在「殿堂」與「神裝」之間換行，避免把「拓荒」拆開
-                <span className="min-w-0">
-                  <span className="whitespace-nowrap">符文之語殿堂</span>
-                  <wbr />
-                  <span className="whitespace-nowrap">神裝與拓荒神器展廳</span>
-                </span>
-              )}
-              <span className="text-[10px] leading-none px-2 py-1 rounded-full bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-mono font-bold whitespace-nowrap shrink-0">
-                HALL OF RUNES
-              </span>
-            </h2>
-            <p className="text-xs text-sanctuary-400 mt-0.5">
-              {isEn
-                ? 'Iconic Big Four endgame runewords & MVP starter gears. Inscription sockets order visualized.'
-                : '四大終極信仰神裝與四大平民拓荒神器全貌，依序標註符文插槽順序與核心戰略價值。'}
-            </p>
-          </div>
-        </div>
-
-        {/* 控制項：分類切換分頁與展開/收合按鈕 */}
-        {/* 窄螢幕：分頁列可橫向滑動（標籤一律 nowrap 不拆字），切換鈕固定在右側 */}
-        <div className="flex items-center gap-2 min-w-0 max-w-full w-full lg:w-auto shrink-0 justify-end">
-          <div
-            className="flex min-w-0 overflow-x-auto overscroll-x-contain rounded-xl border border-sanctuary-750 bg-sanctuary-950 p-1 text-xs"
-            role="tablist"
-            aria-label={isEn ? 'Showcase categories' : '展廳分類'}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'all'}
-              aria-controls={panelId}
-              onClick={() => selectTab('all')}
-              className={`${TAB_BASE_CLASS} ${
-                activeTab === 'all'
-                  ? 'bg-sanctuary-800 text-d2-unique font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>{isEn ? 'All (8)' : '全部展廳 (8)'}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'iconic'}
-              aria-controls={panelId}
-              onClick={() => selectTab('iconic')}
-              className={`${TAB_BASE_CLASS} ${
-                activeTab === 'iconic'
-                  ? 'bg-amber-950/80 text-amber-300 border border-amber-600/50 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <Crown className="w-3.5 h-3.5 text-d2-gold shrink-0" />
-              <span>{isEn ? 'Endgame Big 4' : '四大終極信仰'}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'starter'}
-              aria-controls={panelId}
-              onClick={() => selectTab('starter')}
-              className={`${TAB_BASE_CLASS} ${
-                activeTab === 'starter'
-                  ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-100'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span>{isEn ? 'Starter MVPs' : '四大平民拓荒'}</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsExpanded((prev) => !prev)}
-            aria-expanded={isExpanded}
-            aria-controls={panelId}
-            className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-sanctuary-950 border border-sanctuary-750 text-sanctuary-400 hover:text-white transition-colors"
-            title={toggleLabel}
-            aria-label={toggleLabel}
-          >
-            {isExpanded ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
-          </button>
-        </div>
-      </div>
+    <div>
+      <ShowcaseHeader
+        title={isEn ? 'Runeword Hall of Fame & Inscription Orders' : '符文之語殿堂神裝與拓荒神器展廳'}
+        desc={isEn ? 'Iconic Big Four endgame runewords & MVP starter gears. Inscription sockets order visualized.' : '四大終極信仰神裝與四大平民拓荒神器全貌，依序標註符文插槽順序與核心戰略價值。'}
+        tabsLabel={isEn ? 'Showcase categories' : '展廳分類'}
+        tabs={[
+          { id: 'all' as const, label: isEn ? 'All (8)' : '全部 (8)' },
+          { id: 'iconic' as const, label: isEn ? 'Endgame Big 4' : '四大終極信仰' },
+          { id: 'starter' as const, label: isEn ? 'Starter MVPs' : '四大平民拓荒' },
+        ]}
+        active={activeTab}
+        onSelect={selectTab}
+        expanded={isExpanded}
+        onToggle={() => setIsExpanded((prev) => !prev)}
+        toggleLabel={toggleLabel}
+        panelId={panelId}
+      />
 
       {/* 展廳內容主體：容器常駐（供 aria-controls 指向），收合時不渲染卡片 */}
       <div id={panelId} role="region" aria-label={isEn ? 'Runeword Hall of Fame' : '符文之語殿堂展廳'} hidden={!isExpanded}>
       {isExpanded && (
-        <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 bg-sanctuary-950/50">
+        <div className="pt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {filteredItems.map((item) => {
-            const styles = getAccentStyles(item.accentColor);
             return (
               <div
                 key={item.id}
-                className={`group rounded-2xl bg-gradient-to-b ${styles.halo} border ${styles.border} p-5 shadow-xl flex flex-col justify-between transition-all duration-300 hover:translate-y-[-2px] hover:shadow-2xl relative overflow-hidden`}
+                className="d2-tip p-5 flex flex-col justify-between"
               >
-                {/* 頂部裝飾背景光暈 */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-d2-gold/5 rounded-full blur-2xl pointer-events-none" />
 
                 <div>
                   {/* 卡片標題與代表裝備圖標 */}
@@ -553,11 +422,11 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-x-2 gap-y-1 flex-wrap">
                           {/* 不加 break-words / min-w-0：保持完整單字，只在單字邊界換行（flex item 預設 min-width:auto 不會切開單字） */}
-                          <h3 className={`font-diablo text-xl font-bold ${styles.titleColor} tracking-wide break-normal`}>
+                          <h3 className={`font-diablo text-xl font-bold text-d2-unique break-normal`}>
                             {isEn ? item.nameEn : item.name}
                           </h3>
                           {/* 徽章與標題同在 flex-wrap 列：空間不足時整顆換到下一行，不壓縮標題、不被卡片 overflow-hidden 裁切 */}
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full border font-mono font-bold shrink-0 whitespace-nowrap ${styles.badgeBg}`}>
+                          <span className={`text-xs font-bold shrink-0 whitespace-nowrap text-d2-gold`}>
                             {item.category === 'iconic' ? (isEn ? 'ENDGAME' : '終極神裝') : (isEn ? 'STARTER' : '平民神器')}
                           </span>
                           {!isEn && item.nameEn && (
@@ -566,7 +435,7 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                             </span>
                           )}
                           {item.alias && !isEn && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-sanctuary-800 text-sanctuary-300 font-medium whitespace-nowrap">
+                            <span className="text-xs px-1.5 py-0.2 rounded bg-sanctuary-800 text-sanctuary-300 font-medium whitespace-nowrap">
                               俗稱 {item.alias}
                             </span>
                           )}
@@ -577,7 +446,7 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                   {/* 短 meta 列移到圖示下方佔滿卡片寬度（窄四欄時不再被擠成 "Body / Armor (3 / Sockets)"）；
                       底材與等級各為 nowrap 單位，仍放不下時底材以 ellipsis 截斷，title 顯示全文 */}
                   <div
-                    className="flex items-center gap-x-1.5 min-w-0 text-[11px] text-sanctuary-400 font-mono mt-2"
+                    className="flex items-center gap-x-1.5 min-w-0 text-xs text-sanctuary-400 font-mono mt-2"
                     title={`${isEn ? item.allowedBasesEn : item.allowedBasesZh} • Lv ${item.reqLevel}`}
                   >
                     <span className="min-w-0 truncate">{isEn ? item.allowedBasesEn : item.allowedBasesZh}</span>
@@ -587,34 +456,34 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
 
                   {/* 特色亮點標籤與引言 */}
                   <div className="my-3">
-                    <div className="text-xs font-bold text-sanctuary-200 flex items-start gap-1.5 bg-sanctuary-900/80 px-2.5 py-1.5 rounded-lg border border-sanctuary-800">
+                    <div className="border-t border-sanctuary-800 pt-2.5 text-xs font-bold text-sanctuary-200 flex items-start gap-1.5">
                       {item.category === 'iconic' ? (
                         <Flame className="w-3.5 h-3.5 mt-0.5 text-d2-fire shrink-0" />
                       ) : (
                         <ShieldCheck className="w-3.5 h-3.5 mt-0.5 text-emerald-400 shrink-0" />
                       )}
                       <span
-                        className="min-w-0 flex-1 line-clamp-2 leading-snug"
+                        className="min-w-0 flex-1 leading-snug"
                         title={isEn ? item.highlightTagEn : item.highlightTag}
                       >
                         {isEn ? item.highlightTagEn : item.highlightTag}
                       </span>
                     </div>
-                    <p className="text-[11px] text-sanctuary-400 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-sanctuary-400 mt-2 leading-relaxed">
                       {isEn ? item.quoteEn : item.quote}
                     </p>
                   </div>
 
                   {/* 核心符文插槽依序排列 (Inscription Sockets Bar) */}
-                  <div className="my-3 p-2.5 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800/80 shadow-inner">
-                    <div className="text-[10px] text-sanctuary-400 font-mono mb-2 flex items-center justify-between gap-2 min-w-0">
+                  <div className="border-t border-sanctuary-800 pt-2.5 my-3">
+                    <div className="text-xs text-sanctuary-400 font-mono mb-2 flex items-center justify-between gap-2 min-w-0">
                       <span
                         className="min-w-0 truncate"
                         title={isEn ? `${item.sockets} Inscription Sockets Order` : `${item.sockets} 孔符文鑲嵌插槽順序`}
                       >
                         {isEn ? `${item.sockets} Inscription Sockets Order:` : `${item.sockets} 孔符文鑲嵌插槽順序：`}
                       </span>
-                      <span className="text-[9px] text-d2-gold shrink-0 whitespace-nowrap">{isEn ? 'Strict Order' : '嚴格順序'}</span>
+                      <span className="text-xs text-d2-gold shrink-0 whitespace-nowrap">{isEn ? 'Strict Order' : '嚴格順序'}</span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {item.runes.map((rune, idx) => {
@@ -629,10 +498,10 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                               e.stopPropagation();
                               onNavigateToRune?.(rune.num);
                             }}
-                            className={`group/slot relative flex items-center gap-1 px-2 py-1 rounded-lg bg-sanctuary-900 border ${styles.slotBorder} hover:border-d2-unique transition-all cursor-pointer shadow-sm`}
+                            className={`group/slot relative flex items-center gap-1 px-2 py-1 rounded-lg bg-sanctuary-900 border border-sanctuary-700 hover:border-d2-gold transition-all cursor-pointer`}
                             title={isEn ? `View Rune #${rune.num} ${runeEn}` : `點擊查看 ${rune.num}# 符文【${runeZh}】`}
                           >
-                            <span className="text-[10px] text-sanctuary-500 font-mono font-bold mr-0.5">
+                            <span className="text-xs text-sanctuary-500 font-mono font-bold mr-0.5">
                               {idx + 1}.
                             </span>
                             <ItemIcon
@@ -645,12 +514,12 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                             <span className="text-xs font-mono font-bold text-sanctuary-200 group-hover/slot:text-d2-gold transition-colors">
                               {isEn ? runeEn : runeZh}
                             </span>
-                            <span className="text-[10px] font-mono text-sanctuary-400">
+                            <span className="text-xs font-mono text-sanctuary-400">
                               #{rune.num}
                             </span>
                           </button>
                           {idx < item.runes.length - 1 && (
-                            <ArrowRight className={`w-3 h-3 ${styles.arrowColor} opacity-70 shrink-0`} />
+                            <ArrowRight className={`w-3 h-3 text-sanctuary-500 shrink-0`} />
                           )}
                         </React.Fragment>
                         );
@@ -659,12 +528,12 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
                   </div>
 
                   {/* 核心詞綴亮點 */}
-                  <div className="space-y-1 mb-4 p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850">
-                    <div className="text-[10px] font-mono text-sanctuary-400 font-bold mb-1">
+                  <div className="border-t border-sanctuary-800 pt-2.5 space-y-1 mb-4">
+                    <div className="text-xs font-mono text-sanctuary-400 font-bold mb-1">
                       {isEn ? 'Key Attributes & Auras:' : '核心特效與靈氣：'}
                     </div>
                     {(isEn ? item.keyAffixesEn : item.keyAffixes).map((affix, idx) => (
-                      <div key={idx} className="text-[11px] text-sanctuary-200 leading-snug flex items-center gap-1">
+                      <div key={idx} className="text-xs text-sanctuary-200 leading-snug flex items-center gap-1">
                         <span className="text-d2-unique font-bold">•</span>
                         <span>{affix}</span>
                       </div>
@@ -674,7 +543,7 @@ export const RunewordShowcase: React.FC<RunewordShowcaseProps> = ({
 
                 {/* 底部首選底材與操作列 */}
                 <div className="pt-3 border-t border-sanctuary-800/80 space-y-2">
-                  <div className="flex items-center justify-between gap-2 min-w-0 text-[11px] font-mono">
+                  <div className="flex items-center justify-between gap-2 min-w-0 text-xs font-mono">
                     <span className="text-sanctuary-400 shrink-0 whitespace-nowrap">{isEn ? 'BiS Base:' : '首選底材：'}</span>
                     <button
                       type="button"

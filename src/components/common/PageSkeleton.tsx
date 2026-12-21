@@ -15,7 +15,7 @@ export const PageSkeleton: React.FC = () => {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 min-h-[calc(100vh-8rem)]"
+      className="d2-page min-h-[calc(100vh-8rem)]"
     >
       <span className="sr-only">{label}</span>
       <div aria-hidden="true">

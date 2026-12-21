@@ -59,7 +59,7 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
   const chips = (list: NonLadderRef[]) => (
     <ul className="flex flex-wrap gap-2">
       {list.map((x) => (
-        <li key={x.nameEn} className="rounded-lg border border-sanctuary-800 bg-sanctuary-900/60 px-2.5 py-1 text-sm text-sanctuary-200">
+        <li key={x.nameEn} className="border-t border-sanctuary-800 pt-2.5 text-sm text-sanctuary-200">
           {x.ref ? <>{itemLink(x.ref)}{x.aliasNote && <span className="ml-1.5 text-xs text-sanctuary-400">{isEn ? `(${x.aliasNote.en})` : `（${x.aliasNote.zh}）`}</span>}</> : <span>{x.nameEn}<span className="ml-1.5 text-xs text-sanctuary-400">{t('（本站尚未收錄）', '(not in this site\'s data yet)')}</span></span>}
         </li>
       ))}
@@ -67,9 +67,9 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
   );
 
   return (
-    <div className="py-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="patch" className="w-7 h-7" />}
+        icon={<GameIcon name="patch" className="w-8 h-8" />}
         title={t('版本改動', 'Patch Changes')}
         desc={t('暗黑破壞神 II：獄火重生 3.3、3.4 版（天梯第 15、16 季）的物品改動：暗金、套裝與符文之語的數值調整。', 'Item changes in Diablo II: Resurrected patches 3.3 and 3.4 (Ladder Seasons 15 and 16): balance changes to uniques, sets and runewords.')}
       />
@@ -80,12 +80,12 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
           <p className="text-sm text-sanctuary-400 max-w-3xl">{isEn ? ver.noteEn : ver.noteZh}</p>
           <ul className="grid gap-3 md:grid-cols-2">
             {entries.filter((e) => e.entry.version === ver.v).map((e) => (
-              <li key={`${e.entry.kind}-${e.nameEn}`} className="rounded-xl border border-sanctuary-800 bg-sanctuary-950/70 p-4">
+              <li key={`${e.entry.kind}-${e.nameEn}`} className="border-t border-sanctuary-800 pt-2.5">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <h3 className="font-diablo text-base font-bold text-d2-unique">{itemLink(e)}</h3>
                   {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{e.nameEn}</span>}
-                  <span className="text-[11px] rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300">{isEn ? KIND_LABEL[e.entry.kind].en : KIND_LABEL[e.entry.kind].zh}</span>
-                  {e.entry.ladderOnly && <span className="text-[11px] rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
+                  <span className="text-xs rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300">{isEn ? KIND_LABEL[e.entry.kind].en : KIND_LABEL[e.entry.kind].zh}</span>
+                  {e.entry.ladderOnly && <span className="text-xs rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
                 </div>
                 {e.entry.parentSet && <div className="text-xs text-sanctuary-400 mt-0.5">{t('所屬套裝：', 'Set: ')}{e.entry.parentSet}</div>}
                 <ul className="mt-2 space-y-1 text-sm text-sanctuary-200">

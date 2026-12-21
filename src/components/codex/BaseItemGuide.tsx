@@ -14,12 +14,10 @@ import {
 import type { BaseItem } from '../../engine/types';
 import {
   Search,
-  Sparkles,
   Layers,
   CheckCircle2,
   Zap,
   HelpCircle,
-  Gem
 } from 'lucide-react';
 
 import { BaseItemShowcase } from './BaseItemShowcase';
@@ -297,9 +295,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
 
   const badge = (n: number, on: boolean) => (
     <span
-      className={`ml-2 inline-block min-w-[1.75rem] px-1.5 py-0.5 rounded-md text-xs font-mono tabular-nums text-center ${
-        on ? 'bg-d2-socket text-sanctuary-950' : 'bg-sanctuary-950 text-sanctuary-300'
-      }`}
+      className={`ml-1.5 text-xs font-normal ${on ? '' : 'text-sanctuary-400'}`}
     >
       {n}
     </span>
@@ -310,7 +306,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
           <div
             key={item.id}
             id={`base-${item.id}`}
-            className={`bg-sanctuary-900/80 border border-sanctuary-800 rounded-2xl p-5 flex flex-col justify-between hover:border-sanctuary-700 transition-all duration-200 space-y-4 group shadow-xl scroll-mt-36 min-w-0 ${flash === `base-${item.id}` ? 'ring-2 ring-d2-socket' : ''}`}
+            className={`d2-tip p-5 flex flex-col justify-between space-y-4 group scroll-mt-36 min-w-0 ${flash === `base-${item.id}` ? 'outline outline-2 outline-d2-gold' : ''}`}
           >
             {/* 卡片頭部 */}
             <div className="space-y-2">
@@ -326,7 +322,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div>
-                    <h3 className="text-lg font-diablo font-bold text-sanctuary-100 group-hover:text-d2-socket transition-colors leading-tight break-words">
+                    <h3 className="text-xl font-diablo font-bold text-sanctuary-100 leading-tight break-words">
                       {isEn && item.nameEn ? item.nameEn : item.name}
                     </h3>
                     {!isEn && item.nameEn && (
@@ -335,7 +331,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-sanctuary-400">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono text-sanctuary-400">
                     <span className="px-1.5 py-0.5 rounded bg-sanctuary-800 text-sanctuary-300">
                       {item.category === 'weapon' ? (isEn ? 'Weapon' : '武器') : (isEn ? 'Armor' : '防具')} · {item.itemType}
                     </span>
@@ -351,7 +347,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
               </div>
 
               {/* 核心屬性網格 */}
-              <div className="grid grid-cols-2 gap-2 bg-sanctuary-950/70 p-3 rounded-xl border border-sanctuary-800/80 text-xs font-mono">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-y border-[#5a4c2f] py-3 text-sm">
                 <div>
                   <span className="text-sanctuary-500">{isEn ? 'Req: ' : '需求: '}</span>
                   <span className="text-sanctuary-200 font-bold">
@@ -385,7 +381,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             {/* 推薦符文之語 */}
             {item.recommendedRunewords && item.recommendedRunewords.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[11px] font-mono text-sanctuary-400 flex items-center gap-1">
+                <div className="text-xs font-mono text-sanctuary-400 flex items-center gap-1">
                   <Layers className="w-3 h-3 text-d2-gold" />
                   {isEn ? 'Recommended Runewords:' : '推薦頂級符文之語:'}
                 </div>
@@ -395,11 +391,11 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
                         key={rw}
                         type="button"
                         onClick={() => onNavigateToRuneword?.(rw)}
-                        className="group/rw px-2 py-0.5 rounded-lg bg-sanctuary-800 hover:bg-sanctuary-750 border border-sanctuary-750 hover:border-d2-gold text-[11px] font-mono text-d2-gold hover:text-white transition-all flex items-center gap-1 cursor-pointer shadow-sm hover:scale-105"
+                        className="group/rw px-2 py-0.5 rounded-lg bg-sanctuary-800 hover:bg-sanctuary-750 border border-sanctuary-750 hover:border-d2-gold text-xs font-mono text-d2-gold hover:text-white transition-all flex items-center gap-1 cursor-pointer"
                         title={isEn ? `Click to view [${rw}] Runeword recipe & stats` : `點擊查看【${rw}】完整組成符文與屬性`}
                       >
                         <span>{rw}</span>
-                        <span className="text-[9px] text-d2-gold/60 group-hover/rw:text-d2-gold">↗</span>
+                        <span className="text-xs text-d2-gold/60 group-hover/rw:text-d2-gold">↗</span>
                       </button>
                   ))}
                 </div>
@@ -408,16 +404,16 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
 
             {/* 戰術圖說與評析 */}
             {item.tacticalNotes && (
-              <div className="bg-sanctuary-950/90 p-3 rounded-xl border border-sanctuary-800/90 space-y-2 text-xs">
-                <div className="flex items-center gap-1 text-[11px] font-mono text-d2-socket font-bold">
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-1 text-xs font-mono text-d2-socket font-bold">
                   <Zap className="w-3.5 h-3.5 text-d2-socket" />
                   {isEn ? 'Tactical Guide & Meta Notes' : '打寶與戰術圖說'}
                 </div>
-                <p className="text-sanctuary-300 leading-relaxed text-[11px]">
+                <p className="text-sanctuary-300">
                   {item.tacticalNotes}
                 </p>
                 {item.dropRecommendation && (
-                  <div className="text-[10px] text-sanctuary-400 pt-1 border-t border-sanctuary-800/60 font-mono">
+                  <div className="text-xs text-sanctuary-400 pt-1 border-t border-sanctuary-800/60 font-mono">
                     <span className="text-sanctuary-500">{isEn ? 'Drop Areas: ' : '掉落地點: '}</span>
                     {item.dropRecommendation}
                   </div>
@@ -426,7 +422,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             )}
 
             {/* 底部特性標籤 */}
-            <div className="flex items-center justify-between pt-1 border-t border-sanctuary-800/60 text-[11px] font-mono">
+            <div className="flex items-center justify-between pt-1 border-t border-sanctuary-800/60 text-xs font-mono">
               <span className={`flex items-center gap-1 ${item.isEthPreferred ? 'text-d2-cold font-bold' : 'text-sanctuary-500'}`}>
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {item.isEthPreferred ? (isEn ? "Ethereal Preferred" : "推薦無形 (Ethereal)") : (isEn ? "Self-use Non-Eth" : "自穿非無形")}
@@ -454,26 +450,16 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
 
   // ---------------- 篩選列（只在類型、品階與搜尋結果出現） ----------------
   const pill = (on: boolean, onClick: () => void, label: string, key: string) => (
-    <button
-      key={key}
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={`min-h-11 px-3.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap flex items-center ${
-        on ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20' : 'text-sanctuary-300 hover:text-white hover:bg-sanctuary-800/60'
-      }`}
-    >
-      {label}
-    </button>
+    <button key={key} type="button" onClick={onClick} aria-pressed={on} className="!px-3">{label}</button>
   );
   const filterGroup = (label: string, children: React.ReactNode) => (
-    <div role="group" aria-label={label} className="flex items-center gap-1 bg-sanctuary-900/80 p-1.5 rounded-2xl border border-sanctuary-800 overflow-x-auto no-scrollbar min-w-0 max-w-full">
-      <span className="pl-2 pr-1 text-sm text-sanctuary-400 whitespace-nowrap">{label}</span>
-      {children}
+    <div className="flex max-w-full items-center gap-2.5">
+      <span className="shrink-0 text-sm text-sanctuary-400">{label}</span>
+      <div role="group" aria-label={label} className="d2-seg min-w-0">{children}</div>
     </div>
   );
   const filterBar = (
-    <div className="flex flex-wrap items-center gap-2 min-w-0">
+    <div className="d2-bar">
       {view.kind !== 'tier' &&
         filterGroup(
           isEn ? 'Tier' : '品階',
@@ -490,32 +476,8 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             ['2h', isEn ? '2-Hand' : '雙手'],
           ] as [Hand, string][]).map(([id, label]) => pill(hand === id, () => setHand(id), label, `hand-${id}`)),
         )}
-      <button
-        type="button"
-        onClick={() => setFilterEthOnly(!filterEthOnly)}
-        aria-pressed={filterEthOnly}
-        className={`min-h-11 px-3 rounded-xl text-sm font-mono transition-all border flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-          filterEthOnly
-            ? 'bg-sanctuary-800 border-d2-cold text-d2-cold font-bold'
-            : 'bg-sanctuary-900 border-sanctuary-800 text-sanctuary-300 hover:text-white'
-        }`}
-      >
-        <Sparkles className="w-3.5 h-3.5" />
-        {isEn ? 'Eth Preferred' : '偏好無形 (Eth)'}
-      </button>
-      <button
-        type="button"
-        onClick={() => setFilterSuperiorOnly(!filterSuperiorOnly)}
-        aria-pressed={filterSuperiorOnly}
-        className={`min-h-11 px-3 rounded-xl text-sm font-mono transition-all border flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-          filterSuperiorOnly
-            ? 'bg-sanctuary-800 border-d2-gold text-d2-gold font-bold'
-            : 'bg-sanctuary-900 border-sanctuary-800 text-sanctuary-300 hover:text-white'
-        }`}
-      >
-        <Gem className="w-3.5 h-3.5" />
-        {isEn ? 'Superior 15%ED' : '特等的 15%ED 尊貴'}
-      </button>
+      <label className="d2-check"><input type="checkbox" checked={filterEthOnly} onChange={(e) => setFilterEthOnly(e.target.checked)} />{isEn ? 'Eth Preferred' : '偏好無形 (Eth)'}</label>
+      <label className="d2-check"><input type="checkbox" checked={filterSuperiorOnly} onChange={(e) => setFilterSuperiorOnly(e.target.checked)} />{isEn ? 'Superior 15%ED' : '特等的 15%ED 尊貴'}</label>
     </div>
   );
 
@@ -597,14 +559,14 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
   );
 
   const activeLeaf = view.kind === 'type' ? view.rel : view.kind === 'item' ? view.e.rel : null;
-  const dirLink = 'shrink-0 snap-start min-h-11 px-3 rounded-xl border flex items-center whitespace-nowrap text-sm font-medium';
+  const dirLink = 'shrink-0 snap-start min-h-11 px-3 flex items-center whitespace-nowrap text-sm';
   const stickyNav = (
     <nav
       aria-label={isEn ? 'Base item categories' : '底材分類目錄'}
-      className="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2 bg-sanctuary-950/95 backdrop-blur-md border-b border-sanctuary-800/70"
+      className="sticky top-14 z-30 bg-sanctuary-950 border-b border-sanctuary-600"
     >
-      <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar snap-x">
-        <a className={`${dirLink} border-sanctuary-800 bg-sanctuary-900/70 text-sanctuary-300 hover:text-white hover:border-d2-socket/40`} {...link('')}>
+      <div className="flex items-stretch overflow-x-auto no-scrollbar snap-x">
+        <a className={`${dirLink} text-d2-gold hover:text-amber-200`} {...link('')}>
           {isEn ? '← All categories' : '← 總目錄'}
         </a>
         {ALL_LEAVES.map((l) => {
@@ -613,7 +575,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             <a
               key={l.id}
               aria-current={on ? 'location' : undefined}
-              className={`${dirLink} ${on ? 'bg-d2-socket/15 text-d2-socket border-d2-socket/60' : 'bg-sanctuary-900/70 text-sanctuary-300 border-sanctuary-800 hover:text-white hover:border-d2-socket/40'}`}
+              className={`${dirLink} ${on ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-white'}`}
               {...link(typeHash(l.id))}
             >
               <span className="whitespace-nowrap">{nodeLabel(l)}</span>
@@ -627,7 +589,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             <a
               key={tk}
               aria-current={on ? 'location' : undefined}
-              className={`${dirLink} ${on ? 'bg-d2-gold/15 text-d2-gold border-d2-gold/60' : 'bg-sanctuary-900/70 text-sanctuary-300 border-sanctuary-800 hover:text-white hover:border-d2-gold/40'}`}
+              className={`${dirLink} ${on ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-white'}`}
               {...link(tierHash(tk))}
             >
               <span className="whitespace-nowrap">{isEn ? `${TIER_LABEL_EN[tk]} tier` : `${TIER_LABEL[tk]}品階`}</span>
@@ -647,12 +609,12 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
       <li key={l.id} className="min-w-0">
         <a
           {...link(typeHash(l.id))}
-          className="h-full min-w-0 flex items-center gap-3 rounded-2xl border border-sanctuary-800 bg-sanctuary-950/80 p-3 hover:border-d2-socket/50 transition-colors"
+          className="h-full min-w-0 flex items-center gap-3 border-b border-sanctuary-750 px-2 py-2.5 hover:bg-sanctuary-850"
         >
-          <ItemIcon name={rep?.name} nameEn={rep?.nameEn} baseItem={rep?.name} slot={rep ? slotOf(rep) : undefined} rarity="normal" size="md" imageUrl={rep?.imageUrl} />
+          <ItemIcon name={rep?.name} nameEn={rep?.nameEn} baseItem={rep?.name} slot={rep ? slotOf(rep) : undefined} rarity="normal" size="md" imageUrl={rep?.imageUrl} showBorder={false} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2 min-w-0">
-              <span className="min-w-0 truncate whitespace-nowrap font-diablo font-bold text-d2-socket" title={nodeLabel(l)}>{nodeLabel(l)}</span>
+              <span className="min-w-0 truncate whitespace-nowrap font-diablo text-lg font-bold text-sanctuary-100" title={nodeLabel(l)}>{nodeLabel(l)}</span>
               <span className="shrink-0 text-sm font-mono tabular-nums text-sanctuary-300">{l.count}</span>
             </div>
             {!isEn && l.en && <div className="truncate text-xs font-mono text-sanctuary-400">{EN_LABEL[l.id] ?? l.en}</div>}
@@ -675,22 +637,18 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
     const shownResults = filtered.slice(0, budget.n);
     body = (
       <>
-        <div className="min-w-0 max-w-xl">
-          <label className="block text-sm text-sanctuary-300" htmlFor="bases-lookup">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              {isEn ? 'Find a base' : '查找底材'}
-            </span>
-          </label>
+        <label className="relative block" htmlFor="bases-lookup">
+          <Search className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             id="bases-lookup"
             type="search"
+            aria-label={t('查找底材', 'Find a base')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('底材名稱、英文名或推薦符文之語 (如: 悔恨、謎團)', 'Base name, English name, or runeword (e.g. Grief, Enigma)')}
-            className="mt-1 w-full min-h-11 bg-sanctuary-900 border border-sanctuary-800 rounded-xl px-3 py-2 text-sm text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none focus:border-d2-socket transition-colors"
+            placeholder={t('查找底材：名稱、英文名或推薦符文之語（如：悔恨、謎團）', 'Find a base: name, English name, or runeword (e.g. Grief, Enigma)')}
+            className="d2-field w-full pl-9"
           />
-        </div>
+        </label>
 
         {q && (
           <section aria-labelledby="bases-results-head" className="space-y-4 min-w-0">
@@ -720,7 +678,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             {groups.map((g) => (
               <div key={g.key} className="min-w-0">
                 <h3 className="text-sm font-semibold text-sanctuary-200 mb-2 text-pretty">{isEn ? g.label[1] : g.label[0]}</h3>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">{g.leaves.map(leafCard)}</ul>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6">{g.leaves.map(leafCard)}</ul>
               </div>
             ))}
           </section>
@@ -733,10 +691,10 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
               <li key={m.key} className="min-w-0">
                 <a
                   {...link(tierHash(m.key))}
-                  className="block min-w-0 rounded-2xl border border-sanctuary-800 bg-sanctuary-950/80 p-4 hover:border-d2-gold/50 transition-colors"
+                  className="block min-w-0 border-b border-sanctuary-750 px-2 py-3 hover:bg-sanctuary-850"
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="whitespace-nowrap font-diablo font-bold text-d2-gold">{isEn ? m.en : `${m.label}品階`}</span>
+                    <span className="whitespace-nowrap font-diablo text-lg font-bold text-sanctuary-100">{isEn ? m.en : `${m.label}品階`}</span>
                     <span className="shrink-0 text-sm font-mono tabular-nums text-sanctuary-300">{TIER_TOTAL[m.key]}</span>
                   </div>
                   {!isEn && <div className="text-sm text-sanctuary-400">{m.sub}</div>}
@@ -778,7 +736,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
                 onOpen={() => { setTierF(tierView ?? tierF); go(typeHash(l.id)); }}
                 openLabel={isEn ? `Open ${nodeLabel(l)}` : `進入「${l.label}」`}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{rows.map(baseChip)}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6">{rows.map(baseChip)}</div>
             </section>
           );
         })}
@@ -804,10 +762,9 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
   }
 
   return (
-    <div id="bases-top" className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-in min-w-0 scroll-mt-20">
+    <div id="bases-top" className="d2-page min-w-0 scroll-mt-20">
       <PageHeader
-        icon={<GameIcon name="shield" className="w-7 h-7" />}
-        tone="text-d2-socket"
+        icon={<GameIcon name="shield" className="w-8 h-8" />}
         title={t('底材寶典', 'Base Items')}
         desc={view.kind === 'dir'
           ? t(
@@ -816,16 +773,11 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             )
           : undefined}
         right={
-          <div className="flex items-center gap-3 bg-sanctuary-900/80 p-2.5 rounded-2xl border border-sanctuary-800 shrink-0 self-start">
-            <div className="text-right px-3 border-r border-sanctuary-800">
-              <div className="text-xs text-sanctuary-400 font-mono whitespace-nowrap">{isEn ? 'Recorded Bases' : '收錄經典底材'}</div>
-              <div className="text-xl font-bold font-mono text-d2-socket whitespace-nowrap">{BASE_ITEMS_DATA.length} {isEn ? 'Items' : '款'}</div>
-            </div>
-            <div className="text-right px-3">
-              <div className="text-xs text-sanctuary-400 font-mono whitespace-nowrap">{isEn ? 'Matching' : '符合條件'}</div>
-              <div className="text-xl font-bold font-mono text-d2-gold whitespace-nowrap">{view.kind === 'dir' && !q ? B_ENTRIES.length : filtered.length} {isEn ? 'Items' : '款'}</div>
-            </div>
-          </div>
+          <p className="text-sm text-sanctuary-400">
+            {isEn ? 'Recorded Bases ' : '收錄經典底材 '}<b className="text-sanctuary-100">{BASE_ITEMS_DATA.length}</b>{isEn ? '' : ' 款'}
+            <span className="mx-1.5">・</span>
+            {isEn ? 'Matching ' : '符合條件 '}<b className="text-emerald-300">{view.kind === 'dir' && !q ? B_ENTRIES.length : filtered.length}</b>{isEn ? '' : ' 款'}
+          </p>
         }
       />
       {view.kind !== 'dir' && (

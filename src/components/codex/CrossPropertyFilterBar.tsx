@@ -72,11 +72,11 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
   ];
 
   return (
-    <div className="bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl p-4 sm:p-5 shadow-lg space-y-4 mb-6">
+    <div className="border-t border-sanctuary-800 pt-2.5 space-y-4 mb-6">
       {/* 頂部標題與狀態列 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sanctuary-850 pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-sanctuary-900 border border-sanctuary-750 text-d2-unique">
+          <div className="border-t border-sanctuary-800 pt-2.5 text-d2-unique">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -118,12 +118,12 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
                 onClick={() => onSelectRarity(tab.id)}
                 className={`min-h-11 px-3 rounded-lg text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-sanctuary-850 border-sanctuary-600 shadow-sm ' + tab.tone
+                    ? 'bg-sanctuary-850 border-sanctuary-600 ' + tab.tone
                     : 'bg-sanctuary-900/60 border-sanctuary-800 text-sanctuary-400 hover:bg-sanctuary-900 ' + tab.tone
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-sanctuary-950 font-mono text-sanctuary-400">
+                <span className="text-xs px-1.5 py-0.2 rounded-full bg-sanctuary-950 font-mono text-sanctuary-400">
                   {tab.count}
                 </span>
               </button>
@@ -138,7 +138,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
             aria-label={isEn ? 'Filter by slot' : '依裝備部位篩選'}
             value={selectedSlot}
             onChange={(e) => onSelectSlot(e.target.value as any)}
-            className="min-h-11 bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-2.5 text-xs text-sanctuary-200 focus:outline-none focus:border-d2-unique focus-visible:ring-2 focus-visible:ring-d2-gold"
+            className="min-h-11 bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-2.5 text-xs text-sanctuary-200 focus:outline-none focus:border-d2-gold focus-visible:ring-2 focus-visible:ring-d2-gold"
           >
             {slotOptions.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -172,7 +172,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
                 title={isEn ? (prop.descriptionEn || prop.labelEn) : prop.description}
                 className={`min-h-11 px-2.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
                   isSelected
-                    ? 'bg-d2-unique/20 text-d2-unique border-d2-unique shadow-sm ring-1 ring-d2-unique/40'
+                    ? 'bg-d2-unique/20 text-d2-unique border-d2-unique ring-1 ring-d2-unique/40'
                     : count > 0
                     ? 'bg-sanctuary-900/70 text-sanctuary-300 border-sanctuary-750 hover:border-sanctuary-600 hover:text-sanctuary-100 hover:bg-sanctuary-850'
                     : 'bg-sanctuary-900/30 text-sanctuary-550 border-sanctuary-850 cursor-not-allowed opacity-60'
@@ -180,7 +180,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
               >
                 <span>{isEn && prop.shortLabelEn ? prop.shortLabelEn : prop.shortLabel}</span>
                 <span
-                  className={`text-[10px] px-1.2 py-0.2 rounded-full font-mono ${
+                  className={`text-xs px-1.2 py-0.2 rounded-full font-mono ${
                     isSelected
                       ? 'bg-d2-unique/30 text-amber-200'
                       : 'bg-sanctuary-950 text-sanctuary-400'
@@ -205,8 +205,8 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
 
         {/* 展開之更多屬性清單 */}
         {showAllProps && (
-          <div className="mt-3 p-3 bg-sanctuary-900/50 rounded-xl border border-sanctuary-800/80 space-y-2 animate-fade-in">
-            <div className="text-[11px] text-sanctuary-400 font-medium">{isEn ? 'Other Properties:' : '其他機制屬性:'}</div>
+          <div className="border-t border-sanctuary-800 pt-2.5 mt-3 space-y-2 animate-fade-in">
+            <div className="text-xs text-sanctuary-400 font-medium">{isEn ? 'Other Properties:' : '其他機制屬性:'}</div>
             <div className="flex flex-wrap gap-1.5">
               {remainingProps.map((prop) => {
                 const isSelected = selectedPropertyIds.includes(prop.id);
@@ -219,7 +219,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
                     title={isEn ? (prop.descriptionEn || prop.labelEn) : prop.description}
                     className={`min-h-11 px-2.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
                       isSelected
-                        ? 'bg-d2-magic/20 text-d2-magic border-d2-magic shadow-sm ring-1 ring-d2-magic/40'
+                        ? 'bg-d2-magic/20 text-d2-magic border-d2-magic ring-1 ring-d2-magic/40'
                         : count > 0
                         ? 'bg-sanctuary-900 text-sanctuary-300 border-sanctuary-750 hover:border-sanctuary-600 hover:text-sanctuary-100'
                         : 'bg-sanctuary-900/30 text-sanctuary-550 border-sanctuary-850 opacity-60'
@@ -227,7 +227,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
                   >
                     <span>{isEn && prop.shortLabelEn ? prop.shortLabelEn : prop.shortLabel}</span>
                     <span
-                      className={`text-[10px] px-1.2 py-0.2 rounded-full font-mono ${
+                      className={`text-xs px-1.2 py-0.2 rounded-full font-mono ${
                         isSelected
                           ? 'bg-d2-magic/30 text-cyan-200'
                           : 'bg-sanctuary-950 text-sanctuary-400'

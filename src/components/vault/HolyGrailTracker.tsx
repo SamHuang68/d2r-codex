@@ -8,24 +8,9 @@ import { ItemIcon } from '../common/ItemIcon';
 import { TreeIndex, Crumbs, SectionHead, MoreButton, crumbsOf, useDetailBudget } from '../common/TreeIndex';
 import { TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } from '../../utils/equipTaxonomy';
 import { ITEM_TREE_DEFS, CHARM_LABEL, CHARM_LABEL_EN, U_ENTRIES, S_ENTRIES } from '../../utils/itemIndex';
-import { 
-  Trophy, 
-  CheckCircle2, 
-  Circle, 
-  Download, 
-  Upload, 
-  Sparkles, 
-  Sword, 
-  Shield, 
-  Crown, 
-  Gem, 
-  Layers, 
-  Award,
-  Lock,
-  Unlock
-} from 'lucide-react';
+import { CheckCircle2, Circle, Download, Upload, Search } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
-import { HeadingText } from '../common/HeadingText';
+import { PageTitle } from '../common/PageHeader';
 
 const TC87_IDENTIFIERS = [
   "tyraels_might",
@@ -146,12 +131,8 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
 }) {
   return (
     <div
-      className={`p-3.5 rounded-2xl border transition-all duration-150 flex items-center justify-between gap-3 focus-within:opacity-100 ${
-        isObtained
-          ? 'bg-sanctuary-900/80 border-d2-set/50 shadow-md ring-1 ring-d2-set/20'
-          : item.isTC87
-          ? 'bg-sanctuary-950 border-amber-500/40 [&_img]:opacity-80 hover:[&_img]:opacity-100 hover:border-amber-400'
-          : 'bg-sanctuary-950 border-sanctuary-800/80 [&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
+      className={`py-1.5 px-2 border-b border-sanctuary-800 flex items-center justify-between gap-3 hover:bg-sanctuary-850 ${
+        isObtained ? 'bg-[#1a2614]' : '[&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
       }`}
     >
       <button
@@ -176,12 +157,13 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
           rarity={item.isSet ? 'set' : 'unique'}
           imageUrl={item.imageUrl}
           size="sm"
+          showBorder={false}
         />
 
         <span className="block min-w-0">
           <span className="flex items-center gap-1.5 flex-wrap">
             <span
-              className={`font-diablo font-bold text-sm truncate ${
+              className={`font-diablo font-bold text-lg leading-snug truncate ${
                 item.isSet
                   ? 'text-d2-set'
                   : item.isTC87
@@ -192,13 +174,13 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
               {isEn ? item.nameEn : item.name}
             </span>
             {item.isTC87 && (
-              <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-700">
+              <span className="text-xs text-d2-gold">
                 TC87
               </span>
             )}
           </span>
-          <span className="block text-[10px] font-mono text-sanctuary-400 truncate">
-            {isEn ? item.categoryEn : `${item.nameEn} • ${item.category}`}
+          <span className="block text-xs font-mono text-sanctuary-400 truncate">
+            {isEn ? item.categoryEn : `${item.nameEn}　${item.category}`}
           </span>
         </span>
       </button>
@@ -210,10 +192,10 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
         aria-label={isEn ? `ETH ${item.nameEn} Ethereal collection` : `ETH ${item.name}（${item.nameEn}）無形收藏`}
         aria-pressed={isEth}
         title={isEn ? "Mark as obtained in Ethereal (ETH)" : "標記是否打到無形 (ETH) 版本"}
-        className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950 ${
+        className={`min-h-9 px-2 text-xs font-bold border shrink-0 ${
           isEth
-            ? 'bg-cyan-950 text-cyan-300 border-cyan-500 shadow-sm'
-            : 'bg-sanctuary-900 text-sanctuary-500 border-sanctuary-800 hover:text-sanctuary-300'
+            ? 'bg-cyan-950 text-cyan-300 border-cyan-500'
+            : 'text-sanctuary-400 border-sanctuary-700 hover:text-sanctuary-100'
         }`}
       >
         ETH
@@ -351,12 +333,12 @@ export const HolyGrailTracker: React.FC = () => {
   // Slot Breakdown Stats
   const slotStats = useMemo(() => {
     const slots = [
-      { id: 'weapon', label: isEn ? 'Weapons' : '武器類', icon: <Sword className="w-3.5 h-3.5 text-d2-fire" /> },
-      { id: 'armor', label: isEn ? 'Armor' : '衣服護甲', icon: <Shield className="w-3.5 h-3.5 text-d2-gold" /> },
-      { id: 'helm', label: isEn ? 'Helms' : '頭盔類', icon: <Crown className="w-3.5 h-3.5 text-amber-300" /> },
-      { id: 'shield', label: isEn ? 'Shields' : '盾牌類', icon: <Shield className="w-3.5 h-3.5 text-blue-400" /> },
-      { id: 'jewelry', label: isEn ? 'Jewelry' : '首飾護符', icon: <Gem className="w-3.5 h-3.5 text-d2-magic" /> },
-      { id: 'set', label: isEn ? 'Set Items' : '綠色套裝', icon: <Layers className="w-3.5 h-3.5 text-d2-set" /> },
+      { id: 'weapon', label: isEn ? 'Weapons' : '武器類' },
+      { id: 'armor', label: isEn ? 'Armor' : '衣服護甲' },
+      { id: 'helm', label: isEn ? 'Helms' : '頭盔類' },
+      { id: 'shield', label: isEn ? 'Shields' : '盾牌類' },
+      { id: 'jewelry', label: isEn ? 'Jewelry' : '首飾護符' },
+      { id: 'set', label: isEn ? 'Set Items' : '綠色套裝' },
     ];
 
     return slots.map(slot => {
@@ -473,35 +455,29 @@ export const HolyGrailTracker: React.FC = () => {
   };
 
   return (
-    <div className="py-8 max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-fade-in">
+    <div className="d2-page">
       <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-sanctuary-800 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-d2-gold text-xs font-mono tracking-widest uppercase">
-            <GameIcon name="grail" className="w-4 h-4 text-d2-gold animate-pulse" />
-            Diablo II: Resurrected Holy Grail Checklist
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-diablo font-bold text-sanctuary-100 mt-1 text-balance leading-tight">
-            <HeadingText text={isEn ? "Diablo II: Resurrected Holy Grail Checklist" : "暗黑聖杯挑戰進度追蹤 (Holy Grail Tracker)"} />
-          </h1>
-          <p className="text-xs sm:text-sm text-sanctuary-400 mt-1 max-w-2xl">
-            {isEn 
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <PageTitle
+          icon={<GameIcon name="grail" className="w-8 h-8" />}
+          eyebrow="Diablo II: Resurrected Holy Grail Checklist"
+          title={isEn ? "Diablo II: Resurrected Holy Grail Checklist" : "暗黑聖杯挑戰進度追蹤"}
+          desc={isEn 
               ? "Local-only offline tracking of all unique and set items in Diablo II: Resurrected. Challenge yourself to 100% complete collection! Includes TC87 hall of fame filters." 
               : "純本地無痕紀錄遊戲內全數暗金與成套套裝掉落，挑戰 100% 圓滿收藏！支援 TC87 殿堂神物專屬篩選與分類進度分析。"}
-          </p>
-        </div>
+        />
 
         {/* Export / Import Buttons */}
         <div className="flex items-center gap-2 self-start md:self-auto text-xs shrink-0">
           <button
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 text-sanctuary-300 hover:text-white transition-colors shadow-sm"
+            type="button" className="d2-btn"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{isEn ? "Export Backup JSON" : "匯出備份 JSON"}</span>
           </button>
-          <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 text-sanctuary-300 hover:text-white cursor-pointer transition-colors shadow-sm">
+          <label className="d2-btn">
             <Upload className="w-3.5 h-3.5" />
             <span>{isEn ? "Import Backup" : "匯入進度"}</span>
             <input type="file" accept=".json" onChange={handleImport} className="hidden" />
@@ -510,244 +486,99 @@ export const HolyGrailTracker: React.FC = () => {
       </div>
 
       <p className="text-sm text-sanctuary-300" role="status">{lastSaved === false ? (isEn ? 'Unable to save progress in this browser. Export a backup now.' : '無法儲存至此瀏覽器，請立即匯出備份。') : lastSaved ? (isEn ? `Saved in this browser at ${new Date(lastSaved).toLocaleTimeString('en-US')}. Export a backup before clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(lastSaved).toLocaleTimeString('zh-TW')}。清除瀏覽資料前請匯出備份。`) : (isEn ? 'Progress is stored only in this browser. Export a backup before switching devices or clearing browser data.' : '進度只儲存在此瀏覽器；換裝置或清除瀏覽資料前，請先匯出備份。')}</p>
-      {/* Main Progress Dashboard */}
-      <div className="p-6 rounded-3xl bg-sanctuary-950 border border-sanctuary-800 shadow-2xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 進度總覽 */}
+      <section aria-label={isEn ? 'Progress' : '收集進度'} className="border-y border-sanctuary-600 py-5 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <div>
-            <div className="text-xs text-sanctuary-400 font-medium flex items-center gap-2">
-              <span>{isEn ? "Holy Grail Completion Rate" : "總體聖杯收集完成率"}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${rankInfo.border} ${rankInfo.color} bg-sanctuary-900/60 flex items-center gap-1`}>
-                <Award className="w-3 h-3" />
-                <span>{rankInfo.title}</span>
-              </span>
-            </div>
-            <div className="font-diablo text-4xl font-black text-d2-gold mt-1 flex items-baseline gap-2">
-              <span>{progressPercent}%</span>
-              <span className="text-xs font-mono font-normal text-sanctuary-500">
-                {isEn ? `(${obtainedCount} / ${totalCount} items)` : `(${obtainedCount} / ${totalCount} 件)`}
-              </span>
+            <div className="text-sm text-sanctuary-400">{isEn ? "Holy Grail Completion Rate" : "總體聖杯收集完成率"}　<b className={rankInfo.color}>{rankInfo.title}</b></div>
+            <div className="mt-1 flex items-baseline gap-3">
+              <span className="font-diablo text-5xl font-black text-sanctuary-100">{progressPercent}%</span>
+              <span className="text-sm text-sanctuary-400">{isEn ? `${obtainedCount} / ${totalCount} items` : `${obtainedCount} / ${totalCount} 件`}</span>
             </div>
           </div>
-
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <div className="text-center px-3 py-2 rounded-xl bg-sanctuary-900/80 border border-sanctuary-800">
-              <div className="text-sanctuary-400 text-[10px]">{isEn ? "TC87 Hall of Fame" : "TC87 殿堂級神物"}</div>
-              <div className="text-amber-400 font-bold text-sm mt-0.5">{tc87Obtained} / {tc87Items.length}</div>
-            </div>
-            <div className="text-center px-3 py-2 rounded-xl bg-sanctuary-900/80 border border-sanctuary-800">
-              <div className="text-sanctuary-400 text-[10px]">{isEn ? "Missing Items" : "尚缺件數"}</div>
-              <div className="text-d2-fire font-bold text-sm mt-0.5">{totalCount - obtainedCount} {isEn ? "items" : "件"}</div>
-            </div>
-            <div className="text-center px-3 py-2 rounded-xl bg-sanctuary-900/80 border border-sanctuary-800">
-              <div className="text-sanctuary-400 text-[10px]">{isEn ? "Ethereal (ETH)" : "無形 (ETH) 收藏"}</div>
-              <div className="text-cyan-400 font-bold text-sm mt-0.5">{ethCount} {isEn ? "items" : "件"}</div>
-            </div>
-          </div>
+          <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div><dt className="text-sanctuary-400">{isEn ? "TC87 Hall of Fame" : "TC87 殿堂級神物"}</dt><dd className="text-lg font-bold text-sanctuary-100">{tc87Obtained} / {tc87Items.length}</dd></div>
+            <div><dt className="text-sanctuary-400">{isEn ? "Missing Items" : "尚缺件數"}</dt><dd className="text-lg font-bold text-sanctuary-100">{totalCount - obtainedCount} {isEn ? "items" : "件"}</dd></div>
+            <div><dt className="text-sanctuary-400">{isEn ? "Ethereal (ETH)" : "無形 (ETH) 收藏"}</dt><dd className="text-lg font-bold text-sanctuary-100">{ethCount} {isEn ? "items" : "件"}</dd></div>
+          </dl>
         </div>
 
-        {/* Global Progress Bar */}
-        <div className="w-full h-3 rounded-full bg-sanctuary-900 overflow-hidden border border-sanctuary-800">
-          <div
-            className="h-full bg-gradient-to-r from-d2-fire via-d2-gold to-d2-set transition-all duration-500 rounded-full"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
+        <div className="h-3 bg-black border border-sanctuary-700"><div className="h-full bg-d2-gold" style={{ width: `${progressPercent}%` }} /></div>
 
-        {/* Category Breakdown Progress Mini-Cards with Icons */}
-        <div className="pt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-3 text-sm">
           {slotStats.map((slot) => (
-            <div
-              key={slot.id}
-              className="bg-sanctuary-900/50 p-2.5 rounded-xl border border-sanctuary-800/80 space-y-1.5 hover:border-sanctuary-700 transition-colors"
-            >
-              <div className="flex justify-between items-center text-[11px] font-mono">
-                <span className="text-sanctuary-300 font-medium flex items-center gap-1.5">
-                  {slot.icon}
-                  <span>{slot.label}</span>
-                </span>
-                <span className="text-d2-gold font-bold">{slot.pct}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-sanctuary-950 rounded-full overflow-hidden border border-sanctuary-800">
-                <div
-                  className="h-full bg-d2-gold/80 transition-all duration-300"
-                  style={{ width: `${slot.pct}%` }}
-                />
-              </div>
-              <div className="text-[10px] text-sanctuary-500 font-mono text-right">
-                {slot.obtained}/{slot.total}
-              </div>
+            <div key={slot.id}>
+              <div className="flex justify-between"><span className="text-sanctuary-200">{slot.label}</span><span className="text-sanctuary-400">{slot.obtained}/{slot.total}　<b className="text-sanctuary-100">{slot.pct}%</b></span></div>
+              <div className="mt-1 h-1.5 bg-black"><div className="h-full bg-d2-gold" style={{ width: `${slot.pct}%` }} /></div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* ── 聖杯榮譽殿堂 • 四大終極天王 (The Holy Grail Wall of Fame • The Big Four) ── */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-xl bg-d2-gold/15 text-d2-gold border border-d2-gold/30">
-              <Trophy className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-diablo text-lg sm:text-xl font-bold text-sanctuary-100 flex items-center gap-2">
-                <span>{isEn ? "The Holy Grail - Hall of the Big Four" : "聖杯榮譽殿堂 • 四大終極天王"}</span>
-                <span className="text-xs font-mono font-normal text-d2-gold">
-                  ({BIG_FOUR_TROPHIES.filter(t => Boolean(grailState.obtainedItemIds[t.id])).length} / 4)
-                </span>
-              </h2>
-              <p className="text-xs text-sanctuary-400">
-                {isEn 
-                  ? "The lowest drop rates in Diablo II: Resurrected. Click a card to toggle collection status!" 
-                  : "全暗黑掉落率最極限的四大神裝。點擊卡片即可快速標記/切換收集狀態！"}
-              </p>
-            </div>
-          </div>
+      {/* 掉落率最低的四件，點選即可標記收集 */}
+      <section>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
+          <h2 className="d2-h2">{isEn ? "The Holy Grail - Hall of the Big Four" : "聖杯榮譽殿堂：四大終極天王"} <span className="text-sm font-normal text-sanctuary-400">{BIG_FOUR_TROPHIES.filter(t => Boolean(grailState.obtainedItemIds[t.id])).length} / 4</span></h2>
+          <p className="text-sm text-sanctuary-400">{isEn ? "The lowest drop rates in Diablo II: Resurrected. Click a card to toggle collection status!" : "全遊戲掉落率最低的四件。點選即可標記或取消收集。"}</p>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 bg-black pl-px pt-px">
           {BIG_FOUR_TROPHIES.map((trophy) => {
             const isClaimed = Boolean(grailState.obtainedItemIds[trophy.id]);
-
             return (
-              <div
+              <button
                 key={trophy.id}
-                role="button"
-                tabIndex={0}
+                type="button"
                 aria-pressed={isClaimed}
                 onClick={() => toggleObtained(trophy.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleObtained(trophy.id);
-                  }
-                }}
-                className={`relative cursor-pointer p-4 rounded-2xl border transition-all duration-300 group flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold focus-visible:ring-offset-2 focus-visible:ring-offset-sanctuary-950 ${
+                className={`-ml-px -mt-px border p-4 text-left flex flex-col gap-2 text-sm ${
                   isClaimed
-                    ? 'bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-900/90 border-d2-unique/80 shadow-[0_0_20px_rgba(200,165,100,0.25)] hover:border-d2-gold'
-                    : 'bg-sanctuary-950/70 border-sanctuary-800/80 hover:border-sanctuary-700 [&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-90 hover:[&_img]:grayscale-0'
+                    ? 'z-10 border-d2-gold bg-[radial-gradient(75%_55%_at_50%_28%,#54401f,#17110a_90%)]'
+                    : 'border-sanctuary-750 bg-[radial-gradient(80%_60%_at_50%_30%,#1d160d,#0c0906_85%)] hover:border-sanctuary-600 [&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
                 }`}
               >
-                <div>
-                  {/* Status Badge */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold flex items-center gap-1 border ${
-                      isClaimed
-                        ? 'bg-d2-gold/20 text-d2-gold border-d2-gold/50'
-                        : 'bg-sanctuary-900 text-sanctuary-400 border-sanctuary-800'
-                    }`}>
-                      {isClaimed ? (
-                        <>
-                          <Unlock className="w-3 h-3 text-d2-gold" />
-                          <span>{isEn ? "Grail Claimed" : "🏆 已刻入聖杯"}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="w-3 h-3 text-sanctuary-500" />
-                          <span>{isEn ? "Sealed / Unfound" : "🔒 封印尋獲中"}</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="text-[10px] font-mono text-sanctuary-400">TC87</span>
-                  </div>
-
-                  {/* Icon & Title */}
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`p-1.5 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                      isClaimed 
-                        ? 'bg-sanctuary-900 border-d2-unique/60 shadow-[0_0_12px_rgba(200,165,100,0.3)]' 
-                        : 'bg-sanctuary-900/50 border-sanctuary-800 grayscale'
-                    }`}>
-                      <ItemIcon
-                        name={trophy.name}
-                        nameEn={trophy.nameEn}
-                        slot={trophy.slot}
-                        rarity="unique"
-                        size="md"
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className={`font-diablo text-base font-bold truncate transition-colors ${
-                        isClaimed ? 'text-d2-unique group-hover:text-amber-200' : 'text-sanctuary-300'
-                      }`}>
-                        {isEn ? trophy.nameEn : trophy.name}
-                      </h3>
-                      {!isEn && (
-                        <div className="text-[11px] font-mono text-sanctuary-400 truncate">
-                          {trophy.nameEn}
-                        </div>
-                      )}
-                      <div className="text-[10px] text-sanctuary-500 font-mono truncate">
-                        {isEn ? (trophy.baseItemEn || trophy.baseItem) : trophy.baseItem}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Tagline */}
-                  <div className="text-[11px] text-sanctuary-300 font-medium mb-2 leading-snug">
-                    {isEn ? trophy.taglineEn : trophy.taglineZh}
-                  </div>
-
-                  {/* Key Stats */}
-                  <div className="p-2 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 text-[10px] text-sanctuary-300 leading-relaxed font-sans mb-2">
-                    {isEn ? trophy.keyStatsEn : trophy.keyStatsZh}
-                  </div>
-                </div>
-
-                {/* Drop Rarity Footer */}
-                <div className="pt-2 border-t border-sanctuary-850/80 flex items-center justify-between text-[10px] font-mono text-sanctuary-500">
-                  <span>{isEn ? trophy.dropRarityEn : trophy.dropRarityZh}</span>
-                </div>
-              </div>
+                <span className="flex w-full items-center justify-between text-xs">
+                  <span className={`flex items-center gap-1.5 ${isClaimed ? 'text-d2-gold font-bold' : 'text-sanctuary-400'}`}>
+                    {isClaimed ? <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> : <Circle className="w-4 h-4" aria-hidden="true" />}
+                    {isClaimed ? (isEn ? "Grail Claimed" : "已刻入聖杯") : (isEn ? "Sealed / Unfound" : "尚未尋獲")}
+                  </span>
+                  <span className="text-sanctuary-400">TC87</span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <ItemIcon as="span" name={trophy.name} nameEn={trophy.nameEn} slot={trophy.slot} rarity="unique" size="md" showBorder={false} />
+                  <span className="min-w-0">
+                    <span className="block font-diablo text-xl font-bold leading-tight text-d2-unique">{isEn ? trophy.nameEn : trophy.name}</span>
+                    {!isEn && <span className="block text-xs text-sanctuary-400">{trophy.nameEn}</span>}
+                    <span className="block text-xs text-sanctuary-400">{isEn ? (trophy.baseItemEn || trophy.baseItem) : trophy.baseItem}</span>
+                  </span>
+                </span>
+                <span className="text-sanctuary-100">{isEn ? trophy.taglineEn : trophy.taglineZh}</span>
+                <span className="text-d2-magic">{isEn ? trophy.keyStatsEn : trophy.keyStatsZh}</span>
+                <span className="mt-auto text-xs text-sanctuary-400">{isEn ? trophy.dropRarityEn : trophy.dropRarityZh}</span>
+              </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={isEn ? "Search grail item name, English or base..." : "搜尋聖杯清單裝備名稱、英文或底材..."}
-          className="w-full sm:w-80 bg-sanctuary-950 border border-sanctuary-800 rounded-xl px-4 py-2 text-xs text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none focus:border-d2-gold"
-        />
-
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-sanctuary-900 border border-sanctuary-800 self-stretch sm:self-auto text-xs justify-center flex-wrap">
-          <button
-            onClick={() => setFilterMode('all')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-              filterMode === 'all' ? 'bg-sanctuary-800 text-d2-gold font-bold shadow' : 'text-sanctuary-400 hover:text-white'
-            }`}
-          >
-            {isEn ? `All (${allGrailItems.length})` : `全部 (${allGrailItems.length})`}
-          </button>
-          <button
-            onClick={() => setFilterMode('tc87')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1 ${
-              filterMode === 'tc87' ? 'bg-amber-400 text-sanctuary-950 font-bold shadow' : 'text-amber-400 hover:text-amber-300'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isEn ? `TC87 (${tc87Items.length})` : `TC87 殿堂 (${tc87Items.length})`}</span>
-          </button>
-          <button
-            onClick={() => setFilterMode('missing')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-              filterMode === 'missing' ? 'bg-sanctuary-800 text-d2-fire font-bold shadow' : 'text-sanctuary-400 hover:text-white'
-            }`}
-          >
-            {isEn ? `Missing (${totalCount - obtainedCount})` : `未獲得 (${totalCount - obtainedCount})`}
-          </button>
-          <button
-            onClick={() => setFilterMode('obtained')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-              filterMode === 'obtained' ? 'bg-sanctuary-800 text-d2-set font-bold shadow' : 'text-sanctuary-400 hover:text-white'
-            }`}
-          >
-            {isEn ? `Obtained (${obtainedCount})` : `已收集 (${obtainedCount})`}
-          </button>
+      <div className="d2-bar">
+        <div className="relative grow basis-full sm:basis-64 lg:max-w-md">
+          <Search className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={isEn ? "Search grail item name, English or base..." : "搜尋聖杯清單裝備名稱、英文或底材..."}
+            aria-label={isEn ? 'Search grail items' : '搜尋聖杯清單'}
+            className="d2-field w-full pl-9"
+          />
+        </div>
+        <div className="d2-seg" role="group" aria-label={isEn ? 'Collection status' : '收集狀態'}>
+          {([
+            ['all', isEn ? `All (${allGrailItems.length})` : `全部 (${allGrailItems.length})`],
+            ['tc87', isEn ? `TC87 (${tc87Items.length})` : `TC87 殿堂 (${tc87Items.length})`],
+            ['missing', isEn ? `Missing (${totalCount - obtainedCount})` : `未獲得 (${totalCount - obtainedCount})`],
+            ['obtained', isEn ? `Obtained (${obtainedCount})` : `已收集 (${obtainedCount})`],
+          ] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={filterMode === id} onClick={() => setFilterMode(id)}>{label}</button>)}
         </div>
       </div>
 
@@ -788,7 +619,7 @@ export const HolyGrailTracker: React.FC = () => {
               });
               const isSetLeaf = leaf.id.startsWith('s/');
               return (
-                <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-8 scroll-mt-20">
+                <section key={leaf.id} id={`sec-${leaf.id}`} className="mb-7 scroll-mt-20">
                   <SectionHead
                     title={isEn ? (leaf.en || leaf.label) : (isLeaf ? leaf.label : relPath(tree, leaf.id, node.id))}
                     sub={`${prog.done}/${prog.total} ${isEn ? 'obtained' : '已收集'}`}
@@ -811,7 +642,7 @@ export const HolyGrailTracker: React.FC = () => {
                         {g.key && gProg && (
                           <SectionHead title={isEn ? (g.keyEn || g.key) : g.key} sub={`${gProg.done}/${gProg.total}`} count={g.rows.length} tone={isSetLeaf ? 'set' : 'unique'} level={3} tag="h3" />
                         )}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-6">
                           {shownRows.map((item) => {
                             const isObtained = Boolean(grailState.obtainedItemIds[item.id]);
                             const isEth = Boolean(grailState.etherealItemIds[item.id]);

@@ -94,7 +94,7 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.goto(new URL('en/mercenaries/',base).href);
   await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='d2sim.draft.v1')throw new Error('驗證用儲存失敗');return original.call(this,key,value);};});
-  await page.getByRole('button',{name:'⚡ Load Into Simulator',exact:true}).first().click();
+  await page.getByRole('button',{name:'Load Into Simulator',exact:true}).first().click();
   const mercNotice=page.getByRole('status');
   await roundTrip(mercNotice,'無法儲存：','Unable to save: local storage is blocked or full.');
   assert(!((await mercNotice.innerText()).includes('gear loaded!')));

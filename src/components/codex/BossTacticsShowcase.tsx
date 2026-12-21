@@ -1,20 +1,11 @@
-import React, { useState } from 'react';
-import { 
-  Flame, 
-  ShieldAlert, 
-  Sparkles, 
-  Crosshair, 
-  Trophy, 
-  Zap, 
-  AlertTriangle,
-  ChevronRight,
-  MapPin
-} from 'lucide-react';
+import React from 'react';
+import { ChevronRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { MonsterPicture } from './MonsterPicture';
+import { ResCell } from './ResMatrix';
 
-export interface BossTacticsShowcaseProps {
-  onSelectBoss?: (bossId: string) => void;
+interface BossTacticsProps {
+  bossId: string;
+  onInspect: (bossId: string) => void;
 }
 
 interface BossProfile {
@@ -31,7 +22,6 @@ interface BossProfile {
   levels: [number, number, number];
   weaknessHighlight: string;
   weaknessHighlightEn: string;
-  weaknessColor: string;
   resistsHell: {
     phys: number;
     fire: number;
@@ -54,6 +44,9 @@ interface BossProfile {
   tacticalTipEn: string;
 }
 
+/** 有戰術檔案的五位章節魔王 */
+export const hasBossTactics = (id: string) => BOSS_PROFILES.some((b) => b.id === id);
+
 const BOSS_PROFILES: BossProfile[] = [
   {
     id: 'andariel',
@@ -69,7 +62,6 @@ const BOSS_PROFILES: BossProfile[] = [
     levels: [12, 49, 75],
     weaknessHighlight: '三難度火抗均為 -50%！極度畏懼火焰傷害',
     weaknessHighlightEn: '-50% Fire Resistance in all difficulties! Highly vulnerable to Fire damage.',
-    weaknessColor: 'text-rose-400 border-rose-500/40 bg-rose-950/20',
     resistsHell: { phys: 66, fire: -50, light: 66, cold: 66, pois: 66, magic: 0 },
     deadlyAttacks: [
       {
@@ -116,7 +108,6 @@ const BOSS_PROFILES: BossProfile[] = [
     levels: [22, 55, 88],
     weaknessHighlight: '狹小密室易被靜態力場與壓碎打擊 (CB) 快速削血',
     weaknessHighlightEn: 'Confined chamber makes Duriel vulnerable to Static Field and rapid Crushing Blow (CB) shaving.',
-    weaknessColor: 'text-amber-400 border-amber-500/40 bg-amber-950/20',
     resistsHell: { phys: 50, fire: 75, light: 75, cold: 95, pois: 75, magic: 33 },
     deadlyAttacks: [
       {
@@ -161,7 +152,6 @@ const BOSS_PROFILES: BossProfile[] = [
     levels: [26, 59, 87],
     weaknessHighlight: '物理抗性僅 20%！且可被經典「隔河卡怪法 (Moat Trick)」無傷轟殺',
     weaknessHighlightEn: 'Only 20% Physical Res! Perfectly cheesed with the iconic zero-damage "Moat Trick".',
-    weaknessColor: 'text-sky-400 border-sky-500/40 bg-sky-950/20',
     resistsHell: { phys: 20, fire: 75, light: 75, cold: 75, pois: 75, magic: 50 },
     deadlyAttacks: [
       {
@@ -208,7 +198,6 @@ const BOSS_PROFILES: BossProfile[] = [
     levels: [40, 62, 94],
     weaknessHighlight: '魔法抗性 0%！祝槌聖騎、骨死靈與全法系壓碎殺神',
     weaknessHighlightEn: '0% Magic Resistance! Melts against Blessed Hammer, Bone Spear, and Smite Crushing Blow.',
-    weaknessColor: 'text-d2-fire border-d2-fire/40 bg-amber-950/20',
     resistsHell: { phys: 45, fire: 50, light: 50, cold: 50, pois: 50, magic: 0 },
     deadlyAttacks: [
       {
@@ -253,7 +242,6 @@ const BOSS_PROFILES: BossProfile[] = [
     levels: [60, 75, 99],
     weaknessHighlight: '等級高達 Lv99！生命 49.3 萬，極度畏懼「石魔+衰老」極限緩速',
     weaknessHighlightEn: 'Monster Level 99 with 493k HP; completely paralyzed by "Decrepify + Clay Golem" slow stacking.',
-    weaknessColor: 'text-purple-400 border-purple-500/40 bg-purple-950/20',
     resistsHell: { phys: 50, fire: 50, light: 50, cold: 50, pois: 50, magic: 0 },
     deadlyAttacks: [
       {
@@ -296,221 +284,71 @@ const BOSS_PROFILES: BossProfile[] = [
   },
 ];
 
-export const BossTacticsShowcase: React.FC<BossTacticsShowcaseProps> = ({
-  onSelectBoss,
-}) => {
-  const { isEn } = useLanguage();
-  const [selectedBossId, setSelectedBossId] = useState<string>('andariel');
-
-  const currentBoss = BOSS_PROFILES.find((b) => b.id === selectedBossId) || BOSS_PROFILES[0];
+/** 選定魔王的戰術檔案：弱點、地獄抗性、招式對策、打寶價值 */
+export const BossTactics: React.FC<BossTacticsProps> = ({ bossId, onInspect }) => {
+  const { isEn, t } = useLanguage();
+  const boss = BOSS_PROFILES.find((b) => b.id === bossId);
+  if (!boss) return null;
+  const r = boss.resistsHell;
+  const h3 = 'font-diablo text-lg font-bold text-sanctuary-100';
 
   return (
-    <div className="rounded-3xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-750 p-6 md:p-8 shadow-2xl space-y-6">
-      {/* 頭部標題 */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-sanctuary-800">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-d2-fire uppercase tracking-wider">
-            <Flame className="w-4 h-4 text-d2-fire animate-pulse" />
-            <span>{isEn ? 'Act Boss Tactical Dossier & Hitlist' : '五大章節核心首領弱點與逃課打寶聖典'}</span>
+    <section aria-label={t(`${boss.name}戰術檔案`, `${boss.nameEn} dossier`)} className="d2-fade-in bg-sanctuary-900 border-b border-sanctuary-700 px-4 sm:px-6 py-5 grid gap-x-10 gap-y-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <div>
+          <h2 className="font-diablo text-2xl font-bold leading-tight text-sanctuary-100">{isEn ? boss.nameEn : boss.name}</h2>
+          <p className="text-sm text-sanctuary-400">{isEn ? `${boss.titleEn} · ${boss.actTitleEn}` : `${boss.titleZh}　${boss.actTitleZh}`}</p>
+        </div>
+        <p className="text-base font-bold leading-snug text-d2-fire">{isEn ? boss.weaknessHighlightEn : boss.weaknessHighlight}</p>
+        <dl className="text-sm grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+          <dt className="text-sanctuary-400 flex items-center gap-1"><MapPin className="w-4 h-4" aria-hidden="true" />{t('出沒地點', 'Location')}</dt>
+          <dd className="text-sanctuary-100">{isEn ? boss.locationEn : boss.locationZh}</dd>
+          <dt className="text-sanctuary-400">{t('怪物等級', 'Monster level')}</dt>
+          <dd className="text-sanctuary-100">{isEn ? `Norm ${boss.levels[0]} / NM ${boss.levels[1]} / Hell ${boss.levels[2]}` : `普通 ${boss.levels[0]} / 惡夢 ${boss.levels[1]} / 地獄 ${boss.levels[2]}`}</dd>
+        </dl>
+        <div>
+          <div className="text-sm text-sanctuary-400 mb-1">{t('地獄難度抗性', 'Hell resistances')}</div>
+          <div className="grid grid-cols-6 border border-sanctuary-700 text-sm">
+            <ResCell elem="physical" value={r.phys} label />
+            <ResCell elem="magic" value={r.magic} label />
+            <ResCell elem="fire" value={r.fire} label />
+            <ResCell elem="lightning" value={r.light} label />
+            <ResCell elem="cold" value={r.cold} label />
+            <ResCell elem="poison" value={r.pois} label />
           </div>
-          <h2 className="text-xl md:text-2xl font-diablo font-bold text-sanctuary-100 flex items-center gap-3">
-            <span>{isEn ? 'Prime Evils Weakness & Farming Guide' : '魔王弱點抗性拆解、招式應對與打寶提款聖地'}</span>
-          </h2>
-          <p className="text-xs text-sanctuary-400">
-            {isEn
-              ? 'Complete tactical profile for Andariel, Duriel, Mephisto, Diablo, and Baal with lethal skill counters and farming drops.'
-              : '深入剖析安達莉爾、都瑞爾、墨菲斯托、迪亞布羅、巴爾的致命抗性盲區、危險大招化解方針與最佳打寶產出。'}
-          </p>
         </div>
-
-        {/* 魔王快速切換標籤 */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-sanctuary-900 border border-sanctuary-800 self-start lg:self-auto shrink-0">
-          {BOSS_PROFILES.map((boss) => {
-            const isSelected = boss.id === selectedBossId;
-            return (
-              <button
-                key={boss.id}
-                type="button"
-                onClick={() => setSelectedBossId(boss.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-d2-fire text-sanctuary-950 font-bold shadow-md shadow-d2-fire/20'
-                    : 'text-sanctuary-400 hover:text-sanctuary-200 hover:bg-sanctuary-850'
-                }`}
-              >
-                <span>{isEn ? boss.nameEn : boss.name}</span>
-                <span className="text-[10px] font-mono">Act {boss.act}</span>
-              </button>
-            );
-          })}
-        </div>
+        <button type="button" onClick={() => onInspect(boss.id)} className="d2-btn">
+          {t('看三難度完整檔案', 'Inspect full database row')}
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* 當前選定首領的深度面板 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* 左側：魔王視覺卡與基礎情報 (佔 4 欄) */}
-        <div className="lg:col-span-4 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-5 space-y-4 shadow-xl">
-          <div className="relative aspect-square max-w-[240px] mx-auto rounded-2xl overflow-hidden border-2 border-d2-unique/60 bg-sanctuary-950 shadow-[0_0_24px_rgba(200,165,100,0.25)] flex items-center justify-center group">
-            <MonsterPicture
-              monster={{ id: currentBoss.id, boss: true, kind: 'demon' }}
-              alt={isEn ? currentBoss.nameEn : currentBoss.name}
-              sizes="240px"
-              className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-sanctuary-950/90 text-d2-unique text-[10px] font-mono font-bold border border-d2-unique/40 shadow">
-              {isEn ? currentBoss.actTitleEn : currentBoss.actTitleZh}
-            </div>
-            <div className="absolute bottom-2 inset-x-2 p-2 rounded-xl bg-sanctuary-950/90 border border-sanctuary-800 text-center">
-              <div className="text-base font-diablo font-bold text-d2-unique">
-                {isEn ? currentBoss.nameEn : currentBoss.name}
-              </div>
-              <div className="text-[11px] font-mono text-sanctuary-400">
-                {isEn ? currentBoss.titleEn : currentBoss.titleZh}
-              </div>
-            </div>
-          </div>
-
-          {/* 地點與等級 */}
-          <div className="space-y-2 text-xs font-mono bg-sanctuary-900/60 p-3 rounded-xl border border-sanctuary-850">
-            <div className="flex items-center justify-between">
-              <span className="text-sanctuary-500 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-d2-fire" />
-                {isEn ? 'Location:' : '常駐出沒巢穴:'}
-              </span>
-              <span className="text-sanctuary-200 font-bold">
-                {isEn ? currentBoss.locationEn : currentBoss.locationZh}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 border-t border-sanctuary-800/60">
-              <span className="text-sanctuary-500">{isEn ? 'Monster Level:' : '各難度等級:'}</span>
-              <span className="text-amber-200">
-                {isEn
-                  ? `Norm ${currentBoss.levels[0]} / NM ${currentBoss.levels[1]} / Hell ${currentBoss.levels[2]}`
-                  : `普 ${currentBoss.levels[0]} / 惡 ${currentBoss.levels[1]} / 地 ${currentBoss.levels[2]}`}
-              </span>
-            </div>
-          </div>
-
-          {/* 致命弱點高亮標籤 */}
-          <div className={`p-3 rounded-xl border text-xs font-mono leading-relaxed space-y-1 ${currentBoss.weaknessColor}`}>
-            <div className="flex items-center gap-1.5 font-bold">
-              <Crosshair className="w-4 h-4 shrink-0" />
-              <span>{isEn ? 'Core Vulnerability' : '核心戰術弱點'}</span>
-            </div>
-            <p className="text-[11px] text-sanctuary-200">
-              {isEn ? currentBoss.weaknessHighlightEn : currentBoss.weaknessHighlight}
-            </p>
-          </div>
-
-          {/* 地獄難度六系抗性速覽條 */}
-          <div className="p-3 rounded-xl bg-sanctuary-900/40 border border-sanctuary-850 space-y-2">
-            <div className="text-[10px] font-mono text-sanctuary-400 font-bold">
-              {isEn ? 'Hell Difficulty Resistances:' : '地獄難度六系抗性面板：'}
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-mono">
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-sanctuary-500">{isEn ? 'Phys' : '物理'}</div>
-                <div className="text-sanctuary-200 font-bold">{currentBoss.resistsHell.phys}%</div>
-              </div>
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-d2-fire">{isEn ? 'Fire' : '火焰'}</div>
-                <div className={`font-bold ${currentBoss.resistsHell.fire < 0 ? 'text-rose-400 font-black' : 'text-sanctuary-200'}`}>
-                  {currentBoss.resistsHell.fire}%
+      <div className="space-y-6 min-w-0">
+        <div>
+          <h3 className={h3}>{t('致命招式與對策', 'Lethal abilities and counters')}</h3>
+          <ul className="mt-1 divide-y divide-sanctuary-800">
+            {boss.deadlyAttacks.map((atk) => (
+              <li key={atk.nameEn} className="py-3 grid gap-x-6 gap-y-1 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <div>
+                  <div className="text-base font-bold text-sanctuary-100">{isEn ? atk.nameEn : atk.name}</div>
+                  <p className="text-sm text-sanctuary-400">{isEn ? atk.descriptionEn : atk.description}</p>
                 </div>
-              </div>
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-d2-lightning">{isEn ? 'Light' : '閃電'}</div>
-                <div className="text-sanctuary-200 font-bold">{currentBoss.resistsHell.light}%</div>
-              </div>
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-d2-cold">{isEn ? 'Cold' : '冰寒'}</div>
-                <div className="text-sanctuary-200 font-bold">{currentBoss.resistsHell.cold}%</div>
-              </div>
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-d2-poison">{isEn ? 'Poison' : '毒素'}</div>
-                <div className="text-sanctuary-200 font-bold">{currentBoss.resistsHell.pois}%</div>
-              </div>
-              <div className="p-1 rounded bg-sanctuary-950 border border-sanctuary-800">
-                <div className="text-[9px] text-d2-magic">{isEn ? 'Magic' : '魔法'}</div>
-                <div className={`font-bold ${currentBoss.resistsHell.magic === 0 ? 'text-emerald-300 font-black' : 'text-sanctuary-200'}`}>
-                  {currentBoss.resistsHell.magic}%
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 跳轉按鈕 */}
-          <button
-            type="button"
-            onClick={() => onSelectBoss?.(currentBoss.id)}
-            className="w-full py-2 px-3 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-800 border border-sanctuary-750 hover:border-d2-unique text-xs text-d2-unique font-medium flex items-center justify-center gap-1.5 transition-all shadow group/btn"
-          >
-            <span>{isEn ? 'Inspect Full Database Row' : '在下方怪物清單展開此魔王完整檔案'}</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
-          </button>
+                <p className="text-sm text-sanctuary-200 xl:pt-1"><b className="text-d2-gold">{t('對策　', 'Counter: ')}</b>{isEn ? atk.counterplayEn : atk.counterplay}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {/* 右側：招式化解、打寶價值與戰術評析 (佔 8 欄) */}
-        <div className="lg:col-span-8 space-y-5">
-          {/* 致命大招化解指南 */}
-          <div className="rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-5 space-y-3 shadow-xl">
-            <div className="flex items-center gap-2 text-sm font-bold font-diablo text-sanctuary-100">
-              <ShieldAlert className="w-4 h-4 text-d2-fire" />
-              <span>{isEn ? 'Lethal Boss Abilities & Tactical Counters' : '魔王致命招式拆解與應對化解策略'}</span>
-            </div>
-
-            <div className="space-y-3">
-              {currentBoss.deadlyAttacks.map((atk, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 space-y-1.5"
-                >
-                  <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
-                    <AlertTriangle className="w-3.5 h-3.5 text-d2-fire shrink-0" />
-                    <span>{isEn ? atk.nameEn : atk.name}</span>
-                  </div>
-                  <p className="text-[11px] text-sanctuary-400 leading-relaxed">
-                    {isEn ? atk.descriptionEn : atk.description}
-                  </p>
-                  <div className="p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/30 text-[11px] text-emerald-200 leading-relaxed">
-                    🛡 <strong>{isEn ? 'Counterplay: ' : '破解對策：'}</strong>
-                    {isEn ? atk.counterplayEn : atk.counterplay}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 核心打寶價值與掉落亮點 */}
-          <div className="rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-5 space-y-3 shadow-xl">
-            <div className="flex items-center gap-2 text-sm font-bold font-diablo text-d2-gold">
-              <Trophy className="w-4 h-4 text-d2-gold" />
-              <span>{isEn ? 'High-Value Loot & Farming Holy Grounds' : '打寶提款聖地與核心畢業產出'}</span>
-            </div>
-
-            <ul className="space-y-2 text-xs text-sanctuary-300">
-              {(isEn ? currentBoss.farmingValueEn : currentBoss.farmingValue).map((val, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-[11px] leading-relaxed">
-                  <Sparkles className="w-3.5 h-3.5 text-d2-gold shrink-0 mt-0.5" />
-                  <span>{val}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* 實戰權威總結 */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-sanctuary-900/80 to-sanctuary-950 border border-sanctuary-800 text-xs text-sanctuary-300 leading-relaxed font-mono space-y-1">
-            <div className="text-d2-fire font-bold text-xs flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-d2-fire" />
-              <span>{isEn ? 'Master Tactician Summary:' : '資深老將實戰戰術評析：'}</span>
-            </div>
-            <p className="text-[11px] text-sanctuary-200 leading-relaxed">
-              {isEn ? currentBoss.tacticalTipEn : currentBoss.tacticalTip}
-            </p>
-          </div>
+        <div>
+          <h3 className={h3}>{t('打寶價值', 'Farming value')}</h3>
+          <ul className="mt-2 space-y-1.5 text-sm text-sanctuary-200 list-disc pl-5 marker:text-d2-gold">
+            {(isEn ? boss.farmingValueEn : boss.farmingValue).map((v) => <li key={v}>{v}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 className={h3}>{t('實戰評析', 'Tactical summary')}</h3>
+          <p className="mt-2 text-sm text-sanctuary-200 max-w-[60rem]">{isEn ? boss.tacticalTipEn : boss.tacticalTip}</p>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

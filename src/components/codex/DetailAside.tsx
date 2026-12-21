@@ -8,7 +8,7 @@ export const FactGrid: React.FC<{ rows: { label: string; value: string }[]; acce
       {shown.map((row) => (
         <div key={row.label} className="min-w-0 rounded-lg border border-sanctuary-800 bg-sanctuary-950/80 px-3 py-2">
           {/* 標籤固定一行（窄格以 ellipsis 截斷，title 顯示全文）；數值維持 14px 可換行，但不在詞中間斷 */}
-          <dt className={`text-[11px] tracking-wide truncate ${accent}`} title={row.label}>{row.label}</dt>
+          <dt className={`text-xs tracking-wide truncate ${accent}`} title={row.label}>{row.label}</dt>
           <dd className="text-sm text-sanctuary-100 font-medium break-words [text-wrap:pretty] tabular-nums">{row.value}</dd>
         </div>
       ))}

@@ -122,7 +122,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
   );
 
   return (
-    <div className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="d2-page">
       <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       {/* Title */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -141,7 +141,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
           <select
             value={activePlanId}
             onChange={(e) => setActivePlanId(e.target.value)}
-            className="bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-3 py-1.5 text-sanctuary-100 focus:outline-none"
+            className="d2-field"
           >
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
@@ -180,7 +180,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Build Info & Stats Aggregation */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 rounded-2xl bg-sanctuary-950 border border-sanctuary-800 shadow-xl space-y-4">
+            <div className="border-t border-sanctuary-600 pt-4 space-y-4">
               <div>
                 <label className="block text-xs text-sanctuary-400 mb-1 font-medium">{isEn ? "Build Name" : "配置名稱"}</label>
                 <input
@@ -189,7 +189,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                   onChange={(e) =>
                     updateCurrentPlan((p) => ({ ...p, buildName: e.target.value }))
                   }
-                  className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-3 py-2 text-sm text-sanctuary-100 font-bold focus:outline-none"
+                  className="d2-field w-full"
                 />
               </div>
 
@@ -201,7 +201,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                     onChange={(e) =>
                       updateCurrentPlan((p) => ({ ...p, characterClass: e.target.value }))
                     }
-                    className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-2.5 py-1.5 text-xs text-sanctuary-200 focus:outline-none"
+                    className="d2-field w-full"
                   >
                     {['魔法使', '聖騎士', '死靈法師', '術士', '亞馬遜', '野蠻人', '刺客', '德魯伊'].map(
                       (cls) => (
@@ -219,7 +219,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                     onChange={(e) =>
                       updateCurrentPlan((p) => ({ ...p, targetLevel: Number(e.target.value) }))
                     }
-                    className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-2.5 py-1.5 text-xs text-sanctuary-200 focus:outline-none"
+                    className="d2-field w-full"
                   />
                 </div>
               </div>
@@ -243,7 +243,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                           customStats: { ...p.customStats, fcr: Number(e.target.value) }
                         }))
                       }
-                      className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded px-2.5 py-1.5 text-d2-fire font-bold mt-1"
+                      className="d2-field w-full mt-1"
                     />
                   </div>
                   <div>
@@ -257,7 +257,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                           customStats: { ...p.customStats, fhr: Number(e.target.value) }
                         }))
                       }
-                      className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded px-2.5 py-1.5 text-d2-unique font-bold mt-1"
+                      className="d2-field w-full mt-1"
                     />
                   </div>
                   <div>
@@ -271,7 +271,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                           customStats: { ...p.customStats, allResist: Number(e.target.value) }
                         }))
                       }
-                      className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded px-2.5 py-1.5 text-d2-set font-bold mt-1"
+                      className="d2-field w-full mt-1"
                     />
                   </div>
                   <div>
@@ -285,14 +285,14 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                           customStats: { ...p.customStats, magicFind: Number(e.target.value) }
                         }))
                       }
-                      className="w-full bg-sanctuary-900 border border-sanctuary-750 rounded px-2.5 py-1.5 text-d2-magic font-bold mt-1"
+                      className="d2-field w-full mt-1"
                     />
                   </div>
                 </div>
 
                 {/* Breakpoint Status Alert */}
                 {classFcrBp && (
-                  <div className="p-3 rounded-lg bg-sanctuary-900 border border-sanctuary-800 text-xs text-sanctuary-300">
+                  <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300">
                     <div className="font-semibold text-d2-unique mb-1 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-d2-set" />
                       <span>{isEn ? `$${CLASS_ZH_TO_EN[currentPlan.characterClass] || currentPlan.characterClass} FCR Breakpoints:` : `${currentPlan.characterClass} 施法幀數檢測：`}</span>
@@ -302,7 +302,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                       {classFcrBp.breakpoints.map((bp) => (
                         <span
                           key={bp.frames}
-                          className={`inline-block mx-1 px-1.5 py-0.2 rounded text-[11px] ${
+                          className={`inline-block mx-1 px-1.5 py-0.2 rounded text-xs ${
                             currentPlan.customStats.fcr >= bp.requiredValue
                               ? 'bg-d2-set/20 text-d2-set font-bold'
                               : 'text-sanctuary-500'
@@ -334,7 +334,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
               {onNavigateToSkills && (
                 <button
                   onClick={() => onNavigateToSkills(currentPlan.characterClass)}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-d2-gold/50 text-d2-gold text-xs font-bold tracking-wide transition-all shadow-md shadow-d2-gold/5"
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-d2-gold/50 text-d2-gold text-xs font-bold tracking-wide transition-all"
                 >
                   <Sparkles className="w-4 h-4 text-d2-gold" />
                   <span>{isEn ? `Open ${CLASS_ZH_TO_EN[currentPlan.characterClass] || currentPlan.characterClass} Skill Planner (110 pts)` : `進入 ${currentPlan.characterClass} 技能加點模擬 (110點)`}</span>
@@ -345,7 +345,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
 
           {/* Right Column: 10 Gear Slots Loadout */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="p-6 rounded-2xl bg-sanctuary-950 border border-sanctuary-800 shadow-xl space-y-4">
+            <div className="border-t border-sanctuary-600 pt-4 space-y-4">
               <div className="font-diablo text-base font-bold text-d2-unique flex items-center gap-2 pb-2 border-b border-sanctuary-850">
                 <Sparkles className="w-4 h-4" />
                 <span>{isEn ? "Equipment Loadout" : "裝備欄位配置 (Gear Slots)"}</span>
@@ -368,20 +368,20 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                 ].map((slot) => {
                   const gearVal = (currentPlan.gear as any)[slot.key] || '';
                   return (
-                    <div key={slot.key} className="p-3 rounded-xl bg-sanctuary-900/70 border border-sanctuary-800">
+                    <div key={slot.key} className="border-t border-sanctuary-800 pt-2.5">
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] text-sanctuary-400 font-medium">
+                        <label className="text-xs text-sanctuary-400 font-medium">
                           {slot.label}
                         </label>
                         {gearVal && onNavigateItem && (
                           <button
                             type="button"
                             onClick={() => onNavigateItem(gearVal)}
-                            className="text-[10px] text-d2-unique hover:text-amber-300 hover:underline cursor-pointer flex items-center gap-0.5 transition-colors"
+                            className="text-xs text-d2-unique hover:text-amber-300 hover:underline cursor-pointer flex items-center gap-0.5 transition-colors"
                             title={isEn ? `View "${gearVal}" in Codex` : `前往資料庫查閱【${gearVal}】詳細數值`}
                           >
                             <span>{isEn ? "View Codex" : "查資料庫"}</span>
-                            <span className="text-[9px]">↗</span>
+                            <span className="text-xs">↗</span>
                           </button>
                         )}
                       </div>
@@ -396,7 +396,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                           }));
                         }}
                         placeholder={isEn ? `Configure ${slot.label}...` : `點此填寫 ${slot.label}...`}
-                        className="w-full bg-sanctuary-950 border border-sanctuary-750 rounded px-2.5 py-1.5 text-xs text-d2-white focus:outline-none focus:border-d2-unique/60"
+                        className="d2-field w-full"
                       />
                     </div>
                   );
@@ -410,21 +410,21 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
       {/* Preset Modal */}
       {isPresetModalOpen && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200"
           onClick={() => setIsPresetModalOpen(false)}
         >
           <div 
-            className="w-full max-w-4xl bg-sanctuary-900 border border-sanctuary-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+            className="w-full max-w-4xl bg-sanctuary-900 border border-sanctuary-700 rounded-3xl overflow-hidden flex flex-col max-h-[85vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-sanctuary-800 bg-sanctuary-950">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-d2-unique/20 text-d2-unique border border-d2-unique/30">
+                <div className="border-t border-sanctuary-800 pt-2.5 text-d2-unique">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-diablo text-xl font-bold text-sanctuary-100">
+                  <h3 className="d2-h2">
                     {isEn ? "Select Preset Meta Build" : "載入 S 級天梯主流配裝範本 (Meta Presets)"}
                   </h3>
                   <p className="text-xs text-sanctuary-400">
@@ -446,14 +446,14 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                 {PRESET_META_BUILDS.map((preset, idx) => (
                   <div
                     key={idx}
-                    className="p-5 rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 hover:border-d2-unique/60 transition-all flex flex-col justify-between group"
+                    className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sanctuary-800 text-d2-unique font-bold">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-sanctuary-800 text-d2-unique font-bold">
                           {isEn ? (CLASS_ZH_TO_EN[preset.characterClass] || preset.characterClass) : preset.characterClass}
                         </span>
-                        <span className="text-[11px] font-mono text-sanctuary-400">
+                        <span className="text-xs font-mono text-sanctuary-400">
                           Lv.{preset.targetLevel}
                         </span>
                       </div>
@@ -466,7 +466,7 @@ export const BuildPlanner: React.FC<BuildPlannerProps> = ({ onNavigateToSkills, 
                     </div>
 
                     <div className="pt-3 border-t border-sanctuary-800/60 flex items-center justify-between">
-                      <div className="flex gap-2 text-[10px] font-mono text-sanctuary-400">
+                      <div className="flex gap-2 text-xs font-mono text-sanctuary-400">
                         {preset.customStats.fcr > 0 && <span>FCR {preset.customStats.fcr}%</span>}
                         {preset.customStats.magicFind > 0 && <span>MF {preset.customStats.magicFind}%</span>}
                       </div>

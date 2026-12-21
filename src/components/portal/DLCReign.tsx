@@ -1,6 +1,6 @@
 import React from 'react';
-import { Flame, Check, Sparkles, Shield, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
 
 interface DLCReignProps {
   onExploreDLCItems: () => void;
@@ -13,190 +13,96 @@ export const DLCReign: React.FC<DLCReignProps> = ({
   onNavigateToRuneword,
   onNavigateItem,
 }) => {
-  const { t, isEn } = useLanguage();
+  const { t } = useLanguage();
 
   const comparisonRows = [
     {
       feature: t('《暗黑破壞神 II：獄火重生》基礎七大經典職業', 'D2R Base 7 Classic Character Classes'),
       base: true,
-      dlc: true,
     },
     {
-      feature: t('《術士軍臨》全新術士 (Warlock) 職業', 'Reign of the Warlock: All-New Warlock Class'),
+      feature: t('《術士軍臨》全新術士職業', 'Reign of the Warlock: All-New Warlock Class'),
       base: false,
-      dlc: true,
     },
     {
-      feature: t('最新 DLC 專屬符文之語 (權威 / 巫師會 / 虛無)', 'Latest DLC Runewords (Authority / Coven / Void)'),
+      feature: t('最新 DLC 專屬符文之語 （權威、巫師會、虛無）', 'Latest DLC Runewords (Authority / Coven / Void)'),
       base: false,
-      dlc: true,
     },
     {
-      feature: t('動態邪惡威脅區域 (Terror Zones) 與 85 級場景', 'Dynamic Terror Zones & Level 85 Area Scaling'),
+      feature: t('動態邪惡威脅區域與 85 級場景', 'Dynamic Terror Zones & Level 85 Area Scaling'),
       base: true,
-      dlc: true,
     },
     {
-      feature: t('自訂拾取過濾器 (Loot Filter QoL)', 'Custom In-Game Loot Filter QoL'),
+      feature: t('自訂拾取過濾器', 'Custom In-Game Loot Filter QoL'),
       base: true,
-      dlc: true,
     },
     {
       feature: t('符文與材料專屬儲物箱分頁', 'Dedicated Rune & Gem Stash Tabs'),
       base: true,
-      dlc: true,
     },
     {
       feature: t('《暗黑破壞神 IV》跨遊戲寵物與禁忌繫鏈戰利品', 'Diablo IV Cross-Game Pet & Trophy Rewards'),
       base: false,
-      dlc: true,
     },
     {
       feature: t('《魔獸世界》赫拉迪姆方塊房屋擺設裝飾', 'World of Warcraft Horadric Cube Housing Decor'),
       base: false,
-      dlc: true,
     },
   ];
 
+  const items = [{ zh: '艾迪亞布羅斯學術', en: 'Lore of Idiabolos' }, { zh: '貝恩的衣裝', en: "Bane's Raiment" }];
+  const runewords = [{ zh: '權威', en: 'Authority' }, { zh: '巫師會', en: 'Coven' }, { zh: '虛無', en: 'Void' }];
+
   return (
-    <section className="py-16 bg-sanctuary-950 border-b border-sanctuary-800 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Text */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-d2-fire/15 border border-d2-fire/30 text-xs text-d2-fire font-bold">
-              <Flame className="w-3.5 h-3.5" />
-              <span>{t('最新 DLC 重磅改版', 'Latest DLC Expansion')}</span>
-            </div>
-            <h2 className="font-diablo text-3xl sm:text-5xl font-extrabold text-sanctuary-100 tracking-wide leading-tight">
-              {t('《術士軍臨》', 'REIGN OF THE WARLOCK')}
-              <br />
-              <span className="bg-gradient-to-r from-d2-fire to-amber-400 bg-clip-text text-transparent">
-                REIGN OF THE WARLOCK
-              </span>
-            </h2>
-            <p className="text-sm text-sanctuary-300 font-sans leading-relaxed">
-              {t(
-                '邪惡再次現身於聖休亞瑞。駕馭禁忌魔法、使役地獄原生僕從，並迎來全面升級的現代化遊戲體驗，包括自訂拾取過濾器、專屬材料倉庫與動態邪惡威脅區域。',
-                'Evil stirs once more across Sanctuary. Command forbidden magic, bind native demons, and experience modern QoL enhancements including custom loot filters, dedicated stash tabs, and dynamic Terror Zones.'
-              )}
-            </p>
+    <section className="relative overflow-hidden bg-[#0b0c0e] border-y border-sanctuary-600">
+      <img src={getClassImage('warlock')} srcSet={getClassImageSrcSet('warlock')} sizes="(min-width: 1024px) 62vw, 100vw" width={834} height={470} alt="" loading="lazy" decoding="async"
+        className="absolute right-0 top-0 w-full h-60 lg:h-full lg:w-[62%] object-cover object-[80%_10%] lg:object-[72%_20%]" />
+      <div className="relative px-[clamp(1rem,3vw,2.5rem)] pt-52 lg:pt-10 pb-10 max-w-3xl">
+        <h2 className="font-diablo text-[2rem] sm:text-[2.875rem] font-bold leading-tight [text-shadow:0_0_14px_#000]">{t('術士軍臨', 'Reign of the Warlock')}</h2>
+        <p className="mt-2 text-sm text-sanctuary-200 max-w-xl">
+          {t(
+            '邪惡再次現身於聖休亞瑞。駕馭禁忌魔法、使役地獄原生僕從，並迎來全面升級的現代化遊戲體驗。',
+            'Evil stirs once more across Sanctuary. Command forbidden magic, bind native demons, and experience modern QoL enhancements including custom loot filters, dedicated stash tabs, and dynamic Terror Zones.'
+          )}
+        </p>
+        <p className="mt-3 text-sm text-sanctuary-200">
+          {t('新增暗金與套裝：', 'New uniques and sets: ')}
+          {items.map((it, i) => (
+            <React.Fragment key={it.zh}>
+              {i > 0 && t('、', ', ')}
+              <button type="button" onClick={() => onNavigateItem?.(it.zh)} title={t(`點擊查看【${it.zh}】`, `View ${it.en}`)} className="text-d2-set font-bold hover:underline">{t(it.zh, it.en)}</button>
+            </React.Fragment>
+          ))}
+          <br />
+          {t('新增符文之語：', 'New runewords: ')}
+          {runewords.map((rw, i) => (
+            <React.Fragment key={rw.zh}>
+              {i > 0 && t('、', ', ')}
+              <button type="button" onClick={() => onNavigateToRuneword?.(rw.zh)} title={t(`點擊查看符文之語【${rw.zh}】組成細節`, `View runeword ${rw.en}`)} className="text-d2-unique font-bold hover:underline">{t(rw.zh, rw.en)}</button>
+            </React.Fragment>
+          ))}
+        </p>
 
-            <div className="space-y-2.5 text-xs text-sanctuary-200">
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-d2-set shrink-0" />
-                <span>
-                  {isEn ? (
-                    <>All-New 8th Class: <strong>Warlock</strong> — Demon Enslavement, Eldritch Infusion, and Chaos Magic</>
-                  ) : (
-                    <>全新第 8 職業：<strong>術士 (Warlock)</strong> — 惡魔使役、邪異武裝、混沌暗影三大專精</>
-                  )}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Check className="w-4 h-4 text-d2-set shrink-0" />
-                <span>
-                  {t('新增 DLC 獨特暗金與套裝：', 'New DLC Unique & Set Items: ')}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateItem?.('艾迪亞布羅斯學術')}
-                    className="text-d2-set hover:underline font-bold mx-1 cursor-pointer"
-                    title={isEn ? "View Lore of Idiabolos" : "點擊查看【艾迪亞布羅斯學術】"}
-                  >
-                    {isEn ? "Lore of Idiabolos ↗" : "艾迪亞布羅斯學術 ↗"}
-                  </button>
-                  {isEn ? ', ' : '、'}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateItem?.('貝恩的衣裝')}
-                    className="text-d2-set hover:underline font-bold mx-1 cursor-pointer"
-                    title={isEn ? "View Bane's Raiment" : "點擊查看【貝恩的衣裝】"}
-                  >
-                    {isEn ? "Bane's Raiment ↗" : "貝恩的衣裝 ↗"}
-                  </button>
-                  {t('等頂階裝備', 'and other endgame trophies')}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Check className="w-4 h-4 text-d2-set shrink-0" />
-                <span>
-                  {t('新增終局符文之語：', 'New Endgame Runewords: ')}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToRuneword?.('權威')}
-                    className="text-d2-unique hover:underline font-bold mx-1 cursor-pointer"
-                    title={isEn ? "View runeword Authority" : "點擊查看符文之語【權威】組成細節"}
-                  >
-                    {isEn ? "Authority ↗" : "權威 (Authority) ↗"}
-                  </button>
-                  {isEn ? ', ' : '、'}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToRuneword?.('巫師會')}
-                    className="text-d2-unique hover:underline font-bold mx-1 cursor-pointer"
-                    title={isEn ? "View runeword Coven" : "點擊查看符文之語【巫師會】組成細節"}
-                  >
-                    {isEn ? "Coven ↗" : "巫師會 (Coven) ↗"}
-                  </button>
-                  {isEn ? ', ' : '、'}
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToRuneword?.('虛無')}
-                    className="text-d2-unique hover:underline font-bold mx-1 cursor-pointer"
-                    title={isEn ? "View runeword Void" : "點擊查看符文之語【虛無】組成細節"}
-                  >
-                    {isEn ? "Void ↗" : "虛無 (Void) ↗"}
-                  </button>
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-d2-set shrink-0" />
-                <span>
-                  {t(
-                    '現代化品質改善：自訂拾取過濾器 (Loot Filters) 與符文/寶石專屬儲物箱',
-                    'Modern QoL: Built-in Loot Filters & Dedicated Rune/Gem Stash Tabs'
-                  )}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <button
-                onClick={onExploreDLCItems}
-                className="flex items-center gap-2 px-5 py-3 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-d2-fire/50 text-d2-fire font-bold text-xs tracking-wide transition-all shadow-glow-red/20"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>{t('立即檢索《術士軍臨》新增裝備與符文語', 'Explore Reign of the Warlock Gear & Runewords')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Right Comparison Matrix Card */}
-          <div className="lg:col-span-6 bg-sanctuary-900/60 border border-sanctuary-800 rounded-2xl p-6 shadow-2xl space-y-4">
-            <h3 className="font-diablo text-base font-bold text-d2-unique flex items-center gap-2 pb-2 border-b border-sanctuary-800">
-              <Shield className="w-4 h-4" />
-              <span>{t('版本功能與獎勵對照表', 'Version Features & Rewards Comparison')}</span>
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              {comparisonRows.map((row, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-2 rounded-lg bg-sanctuary-950 border border-sanctuary-850"
-                >
-                  <span className="text-sanctuary-200">{row.feature}</span>
-                  <div className="flex items-center gap-4 shrink-0 font-mono text-xs">
-                    <span className={row.base ? 'text-d2-set font-bold' : 'text-sanctuary-500'}>
-                      {row.base ? t('✓ 包含', '✓ Included') : '—'}
-                    </span>
-                    <span className="text-d2-fire font-bold">{t('✓ 包含', '✓ Included')}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <h3 className="mt-6 font-diablo text-lg font-bold text-d2-gold">{t('版本功能與獎勵對照表', 'Version Features & Rewards Comparison')}</h3>
+        <table className="mt-1 w-full text-sm bg-[#0b0a08]/90">
+          <thead>
+            <tr className="border-b border-sanctuary-600 text-left text-d2-gold">
+              <th scope="col" className="py-2 px-3 font-bold">{t('內容', 'Feature')}</th>
+              <th scope="col" className="py-2 px-3 font-bold whitespace-nowrap">{t('獄火重生', 'Resurrected')}</th>
+              <th scope="col" className="py-2 px-3 font-bold whitespace-nowrap">{t('術士軍臨', 'Warlock DLC')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparisonRows.map((row) => (
+              <tr key={row.feature} className="border-b border-sanctuary-750">
+                <th scope="row" className="py-2 px-3 font-normal text-left">{row.feature}</th>
+                <td className={`py-2 px-3 whitespace-nowrap ${row.base ? 'text-d2-set' : 'text-sanctuary-500'}`}>{row.base ? t('包含', 'Included') : t('無', 'No')}</td>
+                <td className="py-2 px-3 whitespace-nowrap text-d2-set">{t('包含', 'Included')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button type="button" onClick={onExploreDLCItems} className="d2-btn d2-btn-ember mt-5">{t('檢索新增裝備與符文之語', 'Explore the new gear & runewords')}</button>
       </div>
     </section>
   );
