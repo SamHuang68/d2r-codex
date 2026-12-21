@@ -1,6 +1,7 @@
 import hirelingJson from '../data/game/hireling.json';
 import { actZh } from '../utils/actLabel';
 import { expandItem, hasWeaponDamage, itemDefenseOf, perLevelAdd, setBonusEntries, weaponRangeOf } from './character';
+import { CLASS_CODES, tabId } from './classes';
 import { skillByName, type GameSkill } from './skills';
 import type { CharacterResult, EquippedItem, GameData, StatEntry } from './types';
 
@@ -37,7 +38,7 @@ export const MERC_MAX_LEVEL = 99;
 export const mercOffhandKind = (h: Pick<Hireling, 'act' | 'subType'>): 'shield' | 'weapon' | undefined => (h.act === 3 ? 'shield' : h.act === 5 && h.subType.startsWith('1hs') ? 'weapon' : undefined);
 export const clampMercLevel = (h: Hireling, level: number): number => Math.max(hirelingMinLevel(h), Math.min(MERC_MAX_LEVEL, Math.round(level) || hirelingMinLevel(h)));
 
-export interface MercSkillAt { nameEn: string; name: string; mode: number; level: number; chance: number }
+export interface MercSkillAt { nameEn: string; name: string; mode: number; level: number; chance: number; /** 裝備加的等級（已含在 level 裡）；未加裝備的原始值沒有這一欄 */ plus?: number }
 export interface MercBase {
   /** 外推用的檢查點等級 */
   rowLevel: number;
@@ -81,7 +82,7 @@ export interface MercResult {
   weaponDamage?: { min: number; max: number; twoHanded: boolean };
   /** 副手武器的傷害（雙持野蠻人的第二把劍），算法同主手 */
   offhandDamage?: { min: number; max: number; twoHanded: boolean };
-  /** 裝備給的「+所有技能」，已加進 skills 與原生光環的等級 */
+  /** 裝備給的「+所有技能」（每個技能都加的部分）；各技能實際加了多少看 skills[].plus */
   plusSkills: number;
   /** 傭兵的技能（等級已含 +所有技能）；base.skills 是未加裝備的原始值 */
   skills: MercSkillAt[];
@@ -109,7 +110,12 @@ export function computeMercenary(data: GameData, input: { hireling: Hireling; le
   const bag: Record<string, number> = {}; const perLevelLife = { hp: 0 };
   const add = (k: string, v: number) => { bag[k] = (bag[k] ?? 0) + v; };
   const auraLevels = new Map<string, number>();
+  // 職業、技能頁、單一技能的 +技能（param 分別是職業編號、技能頁編號、技能名），和玩家端同一種分法
+  const plusClass: Record<number, number> = {}; const plusTab: Record<number, number> = {}; const plusSingle: Record<string, number> = {};
   for (const e of [...calcs.flatMap((c) => c.entries), ...setBonus.entries]) {
+    if (e.stat === 'item_addclassskills') { const k = Number(e.param); plusClass[k] = (plusClass[k] ?? 0) + e.value; continue; }
+    if (e.stat === 'item_addskill_tab') { const k = Number(e.param); plusTab[k] = (plusTab[k] ?? 0) + e.value; continue; }
+    if (e.stat === 'item_singleskill' || e.stat === 'item_nonclassskill') { const k = String(e.param); plusSingle[k] = (plusSingle[k] ?? 0) + e.value; continue; }
     if (e.stat === 'item_aura' && typeof e.param === 'string') { auraLevels.set(e.param, Math.max(auraLevels.get(e.param) ?? 0, e.value)); continue; }
     const pl = perLevelAdd(data, e.stat, e.value, level);
     if (pl) { if (pl.target === 'maxhp') perLevelLife.hp += pl.add; else add(pl.target, pl.add); continue; }
@@ -144,9 +150,15 @@ export function computeMercenary(data: GameData, input: { hireling: Hireling; le
   };
   const weaponDamage = damageOf('weapon'); const offhandDamage = damageOf('weapon2');
 
-  // 裝備的「+所有技能」會提高傭兵自己的技能與原生光環等級（裝備給的光環等級固定，不受影響）
+  // 裝備的 +技能會提高傭兵自己的技能與原生光環等級（裝備給的光環等級固定，不受影響）。
+  // 「+所有技能」每個技能都加；職業、技能頁、單一技能的加成看技能本身屬於哪個職業、哪一頁（例如鐵狼的冰川之槍吃 +魔法使技能、+冰寒法術、+冰川之槍）。
+  // 遊戲內傭兵是否真的吃職業類加成沒有可核對的來源，這裡是照技能歸屬推定。
   const plusSkills = Math.floor(bag.item_allskills ?? 0);
-  const skills = base.skills.map((s) => ({ ...s, level: s.level + plusSkills }));
+  const plusOf = (nameEn: string): number => {
+    const sk = skillByName(nameEn); if (!sk) return plusSkills;
+    return plusSkills + (plusClass[CLASS_CODES.indexOf(sk.charClass)] ?? 0) + (plusTab[tabId(sk.charClass, sk.page)] ?? 0) + (plusSingle[sk.nameEn] ?? 0);
+  };
+  const skills = base.skills.map((s) => { const plus = plusOf(s.nameEn); return { ...s, level: s.level + plus, plus }; });
   const auras: MercAura[] = [];
   const addAura = (name: string, lvl: number, source: MercAura['source']) => {
     // 沒有全隊數值的光環（例如庇護：只對不死怪物有效）也列出來，才看得到傭兵身上有它

@@ -556,7 +556,22 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
       const might = run('bar-whirlwind', 'damage', 'Might + Pride'); assert.equal(might.r.plusSkills, 2); // 安達莉爾的面貌 +2 所有技能
       const nat = might.r.auras.find((x) => x.skill.nameEn === 'Might'); assert.equal(nat.level, might.r.base.skills.find((x) => x.nameEn === 'Might').level + 2);
       const conc = might.r.auras.find((x) => x.skill.nameEn === 'Concentration'); assert.ok(conc && conc.source === 'item' && conc.level <= 20, '裝備給的光環等級不受 +技能影響');
-      const bare = computeMercenary(gameData, { hireling: might.h, level: 92, items: [] }); assert.equal(bare.plusSkills, 0); assert.deepEqual(bare.skills, bare.base.skills);
+      // 職業、技能頁、單一技能的 +技能：看技能本身屬於哪個職業、哪一頁；不屬於的不加
+      {
+        const cat = E.getCatalog(); const it = (nameEn, slot) => E.buildEngineItem({ entry: cat.find((c) => c.nameEn === nameEn) }, slot, true);
+        const plus = (id, items) => Object.fromEntries(computeMercenary(gameData, { hireling: hirelingById(id), level: 92, items }).skills.map((x) => [x.nameEn, x.plus]));
+        // 亞瑞特的面容：+2 野蠻人技能、+2 戰鬥技能（技能頁）。野蠻人的猛擊、擊昏在戰鬥技能頁 → +4；戰鬥怒吼在戰吼頁 → +2
+        assert.deepEqual(plus(28, [it("Arreat's Face", 'head')]), { Bash: 4, Stun: 4, 'Battle Cry': 2 });
+        // 同一頂戴在第二章力量傭兵上：力量是聖騎士技能，不吃野蠻人加成
+        assert.equal(plus(35, [it("Arreat's Face", 'head')]).Might, 0);
+        // 萊肯德的瞄準：+2 亞馬遜技能、+2 弓與弩技能。弓手的冰箭、急凍箭 +4；內視在另一頁 → +2
+        assert.deepEqual(plus(5, [it("Lycander's Aim", 'weapon')]), { 'Inner Sight': 2, 'Cold Arrow': 4, 'Freezing Arrow': 4 });
+        // 單一技能：寡婦製造者 +3～5 導引箭，弓手沒有這招 → 都不加
+        assert.deepEqual(plus(5, [it('Widowmaker', 'weapon')]), { 'Inner Sight': 0, 'Cold Arrow': 0, 'Freezing Arrow': 0 });
+        const single = computeMercenary(gameData, { hireling: hirelingById(22), level: 92, items: [{ ...it('Harlequin Crest', 'head'), mods: [{ code: 'skill', par: 'Glacial Spike', min: 3, max: 3 }] }] });
+        assert.deepEqual(single.skills.map((x) => [x.nameEn, x.plus]), [['Glacial Spike', 3], ['Chilling Armor', 0], ['Ice Blast', 0]]); assert.deepEqual(single.unhandled, []);
+      }
+      const bare = computeMercenary(gameData, { hireling: might.h, level: 92, items: [] }); assert.equal(bare.plusSkills, 0); assert.deepEqual(bare.skills.map((x) => [x.level, x.plus]), bare.base.skills.map((x) => [x.level, 0]));
     }
     // 範本：每一檔都帶傭兵，目標依檔位；閃電魔法使頂裝自持無限，傭兵拿靈光；存檔往返後傭兵還在
     for (const p of SIM_PRESETS) {

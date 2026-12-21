@@ -278,7 +278,9 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
     const slot: MercSlot | null = entry.slot === 'head' ? 'head' : entry.slot === 'body' ? 'body' : entry.slot === 'shield' ? 'shieldI' : entry.slot === 'weapon' ? (offWeapon ? 'shieldI' : 'weaponI') : null;
     if (!slot) { say(localizedMessage(isEn => isEn ? 'Mercenaries can only equip helms, armor, weapons, and an off-hand item' : '傭兵只能穿戴頭盔、護甲、武器與副手')); return; }
     if (entry.slot === 'shield' && !(mercHire && mercOffhandKind(mercHire) === 'shield')) { say(localizedMessage(isEn => isEn ? 'Only Act 3 Iron Wolves can carry a shield' : '只有第三章鐵狼衛士能拿盾')); return; }
-    if (entry.classCode) { say(localizedMessage(isEn => isEn ? 'Mercenaries cannot equip class-specific items' : '職業專屬裝備傭兵不能穿戴')); return; }
+    // 職業專屬裝備：只有第一章弓手能拿亞馬遜的弓、第五章野蠻人能戴野蠻人頭盔（hireling 資料的 class 欄），其餘不行
+    const classOk = !!entry.classCode && mercHire?.class === entry.classCode && (entry.slot === 'weapon' || entry.slot === 'head');
+    if (entry.classCode && !classOk) { say(localizedMessage(isEn => isEn ? 'This mercenary cannot equip that class-specific item (only Act 1 Rogues use Amazon bows and Act 5 Barbarians wear Barbarian helms)' : '這個傭兵不能穿戴這件職業專屬裝備（只有第一章弓手能拿亞馬遜的弓、第五章野蠻人能戴野蠻人頭盔）')); return; }
     setMerc((m) => ({ ...m, equipped: { ...m.equipped, [slot]: { entry } } }));
     say(localizedMessage(isEn => isEn ? `Mercenary equipped: ${entry.nameEn}` : `傭兵已裝備：${entry.name}`));
   };
@@ -457,7 +459,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
         onEquip={equip} onDragStart={setDragging} jump={pickerJump} />
       {/* 傭兵用的裝備選擇視窗：不限制職業專屬以外的裝備，挑到的裝備放進傭兵的格子 */}
       <GearPicker open={mercPickerOpen} onClose={() => setMercPickerOpen(false)} level={merc.level}
-        engineClassCode="" onEquip={equipMerc} onDragStart={() => undefined} jump={mercJump} />
+        engineClassCode={mercHire?.class ?? ''} onEquip={equipMerc} onDragStart={() => undefined} jump={mercJump} />
     </section>
   );
 };
