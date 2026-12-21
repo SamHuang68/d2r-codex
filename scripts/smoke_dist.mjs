@@ -193,6 +193,9 @@ async function runOnce(base, browser) {
     // 真路由：每個分頁都有自己的網址與靜態外殼（標題、canonical 各自獨立），直接開啟深層網址要能載入；舊的 #分頁 網址要自動轉成新路徑
     {
       const rp = await ctx.newPage(); track(rp, '桌面·路由');
+      // 這一段連續換頁。Firefox 在換頁時若還有經 Service Worker 的圖片下載被中止，會印「A ServiceWorker intercepted the request and encountered an unexpected error」，
+      // 被算成頁面錯誤（偶發，視圖片下載速度而定）。所以每次換頁前先等網路靜止；等過了還出現同樣訊息，才是 Service Worker 真的有問題。
+      { const go = rp.goto.bind(rp); rp.goto = async (...args) => { await rp.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}); return go(...args); }; }
       try {
         const root = new URL('.', base).pathname;
         for (const id of ['items', 'planner', 'about']) {
@@ -307,6 +310,7 @@ async function runOnce(base, browser) {
       } catch (e) {
         failures.push(`[路由] 深層網址或舊 #網址轉址失敗：${String(e.message).split('\n')[0]}`);
       }
+      await rp.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       await rp.close();
     }
 
