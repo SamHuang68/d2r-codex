@@ -6,7 +6,8 @@ import { gameData } from '../engine/data';
 import type { EquippedItem } from '../engine/types';
 import { planSkills } from '../engine/skillPlan';
 import { resolvePreset } from './presetResolver';
-import type { SimPreset } from './simulatorPresets';
+import { BUILDS, type SimPreset } from './simulatorPresets';
+import { adviseMerc, goalOfTier, mercStateFromAdvice } from './mercAdvisor';
 import type { SimSnapshot } from './profileStore';
 import { engineItemsOf } from '../components/simulator/v2/engineItems';
 
@@ -21,11 +22,15 @@ function build(p: SimPreset, isEn = false): { snap: SimSnapshot; notes: string[]
   const alloc = autoAllocate(gameData, { className, level: p.level, items, difficulty: 'hell', anyaScrolls: 3, quests: { lifePotions: 3 } },
     { totalPoints: (p.level - 1) * 5 + 15, blockTarget: p.blockTarget, rest: p.rest }, reqs);
   const plan = planSkills(p.classCode, p.level, p.skill, 3, isEn);
-  const notes = [...r.errors.map((e) => `${isEn ? 'Gear: ' : '裝備：'}${e}`), ...plan.notes.map((x) => `${isEn ? 'Skills: ' : '技能：'}${x}`)];
+  // 傭兵：依流派與檔位帶入推薦（頂裝＝傷害、減傷檔＝鐵壁、其餘＝續航），見 data/mercAdvisor.ts
+  const def = BUILDS.find((b) => b.id === p.build);
+  const mercRes = def ? mercStateFromAdvice(adviseMerc(def, goalOfTier(p.tier), { playerHasConviction: p.items.weaponI?.nameEn === 'Infinity' }), p.level) : undefined;
+  const notes = [...r.errors.map((e) => `${isEn ? 'Gear: ' : '裝備：'}${e}`), ...plan.notes.map((x) => `${isEn ? 'Skills: ' : '技能：'}${x}`), ...(mercRes?.errors ?? []).map((e) => `${isEn ? 'Mercenary: ' : '傭兵：'}${e}`)];
   return {
     snap: {
       classCode: p.classCode, level: p.level, difficulty: 'hell', quests: { lifePotions: 3, anya: 3, lamEsen: 3, skillPts: 3 }, alloc,
       equipped: r.equipped, charms: r.charms, swap: 'I', skillPoints: plan.points, activeSkillId: plan.mainId, buffsOn: {}, targetRes: 0, rollMax: true,
+      ...(mercRes ? { merc: mercRes.merc } : {}),
     },
     notes, items, className,
   };

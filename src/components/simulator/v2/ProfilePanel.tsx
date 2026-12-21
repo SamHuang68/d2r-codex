@@ -60,7 +60,7 @@ const CLASS_NAME_EN: Record<string, string> = {
   war: 'Warlock',
 };
 
-const BUILD_NAME_EN: Record<string, string> = {
+export const BUILD_NAME_EN: Record<string, string> = {
   'ama-lightning-fury': 'Lightning Fury Javazon',
   'ama-strafe': 'Strafe Bowazon',
   'sor-blizzard': 'Blizzard Sorceress',

@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BUILDS } from '../../../data/simulatorPresets';
+import { MERC_GOALS, MERC_GOAL_LABEL, adviseMerc, mercStateFromAdvice, type MercGearAdvice, type MercGoal } from '../../../data/mercAdvisor';
+import { BUILD_NAME_EN } from './ProfilePanel';
+import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
 import { eligibleBases, withBase, type CatalogEntry } from '../../../engine/catalog';
 import { gameData } from '../../../engine/data';
 import { describeEntry } from '../../../engine/describe';
@@ -15,6 +19,11 @@ interface Props {
   playerLevel: number;
   /** 開啟裝備選擇視窗（挑到的裝備會依部位放進傭兵的格子） */
   onPick: (slot: MercSlot) => void;
+  /** 玩家職業：推薦精靈列出這個職業的流派 */
+  classCode: string;
+  /** 玩家主手武器的英文名（自持無限時信念不疊加，推薦會改） */
+  playerWeaponEn?: string;
+  say: (m: LocalizedMessage) => void;
 }
 
 const baseByCode = new Map(gameData.bases.map((b) => [b.code, b]));
@@ -68,7 +77,83 @@ const Row: React.FC<{ label: string; value: React.ReactNode; title?: string; ton
   <div className="d2-row" title={title}><span>{label}</span><span className={tone ?? ''}>{value}</span></div>
 );
 
-export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLevel, onPick }) => {
+/**
+ * 傭兵推薦精靈：選流派 → 選目標 → 看建議的傭兵與三件裝備（附理由）→ 套用。
+ * 建議來自 data/mercAdvisor.ts 的規則（社群常見搭配），不是引擎算出的最佳解。
+ */
+const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeaponEn?: string; onApply: (m: MercState) => void; say: (m: LocalizedMessage) => void }> = ({ classCode, playerLevel, playerWeaponEn, onApply, say }) => {
+  const { isEn } = useLanguage();
+  const builds = useMemo(() => BUILDS.filter((b) => b.classCode === classCode), [classCode]);
+  const [buildId, setBuildId] = useState(builds[0]?.id ?? '');
+  const [goal, setGoal] = useState<MercGoal>('damage');
+  useEffect(() => { if (!builds.some((b) => b.id === buildId)) setBuildId(builds[0]?.id ?? ''); }, [builds, buildId]);
+  const build = builds.find((b) => b.id === buildId) ?? builds[0];
+  if (!build) return null;
+  const advice = adviseMerc(build, goal, { playerHasConviction: playerWeaponEn === 'Infinity' });
+  const { merc: next, errors } = mercStateFromAdvice(advice, playerLevel);
+  const hire = hirelingById(advice.hirelingId);
+  const buildName = (b: typeof build) => (isEn ? BUILD_NAME_EN[b.id] ?? b.name : b.name);
+  const gear: [MercSlot, MercGearAdvice][] = [['weaponI', advice.weapon], ['head', advice.helm], ['body', advice.armor]];
+  const apply = () => {
+    onApply(next);
+    const zh = `已套用傭兵推薦：${build.name}・${MERC_GOAL_LABEL[goal].zh}`; const en = `Mercenary recommendation applied: ${BUILD_NAME_EN[build.id] ?? build.name} · ${MERC_GOAL_LABEL[goal].en}`;
+    say(localizedMessage((e) => (e ? en : zh)));
+  };
+  const stepTitle = (n: number, zh: string, en: string) => <div className="t-gold text-sm mb-1.5" style={{ fontWeight: 700 }}>{isEn ? `Step ${n}: ${en}` : `步驟 ${n}　${zh}`}</div>;
+  return (
+    <section className="d2-build space-y-3" aria-label={isEn ? 'Mercenary recommendation wizard' : '傭兵推薦精靈'}>
+      <div>
+        <div className="t-gold tracking-[.2em]" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? 'MERCENARY WIZARD' : '傭 兵 推 薦 精 靈'}</div>
+        <div className="d2-sub">{isEn ? 'Pick your build and what you want from the mercenary; the wizard suggests a mercenary and three items with reasons.' : '選你的流派和想要傭兵做什麼，精靈會建議傭兵類型與三件裝備，並說明理由。'}</div>
+      </div>
+      <div>
+        {stepTitle(1, '你的流派', 'Your build')}
+        <select className="d2-select" value={build.id} onChange={(e) => setBuildId(e.target.value)} aria-label={isEn ? 'Build for mercenary recommendation' : '傭兵推薦的流派'}>
+          {builds.map((b) => <option key={b.id} value={b.id}>{buildName(b)}</option>)}
+        </select>
+      </div>
+      <div>
+        {stepTitle(2, '想要傭兵做什麼', 'What the mercenary should do')}
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={isEn ? 'Mercenary goal' : '傭兵目標'}>
+          {MERC_GOALS.map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={goal === k} className={`d2-btn ${goal === k ? '' : 'is-quiet'}`} onClick={() => setGoal(k)} style={{ textAlign: 'left' }}>
+              <b>{isEn ? MERC_GOAL_LABEL[k].en : MERC_GOAL_LABEL[k].zh}</b>
+              <span className="block text-xs t-dim">{isEn ? MERC_GOAL_LABEL[k].hintEn : MERC_GOAL_LABEL[k].hintZh}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div aria-live="polite">
+        {stepTitle(3, '建議', 'Recommendation')}
+        <div className="d2-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+          <span className="t-dim" style={{ minWidth: 48 }}>{isEn ? 'Merc' : '傭兵'}</span>
+          <span className="min-w-0 flex-1"><span className="t-gold">{hire ? hirelingLabel(hire, isEn) : advice.hirelingId}</span><span className="block text-xs t-dim">{isEn ? advice.hireWhyEn : advice.hireWhyZh}</span></span>
+        </div>
+        {gear.map(([slot, x]) => {
+          const eq = next.equipped[slot];
+          return (
+            <div key={slot} className="d2-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+              <span className="t-dim" style={{ minWidth: 48 }}>{isEn ? MERC_SLOT_EN[slot] : MERC_SLOT_ZH[slot]}</span>
+              <span className="min-w-0 flex-1">
+                <span className="t-unique">{eq ? (isEn ? eq.entry.nameEn : eq.entry.name) : x.nameEn}</span>
+                {eq && <span className="t-dim text-xs ml-2">{isEn ? (eq.entry.baseNameEn || eq.entry.baseName) : eq.entry.baseName}{x.ethereal ? (isEn ? ' · Ethereal' : '・無形') : ''}</span>}
+                <span className="block text-xs t-dim">{isEn ? x.whyEn : x.whyZh}</span>
+              </span>
+            </div>
+          );
+        })}
+        {advice.caveatZh && <div className="d2-sub t-rare mt-1.5">{isEn ? advice.caveatEn : advice.caveatZh}</div>}
+        {errors.length > 0 && <div className="d2-sub t-bad mt-1.5">{errors.join('、')}</div>}
+        <div className="flex flex-wrap items-center gap-2 mt-2">
+          <button type="button" className="d2-btn" onClick={apply}>{isEn ? 'Apply to Mercenary' : '套用到傭兵'}</button>
+          <span className="d2-sub">{isEn ? 'Replaces the current mercenary and its three items, and counts its auras. Based on common community setups; attack speed, curses, and aura effects on your damage are not simulated.' : '會取代目前的傭兵與三件裝備，並開啟「計入傭兵的光環」。建議整理自社群常見搭配；傭兵的攻速、詛咒與光環對你傷害的實際加成沒有模擬。'}</span>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLevel, onPick, classCode, playerWeaponEn, say }) => {
   const { isEn } = useLanguage();
   const h = hirelingById(merc.id);
   const set = (patch: Partial<MercState>) => onChange({ ...merc, ...patch });
@@ -78,6 +163,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
 
   return (
     <div className="space-y-4" aria-label={isEn ? 'Mercenary' : '傭兵'}>
+      <MercAdvisor classCode={classCode} playerLevel={playerLevel} playerWeaponEn={playerWeaponEn} onApply={onChange} say={say} />
       <div className="d2-row" style={{ flexWrap: 'wrap', gap: 10 }}>
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" className="d2-check" checked={merc.on} onChange={(e) => set({ on: e.target.checked })} aria-label={isEn ? 'Include mercenary' : '計入傭兵'} />

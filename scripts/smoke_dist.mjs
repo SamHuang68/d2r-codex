@@ -557,7 +557,9 @@ async function runOnce(base, browser) {
       await page.getByRole('button', { name: 'MAX' }).first().click();
       await page.waitForFunction(() => /最多\s*\d+\s*隻/.test(document.querySelector('[aria-label="召喚物"]')?.innerText ?? ''), null, { timeout: 10000 });
     } catch (e) {
-      failures.push(`[桌面] 召喚技能的召喚物區塊沒有出現：${String(e.message).split('\n')[0]}`);
+      // 這一步有四個點擊，只印第一行看不出卡在哪一個，所以把 Playwright 的呼叫紀錄與當下的分頁狀態一起印出來
+      const state = await page.evaluate(() => ({ selected: [...document.querySelectorAll('[role=tab][aria-selected=true]')].map((t) => t.textContent).join(','), skills: document.querySelectorAll('.d2-skill').length, dialog: [...document.querySelectorAll('dialog[open],[role=dialog]')].map((d) => (d.getAttribute('aria-label') || d.textContent || '').slice(0, 40)).join('|') })).catch(() => null);
+      failures.push(`[桌面] 召喚技能的召喚物區塊沒有出現：${String(e.message).split('\n').slice(0, 14).join(' ⏎ ')}；狀態 ${JSON.stringify(state)}`);
     }
     // 自訂飾品：詞綴表是背景載入的 chunk，載入後預設的小型護身符（+7% 魔法物品）要出現「遊戲內檢查」並判定可以長出來
     try {
