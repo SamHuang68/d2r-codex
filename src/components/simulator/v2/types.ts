@@ -37,12 +37,12 @@ export interface Quests { lifePotions: number; anya: number; lamEsen: number; sk
 export interface Alloc { str: number; dex: number; vit: number; ene: number }
 
 /**
- * 傭兵（配裝模擬）。on＝計入傭兵的光環；equipped 只用 head／body／weaponI 三格（傭兵只能穿頭盔、護甲、武器），
+ * 傭兵（配裝模擬）。on＝計入傭兵的光環；equipped 用 head／body／weaponI，加上副手 shieldI（只有第三章鐵狼衛士的盾、第五章雙持野蠻人的第二把單手劍用得到），
  * 沿用紙娃娃的 Equipped 型別，存檔與引擎轉換都共用同一套。id 是 hireling.txt 的 Id（hireling.json 的 ids）。
  */
 export interface MercState { on: boolean; id: number; level: number; equipped: EquippedMap }
-export const MERC_SLOTS = ['head', 'body', 'weaponI'] as const;
+export const MERC_SLOTS = ['head', 'body', 'weaponI', 'shieldI'] as const;
 export type MercSlot = (typeof MERC_SLOTS)[number];
-export const MERC_SLOT_ZH: Record<MercSlot, string> = { head: '頭盔', body: '護甲', weaponI: '武器' };
-export const MERC_SLOT_EN: Record<MercSlot, string> = { head: 'Helm', body: 'Armor', weaponI: 'Weapon' };
+export const MERC_SLOT_ZH: Record<MercSlot, string> = { head: '頭盔', body: '護甲', weaponI: '武器', shieldI: '副手' };
+export const MERC_SLOT_EN: Record<MercSlot, string> = { head: 'Helm', body: 'Armor', weaponI: 'Weapon', shieldI: 'Off-hand' };
 export const DEFAULT_MERC: MercState = { on: false, id: 35, level: 80, equipped: {} };

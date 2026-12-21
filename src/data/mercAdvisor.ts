@@ -1,4 +1,4 @@
-import { clampMercLevel, hirelingById } from '../engine/mercenary';
+import { clampMercLevel, hirelingById, mercOffhandKind } from '../engine/mercenary';
 import { resolveMercItem } from '../utils/mercPresetBridge';
 import type { EquippedMap, MercState } from '../components/simulator/v2/types';
 import type { BuildDef, PresetTier } from './simulatorPresets';
@@ -37,12 +37,14 @@ export interface MercAdvice {
   titleZh: string; titleEn: string;
   hireWhyZh: string; hireWhyEn: string;
   weapon: MercGearAdvice; helm: MercGearAdvice; armor: MercGearAdvice;
+  /** 副手：鐵狼衛士的盾，或雙持野蠻人的第二把劍 */
+  offhand?: MercGearAdvice;
   /** 這個方案在這個流派上的限制（例如傭兵沒辦法提高毒素傷害） */
   caveatZh?: string; caveatEn?: string;
 }
 
-// 地獄難度的傭兵（engine/mercenary 的 hireling id）：第一章冰箭 5；第二章反抗 13、祈禱 12、神聖冰凍 34、力量 35；第五章猛擊 28
-const HIRE = { rogueCold: 5, prayer: 12, defiance: 13, holyFreeze: 34, might: 35, barbBash: 28 };
+// 地獄難度的傭兵（engine/mercenary 的 hireling id）：第一章冰箭 5；第二章反抗 13、祈禱 12、神聖冰凍 34、力量 35；第三章冰寒 22；第五章猛擊 28、雙持 38
+const HIRE = { rogueCold: 5, prayer: 12, defiance: 13, holyFreeze: 34, might: 35, wolfCold: 22, barbBash: 28, barbFrenzy: 38 };
 /** 主力是弓的流派：第一章弓手配信心是首選 */
 const BOW_BUILDS = new Set(['ama-strafe', 'ama-multishot']);
 
@@ -61,6 +63,14 @@ const TREACHERY = g('Treachery', '被打時觸發影散：全抗與物理減免�
 const SAZABI_SWORD = g("Sazabi's Cobalt Redeemer", '套裝的武器；三件湊齊才有全套加成', 'The set weapon; all three pieces are needed for the full set bonus', undefined, false);
 const SAZABI_HELM = g("Sazabi's Mental Sheath", '套裝的頭盔，本身帶火抗與電抗', 'The set helm, with fire and lightning resistance of its own', undefined, false);
 const SAZABI_ARMOR = g("Sazabi's Ghost Liberator", '套裝的護甲；全套加成：全抗 +30、生命 +27%、吸血 15%、物理減免 16%', 'The set armor; full set bonus: +30 all resistances, +27% life, 15% life steal, 16% physical damage reduction', undefined, false);
+
+// 鐵狼衛士是施法者：+技能提高冰寒法術的等級，快速施法讓他放得更勤
+const SPIRIT_SWORD = g('Spirit', '+2 所有技能與快速施法，鐵狼的冰寒法術等級更高、放得更勤', '+2 to all skills and faster cast rate raise the level and frequency of the Iron Wolf’s cold spells', 'Crystal Sword', false);
+const SPIRIT_SHIELD = g('Spirit', '盾再 +2 所有技能，另有冰、電、毒抗性與體力', 'The shield adds another +2 to all skills, plus cold, lightning, and poison resistance and vitality', 'Monarch', false);
+const SHAKO = g('Harlequin Crest', '+2 所有技能、生命與物理減免', '+2 to all skills, life, and physical damage reduction');
+const VIPER = g('Skin of the Vipermagi', '+1 所有技能、快速施法與全抗', '+1 to all skills, faster cast rate, and all resistances');
+const LAWBRINGER = g('Lawbringer', '攻擊時觸發衰老（敵人物理抗性 −50%），另帶庇護靈氣擊退不死怪', 'Casts Decrepify on striking (enemies take 50% more physical damage) and carries a Sanctuary aura that knocks back undead', 'Phase Blade', false);
+const GRIEF = g('Grief', '大量固定傷害與攻速，傭兵自己打得痛、出手快，衰老觸發得更勤', 'Heavy flat damage and attack speed make the mercenary hit hard and fast, so Decrepify triggers more often', 'Phase Blade', false);
 
 export interface MercAdviceOpts { /** 玩家主手武器的英文名：自己已有同一個靈氣時不重複推薦（靈氣不疊加） */ playerWeaponEn?: string }
 
@@ -92,6 +102,11 @@ export function adviseMercOptions(b: Pick<BuildDef, 'id' | 'sunder' | 'classCode
       hireWhyZh: '祈禱靈氣持續補血；配上靈光的冥想靈氣，全隊（含召喚物）同時回血又回魔', hireWhyEn: 'Prayer heals over time; with Meditation from Insight the whole party, minions included, regains life and mana together',
       weapon: INSIGHT, helm: ANDY, armor: TREACHERY,
       caveatZh: '沒有緩速，適合不怕被近身、或帶一群召喚物的打法。', caveatEn: 'No slow, so it suits builds that do not mind being approached or that field a pack of minions.',
+    }, {
+      goal, archetype, hirelingId: HIRE.wolfCold, titleZh: '冰寒鐵狼＋精神劍盾', titleEn: 'Cold Iron Wolf + Spirit sword and shield',
+      hireWhyZh: '第三章冰寒鐵狼用冰川之槍把一群敵人直接凍住（不只是緩速），自己站在後排施法', hireWhyEn: 'The Act 3 cold Iron Wolf freezes groups solid with Glacial Spike, not merely slowing them, and casts from the back line',
+      weapon: SPIRIT_SWORD, offhand: SPIRIT_SHIELD, helm: SHAKO, armor: VIPER,
+      caveatZh: '沒有靈氣，也沒有靈光的回魔；冰免疫的怪凍不住，被凍死的怪會碎掉、不留屍體。', caveatEn: 'No aura and no mana from Insight; cold immunes cannot be frozen, and frozen kills shatter and leave no corpse.',
     }];
   }
   const base = { goal, archetype, helm: ANDY, armor: FORT };
@@ -102,14 +117,19 @@ export function adviseMercOptions(b: Pick<BuildDef, 'id' | 'sunder' | 'classCode
     ...base, hirelingId: HIRE.rogueCold, titleZh: '弓手＋信心', titleEn: 'Rogue + Faith', weapon: FAITH,
     hireWhyZh: '第一章弓手站在遠處射擊，不容易死；冰箭還會讓敵人緩速', hireWhyEn: 'The Act 1 Rogue shoots from range and rarely dies; her cold arrows also chill enemies',
   };
+  const frenzy: MercAdvice = {
+    ...base, hirelingId: HIRE.barbFrenzy, titleZh: '雙持野蠻人＋執法者＋悔恨', titleEn: 'Frenzy Barbarian + Lawbringer + Grief', weapon: LAWBRINGER, offhand: GRIEF,
+    hireWhyZh: '第五章雙持野蠻人用狂亂連擊越打越快，兩把劍的效果同時生效；還會嘲諷把怪拉到自己身上', hireWhyEn: 'The Act 5 dual-wield Barbarian speeds up with Frenzy and gets the effects of both swords at once; he also taunts enemies onto himself',
+    caveatZh: '沒有力量靈氣；他打死的怪不留屍體（執法者的效果）。副手劍的傷害沒有另外顯示。', caveatEn: 'No Might aura; monsters he kills leave no corpse (a Lawbringer effect). Off-hand weapon damage is not shown separately.',
+  };
   switch (archetype) {
     case 'elemental':
       if (opts.playerWeaponEn === 'Infinity') return [{ ...might, titleZh: '力量傭兵＋靈光', titleEn: 'Might + Insight', weapon: INSIGHT, caveatZh: '你自己拿著無限，信念靈氣不會疊加，傭兵改拿靈光讓你不停施放。', caveatEn: 'You already wield Infinity and Conviction does not stack, so the mercenary carries Insight to keep you casting.' }];
       return [{ ...might, titleZh: '力量傭兵＋無限', titleEn: 'Might + Infinity', hireWhyZh: '力量靈氣讓傭兵自己多打一點；真正的增傷來自武器的信念靈氣', hireWhyEn: 'Might adds to the mercenary’s own hits; the real boost comes from Conviction on the weapon', weapon: INFINITY }];
     case 'physical': case 'summon': {
-      // 自己拿信心時狂熱靈氣不疊加，不再推薦信心弓手；死靈自己下詛咒，不推薦死神喪鐘
-      const list = BOW_BUILDS.has(b.id) ? [faith, pride, reaper] : [pride, faith, reaper];
-      return list.filter((x) => !(x === faith && opts.playerWeaponEn === 'Faith') && !(x === reaper && curseClash));
+      // 自己拿信心時狂熱靈氣不疊加，不再推薦信心弓手；死靈自己下詛咒，不推薦會觸發衰老的死神喪鐘與執法者
+      const list = BOW_BUILDS.has(b.id) ? [faith, pride, reaper, frenzy] : [pride, faith, reaper, frenzy];
+      return list.filter((x) => !(x === faith && opts.playerWeaponEn === 'Faith') && !((x === reaper || x === frenzy) && curseClash));
     }
     case 'physSpell':
       return [{ ...reaper, caveatZh: '這個流派的主力是物理法術，靈氣的強化傷害對它沒用；衰老降低敵人物理抗性才有效。', caveatEn: 'The main skill is a physical spell, so damage auras do not affect it; lowering enemy physical resistance with Decrepify does.' }];
@@ -125,13 +145,14 @@ export const adviseMerc = (b: Pick<BuildDef, 'id' | 'sunder' | 'classCode'>, goa
 /** 流派範本各檔位預設帶的傭兵目標 */
 export const goalOfTier = (t: PresetTier): MercGoal => (t === 'bis' ? 'damage' : t === 'tankEff' || t === 'tankMax' ? 'tank' : 'sustain');
 
-/** 建議 → 配裝器的傭兵狀態（開啟、等級跟玩家、三件裝備）。找不到的裝備列在 errors */
+/** 建議 → 配裝器的傭兵狀態（開啟、等級跟玩家、三件裝備，有副手的再加一件）。找不到的裝備列在 errors */
 export function mercStateFromAdvice(a: MercAdvice, playerLevel: number): { merc: MercState; errors: string[] } {
   const errors: string[] = []; const equipped: EquippedMap = {};
-  const put = (slot: 'weaponI' | 'head' | 'body', kind: 'weapon' | 'head' | 'body', x: MercGearAdvice) => {
+  const put = (slot: 'weaponI' | 'head' | 'body' | 'shieldI', kind: 'weapon' | 'head' | 'body' | 'shield', x: MercGearAdvice) => {
     const r = resolveMercItem({ name: '', nameEn: x.nameEn, baseNameEn: x.baseNameEn, ethereal: x.ethereal }, kind, errors); if (r) equipped[slot] = r;
   };
   put('weaponI', 'weapon', a.weapon); put('head', 'head', a.helm); put('body', 'body', a.armor);
   const h = hirelingById(a.hirelingId);
+  const offKind = h && mercOffhandKind(h); if (a.offhand && offKind) put('shieldI', offKind, a.offhand);
   return { merc: { on: true, id: a.hirelingId, level: h ? clampMercLevel(h, playerLevel) : playerLevel, equipped }, errors };
 }

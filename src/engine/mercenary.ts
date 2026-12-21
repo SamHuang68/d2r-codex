@@ -33,6 +33,8 @@ export const hirelingLabel = (h: Hireling, isEn = false): string => isEn ? `Act 
 /** 這個類型雇得到的最低等級（第一個檢查點） */
 export const hirelingMinLevel = (h: Hireling): number => h.rows[0].level;
 export const MERC_MAX_LEVEL = 99;
+/** 副手能放什麼：第三章鐵狼衛士拿盾，第五章雙持型野蠻人拿第二把單手劍，其餘沒有副手（社群共識，遊戲資料表沒有這項規則） */
+export const mercOffhandKind = (h: Pick<Hireling, 'act' | 'subType'>): 'shield' | 'weapon' | undefined => (h.act === 3 ? 'shield' : h.act === 5 && h.subType.startsWith('1hs') ? 'weapon' : undefined);
 export const clampMercLevel = (h: Hireling, level: number): number => Math.max(hirelingMinLevel(h), Math.min(MERC_MAX_LEVEL, Math.round(level) || hirelingMinLevel(h)));
 
 export interface MercSkillAt { nameEn: string; name: string; mode: number; level: number; chance: number }
@@ -89,7 +91,7 @@ const RES_CAP = 75;
 const BONUS_STATS = ['item_fasterattackrate', 'item_fastergethitrate', 'lifedrainmindam', 'manadrainmindam', 'item_crushingblow', 'item_deadlystrike', 'item_openwounds', 'item_magicbonus', 'damageresist', 'normal_damage_reduction', 'magic_damage_reduction', 'item_cannotbefrozen', 'item_slow', 'item_attackertakesdamage', 'item_tohit_percent'];
 
 /**
- * 傭兵 ＋ 最多三件裝備（頭盔、護甲、武器）→ 數值。裝備展開、防禦與武器傷害和玩家共用同一組公式。
+ * 傭兵 ＋ 裝備（頭盔、護甲、武器，以及鐵狼的盾或雙持野蠻人的副手劍）→ 數值。副手劍的屬性照算，但它自己的傷害強化與固定傷害不加到主手的武器傷害上。裝備展開、防禦與武器傷害和玩家共用同一組公式。
  * 沒有納入的規則（遊戲內有，但沒有可核對的來源）：敏捷帶來的防禦、命中率公式、傭兵本身傷害與武器傷害如何合併。
  */
 export function computeMercenary(data: GameData, input: { hireling: Hireling; level: number; items: EquippedItem[] }): MercResult {
@@ -127,7 +129,10 @@ export function computeMercenary(data: GameData, input: { hireling: Hireling; le
   let weaponDamage: MercResult['weaponDamage'];
   const wi = input.items.find((i) => i.slot === 'weapon'); const wb = wi && baseByCode.get(wi.baseCode);
   if (wi && hasWeaponDamage(wb)) {
-    const r = weaponRangeOf(wb, wi.ethereal, str, dex, { minPct: bag.item_mindamage_percent ?? 0, maxPct: bag.item_maxdamage_percent ?? 0, minFlat: bag.mindamage ?? 0, maxFlat: bag.maxdamage ?? 0 });
+    // 副手武器自己的傷害詞綴只屬於那一把，從主手的武器傷害扣掉
+    const off = calcs.find((c) => c.item.slot === 'weapon2');
+    const main = (stat: string) => (bag[stat] ?? 0) - (off ? off.entries.filter((e) => e.stat === stat && e.param === undefined).reduce((s, e) => s + e.value, 0) : 0);
+    const r = weaponRangeOf(wb, wi.ethereal, str, dex, { minPct: main('item_mindamage_percent'), maxPct: main('item_maxdamage_percent'), minFlat: main('mindamage'), maxFlat: main('maxdamage') });
     weaponDamage = { ...r, twoHanded: !!(wb.twoHanded && wb.minDam2h !== undefined) };
   }
 

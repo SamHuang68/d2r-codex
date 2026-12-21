@@ -481,7 +481,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     const affixes = [{ code: 'skilltab', par: tabId('sor', 3), value: 1 }, { code: 'hp', value: 45 }];
     assert.ok(checkCustomItem({ baseCode: 'cm3', affixes }).fit); assert.equal(checkCustomItem({ baseCode: 'cm1', affixes }).lines[0].verdict, 'absent');
   });
-  t('傭兵推薦：每個流派 × 每個目標的每個方案都解析得出傭兵與三件裝備（武器種類符合該章傭兵）；弓流派預設信心弓手、自持信心或無限時不重複推薦；鐵壁有沙薩比全套野蠻人且全套加成生效；範本套用時帶入預設方案', () => {
+  t('傭兵推薦：每個流派 × 每個目標的每個方案都解析得出傭兵與三件裝備（武器種類符合該章傭兵）；弓流派預設信心弓手、自持信心或無限時不重複推薦；鐵壁有沙薩比全套野蠻人且全套加成生效；鐵狼拿盾、雙持野蠻人拿第二把單手劍，副手劍的傷害詞綴不灌進主手；範本套用時帶入預設方案', () => {
     const { BUILDS, SIM_PRESETS, MERC_GOALS, adviseMerc, adviseMercOptions, mercStateFromAdvice, mercArchetype, goalOfTier, hirelingById, stateFromPreset, toSavedData, fromSavedData, computeMercenary } = E;
     const baseBy = new Map(gameData.bases.map((b) => [b.code, b]));
     let combos = 0;
@@ -490,12 +490,18 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
       assert.ok(a.titleZh && a.titleEn, tag); assert.equal(adviseMercOptions(b, goal).filter((x) => x.titleEn === a.titleEn).length, 1, `${tag} 方案名稱重複`);
       assert.deepEqual(errors, [], tag); assert.equal(merc.on, true); assert.equal(merc.level, 92);
       const h = hirelingById(merc.id); assert.ok(h && h.difficulty === 3, tag);
-      assert.deepEqual(Object.keys(merc.equipped).sort(), ['body', 'head', 'weaponI'], tag);
+      assert.deepEqual(Object.keys(merc.equipped).sort(), a.offhand ? ['body', 'head', 'shieldI', 'weaponI'] : ['body', 'head', 'weaponI'], tag); assert.equal(!!a.offhand, !!E.mercOffhandKind(h), `${tag} 副手與傭兵類型不符`);
       for (const k of ['body', 'head']) assert.ok(!merc.equipped[k].entry.classCode, `${tag} ${k} 是職業專屬`);
       const anc = baseBy.get(merc.equipped.weaponI.entry.baseCode).ancestors;
-      assert.ok(h.act === 1 ? anc.includes('bow') : h.act === 5 ? anc.includes('swor') : h.act === 2 && (anc.includes('pole') || anc.includes('spea')), `${tag} 武器種類不符合第 ${h.act} 章傭兵`);
+      const oneHandSword = (e) => { const bb = baseBy.get(e.baseCode); return bb.ancestors.includes('swor') && !bb.twoHanded; };
+      assert.ok(h.act === 1 ? anc.includes('bow') : h.act === 5 ? anc.includes('swor') : h.act === 3 ? oneHandSword(merc.equipped.weaponI.entry) : h.act === 2 && (anc.includes('pole') || anc.includes('spea')), `${tag} 武器種類不符合第 ${h.act} 章傭兵`);
+      if (a.offhand) { const o = merc.equipped.shieldI.entry; assert.ok(!o.classCode, tag); assert.ok(E.mercOffhandKind(h) === 'shield' ? o.slot === 'shield' : oneHandSword(o) && oneHandSword(merc.equipped.weaponI.entry), `${tag} 副手種類不對`); }
       assert.equal(merc.equipped.head.entry.slot, 'head'); assert.equal(merc.equipped.body.entry.slot, 'body');
-      const r = computeMercenary(gameData, { hireling: h, level: merc.level, items: E.engineItemsOf(merc.equipped, [], 'I', true) }); assert.ok(r.life > 0, tag);
+      const r = computeMercenary(gameData, { hireling: h, level: merc.level, items: E.engineItemsOf(merc.equipped, [], 'I', true) }); assert.ok(r.life > 0, tag); assert.deepEqual(r.unhandled, [], tag);
+      if (a.offhand) { // 拿掉副手後主手武器傷害不變（副手的傷害詞綴沒有灌進主手），而且副手的其他屬性有算進去
+        const { shieldI: _o, ...noOff } = merc.equipped; const r0 = computeMercenary(gameData, { hireling: h, level: merc.level, items: E.engineItemsOf(noOff, [], 'I', true) });
+        assert.deepEqual(r.weaponDamage, r0.weaponDamage, `${tag} 副手改變了主手武器傷害`); assert.notDeepEqual([r.life, r.defense, r.bonuses, r.rawResist], [r0.life, r0.defense, r0.bonuses, r0.rawResist], `${tag} 副手沒有任何效果`);
+      }
       assert.ok(a.hireWhyZh && a.hireWhyEn && a.weapon.whyZh && a.weapon.whyEn && a.helm.whyEn && a.armor.whyEn, tag); assert.equal(!!a.caveatZh, !!a.caveatEn, tag);
     }
     assert.ok(combos > BUILDS.length * MERC_GOALS.length, `${combos}`);
@@ -503,10 +509,11 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     const titles = (id, goal, o) => adviseMercOptions(BUILDS.find((b) => b.id === id), goal, o).map((x) => x.titleEn);
     assert.equal(w('sor-blizzard', 'damage'), 'Infinity'); assert.equal(w('sor-lightning', 'damage', { playerWeaponEn: 'Infinity' }), 'Insight');
     // 弓流派預設第一章信心弓手；自己拿信心時不再推薦（狂熱不疊加）；近戰物理與召喚把它列為替代方案；死靈不列死神喪鐘
-    for (const id of ['ama-strafe', 'ama-multishot']) { assert.deepEqual(titles(id, 'damage'), ['Rogue + Faith', 'Might + Pride', "Might + The Reaper's Toll"]); assert.equal(titles(id, 'damage', { playerWeaponEn: 'Faith' })[0], 'Might + Pride'); assert.ok(!titles(id, 'damage', { playerWeaponEn: 'Faith' }).includes('Rogue + Faith')); }
+    for (const id of ['ama-strafe', 'ama-multishot']) { assert.deepEqual(titles(id, 'damage'), ['Rogue + Faith', 'Might + Pride', "Might + The Reaper's Toll", 'Frenzy Barbarian + Lawbringer + Grief']); assert.equal(titles(id, 'damage', { playerWeaponEn: 'Faith' })[0], 'Might + Pride'); assert.ok(!titles(id, 'damage', { playerWeaponEn: 'Faith' }).includes('Rogue + Faith')); }
     assert.equal(hirelingById(adviseMerc(BUILDS.find((b) => b.id === 'ama-strafe'), 'damage').hirelingId).act, 1);
-    assert.deepEqual(titles('pal-zealot', 'damage'), ['Might + Pride', 'Rogue + Faith', "Might + The Reaper's Toll"]); assert.deepEqual(titles('nec-summoner', 'damage'), ['Might + Pride', 'Rogue + Faith']);
-    assert.equal(titles('sor-blizzard', 'damage').length, 1); assert.equal(titles('sor-blizzard', 'sustain')[1], 'Prayer + Insight');
+    assert.deepEqual(titles('pal-zealot', 'damage'), ['Might + Pride', 'Rogue + Faith', "Might + The Reaper's Toll", 'Frenzy Barbarian + Lawbringer + Grief']); assert.deepEqual(titles('nec-summoner', 'damage'), ['Might + Pride', 'Rogue + Faith']);
+    assert.equal(titles('sor-blizzard', 'damage').length, 1); assert.deepEqual(titles('sor-blizzard', 'sustain').slice(1), ['Prayer + Insight', 'Cold Iron Wolf + Spirit sword and shield']);
+    assert.equal(E.mercOffhandKind(hirelingById(22)), 'shield'); assert.equal(E.mercOffhandKind(hirelingById(38)), 'weapon'); for (const id of [5, 13, 28, 35]) assert.equal(E.mercOffhandKind(hirelingById(id)), undefined, `${id}`);
     // 鐵壁的第二個方案：第五章野蠻人穿沙薩比全套，全套加成（全抗 +30、生命 +27%、物理減免 16%）有算進去，而且比第二章反抗傭兵的生命高
     for (const b of BUILDS) {
       const [def, saz] = adviseMercOptions(b, 'tank'); assert.equal(saz.titleEn, "Barbarian + full Sazabi's set", b.id);
@@ -522,7 +529,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.equal(mercArchetype(BUILDS.find((b) => b.id === 'ass-mosaic')), 'elemental');
     // 範本：每一檔都帶傭兵，目標依檔位；閃電魔法使頂裝自持無限，傭兵拿靈光；存檔往返後傭兵還在
     for (const p of SIM_PRESETS) {
-      const { snap, notes } = stateFromPreset(p); assert.ok(snap.merc && snap.merc.on && Object.keys(snap.merc.equipped).length === 3, p.id); assert.ok(!notes.some((x) => x.startsWith('傭兵：')), p.id);
+      const { snap, notes } = stateFromPreset(p); assert.ok(snap.merc && snap.merc.on && Object.keys(snap.merc.equipped).length >= 3, p.id); assert.ok(!notes.some((x) => x.startsWith('傭兵：')), p.id);
       const b = BUILDS.find((x) => x.id === p.build);
       assert.equal(snap.merc.id, adviseMerc(b, goalOfTier(p.tier)).hirelingId, p.id);
     }
