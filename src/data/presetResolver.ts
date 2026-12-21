@@ -1,6 +1,20 @@
 import { getCatalog, eligibleBases, withBase, getSocketables, type CatalogEntry } from '../engine/catalog';
 import type { Equipped, EquippedMap, DollSlot } from '../components/simulator/v2/types';
 import type { PresetItem, SimPreset } from './simulatorPresets';
+import { customEntry } from '../engine/customItem';
+import { skillByName } from '../engine/skills';
+import { CLASS_CODES, tabId, tabName } from '../engine/classes';
+import skillTabsEn from './game/skillTabsEn.json';
+
+/** 技能板：+1 指定技能所在的技能頁、+45 生命的特大咒符（魔法品質，前綴＋「活力之」後綴，遊戲詞綴表查得到） */
+function skillerEntry(skillNameEn: string, errors: string[], isEn: boolean): CatalogEntry | undefined {
+  const sk = skillByName(skillNameEn);
+  if (!sk) { errors.push(isEn ? `Skill "${skillNameEn}" was not found` : `找不到技能「${skillNameEn}」`); return undefined; }
+  const id = tabId(sk.charClass, sk.page); const cls = CLASS_CODES[Math.floor(id / 3)];
+  // 英文樹名的順序與 engine/describe.ts 相同：舊 7 職業與編號相反，術士相同
+  const tn = isEn ? (skillTabsEn as Record<string, string[]>)[cls]?.[cls === 'war' ? id % 3 : 2 - (id % 3)] : tabName(id);
+  return customEntry({ baseCode: 'cm3', name: isEn ? `${tn} Skiller` : `${tn}技能板`, affixes: [{ code: 'skilltab', par: id, value: 1 }, { code: 'hp', value: 45 }] });
+}
 
 export interface ResolvedPreset { equipped: EquippedMap; charms: CatalogEntry[]; errors: string[] }
 
@@ -35,6 +49,9 @@ export function resolvePreset(p: SimPreset, isEn = false): ResolvedPreset {
   const errors: string[] = []; const equipped: EquippedMap = {};
   (Object.keys(p.items) as DollSlot[]).forEach((k) => { const r = resolveItem(p.items[k]!, errors, isEn); if (r) equipped[k] = r; });
   const charms: CatalogEntry[] = [];
-  p.charms.forEach((c) => { const r = resolveItem(c, errors, isEn); if (r) charms.push(r.entry); });
+  p.charms.forEach((c) => {
+    if (c.skillerOf) { const e = skillerEntry(c.skillerOf, errors, isEn); if (e) charms.push(e); return; }
+    const r = resolveItem(c, errors, isEn); if (r) charms.push(r.entry);
+  });
   return { equipped, charms, errors };
 }

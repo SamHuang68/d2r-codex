@@ -2,7 +2,7 @@ import { localizedMessage, type LocalizedMessage } from '../../../utils/動態�
 import React, { useEffect, useMemo, useState } from 'react';
 import type { CatalogEntry } from '../../../engine/catalog';
 import type { ItemCheck } from '../../../data/codex/customItemCheck';
-import { CUSTOM_AFFIXES, CUSTOM_BASES, MAX_CUSTOM_AFFIXES, MAX_CUSTOM_NAME, customEntry, validateCustomDef, type CustomAffix, type CustomItemDef } from '../../../engine/customItem';
+import { CUSTOM_AFFIXES, CUSTOM_BASES, MAX_CUSTOM_AFFIXES, MAX_CUSTOM_NAME, SKILLTAB_COUNT, affixMod, customEntry, validateCustomDef, type CustomAffix, type CustomItemDef } from '../../../engine/customItem';
 import { describeModifiers } from '../../../engine/describe';
 import { useLanguage } from '../../../context/LanguageContext';
 
@@ -23,7 +23,13 @@ function loadLibrary(): CustomItemDef[] {
 }
 const storeLibrary = (list: CustomItemDef[]): boolean => { try { window.localStorage.setItem(LIB_KEY, JSON.stringify(list)); return true; } catch { return false; } };
 
-const linesOf = (def: CustomItemDef, level: number, lang: 'zh' | 'en' = 'zh') => describeModifiers(def.affixes.map((a) => ({ code: a.code, min: a.value, max: a.value })), 1, level, lang).map((l) => l.text);
+const linesOf = (def: CustomItemDef, level: number, lang: 'zh' | 'en' = 'zh') => describeModifiers(def.affixes.map(affixMod), 1, level, lang).map((l) => l.text);
+
+/** 詞綴選單的選項：技能頁加成每一頁各一個選項（選項值為 skilltab#編號），其餘一個代碼一個選項 */
+const AFFIX_OPTIONS: { key: string; code: string; par?: number }[] = CUSTOM_AFFIXES.flatMap((a) => (a.code === 'skilltab'
+  ? Array.from({ length: SKILLTAB_COUNT }, (_, par) => ({ key: `skilltab#${par}`, code: a.code, par }))
+  : [{ key: a.code, code: a.code }]));
+const optionKey = (a: CustomAffix) => (a.code === 'skilltab' ? `skilltab#${a.par ?? 0}` : a.code);
 
 const BASE_EN: Record<string, string> = { rin: 'Ring', amu: 'Amulet', cm1: 'Small Charm', cm2: 'Large Charm', cm3: 'Grand Charm' };
 const KIND_ZH = { prefix: '前綴', suffix: '後綴', auto: '自動' } as const;
@@ -33,7 +39,7 @@ const fmtRange = ([lo, hi]: [number, number]) => (lo === hi ? `${lo}` : `${lo}�
 /** 「遊戲內檢查」：對照遊戲魔法詞綴表，說明這組詞綴能不能長在這種飾品上（只是參考，不擋穿戴與儲存） */
 const GameCheck: React.FC<{ check: ItemCheck; level: number }> = ({ check, level }) => {
   const { isEn } = useLanguage();
-  const label = (code: string, value: number) => describeModifiers([{ code, min: value, max: value }], 1, level, isEn ? 'en' : 'zh')[0]?.text ?? code;
+  const label = (code: string, value: number, par?: number) => describeModifiers([affixMod({ code, value, par })], 1, level, isEn ? 'en' : 'zh')[0]?.text ?? code;
   if (isEn) return (
     <div className="d2-tip" aria-label="In-Game Check" style={{ textAlign: 'left' }}>
       <div className="nm t-gold">In-Game Check (Reference)</div>
@@ -41,7 +47,7 @@ const GameCheck: React.FC<{ check: ItemCheck; level: number }> = ({ check, level
       {check.conflict && <div className="mod t-bad">Cannot coexist: {check.conflict}</div>}
       {check.undecided && <div className="mod t-rare">Too many combinations; no verdict.</div>}
       {check.lines.map((l, i) => <div key={i} className={`mod ${l.verdict === 'ok' ? '' : 't-bad'}`}>
-        {l.verdict === 'ok' ? 'Valid' : l.verdict === 'value' ? 'Out of range' : 'Unavailable'}: {label(l.code, l.value)}{' '}
+        {l.verdict === 'ok' ? 'Valid' : l.verdict === 'value' ? 'Out of range' : 'Unavailable'}: {label(l.code, l.value, l.par)}{' '}
         <span className="t-dim">{l.verdict === 'ok' ? `Available from ${[...new Set(l.rows.map(r => r.nameEn))].slice(0, 3).join(', ')}${new Set(l.rows.map(r => r.nameEn)).size > 3 ? ', and others' : ''}; item level ≥ ${Math.min(...l.rows.map(r => r.level))}` : l.verdict === 'value' ? `Possible rolls on this item: ${l.ranges.map(fmtRange).join(', ')}` : 'The game affix table has no matching property for this item type.'}</span>
       </div>)}
       <div className="hint">Excludes base affix-level bonuses and properties from unique, set, crafted, or other sources. Not individually verified in game.</div>
@@ -58,7 +64,7 @@ const GameCheck: React.FC<{ check: ItemCheck; level: number }> = ({ check, level
       {check.conflict && <div className="mod t-bad">湊不成一件：{check.conflict}</div>}
       {check.undecided && <div className="mod t-rare">組合太多，沒有判定。</div>}
       {check.lines.map((l, i) => {
-        const text = label(l.code, l.value);
+        const text = label(l.code, l.value, l.par);
         if (l.verdict === 'ok') {
           const names = [...new Set(l.rows.map((r) => r.name))];
           return <div key={i} className="mod">符合：{text}　<span className="t-dim">可由 {names.slice(0, 3).join('、')}{names.length > 3 ? ' 等' : ''} 骰出，物品等級 ≥ {Math.min(...l.rows.map((r) => r.level))}</span></div>;
@@ -85,7 +91,7 @@ export const CustomItemBuilder: React.FC<Props> = ({ level, onEquip, say }) => {
   // 詞綴選單的文字：用遊戲的屬性描述範本，把數字換成 N（例如「+N 生命」）
   const labels = useMemo(() => {
     const m = new Map<string, string>();
-    CUSTOM_AFFIXES.forEach((a) => { const t = describeModifiers([{ code: a.code, min: 1, max: 1 }], 1, level, isEn ? 'en' : 'zh')[0]?.text ?? a.code; m.set(a.code, t.replace(/\d+(\.\d+)?/g, 'N')); });
+    AFFIX_OPTIONS.forEach((a) => { const t = describeModifiers([affixMod({ code: a.code, value: 1, par: a.par })], 1, level, isEn ? 'en' : 'zh')[0]?.text ?? a.code; m.set(a.key, t.replace(/\d+(\.\d+)?/g, 'N')); });
     return m;
   }, [level, isEn]);
 
@@ -131,8 +137,8 @@ export const CustomItemBuilder: React.FC<Props> = ({ level, onEquip, say }) => {
         <ul className="space-y-1.5">
           {affixes.map((a, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
-              <select value={a.code} onChange={(e) => setAffix(i, { code: e.target.value })} className="d2-select flex-1" style={{ minWidth: 160 }} aria-label={isEn ? `Modifier ${i + 1}` : `第 ${i + 1} 條詞綴`}>
-                {CUSTOM_AFFIXES.map((x) => <option key={x.code} value={x.code}>{labels.get(x.code)}</option>)}
+              <select value={optionKey(a)} onChange={(e) => { const o = AFFIX_OPTIONS.find((x) => x.key === e.target.value); if (o) setAffix(i, { code: o.code, par: o.par }); }} className="d2-select flex-1" style={{ minWidth: 160 }} aria-label={isEn ? `Modifier ${i + 1}` : `第 ${i + 1} 條詞綴`}>
+                {AFFIX_OPTIONS.map((x) => <option key={x.key} value={x.key}>{labels.get(x.key)}</option>)}
               </select>
               <input type="number" min={1} max={CUSTOM_AFFIXES.find((x) => x.code === a.code)?.max} value={a.value} onChange={(e) => setAffix(i, { value: Number(e.target.value) || 1 })} className="d2-input" style={{ width: 80 }} aria-label={isEn ? `Modifier ${i + 1} value` : `第 ${i + 1} 條詞綴的數值`} />
               <button type="button" className="d2-btn is-danger" onClick={() => setAffixes((l) => l.filter((_, k) => k !== i))} aria-label={isEn ? `Remove modifier ${i + 1}` : `移除第 ${i + 1} 條詞綴`}>{isEn ? "Remove" : "移除"}</button>

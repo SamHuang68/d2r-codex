@@ -22,6 +22,8 @@ interface Props {
 }
 
 const englishPresetNotes = (note: string): string => {
+  const charms = note.match(/^(.*) 背包帶破免符 (\d+) 片與技能板 (\d+) 片；破免符會降低自己的同屬性抗性（分筋裂骨為物理減免），已計入數值。$/s);
+  if (charms) return `${englishPresetNotes(charms[1])} Inventory: ${charms[2]} Sunder Charm${charms[2] === '1' ? '' : 's'} and ${charms[3]} skill Grand Charms. Sunder Charms lower your own matching resistance (Bone Break lowers physical damage reduction); this is included in the numbers.`;
   const suffix = ' 已依地獄難度的抗性調整手套、腰帶、戒指、鞋子（技能加成、攻速、施法與受擊恢復影格不降）。';
   if (note.endsWith(suffix)) return `${englishPresetNotes(note.slice(0, -suffix.length))} Gloves, belt, rings, and boots are adjusted for Hell resistances without reducing skills, IAS, FCR, or FHR breakpoints.`;
   if (note.startsWith('保留流派核心裝備')) return `Keep core build equipment${note.includes('頭盔等核心欄位不換') ? ' (including core slots such as the helm)' : ''}, replacing eligible helm, armor, boots, right ring, and charms with magic-find items. This balances MF with kill speed; damage and FCR/IAS breakpoints are not simulated, so assess clear speed yourself.`;
