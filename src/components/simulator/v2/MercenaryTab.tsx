@@ -6,7 +6,7 @@ import { localizedMessage, type LocalizedMessage } from '../../../utils/動態�
 import { eligibleBases, withBase, type CatalogEntry } from '../../../engine/catalog';
 import { gameData } from '../../../engine/data';
 import { describeEntry } from '../../../engine/describe';
-import { DIFFICULTY_ZH, HIRELINGS, clampMercLevel, hirelingById, hirelingLabel, hirelingMinLevel, MERC_MAX_LEVEL, type MercResult } from '../../../engine/mercenary';
+import { DIFFICULTY_ZH, HIRELINGS, clampMercLevel, hirelingById, hirelingLabel, hirelingMinLevel, mercOffhandKind, MERC_MAX_LEVEL, type Hireling, type MercResult } from '../../../engine/mercenary';
 import { skillEffectText } from '../../../engine/skillEffects';
 import { auraEffects } from '../../../engine/skills';
 import { MERC_SLOTS, MERC_SLOT_ZH, MERC_SLOT_EN, type Equipped, type MercSlot, type MercState } from './types';
@@ -40,6 +40,14 @@ const weaponWarning = (act: number, subType: string, entry: CatalogEntry): strin
     : act === 3 ? a.includes('swor') && !two
     : a.includes('swor') && (subType.startsWith('2hs') || !two);
   return ok ? undefined : '這個傭兵通常無法使用這種武器（社群共識，遊戲資料表沒有這項規則），數值仍會照算';
+};
+
+/** 副手欄的提醒：沒有副手的傭兵、或放錯種類（鐵狼要盾、雙持野蠻人要單手劍） */
+const offhandWarning = (h: Hireling, entry: CatalogEntry): string | undefined => {
+  const kind = mercOffhandKind(h); const b = baseByCode.get(entry.baseCode);
+  if (!kind) return '這個傭兵沒有副手（只有第三章鐵狼衛士能拿盾、第五章雙持野蠻人能拿第二把單手劍），數值仍會照算';
+  const ok = kind === 'shield' ? entry.slot === 'shield' : entry.slot === 'weapon' && !!b && b.ancestors.includes('swor') && !b.twoHanded;
+  return ok ? undefined : kind === 'shield' ? '鐵狼衛士的副手只能拿盾，數值仍會照算' : '雙持野蠻人的副手只能拿單手劍，數值仍會照算';
 };
 
 const SlotCard: React.FC<{ slot: MercSlot; eq?: Equipped; warn?: string; onPick: () => void; onChange: (e: Equipped | undefined) => void }> = ({ slot, eq, warn, onPick, onChange }) => {
@@ -96,7 +104,7 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
   const { merc: next, errors } = mercStateFromAdvice(advice, playerLevel);
   const hire = hirelingById(advice.hirelingId);
   const buildName = (b: typeof build) => (isEn ? BUILD_NAME_EN[b.id] ?? b.name : b.name);
-  const gear: [MercSlot, MercGearAdvice][] = [['weaponI', advice.weapon], ['head', advice.helm], ['body', advice.armor]];
+  const gear: [MercSlot, MercGearAdvice][] = [['weaponI', advice.weapon], ...(advice.offhand ? [['shieldI', advice.offhand] as [MercSlot, MercGearAdvice]] : []), ['head', advice.helm], ['body', advice.armor]];
   const apply = () => {
     onApply(next);
     const zh = `已套用傭兵推薦：${build.name}・${advice.titleZh}`; const en = `Mercenary recommendation applied: ${BUILD_NAME_EN[build.id] ?? build.name} · ${advice.titleEn}`;
@@ -107,7 +115,7 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
     <section className="d2-build space-y-3" aria-label={isEn ? 'Mercenary recommendation wizard' : '傭兵推薦精靈'}>
       <div>
         <div className="t-gold tracking-[.2em]" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? 'MERCENARY WIZARD' : '傭 兵 推 薦 精 靈'}</div>
-        <div className="d2-sub">{isEn ? 'Pick your build and what you want from the mercenary; the wizard suggests a mercenary and three items with reasons.' : '選你的流派和想要傭兵做什麼，精靈會建議傭兵類型與三件裝備，並說明理由。'}</div>
+        <div className="d2-sub">{isEn ? 'Pick your build and what you want from the mercenary; the wizard suggests a mercenary and its gear with reasons.' : '選你的流派和想要傭兵做什麼，精靈會建議傭兵類型與裝備，並說明理由。'}</div>
       </div>
       <div>
         {stepTitle(1, '你的流派', 'Your build')}
@@ -158,7 +166,7 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
         {errors.length > 0 && <div className="d2-sub t-bad mt-1.5">{errors.join('、')}</div>}
         <div className="flex flex-wrap items-center gap-2 mt-2">
           <button type="button" className="d2-btn" onClick={apply}>{isEn ? 'Apply to Mercenary' : '套用到傭兵'}</button>
-          <span className="d2-sub">{isEn ? 'Replaces the current mercenary and its three items, and counts its auras. Based on common community setups; attack speed, curses, and aura effects on your damage are not simulated.' : '會取代目前的傭兵與三件裝備，並開啟「計入傭兵的光環」。建議整理自社群常見搭配；傭兵的攻速、詛咒與光環對你傷害的實際加成沒有模擬。'}</span>
+          <span className="d2-sub">{isEn ? 'Replaces the current mercenary and its gear, and counts its auras. Based on common community setups; attack speed, curses, and aura effects on your damage are not simulated.' : '會取代目前的傭兵與裝備，並開啟「計入傭兵的光環」。建議整理自社群常見搭配；傭兵的攻速、詛咒與光環對你傷害的實際加成沒有模擬。'}</span>
         </div>
       </div>
     </section>
@@ -186,7 +194,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
 
       <div className="d2-row" style={{ flexWrap: 'wrap', gap: 10 }}>
         <label className="d2-field">{isEn ? "Mercenary" : "傭兵"}
-          <select className="d2-select" value={h?.id ?? ''} onChange={(e) => { const nh = hirelingById(Number(e.target.value)); if (nh) set({ id: nh.id, level: clampMercLevel(nh, merc.level) }); }} aria-label={isEn ? 'Mercenary type' : '傭兵類型'}>
+          <select className="d2-select" value={h?.id ?? ''} onChange={(e) => { const nh = hirelingById(Number(e.target.value)); if (!nh) return; const eqp = { ...merc.equipped }; if (!mercOffhandKind(nh)) delete eqp.shieldI; set({ id: nh.id, level: clampMercLevel(nh, merc.level), equipped: eqp }); }} aria-label={isEn ? 'Mercenary type' : '傭兵類型'}>
             {byDiff.map(({ d, list }) => (
               <optgroup key={d} label={isEn ? (d === 1 ? 'Normal' : d === 2 ? 'Nightmare' : 'Hell') : DIFFICULTY_ZH[d]}>
                 {list.map((x) => <option key={x.id} value={x.id}>{hirelingLabel(x, isEn)}</option>)}
@@ -205,10 +213,12 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
       <div className="space-y-1.5" aria-label={isEn ? 'Mercenary equipment' : '傭兵裝備'}>
         {MERC_SLOTS.map((slot) => {
           const eq = merc.equipped[slot];
-          const warn = slot === 'weaponI' && eq && h ? weaponWarning(h.act, h.subType, eq.entry) : undefined;
+          // 副手欄只在這個傭兵有副手時出現（存檔裡已經有副手的也照樣顯示，才看得到、拿得掉）
+          if (slot === 'shieldI' && !eq && !(h && mercOffhandKind(h))) return null;
+          const warn = !eq || !h ? undefined : slot === 'weaponI' ? weaponWarning(h.act, h.subType, eq.entry) : slot === 'shieldI' ? offhandWarning(h, eq.entry) : undefined;
           return <SlotCard key={slot} slot={slot} eq={eq} warn={warn} onPick={() => onPick(slot)} onChange={(e) => setSlot(slot, e)} />;
         })}
-        <div className="d2-sub">{isEn ? "Mercenaries can only equip Helms, Armor, and Weapons." : "傭兵只能穿戴頭盔、護甲與武器。"}</div>
+        <div className="d2-sub">{isEn ? "Mercenaries equip a helm, armor, and a weapon. Act 3 Iron Wolves also carry a shield, and the Act 5 dual-wield Barbarian a second one-handed sword." : "傭兵穿戴頭盔、護甲與武器。第三章鐵狼衛士可以再拿盾，第五章雙持野蠻人可以再拿一把單手劍。"}</div>
       </div>
 
       {result && (

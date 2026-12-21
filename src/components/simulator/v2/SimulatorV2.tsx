@@ -12,7 +12,7 @@ import { GAME_SKILLS } from '../../../engine/skills';
 import { auraEffects, damageText, effectiveLevel, passiveMods, skillById, skillDamage, skillLevelsFrom, skillPointBudget, targetDamageText, type DamageOptions, type GameSkill, type SkillBonuses } from '../../../engine/skills';
 import { applyBuffs, buffCandidates } from '../../../engine/buffs';
 import { passiveSummary, skillEffectText } from '../../../engine/skillEffects';
-import { computeMercenary, hirelingById, hirelingLabel } from '../../../engine/mercenary';
+import { computeMercenary, hirelingById, hirelingLabel, mercOffhandKind } from '../../../engine/mercenary';
 import { MercenaryTab } from './MercenaryTab';
 import { PaperDollV2, canFitCharm, setNamesOf } from './PaperDollV2';
 import { AttributesTab } from './AttributesTab';
@@ -94,6 +94,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
   const [pickerOpen, setPickerOpen] = useState(false);
   const [merc, setMerc] = useState<MercState>(restored?.merc ?? DEFAULT_MERC);
   const [mercPickerOpen, setMercPickerOpen] = useState(false);
+  const [mercPickSlot, setMercPickSlot] = useState<MercSlot>('weaponI');
   const [mercJump, setMercJump] = useState<{ group: Group; seq: number } | null>(null);
   const [pickerJump, setPickerJump] = useState<{ group: Group; seq: number } | null>(null);
   const [toast, setToast] = useState<LocalizedMessage | null>(boot.toast);
@@ -272,8 +273,11 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
   const clearAll = () => { setEquipped({}); setCharms([]); setAlloc(ZERO); setSelected(null); setMerc((m) => ({ ...m, equipped: {} })); };
   // 傭兵的裝備：只收頭盔、護甲、武器，放進對應的格子
   const equipMerc = (entry: CatalogEntry) => {
-    const slot: MercSlot | null = entry.slot === 'head' ? 'head' : entry.slot === 'body' ? 'body' : entry.slot === 'weapon' ? 'weaponI' : null;
-    if (!slot) { say(localizedMessage(isEn => isEn ? 'Mercenaries can only equip helms, armor, and weapons' : '傭兵只能穿戴頭盔、護甲與武器')); return; }
+    // 盾一律進副手；武器在「從副手欄開啟選單、且這個傭兵的副手是武器」時進副手，其餘進主手
+    const offWeapon = mercPickSlot === 'shieldI' && !!mercHire && mercOffhandKind(mercHire) === 'weapon';
+    const slot: MercSlot | null = entry.slot === 'head' ? 'head' : entry.slot === 'body' ? 'body' : entry.slot === 'shield' ? 'shieldI' : entry.slot === 'weapon' ? (offWeapon ? 'shieldI' : 'weaponI') : null;
+    if (!slot) { say(localizedMessage(isEn => isEn ? 'Mercenaries can only equip helms, armor, weapons, and an off-hand item' : '傭兵只能穿戴頭盔、護甲、武器與副手')); return; }
+    if (entry.slot === 'shield' && !(mercHire && mercOffhandKind(mercHire) === 'shield')) { say(localizedMessage(isEn => isEn ? 'Only Act 3 Iron Wolves can carry a shield' : '只有第三章鐵狼衛士能拿盾')); return; }
     if (entry.classCode) { say(localizedMessage(isEn => isEn ? 'Mercenaries cannot equip class-specific items' : '職業專屬裝備傭兵不能穿戴')); return; }
     setMerc((m) => ({ ...m, equipped: { ...m.equipped, [slot]: { entry } } }));
     say(localizedMessage(isEn => isEn ? `Mercenary equipped: ${entry.nameEn}` : `傭兵已裝備：${entry.name}`));
@@ -418,7 +422,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
             )}
             {tab === 'merc' && (
               <MercenaryTab merc={merc} onChange={setMerc} result={mercResult} playerLevel={level} classCode={cls.code} playerWeaponEn={equipped.weaponI?.entry.nameEn} say={say}
-                onPick={(slot) => { setMercJump((j) => ({ group: slot === 'weaponI' ? 'weapon' : 'armor', seq: (j?.seq ?? 0) + 1 })); setMercPickerOpen(true); }} />
+                onPick={(slot) => { const weaponGroup = slot === 'weaponI' || (slot === 'shieldI' && !!mercHire && mercOffhandKind(mercHire) === 'weapon'); setMercPickSlot(slot); setMercJump((j) => ({ group: weaponGroup ? 'weapon' : 'armor', seq: (j?.seq ?? 0) + 1 })); setMercPickerOpen(true); }} />
             )}
             {tab === 'skills' && (
               <SkillTreeV2 classCode={cls.code} level={level} skillPoints={skillPoints} onUpdateSkillPoints={setSkillPoints}

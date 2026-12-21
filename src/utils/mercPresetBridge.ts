@@ -8,7 +8,7 @@ const cleanStr = (s: string) => (s || '').toLowerCase().replace(/[\s_\-']/g, '')
 /**
  * 將單一傭兵裝備參考解析為模擬器所需的 Equipped 實體
  */
-export function resolveMercItem(ref: MercGearItemRef, targetSlot: 'weapon' | 'head' | 'body', errors: string[]): Equipped | undefined {
+export function resolveMercItem(ref: MercGearItemRef, targetSlot: 'weapon' | 'head' | 'body' | 'shield', errors: string[]): Equipped | undefined {
   const cat = getCatalog();
   // 1. 優先匹配部位與名稱（官方繁中或英文名）
   let entry = cat.find((c) => (c.name === ref.name || cleanStr(c.nameEn) === cleanStr(ref.nameEn)) && c.slot === targetSlot);
