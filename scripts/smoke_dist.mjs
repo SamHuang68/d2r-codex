@@ -193,6 +193,9 @@ async function runOnce(base, browser) {
     // 真路由：每個分頁都有自己的網址與靜態外殼（標題、canonical 各自獨立），直接開啟深層網址要能載入；舊的 #分頁 網址要自動轉成新路徑
     {
       const rp = await ctx.newPage(); track(rp, '桌面·路由');
+      // 這一段連續換頁。Firefox 在換頁時若還有經 Service Worker 的圖片下載被中止，會印「A ServiceWorker intercepted the request and encountered an unexpected error」，
+      // 被算成頁面錯誤（偶發，視圖片下載速度而定）。所以每次換頁前先等網路靜止；等過了還出現同樣訊息，才是 Service Worker 真的有問題。
+      { const go = rp.goto.bind(rp); rp.goto = async (...args) => { await rp.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}); return go(...args); }; }
       try {
         const root = new URL('.', base).pathname;
         for (const id of ['items', 'planner', 'about']) {
@@ -307,6 +310,7 @@ async function runOnce(base, browser) {
       } catch (e) {
         failures.push(`[路由] 深層網址或舊 #網址轉址失敗：${String(e.message).split('\n')[0]}`);
       }
+      await rp.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       await rp.close();
     }
 
@@ -550,6 +554,10 @@ async function runOnce(base, browser) {
       failures.push(`[桌面] 配裝模擬無法載入、套用流派或開啟傭兵分頁：${String(e.message).split('\n')[0]}`);
     }
     // 召喚物：死靈法師的復生骷髏加到滿，技能詳情出現召喚物區塊（數量與技能加成）
+    // 診斷用：這一步偶發卡住時分頁會回到初始狀態。記下這段期間有沒有整頁重載、主框架導覽與失敗的請求，才分得出是重載還是元件重新掛載
+    const summonTrail = []; const onNav = (f) => { if (f === page.mainFrame()) summonTrail.push(`導覽 ${f.url()}`); }; const onFail = (r) => summonTrail.push(`請求失敗 ${r.url().replace(origin, '')} ${r.failure()?.errorText ?? ''}`);
+    page.on('framenavigated', onNav); page.on('requestfailed', onFail);
+    await page.evaluate(() => { window.__summonStepMark = true; }).catch(() => {});
     try {
       await page.locator('.d2sim .d2-class', { hasText: '死靈法師' }).first().click();
       await page.getByRole('tab', { name: '技能樹' }).click();
@@ -558,8 +566,8 @@ async function runOnce(base, browser) {
       await page.waitForFunction(() => /最多\s*\d+\s*隻/.test(document.querySelector('[aria-label="召喚物"]')?.innerText ?? ''), null, { timeout: 10000 });
     } catch (e) {
       // 這一步有四個點擊，只印第一行看不出卡在哪一個，所以把 Playwright 的呼叫紀錄與當下的分頁狀態一起印出來
-      const state = await page.evaluate(() => ({ selected: [...document.querySelectorAll('[role=tab][aria-selected=true]')].map((t) => t.textContent).join(','), skills: document.querySelectorAll('.d2-skill').length, dialog: [...document.querySelectorAll('dialog[open],[role=dialog]')].map((d) => (d.getAttribute('aria-label') || d.textContent || '').slice(0, 40)).join('|') })).catch(() => null);
-      failures.push(`[桌面] 召喚技能的召喚物區塊沒有出現：${String(e.message).split('\n').slice(0, 14).join(' ⏎ ')}；狀態 ${JSON.stringify(state)}`);
+      const state = await page.evaluate(() => ({ reloaded: window.__summonStepMark !== true, url: location.pathname + location.hash, selected: [...document.querySelectorAll('[role=tab][aria-selected=true]')].map((t) => t.textContent).join(','), skills: document.querySelectorAll('.d2-skill').length, dialog: [...document.querySelectorAll('dialog[open],[role=dialog]')].map((d) => (d.getAttribute('aria-label') || d.textContent || '').slice(0, 40)).join('|') })).catch(() => null);
+      failures.push(`[桌面] 召喚技能的召喚物區塊沒有出現：${String(e.message).split('\n').slice(0, 14).join(' ⏎ ')}；狀態 ${JSON.stringify(state)}；期間 ${JSON.stringify(summonTrail.slice(-8))}`);
     }
     // 自訂飾品：詞綴表是背景載入的 chunk，載入後預設的小型護身符（+7% 魔法物品）要出現「遊戲內檢查」並判定可以長出來
     try {

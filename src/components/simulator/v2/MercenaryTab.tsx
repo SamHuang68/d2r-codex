@@ -233,6 +233,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
               title={isEn ? `Base + equipment, capped at 75 plus maximum resistance bonuses. Uncapped: ${result.rawResist.fire} / ${result.rawResist.cold} / ${result.rawResist.lightning} / ${result.rawResist.poison}` : `基礎＋裝備，上限 75（加上最大抗性）。未截斷：${result.rawResist.fire} / ${result.rawResist.cold} / ${result.rawResist.lightning} / ${result.rawResist.poison}`} />
             <Row label={isEn ? "Base Damage" : "傭兵本身傷害"} value={`${result.base.damage.min}–${result.base.damage.max}`} title={isEn ? 'Base mercenary damage from the table; shown separately because the combination with weapon damage has not been verified' : '資料表的傭兵基礎傷害。遊戲內它和武器傷害如何合併沒有可核對的來源，這裡分開列出，不相加'} />
             {result.weaponDamage && <Row label={isEn ? `Weapon Damage${result.weaponDamage.twoHanded ? ' (2H)' : ''}` : `武器傷害${result.weaponDamage.twoHanded ? '（雙手）' : ''}`} value={`${result.weaponDamage.min}–${result.weaponDamage.max}`} title={isEn ? "Calculated with base, ethereal bonus, ED%, and merc attributes" : "底材 × 無形 × (1＋強化傷害％＋力量敏捷加成％) ＋ 固定傷害，用傭兵的力量與敏捷"} />}
+            {result.offhandDamage && <Row label={isEn ? 'Off-hand Weapon Damage' : '副手武器傷害'} value={`${result.offhandDamage.min}–${result.offhandDamage.max}`} title={isEn ? 'Calculated the same way as the main weapon, using only the off-hand weapon’s own damage modifiers plus shared ones' : '算法和主手相同：只用副手這把劍自己的傷害詞綴，加上其他裝備共用的加成'} />}
           </div>
           {result.bonuses.length > 0 && (
             <div className="mt-2 space-y-1">
@@ -242,14 +243,14 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
           <div className="mt-3">
             <div className="t-gold text-sm tracking-[.2em] mb-1.5" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "AURAS & SKILLS" : "光 環 與 技 能"}</div>
             {/* 光環（mode 1）在下面和裝備給的光環一起列；mode 14 是普通攻擊（戳刺） */}
-            {result.base.skills.filter((s) => s.mode !== 14 && s.mode !== 1).map((s) => (
-              <div key={s.nameEn} className="d2-row"><span><span className="t-gold">{isEn && s.nameEn ? s.nameEn : s.name}</span><span className="t-dim text-xs ml-2">Lv {s.level}</span></span><span className="t-dim text-xs">{isEn ? `Chance: ${s.chance}%` : `施放機率 ${s.chance}%`}</span></div>
+            {result.skills.filter((s) => s.mode !== 14 && s.mode !== 1).map((s) => (
+              <div key={s.nameEn} className="d2-row"><span><span className="t-gold">{isEn && s.nameEn ? s.nameEn : s.name}</span><span className="t-dim text-xs ml-2">Lv {s.level}{result.plusSkills > 0 && (isEn ? ` (base ${s.level - result.plusSkills} + ${result.plusSkills} from gear)` : `（基礎 ${s.level - result.plusSkills} ＋裝備 ${result.plusSkills}）`)}</span></span><span className="t-dim text-xs">{isEn ? `Chance: ${s.chance}%` : `施放機率 ${s.chance}%`}</span></div>
             ))}
             {result.auras.length === 0 && <div className="d2-sub">{isEn ? "This mercenary has no auras." : "這個傭兵沒有光環。"}</div>}
             {result.auras.map((a) => (
               <div key={a.skill.id} className="d2-row" style={{ alignItems: 'flex-start' }}>
                 <span><span className="t-gold">{isEn ? a.skill.nameEn : a.skill.name ?? a.skill.nameEn}</span><span className="t-dim text-xs ml-2">Lv {a.level}　{isEn ? (a.source === 'item' ? 'From Item' : 'Innate') : (a.source === 'item' ? '裝備給的' : '傭兵原生')}</span></span>
-                <span className="text-right">{auraEffects(a.skill, a.level).map((l, i) => <span key={i} className={`block text-xs ${l.supported ? 't-magic' : 't-dim'}`}>{l.supported && l.value !== undefined ? (skillEffectText(l.stat, l.value, result.level, isEn ? 'en' : 'zh') ?? `${l.stat} ${l.value}`) : (isEn ? `${l.stat} (unsupported formula)` : `${l.stat}（公式未支援）`)}</span>)}</span>
+                <span className="text-right">{!a.skill.auraStats && <span className="block text-xs t-dim">{isEn ? 'Affects enemies only; no effect on your stats' : `${a.skill.desc ?? '只對敵人有效'}（不影響你的數值）`}</span>}{auraEffects(a.skill, a.level).map((l, i) => <span key={i} className={`block text-xs ${l.supported ? 't-magic' : 't-dim'}`}>{l.supported && l.value !== undefined ? (skillEffectText(l.stat, l.value, result.level, isEn ? 'en' : 'zh') ?? `${l.stat} ${l.value}`) : (isEn ? `${l.stat} (unsupported formula)` : `${l.stat}（公式未支援）`)}</span>)}</span>
               </div>
             ))}
           </div>
