@@ -244,7 +244,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
             <div className="t-gold text-sm tracking-[.2em] mb-1.5" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "AURAS & SKILLS" : "光 環 與 技 能"}</div>
             {/* 光環（mode 1）在下面和裝備給的光環一起列；mode 14 是普通攻擊（戳刺） */}
             {result.skills.filter((s) => s.mode !== 14 && s.mode !== 1).map((s) => (
-              <div key={s.nameEn} className="d2-row"><span><span className="t-gold">{isEn && s.nameEn ? s.nameEn : s.name}</span><span className="t-dim text-xs ml-2">Lv {s.level}{result.plusSkills > 0 && (isEn ? ` (base ${s.level - result.plusSkills} + ${result.plusSkills} from gear)` : `（基礎 ${s.level - result.plusSkills} ＋裝備 ${result.plusSkills}）`)}</span></span><span className="t-dim text-xs">{isEn ? `Chance: ${s.chance}%` : `施放機率 ${s.chance}%`}</span></div>
+              <div key={s.nameEn} className="d2-row"><span><span className="t-gold">{isEn && s.nameEn ? s.nameEn : s.name}</span><span className="t-dim text-xs ml-2">Lv {s.level}{(s.plus ?? 0) > 0 && (isEn ? ` (base ${s.level - (s.plus ?? 0)} + ${s.plus} from gear)` : `（基礎 ${s.level - (s.plus ?? 0)} ＋裝備 ${s.plus}）`)}</span></span><span className="t-dim text-xs">{isEn ? `Chance: ${s.chance}%` : `施放機率 ${s.chance}%`}</span></div>
             ))}
             {result.auras.length === 0 && <div className="d2-sub">{isEn ? "This mercenary has no auras." : "這個傭兵沒有光環。"}</div>}
             {result.auras.map((a) => (
