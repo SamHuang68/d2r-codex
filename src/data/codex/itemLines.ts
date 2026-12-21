@@ -63,8 +63,8 @@ export function headerLines(base: BaseItem | undefined, mods: Modifier[], opts: 
   }
   if (base?.kind === 'weapon') {
     const dmg = (label: string, mn: number, mx: number) => {
-      // 依等級增加的最大傷害（固定值與強化％）：最大傷害的下限算 1 級、上限算 99 級
-      const side = (b: number, pct: string, flat: string, es: StatEntry[], lvl: number, perLvlFlat?: string, perLvlPct?: string) => Math.floor(ethScale(b) * (1 + (sumOf(es, pct) + (perLvlPct ? Math.floor((sumOf(es, perLvlPct) / 8) * lvl) : 0)) / 100)) + sumOf(es, flat) + (perLvlFlat ? Math.floor((sumOf(es, perLvlFlat) / 8) * lvl) : 0);
+      // 依等級增加的最大傷害（固定值與強化％）：最大傷害的下限算 1 級、上限算 99 級；「傷害 +N」（item_normaldamage）最小與最大各加 N
+      const side = (b: number, pct: string, flat: string, es: StatEntry[], lvl: number, perLvlFlat?: string, perLvlPct?: string) => Math.floor(ethScale(b) * (1 + (sumOf(es, pct) + (perLvlPct ? Math.floor((sumOf(es, perLvlPct) / 8) * lvl) : 0)) / 100)) + sumOf(es, flat) + sumOf(es, 'item_normaldamage') + (perLvlFlat ? Math.floor((sumOf(es, perLvlFlat) / 8) * lvl) : 0);
       const a = side(mn, 'item_mindamage_percent', 'mindamage', e0, 1); const b = side(mn, 'item_mindamage_percent', 'mindamage', e1, 99);
       const c = side(mx, 'item_maxdamage_percent', 'maxdamage', e0, 1, 'item_maxdamage_perlevel', 'item_maxdamage_percent_perlevel'); const d = side(mx, 'item_maxdamage_percent', 'maxdamage', e1, 99, 'item_maxdamage_perlevel', 'item_maxdamage_percent_perlevel');
       lines.push(`${label}${en ? ': ' : '：'}${part(a, b)} - ${part(c, d)}${en ? '' : ' 點'}`);

@@ -117,7 +117,7 @@ export function itemOwnStats(data: GameData, item: EquippedItem, level: number, 
   const out: { defense?: number; damage?: { min: number; max: number; twoHanded: boolean } } = {};
   if (base.kind === 'armor') out.defense = itemDefenseOf(data, base, c, level);
   if (hasWeaponDamage(base)) {
-    const r = weaponRangeOf(base, item.ethereal, attrs.str, attrs.dex, { minPct: sum('item_mindamage_percent'), maxPct: sum('item_maxdamage_percent'), minFlat: sum('mindamage'), maxFlat: sum('maxdamage') });
+    const r = weaponRangeOf(base, item.ethereal, attrs.str, attrs.dex, { minPct: sum('item_mindamage_percent'), maxPct: sum('item_maxdamage_percent'), minFlat: sum('mindamage') + sum('item_normaldamage'), maxFlat: sum('maxdamage') + sum('item_normaldamage') });
     out.damage = { ...r, twoHanded: !!(base.twoHanded && base.minDam2h !== undefined) };
   }
   return out;
@@ -219,7 +219,9 @@ export function computeCharacter(data: GameData, input: CharacterInput): Charact
   const wc = calcs.find((c) => c.item.slot === 'weapon');
   const wb = wc && baseByCode.get(wc.item.baseCode);
   if (wc && hasWeaponDamage(wb)) {
-    const r = weaponRangeOf(wb, wc.item.ethereal, total.str, total.dex, { minPct: bag.item_mindamage_percent ?? 0, maxPct: bag.item_maxdamage_percent ?? 0, minFlat: bag.mindamage ?? 0, maxFlat: bag.maxdamage ?? 0 });
+    // 「傷害 +N」（item_normaldamage，例如悔恨）最小與最大傷害各加 N，只算主手這一把自己的：雙持時副手那把的不加到主手
+    const norm = wc.entries.filter((e) => e.stat === 'item_normaldamage' && e.param === undefined).reduce((a, e) => a + e.value, 0);
+    const r = weaponRangeOf(wb, wc.item.ethereal, total.str, total.dex, { minPct: bag.item_mindamage_percent ?? 0, maxPct: bag.item_maxdamage_percent ?? 0, minFlat: (bag.mindamage ?? 0) + norm, maxFlat: (bag.maxdamage ?? 0) + norm });
     weaponDamage = { slot: 'weapon', ...r };
   }
 
