@@ -316,7 +316,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   const dirMode = dir.view !== 'detail';
   const wide = useWide();
   const [picked, setPicked] = useState<string | null>(null);
-  const pickedRw = here.find((rw) => rw.id === picked) ?? (wide ? here[0] : undefined);
+  const pickedRw = here.find((rw) => rw.id === picked) ?? (wide || here.length === 1 ? here[0] : undefined);
   // 詳細模式分批畫卡（每批 48 張），換節點或篩選就回到第一批
   const budget = useDetailBudget(`${sel}|${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${dirMode}`);
   let left = dirMode ? Infinity : budget.n;

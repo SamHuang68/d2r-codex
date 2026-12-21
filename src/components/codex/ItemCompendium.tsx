@@ -283,12 +283,13 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
   let left = dirMode ? Infinity : budget.n;
   let shownN = 0;
 
-  // 目錄模式的選取：寬畫面右側一定有一件，沒選過或已被篩掉時用第一列
+  // 目錄模式的選取：寬畫面右側一定有一件，沒選過或已被篩掉時用第一列；窄畫面只剩一筆結果時直接展開
+  const autoPick = dirMode && (wide || total === 1);
   const pickedUnique = dirMode ? uHere.find((e) => e.item.id === picked) : undefined;
   const pickedSet = dirMode && !pickedUnique ? sHere.find((r) => r.set.id === picked) : undefined;
   const firstLeaf = leaves[0]?.id;
-  const panelUnique = pickedUnique ?? (wide && dirMode && !pickedSet ? uHere.find((e) => e.leaf === firstLeaf) : undefined);
-  const panelSet = panelUnique ? undefined : pickedSet ?? (wide && dirMode ? sHere.find((r) => r.leaf === firstLeaf) : undefined);
+  const panelUnique = pickedUnique ?? (autoPick && !pickedSet ? uHere.find((e) => e.leaf === firstLeaf) : undefined);
+  const panelSet = panelUnique ? undefined : pickedSet ?? (autoPick ? sHere.find((r) => r.leaf === firstLeaf) : undefined);
   const pickedId = panelUnique?.item.id ?? panelSet?.set.id ?? null;
 
   // 分類磚的代表圖

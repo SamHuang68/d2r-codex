@@ -28,7 +28,7 @@ export const ListDetail: React.FC<{ children: React.ReactNode; detail: React.Rea
 
 interface ListRowProps {
   id?: string;
-  /** 單品網址：一般點擊在本頁展開，Ctrl／中鍵開新分頁 */
+  /** 單品網址（寬畫面用）：一般點擊在右側看詳情，Ctrl／中鍵開新分頁。窄畫面的列只負責展開，單品連結在展開的卡片標題 */
   href?: string;
   open: boolean;
   wide: boolean;
@@ -46,8 +46,8 @@ interface ListRowProps {
 export const ListRow: React.FC<ListRowProps> = ({ id, href, open, wide, onPick, onOpen, hint, className = '', children, detail }) => {
   const cls = `w-full text-left border-b border-sanctuary-750 min-h-12 px-2 py-1.5 scroll-mt-40 ${open ? 'bg-[#33291a] shadow-[inset_0_0_0_1px_#5a4c2f]' : 'hover:bg-sanctuary-850'} ${className}`;
   return (
-    <div className="[content-visibility:auto] [contain-intrinsic-size:auto_52px]">
-      {href ? (
+    <div>
+      {href && wide ? (
         <a id={id} href={href} title={hint} aria-expanded={open} className={cls} onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); (open && wide && onOpen ? onOpen : onPick)(); }}>{children}</a>
       ) : (
         <button id={id} type="button" title={hint} aria-expanded={open} className={cls} onClick={onPick}>{children}</button>
