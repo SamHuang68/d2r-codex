@@ -342,6 +342,21 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
       assert.ok(Object.keys(snap.equipped).length >= 5 && Object.keys(snap.skillPoints).length >= 3, p.id);
     }
   });
+  t('「傷害 +N」（悔恨）計入玩家武器傷害：幻化之刃 31–35 加上 340～400；雙持兩把悔恨時主手只加自己那一把；提示框與整體計算一致', () => {
+    const { itemOwnStats, buildEngineItem: bei, resolvePreset, computeCharacter } = E;
+    const pre = (items) => resolvePreset({ id: 't', name: 't', classCode: 'bar', level: 90, items, charms: [], notes: '', build: 't', buildName: 't', tier: 'bis', skill: { main: 'Whirlwind' } });
+    const g = { nameEn: 'Grief', baseNameEn: 'Phase Blade' }; const one = pre({ weaponI: g }); const two = pre({ weaponI: g, shieldI: g }); assert.deepEqual([...one.errors, ...two.errors], []);
+    const pb = gameData.bases.find((b) => b.nameEn === 'Phase Blade'); assert.deepEqual([pb.minDam, pb.maxDam], [31, 35]);
+    const calc = (eq, rollMax) => computeCharacter(gameData, { className: 'Barbarian', level: 90, allocated: { str: 0, dex: 0, vit: 0, ene: 0 }, items: E.engineItemsOf(eq, [], 'I', rollMax), difficulty: 'hell', anyaScrolls: 3, quests: { lifePotions: 3 } });
+    for (const [rollMax, n] of [[true, 400], [false, 340]]) {
+      const r1 = calc(one.equipped, rollMax); const r2 = calc(two.equipped, rollMax);
+      const noFlat = (r) => { const pct = ((pb.strBonus ?? 0) * r.attributes.str + (pb.dexBonus ?? 0) * r.attributes.dex) / 100; return [Math.floor(31 * (1 + pct / 100)), Math.floor(35 * (1 + pct / 100))]; };
+      assert.deepEqual([r1.weaponDamage.min, r1.weaponDamage.max], noFlat(r1).map((v) => v + n), `單持 roll ${rollMax}`);
+      assert.deepEqual([r2.weaponDamage.min, r2.weaponDamage.max], noFlat(r2).map((v) => v + n), `雙持 roll ${rollMax}：副手的 +N 不該加到主手`);
+      const o = itemOwnStats(gameData, bei(one.equipped.weaponI, 'weapon', rollMax), 90, { str: r1.attributes.str, dex: r1.attributes.dex });
+      assert.deepEqual([o.damage.min, o.damage.max], [r1.weaponDamage.min, r1.weaponDamage.max]);
+    }
+  });
   t('物品提示框數值：逐件防禦加總＋敏捷/4＝整體防禦；主手武器傷害與整體計算一致', () => {
     const { itemOwnStats, buildEngineItem: bei } = E;
     for (const id of ['sor-blizzard:bis', 'pal-hammerdin:bis', 'bar-whirlwind:bis', 'ama-lightning-fury:bis']) {
