@@ -439,6 +439,42 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
       assert.ok(mx.minRes >= (b.weaponBound ? 70 : 75), `${b.id} 最低抗性 ${mx.minRes}`);
     }
   });
+  t('頂裝背包：每個流派帶對應屬性的破免符（至少 1 片）與技能板，技能板加在主力技能的技能頁，整包放得進 10×4 背包；自訂技能頁詞綴可存檔還原、遊戲詞綴表查得到', () => {
+    const { BUILDS, SIM_PRESETS, resolvePreset, skillByName, tabId, validateCustomDef, checkCustomItem, computeCharacter: c3, toSavedData, fromSavedData, stateFromPreset } = E;
+    const SUNDER = { ltng: 'Crack of the Heavens', cold: 'Cold Rupture', fire: 'Flame Rift', pois: 'Rotting Fissure', mag: 'Black Cleft' };
+    for (const b of BUILDS) {
+      const main = skillByName(b.skill.main); const want = SUNDER[main.elem?.type];
+      assert.ok(b.sunder.length >= 1, b.id);
+      // 傷害類型在技能表查得到的流派，破免符要對得上；查不到的（武器傷害、召喚）用分筋裂骨或流派自訂
+      if (want && b.id !== 'bar-frenzy') assert.ok(b.sunder.includes(want), `${b.id} 應帶 ${want}`);
+      for (const t of ['bis', 'mfEff', 'tankEff', 'tankMax']) {
+        const p = SIM_PRESETS.find((x) => x.id === `${b.id}:${t}`); const r = resolvePreset(p); assert.deepEqual(r.errors, [], p.id);
+        const names = r.charms.map((c) => c.nameEn); const skillers = r.charms.filter((c) => c.custom);
+        if (t === 'tankMax') assert.ok(!b.sunder.some((x) => names.includes(x)), `${p.id} 不帶破免符`); else for (const x of b.sunder) assert.ok(names.includes(x), `${p.id} 缺 ${x}`);
+        assert.equal(skillers.length, t === 'tankMax' ? 9 : 8 - b.sunder.length, p.id);
+        for (const c of skillers) assert.deepEqual(c.custom.affixes, [{ code: 'skilltab', par: tabId(main.charClass, main.page), value: 1 }, { code: 'hp', value: 45 }], p.id);
+        // 背包排列與介面同一套規則：每一行一片特大咒符，地獄火炬佔一行
+        let col = 0;
+        for (const c of r.charms) { assert.equal(c.width, 1); if (c.height >= 2) col++; }
+        assert.ok(col <= 10, `${p.id} 放不進背包`);
+      }
+    }
+    // 技能板的技能頁加成真的計入：冰暴頂裝的冰寒法術頁（魔法使頁 3）比沒有技能板時多 7
+    const p = SIM_PRESETS.find((x) => x.id === 'sor-blizzard:bis'); const { snap } = stateFromPreset(p);
+    const tabBonus = (charms) => { const r = c3(gameData, { className: 'Sorceress', level: p.level, allocated: snap.alloc, items: E.engineItemsOf(snap.equipped, charms, 'I', true), difficulty: 'hell' }); assert.deepEqual(r.unhandled.filter((u) => /skilltab|addskill_tab/.test(JSON.stringify(u))), []); return r; };
+    const withS = tabBonus(snap.charms); const without = tabBonus(snap.charms.filter((c) => !c.custom));
+    assert.ok(withS.life - without.life >= 7 * 45, '7 片技能板各 +45 生命（另受生命百分比加成）');
+    assert.equal(withS.rawResist.cold - tabBonus(snap.charms.filter((c) => c.nameEn !== 'Cold Rupture')).rawResist.cold, -70, '冰寒裂縫照實扣自己的冰抗');
+    // 存檔往返後技能頁編號還在
+    const back = fromSavedData(JSON.parse(JSON.stringify(toSavedData(snap))));
+    assert.deepEqual(back.snap.charms.filter((c) => c.custom)[0].mods[0], { code: 'skilltab', par: tabId('sor', 3), min: 1, max: 1 });
+    // 定義檢查：技能頁編號不合法就拒絕；沒填視為 0
+    assert.equal(typeof validateCustomDef({ baseCode: 'cm3', name: 'x', affixes: [{ code: 'skilltab', par: 99, value: 1 }] }), 'string');
+    assert.equal(validateCustomDef({ baseCode: 'cm3', name: 'x', affixes: [{ code: 'skilltab', value: 1 }] }).affixes[0].par, 0);
+    // 遊戲內檢查：特大咒符 +1 技能頁 +45 生命長得出來；小型咒符沒有技能頁詞綴
+    const affixes = [{ code: 'skilltab', par: tabId('sor', 3), value: 1 }, { code: 'hp', value: 45 }];
+    assert.ok(checkCustomItem({ baseCode: 'cm3', affixes }).fit); assert.equal(checkCustomItem({ baseCode: 'cm1', affixes }).lines[0].verdict, 'absent');
+  });
   t('範本合法性：每個範本的每個槽位都通過介面同一套裝備規則（槽位種類、職業專屬、雙手武器不配盾、雙持限制）', () => {
     const { SIM_PRESETS, resolvePreset, equippedErrors } = E;
     for (const p of SIM_PRESETS) {
@@ -542,7 +578,9 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.deepEqual(back.errors, []);
     for (const k of Object.keys(snap.equipped)) { assert.equal(back.snap.equipped[k].entry.id, snap.equipped[k].entry.id, k); assert.equal(back.snap.equipped[k].entry.baseCode, snap.equipped[k].entry.baseCode, k); }
     assert.equal(back.snap.equipped.head.ethereal, true);
-    assert.deepEqual(back.snap.charms.map((c) => c.id), snap.charms.map((c) => c.id));
+    // 自訂咒符（頂裝的技能板）還原時會重新編 id，所以比對它的定義；其餘咒符比對 id
+    const charmKey = (c) => (c.custom ? JSON.stringify(c.custom) : c.id);
+    assert.deepEqual(back.snap.charms.map(charmKey), snap.charms.map(charmKey));
     assert.deepEqual(back.snap.skillPoints, snap.skillPoints); assert.deepEqual(back.snap.alloc, snap.alloc); assert.equal(back.snap.activeSkillId, snap.activeSkillId);
   });
   t('Profile：物品不存在時列為錯誤、不丟其他件；匯入拒絕格式不符的內容', () => {

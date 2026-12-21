@@ -7,7 +7,9 @@ import type { Modifier } from './types';
  * 不是遊戲裡各種飾品實際能骰到的範圍；這裡不擋、也不驗證能不能在遊戲中出現，
  * 能不能長出來由 data/codex/customItemCheck.ts 對照遊戲詞綴表提示（只是參考，建構器背景載入）。
  */
-export interface CustomAffix { code: string; value: number }
+/** par：只有「技能頁加成」（skilltab）用得到，是技能頁編號（見 engine/classes.ts 的 tabId） */
+export interface CustomAffix { code: string; value: number; par?: number }
+export const SKILLTAB_COUNT = 24;
 export interface CustomItemDef {
   /** 底材代碼：rin 戒指、amu 護身符、cm1／cm2／cm3 小／大／特大咒符 */
   baseCode: string;
@@ -26,7 +28,7 @@ export const CUSTOM_AFFIXES: { code: string; max: number }[] = [
   { code: 'res-fire', max: 75 }, { code: 'res-cold', max: 75 }, { code: 'res-ltng', max: 75 }, { code: 'res-pois', max: 75 }, { code: 'res-all', max: 60 },
   { code: 'mag%', max: 200 }, { code: 'gold%', max: 400 },
   { code: 'cast2', max: 60 }, { code: 'swing2', max: 60 }, { code: 'balance2', max: 60 }, { code: 'block2', max: 60 }, { code: 'move2', max: 60 },
-  { code: 'allskills', max: 5 }, { code: 'ama', max: 3 }, { code: 'sor', max: 3 }, { code: 'nec', max: 3 }, { code: 'pal', max: 3 }, { code: 'bar', max: 3 }, { code: 'dru', max: 3 }, { code: 'ass', max: 3 }, { code: 'war', max: 3 },
+  { code: 'allskills', max: 5 }, { code: 'skilltab', max: 3 }, { code: 'ama', max: 3 }, { code: 'sor', max: 3 }, { code: 'nec', max: 3 }, { code: 'pal', max: 3 }, { code: 'bar', max: 3 }, { code: 'dru', max: 3 }, { code: 'ass', max: 3 }, { code: 'war', max: 3 },
   { code: 'ac', max: 500 }, { code: 'ac%', max: 300 }, { code: 'dmg%', max: 300 }, { code: 'att', max: 500 }, { code: 'att%', max: 300 },
   { code: 'dmg-min', max: 100 }, { code: 'dmg-max', max: 200 },
   { code: 'lifesteal', max: 30 }, { code: 'manasteal', max: 30 }, { code: 'red-dmg', max: 50 }, { code: 'red-mag', max: 50 }, { code: 'red-dmg%', max: 50 },
@@ -47,19 +49,23 @@ export function validateCustomDef(v: unknown, isEn = false): CustomItemDef | str
   const affixes: CustomAffix[] = [];
   for (const a of o.affixes) {
     if (!a || typeof a !== 'object') return (isEn ? 'Custom affix must be an object' : '自訂詞綴不是物件');
-    const { code, value } = a as Record<string, unknown>;
+    const { code, value, par } = a as Record<string, unknown>;
     if (typeof code !== 'string' || !AFFIX_CAP.has(code)) return (isEn ? `Unknown affix "${String(code)}"` : `不認得的詞綴「${String(code)}」`);
     if (typeof value !== 'number' || !Number.isFinite(value)) return (isEn ? `Value for affix "${code}" must be a finite number` : `詞綴「${code}」的數值不是數字`);
-    affixes.push({ code, value: Math.max(1, Math.min(AFFIX_CAP.get(code)!, Math.round(value))) });
+    if (code === 'skilltab' && par !== undefined && !(typeof par === 'number' && Number.isInteger(par) && par >= 0 && par < SKILLTAB_COUNT)) return (isEn ? 'Unknown skill tab' : '不認得的技能頁');
+    affixes.push({ code, value: Math.max(1, Math.min(AFFIX_CAP.get(code)!, Math.round(value))), ...(code === 'skilltab' ? { par: (par as number | undefined) ?? 0 } : {}) });
   }
   return { baseCode: o.baseCode, name: o.name.trim().slice(0, MAX_CUSTOM_NAME), affixes };
 }
+
+/** 自訂詞綴 → 引擎屬性（技能頁加成要帶技能頁編號） */
+export const affixMod = (a: CustomAffix): Modifier => ({ code: a.code, ...(a.code === 'skilltab' ? { par: a.par ?? 0 } : {}), min: a.value, max: a.value });
 
 let seq = 0;
 /** 自訂定義 → 目錄項目（可穿戴、計入數值、存進 Profile）。底材取自目錄的白色底材項目 */
 export function customEntry(def: CustomItemDef): CatalogEntry | undefined {
   const tpl = getCatalog().find((e) => e.id === `base:${def.baseCode}`); if (!tpl) return undefined;
-  const mods: Modifier[] = def.affixes.map((a) => ({ code: a.code, min: a.value, max: a.value }));
+  const mods: Modifier[] = def.affixes.map(affixMod);
   const label = CUSTOM_BASES.find((b) => b.code === def.baseCode)?.label ?? tpl.name;
   return { ...tpl, id: `custom:${def.baseCode}:${(seq++).toString(36)}`, name: def.name || `自訂${label}`, nameEn: def.name || `Custom ${tpl.baseNameEn}`, mods, custom: def };
 }

@@ -25,16 +25,19 @@ export function statKey(code: string): string {
   return parts?.length === 1 && parts[0].stat ? `${parts[0].stat}${parts[0].val !== undefined ? `:${parts[0].val}` : ''}` : code;
 }
 
+/** 技能頁加成每一頁是不同的屬性，比對鍵要帶技能頁編號 */
+const modKey = (code: string, par?: unknown): string => (code === 'skilltab' ? `skilltab#${Number(par ?? 0)}` : statKey(code));
+
 /** 這個詞綴裡某屬性的數值範圍（沒有這個屬性回傳 undefined） */
 const rangeOf = (a: Affix, key: string): [number, number] | undefined => {
-  const m = a.mods.find((x) => statKey(x.code) === key);
+  const m = a.mods.find((x) => modKey(x.code, x.par) === key);
   return m ? [m.min ?? 0, m.max ?? m.min ?? 0] : undefined;
 };
 const covers = (a: Affix, key: string, v: number): boolean => { const r = rangeOf(a, key); return !!r && v >= r[0] && v <= r[1]; };
 
 export type LineVerdict = 'ok' | 'absent' | 'value';
 export interface LineCheck {
-  code: string; value: number; verdict: LineVerdict;
+  code: string; par?: number; value: number; verdict: LineVerdict;
   /** 這種飾品上可以骰出這個值的詞綴（verdict 為 ok 時） */
   rows: Affix[];
   /** 這種飾品上這個屬性可骰到的範圍（由小到大合併） */
@@ -93,11 +96,11 @@ export function checkCustomItem(def: Pick<CustomItemDef, 'baseCode' | 'affixes'>
   const type = CUSTOM_BASE_TYPE[def.baseCode] ?? 'ring';
   const pool = AFFIXES.filter((a) => (a.kind === 'prefix' || a.kind === 'suffix') && affixAppliesToType(a, type));
   const lines: LineCheck[] = def.affixes.map((a: CustomAffix) => {
-    const key = statKey(a.code);
+    const key = modKey(a.code, a.par);
     const have = pool.filter((r) => rangeOf(r, key));
     const rows = have.filter((r) => covers(r, key, a.value));
     return {
-      code: a.code, value: a.value, rows,
+      code: a.code, par: a.par, value: a.value, rows,
       verdict: have.length === 0 ? 'absent' : rows.length ? 'ok' : 'value',
       ranges: mergeRanges(have.map((r) => rangeOf(r, key)!)),
     };
@@ -106,7 +109,7 @@ export function checkCustomItem(def: Pick<CustomItemDef, 'baseCode' | 'affixes'>
   if (lines.some((l) => l.verdict !== 'ok')) return res;
   if (!lines.length) return res;
 
-  const keys = lines.map((l) => ({ key: statKey(l.code), value: l.value, cands: l.rows }));
+  const keys = lines.map((l, i) => ({ key: modKey(l.code, def.affixes[i].par), value: l.value, cands: l.rows }));
   const qualities: Quality[] = type === 'ring' || type === 'amul' ? ['magic', 'rare'] : ['magic'];
   for (const q of qualities) {
     const s = solve(keys, { ...CAPS[q], rareOnly: q === 'rare', window: true });
