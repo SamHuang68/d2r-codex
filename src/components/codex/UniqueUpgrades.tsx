@@ -9,8 +9,7 @@ import {
 } from '../../data/codex/uniqueUpgrades';
 
 type TabId = 'player' | 'merc' | 'all';
-const inputCls = 'bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl px-3 py-2 text-xs text-sanctuary-100 focus:outline-none focus:border-d2-gold/50 max-w-full';
-const btnCls = (on: boolean): string => `px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${on ? 'bg-d2-gold text-sanctuary-950 font-bold border-d2-gold' : 'text-sanctuary-300 border-sanctuary-800 hover:text-sanctuary-100 hover:bg-sanctuary-800/50'}`;
+const inputCls = 'd2-field';
 
 /** 部位／武器種類的顯示名（zh, en） */
 const SLOT: Record<string, [string, string]> = {
@@ -41,8 +40,8 @@ const UpgradeTable: React.FC<{ rows: UpgradeRow[]; who: 'player' | 'merc'; note?
   if (rows.length === 0) return <p className="text-xs text-sanctuary-400">{t('沒有符合的暗金。', 'No matching uniques.')}</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-xs min-w-[56rem]">
-        <thead><tr className="text-sanctuary-500 text-[11px] font-mono text-left">
+      <table className="w-full text-sm min-w-[56rem]">
+        <thead><tr className="text-sanctuary-500 text-xs font-mono text-left">
           <th className="font-normal pb-1 pr-3">{t('暗金', 'Unique')}</th>
           <th className="font-normal pb-1 pr-3">{t('底材（升級前 → 後）', 'Base (before → after)')}</th>
           <th className="font-normal pb-1 pr-3">{t('防禦／傷害', 'Defense / damage')}</th>
@@ -56,33 +55,33 @@ const UpgradeTable: React.FC<{ rows: UpgradeRow[]; who: 'player' | 'merc'; note?
             const eth = etherealAdvice(r, who);
             const stat = r.kind === 'armor' ? t('防禦', 'Def') : t('傷害', 'Dmg');
             return (
-              <tr key={r.id} className="border-t border-sanctuary-800/60 align-top">
+              <tr key={r.id} className="border-t border-sanctuary-800 align-top">
                 <td className="py-2 pr-3 min-w-[8rem]">
-                  <div className="text-d2-unique font-medium">{isEn ? r.nameEn : r.name}</div>
-                  <div className="text-[11px] font-mono text-sanctuary-500">
+                  <div className="font-diablo text-lg font-bold leading-snug text-d2-unique">{isEn ? r.nameEn : r.name}</div>
+                  <div className="text-xs font-mono text-sanctuary-500">
                     {isEn ? slot(r.type) : `${slot(r.type)}　${r.nameEn}`}{r.cls ? ` · ${isEn ? CLASS_CODE_EN[r.cls] : CLASS_CODE_ZH[r.cls]}` : ''}
                   </div>
                 </td>
                 <td className="py-2 pr-3 text-sanctuary-200 min-w-[13rem]">
                   <div>{baseName(r.from)} → <span className="text-sanctuary-100 font-medium">{baseName(r.to)}</span></div>
-                  <div className="text-[11px] text-sanctuary-500">{r.fromTier === 'normal' ? t('普通 → 擴充 → 傳奇（升兩階）', 'Normal → Exceptional → Elite (2 steps)') : t('擴充 → 傳奇', 'Exceptional → Elite')}</div>
-                  {r.oneStep && <div className="text-[11px] text-sanctuary-400 mt-1">{isEn ? `One step only: ${baseName(r.oneStep.base)}, ${stat} ${fmt(r.oneStep.after)}, Str ${r.oneStep.reqStr}` : `只升一階：${baseName(r.oneStep.base)}，${stat} ${fmt(r.oneStep.after)}、力量 ${r.oneStep.reqStr}`}</div>}
+                  <div className="text-xs text-sanctuary-500">{r.fromTier === 'normal' ? t('普通 → 擴充 → 傳奇（升兩階）', 'Normal → Exceptional → Elite (2 steps)') : t('擴充 → 傳奇', 'Exceptional → Elite')}</div>
+                  {r.oneStep && <div className="text-xs text-sanctuary-400 mt-1">{isEn ? `One step only: ${baseName(r.oneStep.base)}, ${stat} ${fmt(r.oneStep.after)}, Str ${r.oneStep.reqStr}` : `只升一階：${baseName(r.oneStep.base)}，${stat} ${fmt(r.oneStep.after)}、力量 ${r.oneStep.reqStr}`}</div>}
                 </td>
                 <td className="py-2 pr-3 font-mono whitespace-nowrap">
                   <div className="text-sanctuary-300">{stat} {fmt(r.now)} → <span className="text-emerald-300">{fmt(r.after)}</span></div>
-                  <div className="text-[11px] text-sanctuary-500">{t('無形', 'Eth')} {fmt(r.nowEth)} → {fmt(r.afterEth)}</div>
+                  <div className="text-xs text-sanctuary-500">{t('無形', 'Eth')} {fmt(r.nowEth)} → {fmt(r.afterEth)}</div>
                 </td>
                 <td className="py-2 pr-3 font-mono whitespace-nowrap text-sanctuary-300">
                   <div className={r.reqStr[1] >= HIGH_STR ? 'text-d2-fire' : undefined} title={r.reqStr[1] >= HIGH_STR ? t('力量需求很高，請確認你或傭兵扛得住', 'Very high strength requirement; make sure you or the mercenary can meet it') : undefined}>{t('力量', 'Str')} {r.reqStr[0]} → {r.reqStr[1]}</div>
-                  <div className="text-[11px] text-sanctuary-500">{t('等級', 'Lv')} {r.levelReq} → {r.levelReqAfter}</div>
+                  <div className="text-xs text-sanctuary-500">{t('等級', 'Lv')} {r.levelReq} → {r.levelReqAfter}</div>
                 </td>
                 <td className="py-2 pr-3">
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded border font-bold whitespace-nowrap ${LEVEL_TONE[r.level]}`}>{isEn ? LEVEL_LABEL[r.level].en : LEVEL_LABEL[r.level].zh}</span>
-                  <div className="text-[11px] text-sanctuary-500 mt-1">{isEn ? r.reason.en : r.reason.zh}</div>
+                  <span className={`text-xs px-1.5 py-0.5 font-bold whitespace-nowrap border ${LEVEL_TONE[r.level]}`}>{isEn ? LEVEL_LABEL[r.level].en : LEVEL_LABEL[r.level].zh}</span>
+                  <div className="text-xs text-sanctuary-500 mt-1">{isEn ? r.reason.en : r.reason.zh}</div>
                 </td>
                 <td className="py-2 pr-3 min-w-[11rem]">
-                  <span className={`text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${eth.ok ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10' : 'text-d2-fire border-d2-fire/40 bg-d2-fire/10'}`}>{eth.ok ? t('建議無形', 'Ethereal OK') : t('不建議無形', 'Skip ethereal')}</span>
-                  {eth.note && <div className="text-[11px] text-sanctuary-500 mt-1">{isEn ? eth.note.en : eth.note.zh}</div>}
+                  <span className={`text-xs px-1.5 py-0.5 rounded border whitespace-nowrap ${eth.ok ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10' : 'text-d2-fire border-d2-fire/40 bg-d2-fire/10'}`}>{eth.ok ? t('建議無形', 'Ethereal OK') : t('不建議無形', 'Skip ethereal')}</span>
+                  {eth.note && <div className="text-xs text-sanctuary-500 mt-1">{isEn ? eth.note.en : eth.note.zh}</div>}
                 </td>
                 {note && <td className="py-2 text-sanctuary-300 min-w-[10rem]">{note(r)}</td>}
               </tr>
@@ -115,22 +114,21 @@ export const UniqueUpgrades: React.FC = () => {
   const stepLabel = (s: 'exceptional' | 'elite') => (s === 'exceptional' ? t('普通 → 擴充', 'Normal → Exceptional') : t('擴充 → 傳奇', 'Exceptional → Elite'));
 
   return (
-    <div className="space-y-6">
+    <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="upgrade" className="w-7 h-7" />}
+        icon={<GameIcon name="upgrade" className="w-8 h-8" />}
         title={t('暗金升級', 'Unique Upgrades')}
         desc={t(
           '哪些暗金值得用方塊升級底材，升級後防禦與傷害差多少，以及角色與傭兵該不該用無形。',
           'Which uniques are worth upgrading in the Horadric Cube, how much defense and damage the better base adds, and when ethereal makes sense for a character versus a mercenary.',
         )}
-        tone="text-d2-unique"
       />
 
-      <section aria-label={t('升級規則', 'How upgrading works')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
-        <h2 className="font-bold text-sanctuary-100">{t('升級規則', 'How upgrading works')}</h2>
+      <section aria-label={t('升級規則', 'How upgrading works')} className="d2-sec">
+        <h2 className="d2-h2">{t('升級規則', 'How upgrading works')}</h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs min-w-[32rem]">
-            <thead><tr className="text-sanctuary-500 text-[11px] font-mono text-left">
+          <table className="w-full text-sm min-w-[32rem]">
+            <thead><tr className="text-sanctuary-500 text-xs font-mono text-left">
               <th className="font-normal pb-1 pr-3">{t('步驟', 'Step')}</th><th className="font-normal pb-1 pr-3">{t('武器', 'Weapon')}</th><th className="font-normal pb-1 pr-3">{t('防具', 'Armor')}</th><th className="font-normal pb-1">{t('需求等級', 'Required level')}</th>
             </tr></thead>
             <tbody>
@@ -149,19 +147,19 @@ export const UniqueUpgrades: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <ul className="text-xs text-sanctuary-300 space-y-1 list-disc pl-5">
+        <ul className="text-sm text-sanctuary-300 space-y-1 list-disc pl-5">
           <li>{t('材料之外，把要升級的那件暗金一起放進方塊。普通底材的暗金要升兩次才到傳奇底材。', 'Put the unique itself in the cube with the ingredients. A unique on a normal base needs two upgrades to reach an elite base.')}</li>
           <li>{t('暗金的屬性不變，變的是底材：防禦或傷害、力量需求、腰帶格數；需求等級也會增加。', 'The unique keeps its properties; only the base changes: defense or damage, strength requirement and belt slots. The required level also goes up.')}</li>
           <li>{t('無形裝備：底材防禦與傷害 +50%、力量與敏捷需求 −10，代價是耐久減半且不能修理。裝備在傭兵身上的物品不損耗耐久，所以無形對傭兵沒有代價。升級配方可用在無形裝備上，升級後仍是無形。', 'Ethereal gear: +50% base defense and damage and −10 Str/Dex requirements, at the cost of halved durability and no repairs. Items worn by a mercenary lose no durability, so ethereal is free for them. The upgrade recipes work on ethereal items, which stay ethereal.')}</li>
         </ul>
       </section>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('對象', 'Audience')}>
-        {tabs.map((x) => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={btnCls(tab === x.id)}>{isEn ? x.en : x.zh}</button>)}
+      <div className="d2-seg w-fit" role="tablist" aria-label={t('對象', 'Audience')}>
+        {tabs.map((x) => <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)}>{isEn ? x.en : x.zh}</button>)}
       </div>
 
       {tab === 'player' && (
-        <section aria-label={t('角色', 'Characters')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
+        <section aria-label={t('角色', 'Characters')} className="d2-sec">
           <p className="text-xs text-sanctuary-400">{t(
             '列出本站流派範本（入門與頂裝檔）用到、而且底材還能升級的暗金，依升級幅度排序。範本本身放的是未升級的底材。',
             'Uniques used in this site\'s build presets (starter and best-in-slot tiers) whose base can still be upgraded, ordered by gain. The presets themselves use the un-upgraded base.',
@@ -169,7 +167,7 @@ export const UniqueUpgrades: React.FC = () => {
           <UpgradeTable rows={playerRows} who="player" noteHead="用於流派" noteHeadEn="Used in builds" note={(r) => (
             <div className="flex flex-wrap gap-1">
               {byClass(used.get(r.id) ?? []).map(([code, list]) => (
-                <span key={code} title={list.map((b) => (isEn ? b.main : b.name)).join(isEn ? ', ' : '、')} className="text-[10px] px-1.5 py-0.5 rounded border border-sanctuary-700 text-sanctuary-300">{isEn ? CLASS_CODE_EN[code] : CLASS_CODE_ZH[code]} × {list.length}</span>
+                <span key={code} title={list.map((b) => (isEn ? b.main : b.name)).join(isEn ? ', ' : '、')} className="text-xs px-1.5 py-0.5 rounded border border-sanctuary-700 text-sanctuary-300">{isEn ? CLASS_CODE_EN[code] : CLASS_CODE_ZH[code]} × {list.length}</span>
               ))}
             </div>
           )} />
@@ -177,7 +175,7 @@ export const UniqueUpgrades: React.FC = () => {
       )}
 
       {tab === 'merc' && (
-        <section aria-label={t('傭兵', 'Mercenaries')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
+        <section aria-label={t('傭兵', 'Mercenaries')} className="d2-sec">
           <p className="text-xs text-sanctuary-400">{t(
             '只列頭盔與身體護甲（所有傭兵都能穿），來自 Maxroll 與 InvenGlobal 的傭兵裝備推薦。底材已是傳奇的推薦（安達莉爾的面貌、格鬥士之禍、死神喪鐘等）沒有升級可談，不在這裡。',
             'Helms and body armor only (every mercenary can wear them), taken from the Maxroll and InvenGlobal mercenary gear guides. Recommendations already on an elite base (Andariel\'s Visage, The Gladiator\'s Bane, The Reaper\'s Toll and so on) have nothing to upgrade and are not listed.',
@@ -187,7 +185,7 @@ export const UniqueUpgrades: React.FC = () => {
       )}
 
       {tab === 'all' && (
-        <section aria-label={t('全部可升級暗金', 'All upgradable uniques')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-3">
+        <section aria-label={t('全部可升級暗金', 'All upgradable uniques')} className="d2-sec">
           <div className="flex flex-wrap items-center gap-2 text-xs text-sanctuary-300">
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('搜尋暗金或底材名稱', 'Search unique or base name')} aria-label={t('搜尋暗金或底材名稱', 'Search unique or base name')} className={`${inputCls} w-56`} />
             <select value={slotFilter} onChange={(e) => setSlotFilter(e.target.value)} aria-label={t('部位', 'Slot')} className={inputCls}>
@@ -204,7 +202,7 @@ export const UniqueUpgrades: React.FC = () => {
         </section>
       )}
 
-      <section aria-label={t('說明與限制', 'Notes and limits')} className="text-[11px] text-sanctuary-500 space-y-1">
+      <section aria-label={t('說明與限制', 'Notes and limits')} className="text-xs text-sanctuary-500 space-y-1">
         <p>{t(
           '升級幅度只看升級後防禦（防具）、平均傷害（武器）與腰帶格數多了多少：+100 以上「建議升級」，+50 以上「可考慮」，腰帶多 4 格也算建議。它不判斷這件暗金本身強不強，也不看你的力量夠不夠，請對照「需求」欄。',
           'The gain only measures how much defense (armor), average damage (weapons) and belt slots increase: +100 or more is "Worth upgrading", +50 or more is "Consider", and +4 belt slots also counts. It does not judge how strong the unique itself is or whether you have the strength; check the Requirements column.',

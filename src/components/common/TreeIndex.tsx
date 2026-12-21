@@ -5,13 +5,15 @@ import { useLanguage } from '../../context/LanguageContext';
 
 export type IndexTone = 'unique' | 'set' | 'rune' | 'socket' | 'magic';
 
-const TONE: Record<IndexTone, { text: string; bar: string; bg: string }> = {
-  unique: { text: 'text-d2-unique', bar: 'border-d2-unique', bg: 'bg-d2-unique/10' },
-  set: { text: 'text-d2-set', bar: 'border-d2-set', bg: 'bg-d2-set/10' },
-  rune: { text: 'text-d2-rune', bar: 'border-d2-rune', bg: 'bg-d2-rune/10' },
-  socket: { text: 'text-d2-socket', bar: 'border-d2-socket', bg: 'bg-d2-socket/10' },
-  magic: { text: 'text-d2-magic', bar: 'border-d2-magic', bg: 'bg-d2-magic/10' },
+const TONE: Record<IndexTone, { text: string }> = {
+  unique: { text: 'text-d2-unique' },
+  set: { text: 'text-d2-set' },
+  rune: { text: 'text-d2-rune' },
+  socket: { text: 'text-sanctuary-100' },
+  magic: { text: 'text-d2-magic' },
 };
+// 選取一律舊金，和側邊欄、分段切換同一種狀態
+const PICKED = 'bg-d2-gold text-sanctuary-950';
 
 interface TreeIndexProps {
   /** 索引標題，例如「裝備索引」 */
@@ -165,7 +167,7 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
         return (
           <li key={n.id} role="treeitem" aria-level={depth + 1} aria-expanded={hasKids ? expanded : undefined} aria-selected={active}>
             <div
-              className={`flex items-stretch rounded-md border-l-2 ${active ? `${t.bar} ${t.bg}` : 'border-transparent hover:bg-sanctuary-800/60'} ${dim ? 'opacity-50' : ''}`}
+              className={`flex items-stretch ${active ? PICKED : 'hover:bg-sanctuary-850'} ${dim ? 'opacity-50' : ''}`}
               style={{ paddingLeft: (depth - 1) * 12 }}
             >
               {hasKids ? (
@@ -173,13 +175,13 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
                   type="button"
                   onClick={() => toggle(n.id)}
                   aria-label={isEn ? `${expanded ? 'Collapse ' : 'Expand '}${n.en || n.label}` : `${expanded ? '收合' : '展開'}${n.label}`}
-                  className="w-11 sm:w-6 shrink-0 min-h-11 sm:min-h-0 flex items-center justify-center text-sanctuary-500 hover:text-sanctuary-200"
+                  className="w-11 sm:w-6 shrink-0 min-h-11 sm:min-h-0 flex items-center justify-center opacity-70 hover:opacity-100"
                 >
                   <ChevronRight className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-90' : ''}`} />
                 </button>
               ) : (
                 <span className="w-6 shrink-0 flex items-center justify-center text-sanctuary-700" aria-hidden>
-                  <span className="w-1 h-1 rounded-full bg-current" />
+                  <span className="w-1 h-1 bg-current opacity-60" />
                 </span>
               )}
               <button
@@ -190,11 +192,11 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
                 aria-current={active ? 'true' : undefined}
                 title={isEn ? (n.en || n.label) : (n.en ? `${n.label}（${n.en}）` : n.label)}
                 className={`flex-1 min-w-0 flex items-center justify-between gap-2 min-h-11 sm:min-h-0 py-1.5 pr-2 text-left text-sm ${
-                  active ? `${t.text} font-bold` : depth === 1 ? 'text-sanctuary-100 font-semibold' : 'text-sanctuary-300 hover:text-sanctuary-100'
+                  active ? 'font-bold' : depth === 1 ? 'text-sanctuary-100' : 'text-sanctuary-300 hover:text-sanctuary-100'
                 }`}
               >
                 <span className="truncate">{isEn && n.en ? n.en : n.label}</span>
-                <span className={`shrink-0 text-[11px] font-mono tabular-nums ${active ? t.text : 'text-sanctuary-400'}`}>{n.count}</span>
+                <span className={`shrink-0 text-xs ${active ? '' : 'text-sanctuary-400'}`}>{n.count}</span>
               </button>
             </div>
             {expanded && n.children && renderNodes(n.children, depth + 1)}
@@ -205,7 +207,7 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
   );
 
   const panel = (
-    <div className="rounded-xl border border-sanctuary-800 bg-sanctuary-950/80">
+    <div className="border border-sanctuary-700 bg-sanctuary-900">
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-sanctuary-800">
         <div className="flex items-center gap-1.5 text-xs font-bold text-sanctuary-200">
           <ListTree className={`w-3.5 h-3.5 ${t.text}`} />
@@ -243,12 +245,12 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
             data-node-id="all"
             onClick={() => select('all')}
             aria-current={activeId === 'all' ? 'true' : undefined}
-            className={`w-full flex items-center justify-between gap-2 rounded-md border-l-2 px-2 py-1.5 mb-1 text-left text-[13px] ${
-              activeId === 'all' ? `${t.bar} ${t.bg} ${t.text} font-bold` : 'border-transparent text-sanctuary-100 font-semibold hover:bg-sanctuary-800/60'
+            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 mb-1 text-left text-sm ${
+              activeId === 'all' ? `${PICKED} font-bold` : 'text-sanctuary-100 hover:bg-sanctuary-850'
             }`}
           >
             <span className="truncate">{rootLabel}</span>
-            <span className={`shrink-0 text-[11px] font-mono tabular-nums ${activeId === 'all' ? t.text : 'text-sanctuary-400'}`}>{rootCount}</span>
+            <span className={`shrink-0 text-xs ${activeId === 'all' ? '' : 'text-sanctuary-400'}`}>{rootCount}</span>
           </button>
           {renderNodes(nodes, 1)}
         </li>
@@ -257,7 +259,7 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6 items-start">
+    <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-6 items-start">
       <aside ref={asideRef} aria-label={title} className="mb-4 lg:mb-0 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto no-scrollbar">
         {/* 行動版：收合成一顆按鈕，顯示目前所在位置 */}
         <button
@@ -325,12 +327,12 @@ export const SectionHead: React.FC<{
     ? `${title}${sub ? ` ${sub}` : ''}, ${countText} items`
     : `${title}${sub ? ` ${sub}` : ''}，${countText} 項`;
   return (
-    <div id={id} className={`flex items-baseline justify-between gap-3 border-b border-sanctuary-800 pb-1.5 mb-3 scroll-mt-20`}>
-      {/* title／sub／count 各自為不可拆的單位：標題過長時省略並以 title 屬性顯示全文，英文副標次之，數量永不縮 */}
-      <Tag aria-label={ariaLabel} className={`flex items-baseline gap-x-1.5 min-w-0 font-diablo font-bold ${level === 2 ? 'text-lg' : 'text-base'} ${TONE[tone].text}`}>
-        <span className="min-w-0 truncate whitespace-nowrap" title={title}>{title}</span>
+    <div id={id} className={`flex items-baseline justify-between gap-3 border-b border-sanctuary-600 pb-1.5 scroll-mt-20`}>
+      {/* title／sub／count 各自為不可拆的單位：手機換行顯示全文；寬畫面過長時省略並以 title 屬性顯示全文，英文副標次之，數量永不縮 */}
+      <Tag aria-label={ariaLabel} className={`flex flex-wrap sm:flex-nowrap items-baseline gap-x-1.5 min-w-0 font-diablo font-bold ${level === 2 ? 'text-xl' : 'text-lg'} ${TONE[tone].text}`}>
+        <span className="min-w-0 sm:truncate sm:whitespace-nowrap" title={title}>{title}</span>
         {sub && (
-          <span className="min-w-0 truncate whitespace-nowrap shrink-[2] text-[11px] font-mono font-normal text-sanctuary-400" title={sub}>
+          <span className="min-w-0 truncate whitespace-nowrap shrink-[2] text-xs font-mono font-normal text-sanctuary-400" title={sub}>
             {sub}
           </span>
         )}
@@ -422,7 +424,7 @@ export const ViewToggle: React.FC<{ dir: boolean; onChange: (v: 'dir' | 'detail'
     ? ([['dir', 'Directory'], ['detail', 'Detailed']] as const)
     : ([['dir', '目錄'], ['detail', '詳細']] as const);
   return (
-  <div className="inline-flex rounded-lg border border-sanctuary-700 bg-sanctuary-900 p-0.5 text-xs" role="group" aria-label={isEn ? 'View mode' : '顯示方式'}>
+  <div className="d2-seg" role="group" aria-label={isEn ? 'View mode' : '顯示方式'}>
     {options.map(([k, label]) => {
       const on = (dir ? 'dir' : 'detail') === k;
       return (
@@ -431,7 +433,7 @@ export const ViewToggle: React.FC<{ dir: boolean; onChange: (v: 'dir' | 'detail'
           type="button"
           onClick={() => onChange(k)}
           aria-pressed={on}
-          className={`min-h-11 sm:min-h-0 px-3 py-1 rounded-md ${on ? 'bg-sanctuary-700 text-sanctuary-100 font-bold' : 'text-sanctuary-400 hover:text-sanctuary-100'}`}
+          className={on ? `${PICKED} font-bold` : 'text-sanctuary-400 hover:text-sanctuary-100'}
         >
           {label}
         </button>
@@ -441,7 +443,7 @@ export const ViewToggle: React.FC<{ dir: boolean; onChange: (v: 'dir' | 'detail'
   );
 };
 
-/** 目錄模式的一個項目：小圖 + 名稱 + 一行重點，整格可點 */
+/** 目錄模式的一個項目：小圖 + 名稱 + 一行重點，整列可點 */
 export const DirChip: React.FC<{
   icon: React.ReactNode;
   title: string;
@@ -454,13 +456,11 @@ export const DirChip: React.FC<{
     type="button"
     onClick={onClick}
     title={hint ?? title}
-    className={`group flex items-center gap-2.5 min-h-11 p-2 rounded-lg bg-sanctuary-900/60 border border-sanctuary-800 text-left min-w-0 ${
-      tone === 'set' ? 'hover:border-d2-set/70' : tone === 'rune' ? 'hover:border-d2-rune/70' : tone === 'socket' ? 'hover:border-d2-socket/70' : 'hover:border-d2-unique/70'
-    }`}
+    className="group flex items-center gap-3 min-h-12 px-2 py-1 border-b border-sanctuary-750 hover:bg-sanctuary-850 text-left min-w-0"
   >
     {icon}
     <span className="min-w-0">
-      <span className={`block font-diablo font-bold text-sm truncate ${TONE[tone].text}`}>{title}</span>
+      <span className={`block font-diablo font-bold text-base leading-snug truncate group-hover:underline underline-offset-4 ${TONE[tone].text}`}>{title}</span>
       {sub && <span className="block text-xs text-sanctuary-400 truncate">{sub}</span>}
     </span>
   </button>

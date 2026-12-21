@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <meta name="theme-color" content="#060709" />
+    <meta name="theme-color" content="#0c0906" />
     <!-- Google Search Console 網站擁有權驗證 -->
     <meta name="google-site-verification" content="1KUuYVVZRPcFvP1uPCU3CcgWR4fS8sDFrb1w3Twk9g8" />
     <meta name="description" content="暗黑破壞神 II：獄火重生 (D2R) 旗艦遊戲專頁與全功能速查手冊 - 包含完整符文之語、暗金與套裝裝備、方塊合成配方、FCR/FHR 斷點計算與聖杯打寶追蹤器" />
@@ -36,8 +36,8 @@
          以前它是擋畫面的樣式表，Google Fonts 慢或連不上時整頁等它（節流 Fast 4G 實測首次繪製約 1.9 秒 → 1.3 秒）。
          由這段腳本建立 <link> 並以屬性掛 onload，不用行內事件處理器（onload="..."）：內容固定、雜湊不變，
          日後把 Content-Security-Policy 轉強制時可用 sha256 雜湊放行，不必 'unsafe-hashes'。解析到這裡就立即執行，載入時機與原寫法相同。 -->
-    <script>(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l)})()</script>
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet"></noscript>
+    <script>(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+TC:wght@900&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l)})()</script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet"></noscript>
   </head>
   <body class="bg-sanctuary-950 text-sanctuary-100 min-h-screen selection:bg-d2-unique/30 selection:text-d2-unique">
     <div id="root"></div>

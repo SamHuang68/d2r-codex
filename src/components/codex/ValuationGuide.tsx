@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
 import { VALUATION_ITEMS_DATA } from '../../data/affixes';
 import { useLanguage } from '../../context/LanguageContext';
-import { SectionHead } from '../common/TreeIndex';
 import { ItemIcon } from '../common/ItemIcon';
 import { 
-  Sparkles, 
-  Coins, 
-  CheckCircle2, 
-  AlertCircle,
   Search,
-  Scale,
-  Award,
-  BookOpen,
-  ShieldCheck,
-  HelpCircle
-} from 'lucide-react';
+  } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
-import { HeadingText } from '../common/HeadingText';
+import { PageHeader } from '../common/PageHeader';
 
 /** 天價神物的部位分類（依序分段顯示） */
 const VAL_CATS: { id: string; label: string; labelEn: string }[] = [
@@ -129,7 +119,7 @@ export const ValuationGuide: React.FC = () => {
   if (calculatedScore >= 85) {
     appraisalGrade = {
       tier: isEn ? "GG TIER (Priceless Trophy)" : "GG TIER (超越想像神物)",
-      label: isEn ? "👑 Auction House Top Trophy (GG Tier)" : "👑 拍賣行頂級傳世珍品 (GG Tier)",
+      label: isEn ? "Auction House Top Trophy (GG Tier)" : "拍賣行頂級傳世珍品 (GG Tier)",
       color: "text-amber-300",
       borderColor: "border-amber-400 shadow-amber-400/20",
       estValue: isEn ? "Valued at 50 ~ 150+ Ber / Jah Runes!" : "身價 50 ~ 150+ 顆貝符文 (Ber / Jah)！",
@@ -140,7 +130,7 @@ export const ValuationGuide: React.FC = () => {
   } else if (calculatedScore >= 60) {
     appraisalGrade = {
       tier: isEn ? "TROPHY TIER (Hard Currency)" : "TROPHY TIER (極品硬通貨)",
-      label: isEn ? "💎 Top Hard Currency (Trophy Tier)" : "💎 極品硬通貨 (Trophy Tier)",
+      label: isEn ? "Top Hard Currency (Trophy Tier)" : "極品硬通貨 (Trophy Tier)",
       color: "text-d2-fire",
       borderColor: "border-d2-fire/70 shadow-d2-fire/20",
       estValue: isEn ? "Valued at 10 ~ 40 Ber Runes!" : "身價 10 ~ 40 顆貝符文！",
@@ -151,7 +141,7 @@ export const ValuationGuide: React.FC = () => {
   } else if (calculatedScore >= 40) {
     appraisalGrade = {
       tier: isEn ? "HIGH TIER (High Ladder Utility)" : "HIGH TIER (天梯實用良品)",
-      label: isEn ? "⚔️ High Ladder Utility (High Tier)" : "⚔️ 天梯實用良品 (High Tier)",
+      label: isEn ? "High Ladder Utility (High Tier)" : "天梯實用良品 (High Tier)",
       color: "text-d2-unique",
       borderColor: "border-d2-unique/60",
       estValue: isEn ? "Valued at 1 ~ 5 High Runes (Vex ~ Lo)!" : "身價 1 ~ 5 顆中高階符文 (Vex ~ Lo)！",
@@ -162,7 +152,7 @@ export const ValuationGuide: React.FC = () => {
   } else if (calculatedScore >= 20) {
     appraisalGrade = {
       tier: isEn ? "MID TIER (Progression Keeper)" : "MID TIER (拓荒過渡好物)",
-      label: isEn ? "🪙 Progression Keeper (Mid Tier)" : "🪙 拓荒過渡好物 (Mid Tier)",
+      label: isEn ? "Progression Keeper (Mid Tier)" : "拓荒過渡好物 (Mid Tier)",
       color: "text-d2-magic",
       borderColor: "border-d2-magic/50",
       estValue: isEn ? "Valued at a few mid runes (Pul ~ Ist) or self-use." : "身價約為數顆 21-24 號符文 (Pul ~ Ist) 或自用。",
@@ -173,7 +163,7 @@ export const ValuationGuide: React.FC = () => {
   } else {
     appraisalGrade = {
       tier: isEn ? "CHARSI FOOD (Vendor Trash)" : "CHARSI FOOD (無交易價值)",
-      label: isEn ? "🗑️ Vendor to Charsi / Missing Key Affixes (Charsi Food)" : "🗑️ 丟恰西回收 / 缺乏核心詞綴 (Charsi Food)",
+      label: isEn ? "Vendor to Charsi / Missing Key Affixes (Charsi Food)" : "丟恰西回收 / 缺乏核心詞綴 (Charsi Food)",
       color: "text-sanctuary-400",
       borderColor: "border-sanctuary-800",
       estValue: isEn ? "No trade value (Gold 35,000)." : "無流通交易價值 (金幣 35,000)。",
@@ -198,207 +188,88 @@ export const ValuationGuide: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
-      {/* Header */}
-      <div className="border-b border-sanctuary-800 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-d2-fire text-xs font-mono tracking-widest uppercase">
-            <GameIcon name="gem" className="w-4 h-4 text-d2-fire animate-pulse" />
-            Trophy Item Price & Affix Valuation Guide
+    <div className="d2-page">
+      <PageHeader
+        icon={<GameIcon name="gem" className="w-8 h-8" />}
+        eyebrow="Trophy Item Price & Affix Valuation Guide"
+        title={isEn ? 'Trophy Item & Affix Valuation Guide' : '極品藍黃詞綴與鑑寶估價指南'}
+        desc="Comprehensive appraisal guide for D2R high-tier trophies: JMoD, 3/20/20 charms, 45-life skillers, 2/20/30 circlets, and tri-res boots, with an interactive online appraiser."
+        right={
+          <div className="d2-seg shrink-0">
+            <button onClick={() => setActiveTab('showcase')} aria-pressed={activeTab === 'showcase'}>{isEn ? 'Trophy Showcase' : '天價神物圖鑑'}</button>
+            <button onClick={() => setActiveTab('appraiser')} aria-pressed={activeTab === 'appraiser'}>{isEn ? 'Interactive Appraiser' : '互動鑑寶鑑定器'}</button>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-diablo font-bold text-sanctuary-100 mt-1 text-balance leading-tight">
-            <HeadingText text={isEn ? 'Trophy Item & Affix Valuation Guide' : '極品藍黃詞綴與鑑寶估價指南'} />
-          </h1>
-          <p className="text-sanctuary-400 text-sm mt-1 max-w-2xl">
-            {isEn
-              ? 'Comprehensive appraisal guide for D2R high-tier trophies: JMoD, 3/20/20 charms, 45-life skillers, 2/20/30 circlets, and tri-res boots, with an interactive online appraiser.'
-              : '「丟商店還是天價賣出？」收錄 JMoD 偏折盾、3/20/20、45血大板、2/20/30 極品頭、三抗鞋等破百貝神物，內建互動式線上鑑寶評級器。'}
-          </p>
-        </div>
-
-        {/* View Switch */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-sanctuary-900 border border-sanctuary-800 shrink-0">
-          <button
-            onClick={() => setActiveTab('showcase')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-              activeTab === 'showcase'
-                ? 'bg-d2-fire text-sanctuary-950 font-bold shadow'
-                : 'text-sanctuary-400 hover:text-sanctuary-200'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Trophy Showcase' : '天價神物圖鑑'}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('appraiser')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-              activeTab === 'appraiser'
-                ? 'bg-d2-fire text-sanctuary-950 font-bold shadow'
-                : 'text-sanctuary-400 hover:text-sanctuary-200'
-            }`}
-          >
-            <Scale className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Interactive Appraiser' : '互動鑑寶鑑定器'}</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {activeTab === 'showcase' ? (
         /* ── Tab 1: 天價神物圖鑑 ── */
         <div className="space-y-6">
-          {/* Quick Search & Category Pills */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-            {/* Category Pills */}
-            <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto">
+          <div className="d2-bar">
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder={isEn ? 'Search affixes (e.g. 3/20/20)...' : '搜尋神裝詞綴 (如 3/20/20)...'}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="d2-field w-full pl-9"
+              />
+            </div>
+            <div className="flex flex-wrap" role="group" aria-label={isEn ? 'Category' : '部位'}>
               {VAL_CATS.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${
-                    selectedCategory === cat.id
-                      ? 'bg-d2-fire text-sanctuary-950 font-bold shadow'
-                      : 'bg-sanctuary-900/60 text-sanctuary-300 hover:text-sanctuary-100 border border-sanctuary-800'
-                  }`}
-                >
+                <button key={cat.id} onClick={() => setSelectedCategory(cat.id)} className="d2-tog" aria-pressed={selectedCategory === cat.id}>
                   {isEn ? cat.labelEn : cat.label}
                 </button>
               ))}
             </div>
-
-            {/* Quick Search */}
-            <div className="relative w-full md:w-64">
-              <Search className="w-4 h-4 text-sanctuary-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder={isEn ? "Search affixes (e.g. 3/20/20)..." : "搜尋神裝詞綴 (如 3/20/20)..."}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-sanctuary-900 border border-sanctuary-800 rounded-xl text-xs text-sanctuary-100 placeholder-sanctuary-500 focus:outline-none focus:border-d2-fire/50"
-              />
-            </div>
           </div>
 
-          {/* Valuation Cards Grid */}
-          <div className="space-y-9">
-            {VAL_CATS.filter((c) => c.id !== 'all').map((cat) => {
-              const rows = filteredItems.filter((i) => i.category === cat.id);
-              if (rows.length === 0) return null;
-              return (
-                <section key={cat.id} id={`val-${cat.id}`} aria-label={isEn ? cat.labelEn : cat.label} className="scroll-mt-20">
-                  <SectionHead title={isEn ? cat.labelEn : cat.label} count={rows.length} tone="unique" />
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {rows.map((item) => {
-              const isMagic = item.rarity === 'magic';
-              const rarityBorder = isMagic ? 'border-d2-magic/40 hover:border-d2-magic' : 'border-d2-rare/40 hover:border-d2-rare';
-              const rarityColor = isMagic ? 'text-d2-magic' : 'text-d2-rare';
-              const rarityBadge = isMagic ? 'bg-d2-magic/15 text-d2-magic' : 'bg-d2-rare/15 text-d2-rare';
-
-              return (
-                <div
-                  key={item.id}
-                  className={`bg-gradient-to-b from-sanctuary-900/60 to-sanctuary-950/80 rounded-3xl border ${rarityBorder} p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 group shadow-xl hover:shadow-[0_0_25px_rgba(0,0,0,0.5)]`}
-                >
-                  <div className="space-y-4">
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3.5">
-                        <div className="relative shrink-0 p-1.5 rounded-2xl bg-sanctuary-950/90 border border-sanctuary-750 shadow-inner flex items-center justify-center">
-                          <ItemIcon
-                            name={item.name}
-                            nameEn={item.nameEn}
-                            baseItem={item.itemType}
-                            slot={item.category}
-                            rarity={item.rarity}
-                            size="lg"
-                          />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${rarityBadge}`}>
-                              {isMagic ? (isEn ? 'Magic Trophy' : '藍色魔法極品') : (isEn ? 'Rare Trophy' : '亮黃稀有極品')}
-                            </span>
-                            <span className="text-xs font-mono text-sanctuary-400">
-                              {isEn ? (item.itemTypeEn || item.itemType) : item.itemType}
-                            </span>
-                          </div>
-                          <h3 className={`text-xl sm:text-2xl font-bold ${rarityColor} group-hover:brightness-125 transition-all`}>
-                            {isEn ? item.nameEn : item.name}
-                          </h3>
-                        {!isEn && (
-                          <div className="text-xs font-mono text-sanctuary-400 mt-0.5">
-                            {item.nameEn}
-                          </div>
-                        )}
+          {VAL_CATS.filter((c) => c.id !== 'all').map((cat) => {
+            const rows = filteredItems.filter((i) => i.category === cat.id);
+            if (rows.length === 0) return null;
+            return (
+              <section key={cat.id} id={`val-${cat.id}`} aria-label={isEn ? cat.labelEn : cat.label} className="scroll-mt-20">
+                <h2 className="d2-h2 border-b border-sanctuary-600 pb-2">{isEn ? cat.labelEn : cat.label} <span className="font-sans text-sm font-normal text-sanctuary-400">{rows.length}</span></h2>
+                {rows.map((item) => {
+                  const isMagic = item.rarity === 'magic';
+                  return (
+                    <article key={item.id} className="grid gap-x-7 gap-y-3 border-b border-sanctuary-750 py-5 text-sm leading-relaxed lg:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.25fr)]">
+                      <div className="flex lg:justify-center">
+                        <ItemIcon name={item.name} nameEn={item.nameEn} baseItem={item.itemType} slot={item.category} rarity={item.rarity} size="lg" showBorder={false} />
                       </div>
-                    </div>
-                    </div>
-
-                    {/* Market Value Badge */}
-                    <div className="bg-sanctuary-950/80 p-3.5 rounded-2xl border border-d2-gold/30 flex items-center gap-3">
-                      <Coins className="w-5 h-5 text-d2-gold shrink-0" />
                       <div>
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-sanctuary-400">
-                          {isEn ? "Market Valuation" : "拍賣行估價 (Market Price)"}
+                        <h3 className={`font-diablo text-xl font-black leading-snug ${isMagic ? 'text-d2-magic' : 'text-d2-rare'}`}>{isEn ? item.nameEn : item.name}</h3>
+                        {!isEn && <div className="text-sanctuary-400">{item.nameEn}</div>}
+                        <div className="text-sanctuary-300">
+                          {isMagic ? (isEn ? 'Magic Trophy' : '藍色魔法極品') : (isEn ? 'Rare Trophy' : '亮黃稀有極品')}・{isEn ? (item.itemTypeEn || item.itemType) : item.itemType}
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-d2-gold mt-0.5">
-                          {isEn ? (item.estimatedValueEn || item.estimatedValue) : item.estimatedValue}
-                        </div>
+                        <div className="mt-2 text-sanctuary-400">{isEn ? 'Market Valuation' : '拍賣行估價'}</div>
+                        <div className="text-base font-bold text-d2-gold">{isEn ? (item.estimatedValueEn || item.estimatedValue) : item.estimatedValue}</div>
+                        <div className="mt-2 text-sanctuary-400">{isEn ? 'Ideal Stats Combination' : '頂級詞綴組合'}</div>
+                        <ul className="text-sanctuary-100">
+                          {(isEn ? (item.idealStatsEn || item.idealStats) : item.idealStats).map((stat) => <li key={stat}>{stat}</li>)}
+                        </ul>
                       </div>
-                    </div>
-
-                    {/* Ideal Affixes */}
-                    <div className="space-y-2">
-                      <div className="text-xs font-mono text-sanctuary-400 font-bold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-d2-gold" />
-                        {isEn ? 'Ideal Stats Combination' : '頂級詞綴組合 (Ideal Stats)'}
+                      <div className="space-y-2">
+                        <p className="text-sanctuary-200">{isEn ? (item.descriptionEn || item.description) : item.description}</p>
+                        <p className="text-sanctuary-300"><strong className="text-sanctuary-100">{isEn ? 'Farming Sources: ' : '獲取途徑：'}</strong>{isEn ? (item.farmingSourcesEn || item.farmingSources) : item.farmingSources}</p>
+                        <p className="text-sanctuary-300"><strong className="text-sanctuary-100">{isEn ? 'Valuation Rule: ' : '鑑寶鐵律：'}</strong>{isEn ? (item.keyRuleEn || item.keyRule) : item.keyRule}</p>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                        {(isEn ? (item.idealStatsEn || item.idealStats) : item.idealStats).map((stat, sIdx) => (
-                          <div
-                            key={sIdx}
-                            className="bg-sanctuary-950/60 px-3 py-1.5 rounded-xl border border-sanctuary-800 text-xs text-sanctuary-200 flex items-center gap-2"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-d2-gold shrink-0" />
-                            <span>{stat}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-sanctuary-300 leading-relaxed">
-                      {isEn ? (item.descriptionEn || item.description) : item.description}
-                    </p>
-                  </div>
-
-                  {/* Footer Rules */}
-                  <div className="mt-6 pt-4 border-t border-sanctuary-800/80 space-y-2">
-                    <div className="text-xs text-sanctuary-400 flex items-start gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 text-sanctuary-500 shrink-0 mt-0.5" />
-                      <span><strong>{isEn ? 'Farming Sources: ' : '獲取途徑：'}</strong>{isEn ? (item.farmingSourcesEn || item.farmingSources) : item.farmingSources}</span>
-                    </div>
-                    <div className="text-xs text-amber-300/90 flex items-start gap-1.5 bg-amber-950/20 p-2.5 rounded-xl border border-amber-800/40">
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                      <span><strong>{isEn ? 'Valuation Rule: ' : '鑑寶鐵律：'}</strong>{isEn ? (item.keyRuleEn || item.keyRule) : item.keyRule}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+                    </article>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
       ) : (
         /* ── Tab 2: 互動鑑寶鑑定器 ── */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* 左側: 部位與詞綴勾選器 */}
-          <div className="lg:col-span-7 bg-sanctuary-950/90 p-6 rounded-3xl border border-sanctuary-800 shadow-2xl space-y-6">
+          <div className="border-t border-sanctuary-600 pt-4 lg:col-span-7 space-y-6">
             <div>
-              <h2 className="text-xl font-diablo font-bold text-sanctuary-100 flex items-center gap-2">
-                <Scale className="w-5 h-5 text-d2-fire" />
+              <h2 className="d2-h2">
                 <span>{isEn ? 'Step 1: Select Item Slot' : '步驟 1：選擇裝備部位'}</span>
               </h2>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3">
@@ -415,12 +286,7 @@ export const ValuationGuide: React.FC = () => {
                     onClick={() => {
                       setAppraiseSlot(s.id as any);
                       setSelectedAffixes({});
-                    }}
-                    className={`py-2 px-3 rounded-xl text-xs font-medium transition-all border ${
-                      appraiseSlot === s.id
-                        ? 'bg-d2-fire text-sanctuary-950 font-bold border-d2-fire shadow-md'
-                        : 'bg-sanctuary-900 text-sanctuary-300 border-sanctuary-800 hover:text-white'
-                    }`}
+                    }} className="d2-tog" aria-pressed={appraiseSlot === s.id}
                   >
                     {isEn ? s.labelEn : s.label}
                   </button>
@@ -429,44 +295,22 @@ export const ValuationGuide: React.FC = () => {
             </div>
 
             <div>
-              <h2 className="text-xl font-diablo font-bold text-sanctuary-100 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-d2-gold" />
+              <h2 className="d2-h2">
                 <span>{isEn ? 'Step 2: Check Spawned Affixes' : '步驟 2：勾選實際開出的詞綴'}</span>
               </h2>
               <p className="text-xs text-sanctuary-400 mt-1">
                 {isEn ? 'Select the affixes present on your rare or magic item:' : '請根據您撿到的亮黃色/魔法裝備屬性，點選有出現的詞綴項目：'}
               </p>
 
-              <div className="space-y-2 mt-4">
+              <div className="mt-3 border-t border-sanctuary-700">
                 {currentAffixes.map(affix => {
                   const isChecked = Boolean(selectedAffixes[affix.id]);
                   return (
-                    <button
-                      key={affix.id}
-                      onClick={() => toggleAffix(affix.id)}
-                      className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${
-                        isChecked
-                          ? 'bg-sanctuary-850 border-d2-gold/80 text-sanctuary-100 shadow-sm ring-1 ring-d2-gold/30'
-                          : 'bg-sanctuary-900/60 border-sanctuary-800 text-sanctuary-400 hover:border-sanctuary-700'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors ${
-                          isChecked ? 'bg-d2-gold text-sanctuary-950 border-amber-300 font-bold' : 'border-sanctuary-700 bg-sanctuary-950'
-                        }`}>
-                          {isChecked && <CheckCircle2 className="w-3.5 h-3.5" />}
-                        </div>
-                        <span className={`text-xs sm:text-sm font-medium ${isChecked ? 'text-sanctuary-100 font-bold' : 'text-sanctuary-300'}`}>
-                          {isEn ? affix.labelEn : affix.label}
-                        </span>
-                      </div>
-
-                      {affix.isCrucial && (
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-d2-fire/15 text-d2-fire border border-d2-fire/30 shrink-0">
-                          {isEn ? 'Crucial' : '關鍵質變'}
-                        </span>
-                      )}
-                    </button>
+                    <label key={affix.id} className={`d2-check w-full border-b border-sanctuary-750 px-2 ${isChecked ? 'bg-[#2c2418]' : 'hover:bg-sanctuary-850'}`}>
+                      <input type="checkbox" checked={isChecked} onChange={() => toggleAffix(affix.id)} />
+                      <span className={isChecked ? 'font-bold text-sanctuary-100' : undefined}>{isEn ? affix.labelEn : affix.label}</span>
+                      {affix.isCrucial && <span className="ml-auto text-d2-fire shrink-0">{isEn ? 'Crucial' : '關鍵質變'}</span>}
+                    </label>
                   );
                 })}
               </div>
@@ -474,26 +318,23 @@ export const ValuationGuide: React.FC = () => {
           </div>
 
           {/* 右側: 鑑定專家即時估價報告 */}
-          <div className={`lg:col-span-5 bg-sanctuary-950 p-6 rounded-3xl border-2 ${appraisalGrade.borderColor} shadow-2xl space-y-6 transition-all duration-300 sticky top-24`}>
+          <div className="lg:col-span-5 d2-tip px-6 py-6 space-y-5 lg:sticky top-[4.5rem]">
             <div className="border-b border-sanctuary-800 pb-4">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-sanctuary-400 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-d2-gold" />
-                DIABLO II EXPERT APPRAISAL VERDICT
-              </div>
+              <div className="text-sm text-sanctuary-400">{isEn ? 'Appraisal verdict' : '鑑定結果'}</div>
               <h3 className={`text-2xl font-diablo font-bold mt-1 ${appraisalGrade.color}`}>
                 {appraisalGrade.label}
               </h3>
             </div>
 
             {/* 綜合評分進度條 */}
-            <div className="space-y-1.5 bg-sanctuary-900/80 p-4 rounded-2xl border border-sanctuary-800">
+            <div className="border-t border-sanctuary-600 pt-4 space-y-1.5">
               <div className="flex justify-between text-xs font-mono">
                 <span className="text-sanctuary-400">{isEn ? 'Affix Score:' : '詞綴純度評分：'}</span>
                 <span className="font-bold text-d2-gold">{calculatedScore} / 100 {isEn ? 'Pts' : '分'}</span>
               </div>
-              <div className="w-full h-2.5 bg-sanctuary-950 rounded-full overflow-hidden border border-sanctuary-800">
+              <div className="w-full h-1.5 bg-sanctuary-800">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-500 via-d2-fire to-rose-500 transition-all duration-300"
+                  className="h-full bg-d2-gold transition-all duration-300"
                   style={{ width: `${Math.min(100, calculatedScore)}%` }}
                 />
               </div>
@@ -502,10 +343,9 @@ export const ValuationGuide: React.FC = () => {
             {/* 預估身價 */}
             <div className="space-y-1">
               <div className="text-xs font-mono text-sanctuary-400 flex items-center gap-1">
-                <Coins className="w-4 h-4 text-d2-gold" />
                 {isEn ? 'Estimated Market Value:' : '預估交易身價：'}
               </div>
-              <div className="text-lg font-bold text-d2-gold font-mono bg-sanctuary-900/60 p-3 rounded-xl border border-sanctuary-800">
+              <div className="border-t border-sanctuary-800 pt-2.5 text-lg font-bold text-d2-gold font-mono">
                 {appraisalGrade.estValue}
               </div>
             </div>
@@ -513,10 +353,9 @@ export const ValuationGuide: React.FC = () => {
             {/* 專家診斷解析 */}
             <div className="space-y-2">
               <div className="text-xs font-mono text-sanctuary-400 flex items-center gap-1">
-                <HelpCircle className="w-4 h-4 text-sanctuary-400" />
                 {isEn ? 'Expert Appraisal Analysis:' : '鑑定師專業解析：'}
               </div>
-              <p className="text-xs sm:text-sm text-sanctuary-200 leading-relaxed bg-sanctuary-900/40 p-4 rounded-2xl border border-sanctuary-800">
+              <p className="border-t border-sanctuary-600 pt-4 text-xs sm:text-sm text-sanctuary-200 leading-relaxed">
                 {appraisalGrade.advice}
               </p>
             </div>
@@ -524,7 +363,7 @@ export const ValuationGuide: React.FC = () => {
             {/* 一鍵重置 */}
             <button
               onClick={() => setSelectedAffixes({})}
-              className="w-full py-2.5 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-800 text-xs font-medium text-sanctuary-400 hover:text-sanctuary-200 transition-colors border border-sanctuary-800"
+              className="d2-btn w-full"
             >
               {isEn ? 'Clear Affixes & Re-evaluate' : '清空詞綴並重新鑑定'}
             </button>

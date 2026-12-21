@@ -8,8 +8,8 @@ import type { BaseItem } from '../../engine/types';
 
 type SiasModule = typeof import('../../engine/attackSpeedSkills');
 
-const inputCls = 'bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl px-3 py-2 text-xs text-sanctuary-100 font-mono focus:outline-none focus:border-d2-gold/50';
-const selectCls = 'bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl px-3 py-2 text-xs text-sanctuary-100 focus:outline-none focus:border-d2-gold/50 max-w-full';
+const inputCls = 'bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl px-3 py-2 text-xs text-sanctuary-100 font-mono focus:outline-none focus:border-d2-gold';
+const selectCls = 'bg-sanctuary-950/80 border border-sanctuary-800 rounded-xl px-3 py-2 text-xs text-sanctuary-100 focus:outline-none focus:border-d2-gold max-w-full';
 const clamp = (v: string, lo: number, hi: number, dflt: number): number => (/^\d+$/.test(v.trim()) ? Math.min(hi, Math.max(lo, Number(v.trim()))) : dflt);
 
 /** 可選的武器種類（投擲武器的普通攻擊是投擲動作、雙爪是雙持，這個公式不涵蓋，所以不列） */
@@ -64,7 +64,7 @@ export const AttackSpeedCalculator: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section aria-label={t('攻速計算器', 'Attack Speed Calculator')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-4">
+      <section aria-label={t('攻速計算器', 'Attack Speed Calculator')} className="border-t border-sanctuary-600 pt-4 space-y-4">
         <div className="flex items-center gap-2 font-bold text-sanctuary-100">
           <Swords className="w-4 h-4 text-d2-fire" />
           {t('普通攻擊的影格數', 'Frames per Standard Attack')}
@@ -75,8 +75,7 @@ export const AttackSpeedCalculator: React.FC = () => {
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('職業', 'Class')}>
           {ATTACK_CLASSES.map((c) => (
-            <button key={c} type="button" onClick={() => setCls(c)} aria-pressed={cls === c}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${cls === c ? 'bg-d2-fire text-sanctuary-950 border-d2-fire' : 'bg-sanctuary-900 text-sanctuary-300 border-sanctuary-800 hover:text-white'}`}>
+            <button key={c} type="button" onClick={() => setCls(c)} aria-pressed={cls === c} className="d2-tog">
               {isEn ? CLASS_CODE_EN[c] : CLASS_CODE_ZH[c]}
             </button>
           ))}
@@ -142,7 +141,7 @@ export const AttackSpeedCalculator: React.FC = () => {
         <p className="text-sm text-sanctuary-500">{t('遊戲資料裡沒有這個職業用這類武器的攻擊動畫。', 'The game data has no attack animation for this class and weapon type.')}</p>
       ) : (
         <>
-          <section aria-label={t('計算結果', 'Result')} className="bg-sanctuary-900/60 p-5 rounded-2xl border border-sanctuary-800 space-y-4">
+          <section aria-label={t('計算結果', 'Result')} className="border-t border-sanctuary-600 pt-4 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-sanctuary-300">
               <div><div className="text-sanctuary-500">{t('有效 IAS（EIAS）', 'Effective IAS (EIAS)')}</div><div className="font-mono text-lg text-sanctuary-100">{result.eias}%</div></div>
               <div><div className="text-sanctuary-500">{t('武器速度 WSM', 'Weapon speed (WSM)')}</div><div className="font-mono text-lg text-sanctuary-100">{wsm}</div></div>

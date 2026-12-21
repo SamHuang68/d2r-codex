@@ -16,7 +16,7 @@ await build({
 });
 const { ROUTES, GAME_ICON_SHAPES: S } = await import(pathToFileURL(tmp).href);
 
-const GOLD = '#cbb87f'; const GOLD_DARK = '#8e7f53'; const BG = '#060709'; const PANEL = '#0b0d12';
+const GOLD = '#d2b877'; const GOLD_DARK = '#8e7f53'; const BG = '#0c0906'; const PANEL = '#15110c';
 const gate = S.gate.stroke;
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -28,7 +28,7 @@ html,body{margin:0}body{width:1200px;height:630px;background:radial-gradient(900
 .site{font-size:26px;letter-spacing:5px;color:${GOLD_DARK};margin-bottom:26px;font-family:Georgia,serif;text-transform:uppercase}
 h1{font-size:92px;margin:0 0 10px;letter-spacing:4px;font-weight:700;line-height:1.15}
 .en{font-size:38px;letter-spacing:5px;color:${GOLD_DARK};margin-bottom:34px;font-family:Georgia,serif;text-transform:uppercase}
-.sub{font-size:30px;color:#9ca3af;line-height:1.6;max-width:760px}
+.sub{font-size:30px;color:#b0a487;line-height:1.6;max-width:760px}
 </style><div class="frame"></div>
 <div class="mark"><svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="${GOLD}" stroke-width="1.5" stroke-linejoin="miter" stroke-linecap="square"><path d="${gate[0]}"/><path d="${gate[1]}" fill="#f97316" stroke="#f97316"/></svg></div>
 <div><div class="site">D2R Sanctuary Codex</div>${lang === 'en'

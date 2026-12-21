@@ -3,14 +3,10 @@ import { CHARACTER_CLASSES_DATA } from '../../data/classes';
 import { CLASS_TRANSLATIONS } from '../../data/classTranslations';
 import { useLanguage } from '../../context/LanguageContext';
 import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
-import { 
-  Shield, 
-  Sparkles, 
-  Compass,
-  Flame 
-} from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
-import { HeadingText } from '../common/HeadingText';
+import { PageHeader } from '../common/PageHeader';
+import { ClassStrip } from '../common/ClassStrip';
+import { zhName } from '../../utils/zhName';
 import { GearSummaryLinks } from '../common/GearSummaryLinks';
 
 export interface CharacterGuideProps {
@@ -85,166 +81,80 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
   const topBases = isEn && classTr ? classTr.gearInfo.topBases : gearInfoZh.topBases;
 
   return (
-    <div className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 animate-fade-in">
-      {/* Header */}
-      <div className="border-b border-sanctuary-800 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-d2-fire text-xs font-mono tracking-widest uppercase">
-            <GameIcon name="helm" className="w-4 h-4 text-d2-fire animate-pulse" />
-            Character Classes & Mechanics Compendium
+    <div className="d2-page">
+      <PageHeader
+        icon={<GameIcon name="helm" className="w-8 h-8" />}
+        eyebrow="Character Classes & Mechanics Compendium"
+        title={t('八大英雄角色寶典', 'Character Classes & Mechanics Compendium')}
+        desc={t('收錄全職業屬性成長曲線、加點黃金律、專屬底材與裝備分析、幀數斷點基底，以及終局主流流派圖解。', 'Stat progression curves, stat allocation rules, class-specific gear mechanics, and frame breakpoints.')}
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            {onNavigateToPlanner && (
+              <button type="button" onClick={() => onNavigateToPlanner(currentClass.name)} className="d2-btn d2-btn-ember">
+                <span>{t('配裝模擬器', 'Armory Planner')}</span>
+              </button>
+            )}
+            {onNavigateToSkills && (
+              <button type="button" onClick={() => onNavigateToSkills(currentClass.name)} className="d2-btn">
+                <span>{t('技能樹模擬器', 'Skill Tree Simulator')}</span>
+              </button>
+            )}
+            {onNavigateToBreakpoints && (
+              <button type="button" onClick={() => onNavigateToBreakpoints(currentClass.name)} className="d2-btn">
+                <span>{t('檔位斷點表', 'Breakpoints Table')}</span>
+              </button>
+            )}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-diablo font-bold text-sanctuary-100 mt-1 text-balance leading-tight">
-            <HeadingText text={t('八大英雄角色寶典與機制圖解', 'Character Classes & Mechanics Compendium')} />
-          </h1>
-          <p className="text-sanctuary-400 text-sm mt-1 max-w-3xl">
-            {t('收錄全職業屬性成長曲線、加點黃金律、專屬底材與裝備分析、幀數斷點基底，以及終局主流流派圖解。', 'Stat progression curves, stat allocation rules, class-specific gear mechanics, and frame breakpoints.')}
-          </p>
+        }
+      />
+
+      <ClassStrip
+        classes={CHARACTER_CLASSES_DATA.map((c) => ({ id: c.id, label: isEn && c.nameEn ? c.nameEn : c.name, note: c.isDLC ? 'RotW' : undefined }))}
+        selected={selectedClassId}
+        onSelect={setSelectedClassId}
+      />
+
+      {/* 職業主檔：立像、定位、成長數值 */}
+      <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-x-8 gap-y-5">
+        <div className="d2-figure hidden lg:block">
+          <img src={getClassImage(currentClass.id)} srcSet={getClassImageSrcSet(currentClass.id)} sizes="760px" width={834} height={470}
+            alt={isEn ? currentClass.nameEn : `${currentClass.name} (${currentClass.nameEn})`} decoding="async" />
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {onNavigateToPlanner && (
-            <button
-              type="button"
-              onClick={() => onNavigateToPlanner(currentClass.name)}
-              className="px-3.5 py-2 rounded-xl bg-d2-unique text-sanctuary-950 font-bold text-xs hover:bg-amber-300 flex items-center gap-1.5 transition-all shadow-md shadow-d2-unique/20 cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5 text-sanctuary-950" />
-              <span>{t('配裝模擬器', 'Armory Planner')}</span>
-            </button>
-          )}
-          {onNavigateToSkills && (
-            <button
-              type="button"
-              onClick={() => onNavigateToSkills(currentClass.name)}
-              className="px-3.5 py-2 rounded-xl bg-d2-gold text-sanctuary-950 font-bold text-xs hover:bg-amber-400 flex items-center gap-1.5 transition-all shadow-md shadow-d2-gold/20 cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-sanctuary-950" />
-              <span>{t('技能樹模擬器', 'Skill Tree Simulator')}</span>
-            </button>
-          )}
-          {onNavigateToBreakpoints && (
-            <button
-              type="button"
-              onClick={() => onNavigateToBreakpoints(currentClass.name)}
-              className="px-3.5 py-2 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 text-d2-unique text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>{t('檔位斷點表', 'Breakpoints Table')}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Class Selector Tabs with Avatars */}
-      <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-3 border-b border-sanctuary-850 no-scrollbar">
-        {CHARACTER_CLASSES_DATA.map((cls) => {
-          const isSelected = cls.id === selectedClassId;
-          return (
-            <button
-              key={cls.id}
-              onClick={() => setSelectedClassId(cls.id)}
-              className={`flex items-center gap-2.5 min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all shrink-0 border ${
-                isSelected
-                  ? 'bg-sanctuary-800 text-d2-unique border-d2-unique/60 shadow-md shadow-d2-unique/10 font-bold'
-                  : 'bg-sanctuary-950/80 text-sanctuary-400 border-sanctuary-800 hover:text-sanctuary-200'
-              }`}
-            >
-              <img
-                src={getClassImage(cls.id)}
-                srcSet={getClassImageSrcSet(cls.id)}
-                sizes="24px"
-                width={24}
-                height={24}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className={`w-6 h-6 rounded-full object-cover object-[75%_15%] border transition-transform ${
-                  isSelected ? 'border-d2-unique scale-110 shadow-sm' : 'border-sanctuary-700/60 opacity-80'
-                }`}
-              />
-              <span>{isEn && cls.nameEn ? cls.nameEn : cls.name}</span>
-              {cls.isDLC && (
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-d2-fire/20 text-d2-fire font-mono font-bold">
-                  RotW
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Class Spotlight Banner */}
-      <div className="bg-gradient-to-br from-sanctuary-900 via-sanctuary-950 to-sanctuary-900 p-6 sm:p-8 rounded-3xl border border-sanctuary-800 shadow-2xl relative overflow-hidden">
-        {/* Character Profile Artwork Showcase */}
-        <div className="relative group rounded-2xl overflow-hidden border border-sanctuary-750/90 bg-sanctuary-950 shadow-2xl mb-8">
-          <div className="relative h-44 sm:h-56 md:h-64 w-full overflow-hidden bg-sanctuary-950">
-            <img
-              src={getClassImage(currentClass.id)}
-              srcSet={getClassImageSrcSet(currentClass.id)}
-              sizes="(min-width: 1280px) 1152px, calc(100vw - 5rem)"
-              width={1152}
-              height={256}
-              alt={isEn ? currentClass.nameEn : `${currentClass.name} (${currentClass.nameEn})`}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-            />
-            {/* Atmospheric Gradients */}
-            <div className="absolute inset-0 bg-gradient-to-t from-sanctuary-950 via-sanctuary-950/30 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-sanctuary-950/80 via-transparent to-sanctuary-950/60" />
-
-            {/* Top Badges */}
-            <div className="absolute top-4 left-4 sm:left-6 flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-md bg-sanctuary-950/90 border border-sanctuary-700 text-xs font-mono font-bold text-d2-unique shadow-lg backdrop-blur-md">
-                {currentClass.nameEn.toUpperCase()}
-              </span>
-              {currentClass.isDLC && (
-                <span className="px-2 py-0.5 rounded-md bg-d2-fire/30 border border-d2-fire/60 text-[10px] font-bold text-d2-fire shadow-lg backdrop-blur-md">
-                  {isEn ? 'RotW DLC Expansion' : '全新 DLC 擴充職業'}
-                </span>
-              )}
-            </div>
-
-            {/* Bottom Title Bar Overlay */}
-            <div className="absolute bottom-4 left-4 sm:left-6 right-4 sm:right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <div className="text-[10px] font-mono text-sanctuary-400 uppercase tracking-widest">
-                  {isEn ? 'OFFICIAL CLASS DOSSIER' : '官方典藏角色檔案'}
-                </div>
-                <div className="font-diablo text-xl sm:text-2xl font-extrabold text-sanctuary-100 drop-shadow-md">
-                  {isEn && classTr ? classTr.title : currentClass.title}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono text-d2-unique uppercase tracking-widest">
-                {currentClass.nameEn}
-              </span>
-              <span className="text-xs text-sanctuary-500">•</span>
-              <span className="text-xs text-sanctuary-300 font-semibold">
-                {isEn && classTr ? classTr.title : currentClass.title}
-              </span>
-            </div>
-            <h2 className="font-diablo text-3xl sm:text-4xl font-extrabold text-sanctuary-100">
+        <div className="space-y-5 min-w-0">
+          <div>
+            <h2 className="font-diablo text-3xl font-black text-sanctuary-100 flex flex-wrap items-baseline gap-x-3">
               {isEn && currentClass.nameEn ? currentClass.nameEn : currentClass.name}
+              {!isEn && <span className="text-base font-bold text-sanctuary-400">{currentClass.nameEn}</span>}
+              <span className="text-base font-bold text-sanctuary-300">{isEn && classTr ? classTr.title : currentClass.title}</span>
+              {currentClass.isDLC && <span className="text-sm font-bold text-d2-fire">{isEn ? 'RotW DLC Expansion' : '全新 DLC 擴充職業'}</span>}
             </h2>
-            <p className="text-sm text-sanctuary-300 font-sans leading-relaxed">
+            <p className="text-base text-sanctuary-200 leading-relaxed mt-2 max-w-[68ch]">
               {isEn && classTr ? classTr.description : currentClass.description}
             </p>
+          </div>
+
+          <dl className="grid grid-cols-3 border-y border-sanctuary-700 divide-x divide-sanctuary-700">
+            {([
+              [isEn ? 'Vitality ➔ Life' : '每點活力 ➔ 生命', currentClass.statGains.lifePerVit, 'text-red-400'],
+              [isEn ? 'Energy ➔ Mana' : '每點精力 ➔ 法力', currentClass.statGains.manaPerEne, 'text-d2-magic'],
+              [isEn ? 'Vitality ➔ Stamina' : '每點活力 ➔ 體力', currentClass.statGains.staminaPerVit, 'text-d2-set'],
+            ] as const).map(([label, value, color]) => (
+              <div key={label} className="flex flex-col-reverse px-3 sm:px-5 py-3 first:pl-0">
+                <dt className="text-sm text-sanctuary-400">{label}</dt>
+                <dd className={`font-diablo text-2xl font-black ${color}`}>+{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm text-sanctuary-300">
+            {isEn ? `Base: Life ${currentClass.startingStats.life} | Mana ${currentClass.startingStats.mana} | Str ${currentClass.startingStats.str} | Dex ${currentClass.startingStats.dex}` : `初始數值：生命 ${currentClass.startingStats.life}，法力 ${currentClass.startingStats.mana}，力量 ${currentClass.startingStats.str}，敏捷 ${currentClass.startingStats.dex}`}
+          </p>
 
             {/* Golden Rule for Stat Points */}
-            <div className="p-4 rounded-2xl bg-sanctuary-950/80 border border-d2-gold/30 text-xs space-y-1.5">
-              <div className="text-d2-gold font-bold flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-d2-gold" />
+            <div className="border-t border-sanctuary-700 pt-4 text-sm space-y-1.5">
+              <div className="text-sanctuary-100 font-bold">
                 <span>{isEn ? 'Diablo II Stat Points Allocation "Golden Rules":' : '暗黑 II 角色屬性點分配「黃金守則」：'}</span>
               </div>
-              <p className="text-sanctuary-300 leading-relaxed pl-5 font-sans">
+              <p className="text-sanctuary-300 leading-relaxed">
                 {isEn ? (
                   <>
                     • <strong>Strength (Str)</strong>: Invest just enough to meet equipment requirements (typically 156 Str for Monarch or post-Enigma).<br />
@@ -264,67 +174,31 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
             </div>
           </div>
 
-          {/* Right Stat Growth Dashboard */}
-          <div className="lg:col-span-4 bg-sanctuary-950 p-5 rounded-2xl border border-sanctuary-800 space-y-4 shadow-xl">
-            <div className="text-xs font-mono text-sanctuary-400 font-bold uppercase tracking-wider pb-2 border-b border-sanctuary-850 flex items-center justify-between">
-              <span>{isEn ? "Stat Gain per Point" : "每點屬性增量成長"}</span>
-              <Shield className="w-3.5 h-3.5 text-d2-unique" />
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800/80">
-                <span className="text-sanctuary-400">{isEn ? "Vitality ➔ Life" : "每點活力 ➔ 生命"}</span>
-                <span className="text-red-400 font-bold font-mono text-sm">
-                  +{currentClass.statGains.lifePerVit} {isEn ? "Life" : "生命"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800/80">
-                <span className="text-sanctuary-400">{isEn ? "Energy ➔ Mana" : "每點精力 ➔ 法力"}</span>
-                <span className="text-d2-magic font-bold font-mono text-sm">
-                  +{currentClass.statGains.manaPerEne} {isEn ? "Mana" : "法力"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800/80">
-                <span className="text-sanctuary-400">{isEn ? "Vitality ➔ Stamina" : "每點活力 ➔ 體力"}</span>
-                <span className="text-d2-set font-bold font-mono text-sm">
-                  +{currentClass.statGains.staminaPerVit} {isEn ? "Stamina" : "體力"}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 text-[11px] text-sanctuary-500 font-mono">
-              {isEn ? `Base: Life ${currentClass.startingStats.life} | Mana ${currentClass.startingStats.mana} | Str ${currentClass.startingStats.str} | Dex ${currentClass.startingStats.dex}` : `初始數值：生命 ${currentClass.startingStats.life} | 法力 ${currentClass.startingStats.mana} | 力 ${currentClass.startingStats.str} | 敏 ${currentClass.startingStats.dex}`}
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Middle Grid: Exclusive Gear & S-Tier Builds */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Class Exclusive Base Gear */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="p-6 rounded-2xl bg-sanctuary-950 border border-sanctuary-800 space-y-4">
-            <h3 className="font-diablo text-lg font-bold text-d2-unique flex items-center gap-2">
-              <Shield className="w-4 h-4 text-d2-unique" />
-              <span>{gearTitle}</span>
-            </h3>
+          <div className="border-t border-sanctuary-600 pt-4 space-y-4">
+            <h3 className="d2-h2">{isEn ? gearTitle : zhName(gearTitle)}</h3>
             <p className="text-xs text-sanctuary-300 leading-relaxed">
               {gearDesc}
             </p>
 
             <div className="space-y-2 pt-2">
-              <div className="text-[11px] font-mono text-sanctuary-400">{isEn ? "Signature Bases & Trophies:" : "代表性指標底材與神裝："}</div>
+              <div className="text-xs font-mono text-sanctuary-400">{isEn ? "Signature Bases & Trophies:" : "代表性指標底材與神裝："}</div>
               <div className="space-y-2">
                 {topBases.map((base, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-sanctuary-900/70 border border-sanctuary-800 flex items-center justify-between text-xs"
+                    className="border-t border-sanctuary-800 pt-2.5 flex items-center justify-between text-xs"
                   >
                     <span className="text-sanctuary-200 font-semibold">{base}</span>
                     <button
                       type="button"
                       onClick={() => onNavigateToItems?.(base)}
-                      className="text-d2-unique hover:text-amber-300 text-[11px] font-mono flex items-center gap-0.5 cursor-pointer shrink-0"
+                      className="text-d2-unique hover:text-amber-300 text-xs font-mono flex items-center gap-0.5 cursor-pointer shrink-0"
                     >
                       <span>{isEn ? "View" : "查裝備"}</span>
                       <span>↗</span>
@@ -338,29 +212,28 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
 
         {/* Right: Meta Builds Breakdown */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-2xl bg-sanctuary-950 border border-sanctuary-800 space-y-4">
-            <h3 className="font-diablo text-lg font-bold text-d2-gold flex items-center gap-2">
-              <Flame className="w-4 h-4 text-d2-gold" />
-              <span>{isEn ? `${currentClass.nameEn || currentClass.name} Ladder Meta Builds` : `${currentClass.name} 天梯主流終局流派 (Meta Builds)`}</span>
+          <div className="border-t border-sanctuary-600 pt-4 space-y-4">
+            <h3 className="d2-h2">
+              <span>{isEn ? `${currentClass.nameEn || currentClass.name} Ladder Meta Builds` : `${currentClass.name} 天梯主流終局流派`}</span>
             </h3>
 
             <div className="space-y-4">
               {currentClass.popularBuilds.map((b, bIdx) => {
                 const buildTr = classTr?.popularBuilds[bIdx];
-                const buildName = isEn && buildTr ? buildTr.name : b.name;
+                const buildName = isEn ? buildTr?.name ?? b.name : zhName(b.name);
                 const coreSkills = isEn && buildTr ? buildTr.coreSkills : b.coreSkills;
                 const gearSummary = isEn && buildTr ? buildTr.gearSummary : b.gearSummary;
 
                 return (
                   <div
                     key={bIdx}
-                    className="p-4 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800 hover:border-d2-gold/50 transition-all space-y-2"
+                    className="border-t border-sanctuary-800 pt-2.5 space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <h4 className="font-diablo text-base font-bold text-sanctuary-100 flex items-center gap-2">
                         <span>{buildName}</span>
                       </h4>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-d2-gold/20 text-d2-gold border border-d2-gold/40">
+                      <span className="shrink-0 font-diablo text-sm font-bold text-d2-gold">
                         TIER {b.tier}
                       </span>
                     </div>
@@ -380,12 +253,12 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
                         </span>
                       </div>
                       {(onNavigateToSkills || onNavigateToPlanner) && (
-                        <div className="pt-1.5 flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                        <div className="pt-1.5 flex flex-wrap items-center gap-2 text-xs font-mono">
                           {onNavigateToSkills && (
                             <button
                               type="button"
                               onClick={() => onNavigateToSkills(currentClass.name)}
-                              className="px-2 py-0.5 rounded bg-sanctuary-950 border border-sanctuary-800 text-d2-gold hover:border-d2-gold/60 transition-colors cursor-pointer"
+                              className="text-sm text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:decoration-d2-gold min-h-8 cursor-pointer"
                             >
                               {isEn ? 'Skill Tree ↗' : '技能樹 ↗'}
                             </button>
@@ -394,7 +267,7 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
                             <button
                               type="button"
                               onClick={() => onNavigateToPlanner(currentClass.name)}
-                              className="px-2 py-0.5 rounded bg-sanctuary-950 border border-sanctuary-800 text-d2-unique hover:border-d2-unique/60 transition-colors cursor-pointer"
+                              className="text-sm text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:decoration-d2-gold min-h-8 cursor-pointer"
                             >
                               {isEn ? 'Armory Planner ↗' : '配裝模擬 ↗'}
                             </button>

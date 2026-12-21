@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, ShieldCheck, Calculator, Sparkles, Info } from 'lucide-react';
+import { Shield, ShieldCheck, Calculator, Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 export interface MaxBlockAegisProps {
@@ -30,17 +30,17 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
   const levelPresets = [75, 80, 85, 90, 95, 99];
 
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-sanctuary-950 via-sanctuary-950 to-amber-950/20 border border-amber-600/40 shadow-2xl space-y-6">
+    <div className="border-t border-sanctuary-600 pt-4 space-y-6">
       {/* 標題與簡介 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sanctuary-800 pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-glow-gold/20">
-            <ShieldCheck className="w-5 h-5 text-d2-gold animate-pulse" />
+            <ShieldCheck className="w-5 h-5 text-d2-gold" />
           </div>
           <div>
-            <h2 className="font-diablo text-xl font-bold text-sanctuary-100 flex items-center gap-2">
+            <h2 className="d2-h2">
               <span>{isEn ? '75% Max Block Aegis Defense Station' : '75% 滿格擋防禦圓盤儀表 (Max Block Aegis)'}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-mono font-bold">
+              <span className="text-xs px-2 py-0.5 bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-mono font-bold">
                 75% CAP
               </span>
             </h2>
@@ -53,8 +53,8 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
         </div>
 
         {/* 核心公式角標 */}
-        <div className="px-3 py-1.5 rounded-xl bg-sanctuary-900 border border-sanctuary-750 text-right shrink-0">
-          <div className="text-[10px] text-sanctuary-400 font-mono">
+        <div className="border-t border-sanctuary-800 pt-2.5 text-right shrink-0">
+          <div className="text-xs text-sanctuary-400 font-mono">
             {isEn ? 'Classic Formula:' : '經典格擋公式：'}
           </div>
           <div className="text-xs font-mono font-bold text-amber-300">
@@ -68,11 +68,11 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
         {/* 左側：控制與微調面板 (7 欄) */}
         <div className="lg:col-span-7 space-y-5">
           {/* 角色等級設定 */}
-          <div className="p-4 rounded-xl bg-sanctuary-900/80 border border-sanctuary-800 space-y-2.5">
+          <div className="border-t border-sanctuary-800 pt-2.5 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <label className="text-sanctuary-300 font-medium font-mono flex items-center gap-1.5">
                 <Calculator className="w-3.5 h-3.5 text-d2-gold" />
-                <span>{isEn ? 'Character Level (Lv 1 - 99):' : '角色當前等級 (Character Level):'}</span>
+                <span>{isEn ? 'Character Level (Lv 1 - 99):' : '角色目前等級'}</span>
               </label>
               <div className="text-sm font-mono font-bold text-d2-gold">
                 Lv {charLevel}
@@ -110,19 +110,14 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
 
             {/* 常見等級快捷按鈕 */}
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[11px] text-sanctuary-400 font-mono mr-1">
+              <span className="text-xs text-sanctuary-400 font-mono mr-1">
                 {isEn ? 'Quick Levels:' : '快捷等級：'}
               </span>
               {levelPresets.map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
-                  onClick={() => onChangeLevel(lvl)}
-                  className={`px-2 py-0.5 rounded text-[11px] font-mono border transition-all ${
-                    charLevel === lvl
-                      ? 'bg-d2-gold text-sanctuary-950 font-bold border-d2-gold'
-                      : 'bg-sanctuary-950 text-sanctuary-400 border-sanctuary-750 hover:text-sanctuary-200'
-                  }`}
+                  onClick={() => onChangeLevel(lvl)} className="d2-tog" aria-pressed={charLevel === lvl}
                 >
                   Lv {lvl}
                 </button>
@@ -131,11 +126,11 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
           </div>
 
           {/* 盾牌實際格擋機率設定 */}
-          <div className="p-4 rounded-xl bg-sanctuary-900/80 border border-sanctuary-800 space-y-2.5">
+          <div className="border-t border-sanctuary-800 pt-2.5 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <label className="text-sanctuary-300 font-medium font-mono flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-d2-fire" />
-                <span>{isEn ? 'Shield Actual Block Rate %:' : '盾牌實際格擋率 (Shield Block %):'}</span>
+                <span>{isEn ? 'Shield Actual Block Rate %:' : '盾牌實際格擋率'}</span>
               </label>
               <div className="text-sm font-mono font-bold text-d2-fire">
                 {shieldBlockPercent}%
@@ -151,7 +146,7 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
                 max="95"
                 value={shieldBlockPercent}
                 onChange={(e) => onChangeShieldBlock(Math.min(95, Math.max(1, Number(e.target.value))))}
-                className="w-28 bg-sanctuary-950 border border-sanctuary-750 rounded-lg px-3 py-1.5 text-sm text-d2-gold font-bold focus:outline-none focus:border-d2-gold"
+                className="d2-field w-28"
               />
               <span className="text-xs text-sanctuary-400 font-mono">
                 {isEn ? '(Derived from Shield Base + Class Modifier)' : '(包含底材基礎、詞綴增幅與職業加成)'}
@@ -160,7 +155,7 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
 
             {/* 經典名盾快捷選單 */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] text-sanctuary-400 font-mono block">
+              <span className="text-xs text-sanctuary-400 font-mono block">
                 {isEn ? 'Classic Shields One-Click Block %:' : '經典名盾格擋率一鍵套用：'}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -168,17 +163,12 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
                   <button
                     key={sp.labelZh}
                     type="button"
-                    onClick={() => onChangeShieldBlock(sp.val)}
-                    className={`px-2 py-1.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col ${
-                      shieldBlockPercent === sp.val
-                        ? 'bg-amber-950/80 border-d2-gold text-white shadow'
-                        : 'bg-sanctuary-950 border-sanctuary-800 text-sanctuary-400 hover:text-sanctuary-200'
-                    }`}
+                    onClick={() => onChangeShieldBlock(sp.val)} className="d2-tog !block py-1.5" aria-pressed={shieldBlockPercent === sp.val}
                   >
-                    <span className="text-[11px] font-bold font-mono text-amber-300 truncate">
+                    <span className="block font-bold text-sanctuary-100">
                       {isEn ? sp.labelEn : sp.labelZh}
                     </span>
-                    <span className="text-[10px] text-sanctuary-400 font-mono">
+                    <span className="block text-sanctuary-400">
                       {sp.val}% ({isEn ? sp.repEn : sp.repZh})
                     </span>
                   </button>
@@ -189,9 +179,7 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
         </div>
 
         {/* 右側：黃金圓盤盾徽儀表 (5 欄) */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-gradient-to-b from-sanctuary-900/90 to-sanctuary-950 border border-amber-600/30 shadow-2xl relative overflow-hidden">
-          {/* 背景光環圖騰 */}
-          <div className="absolute inset-0 bg-d2-gold/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="border-t border-sanctuary-600 pt-4 lg:col-span-5 flex flex-col items-center justify-center relative overflow-hidden">
 
           {/* 圓盤儀表 SVG 呈現 */}
           <div className="relative w-48 h-48 flex items-center justify-center">
@@ -211,31 +199,24 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
                 cx="80"
                 cy="80"
                 r="70"
-                stroke="url(#goldGradient)"
+                stroke="#d2b877"
                 strokeWidth="10"
                 strokeDasharray={`${2 * Math.PI * 70 * 0.75} ${2 * Math.PI * 70 * 0.25}`}
-                className="transition-all duration-500 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]"
+                className="transition-all duration-500"
                 fill="none"
               />
-              <defs>
-                <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f59e0b" />
-                  <stop offset="50%" stopColor="#fbbf24" />
-                  <stop offset="100%" stopColor="#d97706" />
-                </linearGradient>
-              </defs>
             </svg>
 
             {/* 圓盤中心數值 */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
-              <ShieldCheck className="w-8 h-8 text-d2-gold mb-1 animate-pulse" />
-              <div className="text-[10px] font-mono text-sanctuary-400 uppercase tracking-wider">
+              <ShieldCheck className="w-8 h-8 text-d2-gold mb-1" />
+              <div className="text-xs font-mono text-sanctuary-400 uppercase tracking-wider">
                 {isEn ? 'Required Dexterity' : '所需敏捷點數'}
               </div>
-              <div className="font-diablo text-4xl font-bold text-amber-300 drop-shadow-[0_2px_10px_rgba(245,158,11,0.6)]">
+              <div className="font-diablo text-4xl font-black text-sanctuary-100">
                 {requiredDexForMaxBlock}
               </div>
-              <div className="text-[11px] font-mono text-sanctuary-300 mt-0.5">
+              <div className="text-xs font-mono text-sanctuary-300 mt-0.5">
                 {isEn ? 'Dex Points' : '點敏捷'}
               </div>
             </div>
@@ -243,11 +224,10 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
 
           {/* 達成狀態摘要 */}
           <div className="mt-4 text-center space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-600/50 text-xs font-bold text-amber-300 font-mono">
-              <Sparkles className="w-3.5 h-3.5 text-d2-gold" />
+            <div className="text-sm font-bold text-d2-set">
               <span>{isEn ? '75% Max Physical Block Cap Reached' : '75% 物理硬減免達成'}</span>
             </div>
-            <p className="text-[11px] text-sanctuary-400 font-mono">
+            <p className="text-xs text-sanctuary-400 font-mono">
               {isEn
                 ? `Level ${charLevel} • Shield ${shieldBlockPercent}% • Base Offset +15`
                 : `角色 ${charLevel} 級 • 盾牌 ${shieldBlockPercent}% • 基礎補償 +15`}
@@ -257,7 +237,7 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
       </div>
 
       {/* 滿格擋流 vs 純體力流 戰略分析建議 */}
-      <div className="p-4 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div className="border-t border-sanctuary-800 pt-2.5 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div className="space-y-1">
           <div className="font-bold text-amber-300 flex items-center gap-1.5 font-mono">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />

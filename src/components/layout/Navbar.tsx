@@ -34,26 +34,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-sanctuary-950/90 backdrop-blur-md border-b border-sanctuary-800/80">
+    <header className="sticky top-0 z-40 w-full d2-stone border-b border-black shadow-[0_1px_0_#5a4c2f]">
       <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <a
           href={tabHref('overview')}
           onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); setActiveTab('overview'); }}
           className="flex items-center gap-2.5 cursor-pointer group shrink-0 min-h-11 min-w-11"
         >
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-d2-unique to-sanctuary-900 p-0.5 shadow-glow-gold flex items-center justify-center">
-            <div className="w-full h-full bg-sanctuary-950 rounded-[7px] flex items-center justify-center">
-              <GameIcon name="gate" priority className="w-5 h-5 text-d2-unique group-hover:scale-110 transition-transform duration-200" />
-            </div>
-          </div>
-          <div className="max-[439px]:hidden">
-            <div className="font-diablo text-sm md:text-base font-bold tracking-wider text-sanctuary-100 group-hover:text-d2-unique transition-colors">
-              SANCTUARY CODEX
-            </div>
-            <div className="hidden sm:block text-[9px] text-d2-unique/80 font-mono tracking-widest uppercase">
-              {t('暗黑II：獄火重生 全資料庫', 'D2: Resurrected Database')}
-            </div>
-          </div>
+          <GameIcon name="gate" priority className="w-7 h-7 min-[440px]:hidden" />
+          <span className="max-[439px]:hidden font-brand text-lg font-bold tracking-wide text-d2-gold group-hover:text-amber-200 transition-colors">Sanctuary Codex</span>
           <span className="sr-only">{t('回到主頁', 'Back to Home')}</span>
         </a>
 
@@ -64,41 +53,36 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
             className="hidden md:flex items-center gap-2 min-h-11 text-sm text-sanctuary-300 min-w-0 hover:text-d2-unique transition-colors cursor-pointer group rounded-lg"
             title={t('點擊回到頂端', 'Scroll to top')}
           >
-            <span className="text-sanctuary-500">/</span>
-            {current.icon}
-            <span className="font-bold text-d2-unique group-hover:underline truncate">
-              {t(current.label, current.labelEn)}
-            </span>
-            <span className="hidden xl:inline text-xs text-sanctuary-500 truncate">
-              {t(current.desc, current.descEn)}
-            </span>
+            <span aria-hidden="true" className="text-sanctuary-500">/</span>
+            <span className="group-hover:underline underline-offset-4 truncate">{t(current.label, current.labelEn)}</span>
           </button>
         )}
 
-        <div className="flex items-center gap-2 shrink-0 ml-auto">
+        <div className="flex items-center justify-end gap-2 flex-1 min-w-0">
+          {/* 全域搜尋：桌面是一整條輸入框樣式，手機只留圖示 */}
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="flex items-center justify-center md:justify-start gap-2.5 min-h-11 min-w-11 px-3 md:flex-1 md:max-w-md border border-sanctuary-600 bg-[#080604] text-sm text-sanctuary-400 hover:border-d2-gold hover:text-sanctuary-200 transition-colors"
+            title={t('按下 Q 或 / 鍵快速搜尋', 'Press Q or / to search')}
+          >
+            <Search aria-hidden="true" className="w-4 h-4 shrink-0 text-d2-gold" />
+            <span className="sr-only md:hidden">{t('搜尋資料庫', 'Search Database')}</span>
+            <span className="hidden md:inline flex-1 text-left truncate">{t('搜尋裝備、符文之語、怪物、場景', 'Search items, runewords, monsters, areas')}</span>
+            <kbd aria-hidden="true" className="hidden md:inline border border-sanctuary-600 px-1.5 text-xs text-d2-gold">Q</kbd>
+          </button>
+
           {/* 背景音樂開關（預設關閉） */}
           <MusicControl />
 
           {/* 中／英雙語切換按鈕 */}
           <LanguageToggle />
 
-          {/* 全域搜尋按鈕 */}
-          <button
-            onClick={onOpenSearch}
-            className="flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 rounded-lg bg-sanctuary-900 hover:bg-sanctuary-850 border border-sanctuary-750 text-sanctuary-300 hover:text-sanctuary-100 text-xs transition-colors shadow-inner"
-            title={t('按下 Q 或 / 鍵快速搜尋', 'Press Q or / to search')}
-          >
-            <Search className="w-3.5 h-3.5 text-sanctuary-400" />
-            <span className="hidden sm:inline">{t('搜尋資料庫', 'Search')}</span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-sanctuary-800 border border-sanctuary-700 rounded text-d2-unique font-bold">
-              Q
-            </kbd>
-          </button>
         </div>
       </div>
       {/* 頂部閱讀滾動進度條 */}
       <div
-        className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-amber-600 via-d2-unique to-amber-300 transition-all duration-150 pointer-events-none opacity-80"
+        className="absolute bottom-0 left-0 h-[2px] bg-d2-gold pointer-events-none"
         style={{ width: `${scrollPercent}%` }}
         role="progressbar"
         aria-label={t('閱讀進度', 'Reading progress')}
@@ -110,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
   );
 };
 
-/** 桌面側邊導覽：5 組、21 個分頁全部常駐可見；預設緊湊，可收合成純圖示欄（偏好會記住） */
+/** 桌面側邊導覽：5 組分頁全部常駐可見，純文字；收合後是一條窄圖示欄（偏好會記住） */
 const COLLAPSE_KEY = 'sanctuary.sidenav.collapsed';
 const readCollapsed = () => {
   try { return window.localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
@@ -129,17 +113,17 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
   };
 
   return (
-    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-sanctuary-800/80 bg-sanctuary-950/60 transition-[width] duration-150 ${collapsed ? 'w-10' : 'w-32'}`}>
+    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-sanctuary-750 bg-sanctuary-900 transition-[width] duration-150 ${collapsed ? 'w-11' : 'w-44'}`}>
       <nav
         aria-label={t('全站分頁', 'Site Tabs')}
-        className={`sticky top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto no-scrollbar py-1 px-1`}
+        className={`sticky top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto no-scrollbar pb-3`}
       >
         <button
           type="button"
           onClick={toggle}
           aria-label={collapsed ? t('展開側邊欄', 'Expand sidebar') : t('收合側邊欄', 'Collapse sidebar')}
           title={collapsed ? t('展開側邊欄', 'Expand sidebar') : t('收合側邊欄', 'Collapse sidebar')}
-          className={`mb-0.5 w-full flex items-center rounded-md min-h-8 text-[11px] text-sanctuary-400 hover:text-sanctuary-100 hover:bg-sanctuary-900 border border-transparent transition-colors ${collapsed ? 'justify-center' : 'gap-1.5 px-1.5'}`}
+          className={`w-full flex items-center min-h-9 text-xs text-sanctuary-400 hover:text-amber-200 transition-colors ${collapsed ? 'justify-center' : 'gap-1.5 px-4'}`}
         >
           {collapsed ? (
             <ChevronsRight className="w-4 h-4" />
@@ -151,8 +135,8 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
           )}
         </button>
         {NAV_GROUPS.map((group, gi) => (
-          <div key={group.category} role="group" aria-label={t(group.category, group.categoryEn)} className={gi === 0 ? '' : collapsed ? 'mt-1 pt-1 border-t border-sanctuary-800/70' : 'mt-1.5'}>
-            <div className={collapsed ? 'sr-only' : 'px-1.5 text-[10px] leading-4 font-mono font-bold tracking-wider text-sanctuary-400 uppercase truncate'}>
+          <div key={group.category} role="group" aria-label={t(group.category, group.categoryEn)} className={gi === 0 ? '' : collapsed ? 'mt-1 pt-1 border-t border-sanctuary-750' : 'mt-2'}>
+            <div className={collapsed ? 'sr-only' : 'pl-[1.125rem] text-xs leading-5 text-sanctuary-400 whitespace-nowrap'}>
               {t(group.category, group.categoryEn)}
             </div>
             <div>
@@ -173,16 +157,11 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
                     title={collapsed ? `${label}：${desc}` : desc}
                     aria-label={label}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`w-full flex items-center rounded-md min-h-8 text-[13px] leading-5 text-left transition-colors border ${
-                      collapsed ? 'justify-center' : 'gap-1.5 px-1.5'
-                    } ${
-                      isActive
-                        ? 'bg-sanctuary-800 text-d2-unique border-d2-unique/40 font-bold'
-                        : 'text-sanctuary-300 border-transparent hover:text-sanctuary-100 hover:bg-sanctuary-900'
+                    className={`w-full flex items-center min-h-[26px] [@media(min-height:980px)]:min-h-[30px] text-sm leading-6 text-left transition-colors ${collapsed ? 'justify-center' : 'px-[1.125rem]'} ${
+                      isActive ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-amber-200'
                     }`}
                   >
-                    <span className="shrink-0">{item.icon}</span>
-                    {!collapsed && <span className="truncate">{label}</span>}
+                    {collapsed ? item.icon : <span className="truncate">{label}</span>}
                   </a>
                 );
               })}

@@ -27,7 +27,7 @@ export const GameIcon: React.FC<GameIconProps> = ({ name, className, vector, pri
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'low'}
         draggable={false}
-        className={`object-contain shrink-0 ${className ?? ''}`}
+        className={`d2-art object-contain shrink-0 ${className ?? ''}`}
       />
     );
   }

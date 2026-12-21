@@ -87,6 +87,8 @@ const AppContent: React.FC = () => {
   const [selectedInitialClass, setSelectedInitialClassState] = useState<string>('魔法使');
   const [targetQuery, setTargetQuery] = useState<string>('');
   /** 裝備寶典要停在的樹節點（首頁「成套裝備」磚傳 's'、「暗金裝備」磚傳 'u'）；沒有就用預設的暗金·菁英 */
+  // 首頁營火選角目前選取的職業
+  const [homeClassId, setHomeClassId] = useState<string>('warlock');
   const [itemsNode, setItemsNode] = useState<string | undefined>();
   /** 單品網址（/runewords/enigma/）指定的單品 id */
   const [itemId, setItemId] = useState<string | undefined>(itemFromLocation);
@@ -224,7 +226,7 @@ const AppContent: React.FC = () => {
         // 頁面有 <base href>，單純的 "#main-content" 會解析成網站根目錄；用目前的路徑組出完整連結，開新分頁、複製連結與 JS 尚未載入時按 Enter 才會指對地方
         href={`${window.location.pathname}${window.location.search}#main-content`}
         onClick={(e) => { e.preventDefault(); const m = document.getElementById('main-content'); m?.focus(); m?.scrollIntoView({ block: 'start' }); }}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-sanctuary-900 focus:text-d2-unique focus:border focus:border-d2-unique"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-sanctuary-900 focus:text-d2-unique focus:border focus:border-d2-gold"
       >
         {t('跳到主要內容', 'Skip to main content')}
       </a>
@@ -242,9 +244,9 @@ const AppContent: React.FC = () => {
         <Suspense fallback={<PageSkeleton />}>
         {activeTab === 'overview' && (
           <div>
-            <HeroSection onNavigateTab={(tab) => handleNavigate(tab)} onOpenSearch={() => setIsSearchOpen(true)} />
-            <CategoryGrid onNavigateTab={(tab, node) => handleNavigate(tab, undefined, undefined, node)} />
-            <ClassShowcase 
+            <HeroSection onNavigateTab={(tab) => handleNavigate(tab)} onOpenSearch={() => setIsSearchOpen(true)} classId={homeClassId} onSelectClass={setHomeClassId} />
+            <ClassShowcase
+              classId={homeClassId}
               onCheckBreakpoints={handleCheckClassBreakpoints}
               onExploreSkills={(cls) => {
                 setSelectedInitialClass(cls);
@@ -256,6 +258,7 @@ const AppContent: React.FC = () => {
               }}
               onNavigateItem={handleItemOrRunewordNavigate}
             />
+            <CategoryGrid onNavigateTab={(tab, node) => handleNavigate(tab, undefined, undefined, node)} />
             <DLCReign 
               onExploreDLCItems={() => handleNavigate('runewords')}
               onNavigateToRuneword={(rw) => handleNavigate('runewords', rw)}
@@ -369,7 +372,7 @@ const AppContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPlannerSubMode(plannerSubMode === 'armory' ? 'notes' : 'armory')}
-                className="px-3 py-1 rounded-lg text-[11px] font-mono text-sanctuary-400 hover:text-d2-unique bg-sanctuary-950/70 border border-sanctuary-800 hover:border-sanctuary-600 transition-colors cursor-pointer"
+                className="px-3 py-1 rounded-lg text-xs font-mono text-sanctuary-400 hover:text-d2-unique bg-sanctuary-950/70 border border-sanctuary-800 hover:border-sanctuary-600 transition-colors cursor-pointer"
                 title={plannerSubMode === 'armory'
                   ? t('查看舊版純文字流派筆記清單（保留原存檔）', 'Open legacy text-only build notes (preserves old notes)')
                   : t('返回 1:1 全息配裝模擬器', 'Back to 1:1 Armory Simulator')}

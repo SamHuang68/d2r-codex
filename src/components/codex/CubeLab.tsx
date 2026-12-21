@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CUBE_RECIPES_DATA } from '../../data/cubeRecipes';
 import { ItemIcon } from '../common/ItemIcon';
+import { PageHeader } from '../common/PageHeader';
 import { GameIcon } from '../common/GameIcons';
 import { Plus, ArrowRight, Search } from 'lucide-react';
 import { CubeRecipeData } from '../../types';
 import { SectionHead } from '../common/TreeIndex';
-import { HeadingText } from '../common/HeadingText';
 import { useLanguage } from '../../context/LanguageContext';
 import { CubeCraftShowcase, CubeShowcaseTab } from './CubeCraftShowcase';
 import { CraftedItemsCatalog } from './CraftedItemsCatalog';
@@ -255,7 +255,7 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
       <div
         key={recipe.id}
         id={recipeHash(recipe.id)}
-        className="p-5 rounded-2xl bg-sanctuary-950 border border-sanctuary-800 hover:border-d2-magic/50 shadow-xl transition-all duration-200 flex flex-col justify-between group scroll-mt-36"
+        className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between group scroll-mt-36"
       >
         <div>
           <div className="flex items-start justify-between gap-2 pb-3 border-b border-sanctuary-850">
@@ -267,18 +267,18 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
                 <div className="text-xs text-sanctuary-400 font-mono italic">{recipe.titleEn}</div>
               )}
             </div>
-            <span className="shrink-0 whitespace-nowrap text-[11px] px-2 py-0.5 rounded bg-d2-magic/10 text-d2-magic border border-d2-magic/30 font-medium">
+            <span className="shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded bg-d2-magic/10 text-d2-magic border border-d2-magic/30 font-medium">
               {L(CAT_LABEL[recipe.category])}
             </span>
           </div>
           <div className="py-4 space-y-3">
-            <div className="text-[13px] text-sanctuary-400 font-medium flex items-center justify-between gap-2">
+            <div className="text-xs text-sanctuary-400 font-medium flex items-center justify-between gap-2">
               <span className="whitespace-nowrap">{isEn ? 'Transmutation Inputs:' : '方塊投入材料 (Inputs)：'}</span>
-              <span className="text-xs text-sanctuary-500 font-mono shrink-0 whitespace-nowrap">
+              <span className="text-sm text-sanctuary-400 font-mono shrink-0 whitespace-nowrap">
                 {isEn ? `${inputs.length} Items` : `${recipe.inputs.length} 件材料`}
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 shadow-inner">
+            <div className="border-t border-sanctuary-800 pt-2.5 flex flex-wrap items-center gap-2">
               {inputs.map((inp, idx) => {
                 const runeMatch = inp.match(/(\d+)#/);
                 const runeNum = runeMatch ? parseInt(runeMatch[1], 10) : null;
@@ -288,7 +288,7 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
                       <button
                         type="button"
                         onClick={() => onNavigateToRune(runeNum)}
-                        className="px-2.5 py-1.5 rounded-lg bg-sanctuary-950 hover:bg-d2-rune/20 border border-d2-rune/40 hover:border-d2-rune text-xs text-d2-rune hover:text-white font-mono font-medium transition-all cursor-pointer shadow-sm flex items-center gap-1.5 group/rune"
+                        className="px-2.5 py-1.5 rounded-lg bg-sanctuary-950 hover:bg-d2-rune/20 border border-d2-rune/40 hover:border-d2-rune text-xs text-d2-rune hover:text-white font-mono font-medium transition-all cursor-pointer flex items-center gap-1.5 group/rune"
                         title={
                           isEn
                             ? `View Rune #${runeNum} details & upgrade recipe`
@@ -297,10 +297,10 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
                       >
                         <ItemIcon runeNumber={runeNum} size="sm" showBorder={false} />
                         <span>{inp}</span>
-                        <span className="text-[9px] opacity-60 group-hover/rune:opacity-100">↗</span>
+                        <span className="text-xs opacity-60 group-hover/rune:opacity-100">↗</span>
                       </button>
                     ) : (
-                      <span className="px-2.5 py-1.5 rounded-lg bg-sanctuary-950 border border-sanctuary-800 text-xs text-sanctuary-200 font-medium flex items-center gap-1.5 shadow-sm">
+                      <span className="px-2.5 py-1.5 rounded-lg bg-sanctuary-950 border border-sanctuary-800 text-xs text-sanctuary-200 font-medium flex items-center gap-1.5">
                         <ItemIcon name={inp} size="sm" showBorder={false} />
                         <span className="truncate max-w-[160px]">{inp}</span>
                       </span>
@@ -311,9 +311,9 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
               })}
             </div>
             <div className="pt-2 flex items-center gap-2.5 text-xs font-semibold text-sanctuary-300">
-              <ArrowRight className="w-4 h-4 text-d2-unique shrink-0 animate-pulse" />
+              <ArrowRight className="w-4 h-4 text-d2-unique shrink-0" />
               <span className="shrink-0">{isEn ? 'Transmuted Output: ' : '煉金轉化產出：'}</span>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sanctuary-900/90 border border-d2-unique/40 shadow-sm text-d2-unique font-bold flex-wrap">
+              <div className="border-t border-sanctuary-800 pt-2.5 flex items-center gap-2 text-d2-unique font-bold flex-wrap">
                 <ItemIcon name={recipe.output} nameEn={recipe.outputEn} size="sm" showBorder={false} />
                 <span>{isEn && recipe.outputEn ? recipe.outputEn : recipe.output}</span>
               </div>
@@ -321,8 +321,8 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
           </div>
         </div>
         {(isEn && recipe.notesEn ? recipe.notesEn : recipe.notes) && (
-          <div className="mt-3 pt-3 border-t border-sanctuary-850/80 text-[13px] text-sanctuary-400 italic bg-sanctuary-900/40 p-2.5 rounded-lg leading-relaxed">
-            💡 <span className="text-sanctuary-300 whitespace-pre-line">{isEn && recipe.notesEn ? recipe.notesEn : recipe.notes}</span>
+          <div className="mt-3 pt-3 border-t border-sanctuary-850/80 text-xs text-sanctuary-400 italic bg-sanctuary-900/40 p-2.5 rounded-lg leading-relaxed">
+            <span className="text-sanctuary-300 whitespace-pre-line">{isEn && recipe.notesEn ? recipe.notesEn : recipe.notes}</span>
           </div>
         )}
       </div>
@@ -356,10 +356,10 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
     <a
       key={key}
       {...link(h)}
-      className="block min-w-0 rounded-2xl border border-sanctuary-800 bg-sanctuary-950/80 p-4 sm:p-5 hover:border-d2-magic/50 transition-colors"
+      className="group block min-w-0 border-t border-sanctuary-700 px-2 py-4 hover:bg-sanctuary-850"
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span className="whitespace-nowrap font-diablo font-bold text-d2-magic truncate" title={title}>
+        <span className="whitespace-nowrap font-diablo text-lg font-black text-sanctuary-100 group-hover:text-d2-gold truncate" title={title}>
           {title}
         </span>
         {badge(n, false)}
@@ -397,11 +397,11 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
   const stickyNav = (
     <nav
       aria-label={isEn ? 'Cube recipe categories' : '方塊配方分類目錄'}
-      className="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2 bg-sanctuary-950/95 backdrop-blur-md border-b border-sanctuary-800/70"
+      className="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-2 bg-sanctuary-950/95 border-b border-sanctuary-800/70"
     >
-      <div className="flex items-stretch gap-2 overflow-x-auto no-scrollbar snap-x">
+      <div className="flex items-stretch overflow-x-auto no-scrollbar snap-x">
         <a
-          className="shrink-0 snap-start min-h-11 px-3 rounded-xl border border-sanctuary-800 bg-sanctuary-900/70 text-sanctuary-300 hover:text-white hover:border-d2-magic/40 flex items-center whitespace-nowrap text-sm font-medium"
+          className="d2-tog snap-start min-h-11"
           {...link('cube-all')}
         >
           {isEn ? '← All categories' : '← 總目錄'}
@@ -412,11 +412,7 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
             <a
               key={c}
               aria-current={on ? 'location' : undefined}
-              className={`shrink-0 snap-start min-h-11 px-3 rounded-xl border flex items-center gap-2 whitespace-nowrap text-sm font-medium ${
-                on
-                  ? 'bg-d2-magic/15 text-d2-magic border-d2-magic/60'
-                  : 'bg-sanctuary-900/70 text-sanctuary-300 border-sanctuary-800 hover:text-white hover:border-d2-magic/40'
-              }`}
+              className="d2-tog snap-start min-h-11"
               {...link(`cube-${c}`)}
             >
               <span className="whitespace-nowrap">{L(CAT_LABEL[c])}</span>
@@ -448,15 +444,15 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
               lookupHits[0].onPick();
             }}
             placeholder={isEn ? 'Recipe or crafted item name' : '配方或手工物品名稱'}
-            className="mt-1 w-full rounded-xl border border-sanctuary-800 bg-sanctuary-950 px-3 py-2 text-sm min-h-11"
+            className="mt-1 w-full d2-field"
           />
           {lookup.trim() && (
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <ul className="mt-3 flex flex-wrap gap-x-5">
               {lookupHits.map((hit) => (
                 <li key={hit.key} className="min-w-0">
                   <button
                     type="button"
-                    className="inline-block max-w-full truncate rounded-lg bg-sanctuary-900 border border-sanctuary-800 px-2 py-1 text-xs hover:border-d2-magic/50"
+                    className="d2-link max-w-full"
                     onClick={hit.onPick}
                   >
                     {hit.label}
@@ -464,16 +460,16 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
                 </li>
               ))}
               {lookupHits.length === 0 && (
-                <li className="text-xs text-sanctuary-500">{isEn ? 'No matching recipe in this codex.' : '本典目前沒有符合的配方。'}</li>
+                <li className="text-sm text-sanctuary-400">{isEn ? 'No matching recipe in this codex.' : '本典目前沒有符合的配方。'}</li>
               )}
             </ul>
           )}
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 min-w-0">
+        <div className="mt-6 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3 min-w-0">
           {CATS.map((c) => option(c, `cube-${c}`, L(CAT_LABEL[c]), byCat[c].length, L(CAT_DESC[c])))}
         </div>
-        <div className="mt-8 space-y-5 min-w-0">
-          <h2 className="font-diablo text-lg font-bold text-d2-magic">{isEn ? 'Recipe index' : '公式詞條'}</h2>
+        <div className="d2-sec mt-8 min-w-0">
+          <h2 className="d2-h2">{isEn ? 'Recipe index' : '公式詞條'}</h2>
           <p className="text-sm text-sanctuary-400">
             {isEn
               ? 'Choose a name to open its category (or upgrade sub-group) at that recipe.'
@@ -481,15 +477,15 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
           </p>
           {CATS.map((c) => (
             <div key={`idx-${c}`}>
-              <h3 className="text-sm font-semibold text-sanctuary-200 whitespace-nowrap">
+              <h3 className="text-base font-bold text-sanctuary-100 whitespace-nowrap">
                 {L(CAT_LABEL[c])}
                 {badge(byCat[c].length, false)}
               </h3>
-              <ul className="mt-2 flex flex-wrap gap-2">
+              <ul className="mt-1 flex flex-wrap gap-x-5">
                 {byCat[c].map((r) => (
                   <li key={r.id} className="min-w-0">
                     <a
-                      className="inline-block max-w-full truncate rounded-lg border border-sanctuary-800 bg-sanctuary-950 px-2 py-1 text-xs hover:border-d2-magic/50"
+                      className="d2-link max-w-full"
                       title={isEn ? r.titleEn : r.title}
                       {...link(recipeHash(r.id), recipeHash(r.id))}
                     >
@@ -501,19 +497,19 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
             </div>
           ))}
           <div>
-            <h3 className="text-sm font-semibold text-sanctuary-200">
+            <h3 className="text-base font-bold text-sanctuary-100">
               {isEn ? 'Crafted item catalog' : '手工合成物品大全'}
               {badge(craftedList.length, false)}
             </h3>
-            <p className="mt-1 text-xs text-sanctuary-500">
+            <p className="mt-1 text-sm text-sanctuary-400">
               {isEn ? 'Opens the Crafted Items category and searches the catalog.' : '會打開手工分類，並帶入大全搜尋。'}
             </p>
-            <ul className="mt-2 flex flex-wrap gap-2">
+            <ul className="mt-1 flex flex-wrap gap-x-5">
               {craftedList.map((cr) => (
                 <li key={cr.id} className="min-w-0">
                   <button
                     type="button"
-                    className="inline-block max-w-full truncate rounded-lg border border-sanctuary-800 bg-sanctuary-950 px-2 py-1 text-xs hover:border-d2-magic/50"
+                    className="d2-link max-w-full"
                     onClick={() => {
                       setCatalogQuery(isEn ? cr.nameEn : cr.name);
                       go('cube-craft', 'cube-crafted-catalog');
@@ -561,9 +557,7 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
               <a
                 key={s}
                 aria-current={s === sub ? 'location' : undefined}
-                className={`whitespace-nowrap rounded-xl border min-h-11 px-3 flex items-center text-sm ${
-                  s === sub ? 'border-d2-magic text-d2-magic bg-d2-magic/15' : 'border-sanctuary-800 text-sanctuary-300'
-                }`}
+                className="d2-tog min-h-11"
                 {...link(`cube-upgrade-${s}`)}
               >
                 {L(SUB_LABEL[s])}
@@ -584,23 +578,18 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
   }
 
   return (
-    <div id="cube-lab-top" className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 animate-fade-in min-w-0">
-      <div>
-        <h1 className="font-diablo text-2xl sm:text-3xl font-bold text-d2-magic leading-tight flex items-start gap-2 min-w-0">
-          <GameIcon name="cube" className="w-7 h-7 text-d2-magic shrink-0 mt-0.5" />
-          <span className="min-w-0 flex-1 text-pretty">
-            <HeadingText text={t('赫拉迪姆方塊煉金工坊 (Cube Recipes)', 'Horadric Cube Alchemy Lab')} />
-          </span>
-        </h1>
-        {view.kind === 'dir' && (
-          <p className="text-sm text-sanctuary-400 mt-1">
-            {t(
+    <div id="cube-lab-top" className="d2-page min-w-0">
+      <PageHeader
+        icon={<GameIcon name="cube" className="w-8 h-8" />}
+        title={t('赫拉迪姆方塊煉金工坊', 'Horadric Cube Alchemy Lab')}
+        keepDesc
+        desc={view.kind === 'dir'
+          ? t(
               `收錄 ${CUBE_RECIPES_DATA.length} 條方塊公式與 ${CRAFTED_COUNT} 條手工合成物品，可直接查找或依分類查閱；未經核可的符文／寶石升級表不列入。`,
               `${CUBE_RECIPES_DATA.length} cube recipes and ${CRAFTED_COUNT} crafted items: search by name or browse by category. Unverified rune and gem upgrade tables are not listed.`,
-            )}
-          </p>
-        )}
-      </div>
+            )
+          : undefined}
+      />
       {view.kind !== 'dir' && (
         <>
           {breadcrumb}

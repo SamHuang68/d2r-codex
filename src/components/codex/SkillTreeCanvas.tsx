@@ -187,26 +187,17 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
   }, [activeFocusId, skillPositions]);
 
   return (
-    <div className="relative w-full max-w-[540px] mx-auto select-none bg-sanctuary-950/90 rounded-3xl border-2 border-sanctuary-800 shadow-2xl overflow-hidden p-3 sm:p-5">
-      {/* 經典暗黑古石板背景與魔法陣紋理 */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-sanctuary-900/60 via-sanctuary-950/95 to-sanctuary-950 pointer-events-none" />
-      <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#eab30815_1px,transparent_1px),linear-gradient(to_bottom,#eab30815_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none" />
-
-      {/* 等級需求列標示 (左側輔助尺標) */}
-      <div className="absolute left-1 sm:left-2 top-0 bottom-0 flex flex-col justify-between py-6 pointer-events-none text-[9px] sm:text-[10px] font-mono text-sanctuary-500 font-bold z-10">
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 1</span>
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 6</span>
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 12</span>
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 18</span>
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 24</span>
-        <span className="bg-sanctuary-900/80 px-1 py-0.5 rounded border border-sanctuary-800">Lv 30</span>
-      </div>
-
-      {/* 畫布核心容器 (高寬比 1:2，完美對應 3x6 矩陣) */}
-      <div className="relative w-full aspect-[3/6] max-h-[700px]">
+    <div className="d2-stone relative w-full max-w-[540px] mx-auto select-none border border-sanctuary-600 p-3 pl-14 sm:p-5 sm:pl-16">
+      {/* 畫布核心容器：3 欄 6 列，連線與節點共用同一個百分比座標 */}
+      <div className="relative w-full h-[40rem]">
+        {/* 左側需求等級尺標 */}
+        {[1, 6, 12, 18, 24, 30].map((lv, i) => (
+          <span key={lv} className="absolute -left-12 -translate-y-1/2 text-sm text-sanctuary-400" style={{ top: `${(i * 100) / 6 + 100 / 12}%` }}>Lv {lv}</span>
+        ))}
         {/* SVG 連線層 */}
         <svg
           viewBox="0 0 300 600"
+          preserveAspectRatio="none"
           className="absolute inset-0 w-full h-full pointer-events-none z-0"
         >
           <defs>
@@ -219,7 +210,7 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
               refY="4"
               orient="auto"
             >
-              <polygon points="0 1, 7 4, 0 7, 2 4" fill="#eab308" />
+              <polygon points="0 1, 7 4, 0 7, 2 4" fill="#d2b877" />
             </marker>
             <marker
               id="arrow-inactive"
@@ -229,18 +220,8 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
               refY="4"
               orient="auto"
             >
-              <polygon points="0 1, 7 4, 0 7, 2 4" fill="#3f3f46" />
+              <polygon points="0 1, 7 4, 0 7, 2 4" fill="#5a4c2f" />
             </marker>
-
-            {/* 協同能量發光濾鏡 */}
-            <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
-            <filter id="glow-gold" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
           </defs>
 
           {/* 前置依賴連線 (暗金色或深鐵灰色) */}
@@ -249,8 +230,9 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
               key={line.id}
               d={line.pathD}
               fill="none"
-              stroke={line.isMet ? '#eab308' : '#3f3f46'}
+              stroke={line.isMet ? '#d2b877' : '#5a4c2f'}
               strokeWidth={line.isMet ? 3 : 2}
+              vectorEffect="non-scaling-stroke"
               strokeDasharray={line.isMet ? 'none' : '4,3'}
               markerEnd={line.isMet ? 'url(#arrow-active)' : 'url(#arrow-inactive)'}
               className="transition-colors duration-300"
@@ -263,11 +245,11 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
               key={arc.id}
               d={arc.pathD}
               fill="none"
-              stroke="#06b6d4"
-              strokeWidth={3}
+              stroke="#6cc8ff"
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
               strokeDasharray="6,4"
-              filter="url(#glow-cyan)"
-              className="animate-pulse opacity-90 transition-all duration-300"
+              className="opacity-70"
             />
           ))}
         </svg>
@@ -302,26 +284,22 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
                 onRemovePoint(skill, 1);
               }}
             >
-              {/* 協同脈衝光環 (當該技能是當前技能的協同技能時劇烈脈衝) */}
-              {isSynergyPartner && (
-                <div className="absolute -inset-2 rounded-2xl bg-cyan-500/20 animate-ping pointer-events-none" />
-              )}
 
               {/* 節點主體外框 */}
               <button
                 type="button"
-                className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl transition-all duration-200 flex flex-col items-center justify-center p-1 border-2 select-none shadow-lg ${
+                className={`relative w-[5.25rem] sm:w-[6.5rem] min-h-14 flex flex-col items-center justify-center px-1 py-1.5 border select-none ${
                   isSelected
-                    ? 'border-d2-gold ring-4 ring-d2-gold/30 bg-sanctuary-850 scale-110 z-30 shadow-d2-gold/20'
+                    ? 'border-d2-gold ring-2 ring-d2-gold/40 bg-[#33291a] z-30'
                     : isSynergyPartner
-                    ? 'border-cyan-400 ring-2 ring-cyan-400/40 bg-sanctuary-900 scale-105 shadow-cyan-500/30'
+                    ? 'border-d2-cold bg-sanctuary-900'
                     : isMax
-                    ? 'border-amber-400/90 bg-sanctuary-900 shadow-amber-400/20'
+                    ? 'border-d2-gold bg-sanctuary-900'
                     : points > 0
-                    ? 'border-d2-gold/70 bg-sanctuary-900 shadow-d2-gold/10'
+                    ? 'border-d2-gold/70 bg-sanctuary-900'
                     : isUnlocked
-                    ? 'border-sanctuary-700 bg-sanctuary-950/90 hover:border-sanctuary-500 hover:scale-105'
-                    : 'border-sanctuary-850 bg-sanctuary-950/70 opacity-55 grayscale cursor-not-allowed'
+                    ? 'border-sanctuary-700 bg-sanctuary-950/90 hover:border-sanctuary-500'
+                    : 'border-sanctuary-750 bg-sanctuary-950 opacity-60 grayscale cursor-not-allowed'
                 }`}
               >
                 {/* 技能圖示 */}
@@ -335,13 +313,13 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
                 </div>
 
                 {/* 技能名稱簡稱 */}
-                <div className="text-[10px] sm:text-[11px] font-diablo font-bold text-sanctuary-200 truncate max-w-[52px] sm:max-w-[60px] text-center mt-0.5 leading-tight">
+                <div className="text-sm font-bold text-sanctuary-100 text-center mt-0.5 leading-tight">
                   {isEn && skill.nameEn ? skill.nameEn : skill.name}
                 </div>
 
                 {/* 點數計數器方框 (右下角 D2 經典標記) */}
                 <div
-                  className={`absolute -bottom-2 -right-2 px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold border shadow-md transition-colors ${
+                  className={`absolute -top-2.5 -right-2 min-w-6 px-1 text-sm font-bold text-center border ${
                     isMax
                       ? 'bg-d2-gold text-sanctuary-950 border-amber-300 font-extrabold'
                       : points > 0
@@ -356,23 +334,23 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
                 {skill.synergies && skill.synergies.length > 0 && (
                   <div
                     title={isEn ? `Has ${skill.synergies.length} synergy relationships` : `擁有 ${skill.synergies.length} 項協同關聯`}
-                    className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-cyan-950 border border-cyan-400/60 flex items-center justify-center text-[9px] text-cyan-300 shadow"
+                    className="absolute top-1 left-1 text-d2-cold"
                   >
-                    ⚡
+                    <Zap className="w-3 h-3" />
                   </div>
                 )}
               </button>
 
               {/* 快速加減微調按鈕群 (懸浮或選中時顯現) */}
               {(isHovered || isSelected) && isUnlocked && (
-                <div className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-sanctuary-900/95 px-1.5 py-0.5 rounded-lg border border-sanctuary-750 shadow-xl z-40">
+                <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-sanctuary-900 px-1 py-0.5 border border-sanctuary-600 z-40">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       onRemovePoint(skill, 1);
                     }}
                     disabled={points <= 0}
-                    className="w-5 h-5 rounded flex items-center justify-center bg-sanctuary-800 hover:bg-sanctuary-700 text-sanctuary-200 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
+                    className="w-6 h-6 flex items-center justify-center bg-sanctuary-800 hover:bg-sanctuary-700 text-sanctuary-200 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
                     title={isEn ? "Right-click or click to remove 1 point" : "右鍵或點擊扣除 1 點"}
                   >
                     <Minus className="w-3 h-3" />
@@ -384,7 +362,7 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
                       onAddPoint(skill, 1);
                     }}
                     disabled={isMax || remainingPoints <= 0}
-                    className="w-5 h-5 rounded flex items-center justify-center bg-d2-gold text-sanctuary-950 hover:bg-amber-400 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold"
+                    className="w-6 h-6 flex items-center justify-center bg-d2-gold text-sanctuary-950 hover:bg-amber-400 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold"
                     title={isEn ? "Left-click or click to add 1 point" : "左鍵或點擊增加 1 點"}
                   >
                     <Plus className="w-3 h-3" />
@@ -396,7 +374,7 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
                       onAddPoint(skill, 20);
                     }}
                     disabled={isMax || remainingPoints <= 0}
-                    className="px-1 text-[9px] font-mono font-bold rounded bg-sanctuary-800 hover:bg-d2-gold hover:text-sanctuary-950 text-d2-gold disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="px-1 text-xs font-mono font-bold rounded bg-sanctuary-800 hover:bg-d2-gold hover:text-sanctuary-950 text-d2-gold disabled:opacity-30 disabled:cursor-not-allowed"
                     title={isEn ? "Max out to 20 points" : "加滿至 20 點"}
                   >
                     MAX
@@ -409,18 +387,18 @@ export const SkillTreeCanvas: React.FC<SkillTreeCanvasProps> = ({
       </div>
 
       {/* 底部操作圖例與快捷提示 */}
-      <div className="mt-3 pt-3 border-t border-sanctuary-850 flex flex-wrap items-center justify-between text-[11px] text-sanctuary-400 gap-2">
+      <div className="mt-3 pt-3 border-t border-sanctuary-850 flex flex-wrap items-center justify-between text-xs text-sanctuary-400 gap-2">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-d2-gold inline-block" />
             <span className="text-sanctuary-300">{isEn ? "Prerequisite Path" : "前置傳遞路徑"}</span>
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block" />
             <span className="text-cyan-300 font-semibold">{isEn ? "Synergy Arc" : "協同加成弧線 (Synergy)"}</span>
           </span>
         </div>
-        <div className="text-sanctuary-400 font-mono text-[10px]">
+        <div className="text-sanctuary-400 font-mono text-xs">
           {isEn ? "Left-click: +1 / Right-click: -1 / Click: view synergy matrix" : "左鍵加點 / 右鍵減點 / 點擊查看全息協同矩陣"}
         </div>
       </div>

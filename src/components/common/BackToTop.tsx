@@ -84,11 +84,11 @@ export const BackToTop: React.FC<BackToTopProps> = ({
           onClick={onOpenSearch}
           aria-label={isEn ? "Open Global Search" : "快速開啟全域搜尋"}
           title={isEn ? "Open Global Search (HotKey: Q)" : "快速開啟全域搜尋 (HotKey: Q)"}
-          className="group relative w-9 h-9 rounded-full bg-sanctuary-900/90 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-400 hover:text-d2-unique shadow-lg backdrop-blur-md flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95"
+          className="group relative w-9 h-9 rounded-full bg-sanctuary-900/90 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-400 hover:text-d2-unique shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95"
         >
           <Search className="w-4 h-4 transition-transform group-hover:scale-110" />
           {/* Tooltip */}
-          <span className="hidden lg:group-hover:inline-block absolute right-11 px-2 py-1 rounded bg-sanctuary-950 border border-sanctuary-750 text-[11px] text-sanctuary-200 whitespace-nowrap shadow-xl pointer-events-none font-sans font-medium">
+          <span className="hidden lg:group-hover:inline-block absolute right-11 px-2 py-1 rounded bg-sanctuary-950 border border-sanctuary-750 text-xs text-sanctuary-200 whitespace-nowrap shadow-xl pointer-events-none font-sans font-medium">
             {isEn ? "Search " : "全站搜尋 "}<kbd className="font-mono text-d2-unique ml-0.5 font-bold">Q</kbd>
           </span>
         </button>
@@ -100,7 +100,7 @@ export const BackToTop: React.FC<BackToTopProps> = ({
         onClick={scrollToTop}
         aria-label={isEn ? "Back to top" : "返回頁面頂端"}
         title={isEn ? "Back to top (or press Home key)" : "返回頂端 (或按 Home 鍵)"}
-        className="group relative w-11 h-11 rounded-full bg-sanctuary-950/90 hover:bg-sanctuary-900 border border-sanctuary-750 hover:border-d2-unique shadow-2xl backdrop-blur-md flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 ring-1 ring-black/40 hover:shadow-glow-gold"
+        className="group relative w-11 h-11 rounded-full bg-sanctuary-950/90 hover:bg-sanctuary-900 border border-sanctuary-750 hover:border-d2-unique shadow-2xl flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95 ring-1 ring-black/40 hover:shadow-glow-gold"
       >
         {/* 背景環形 SVG 滾動進度條 */}
         <svg
@@ -134,15 +134,15 @@ export const BackToTop: React.FC<BackToTopProps> = ({
 
         {/* 向上箭頭圖標 */}
         <div className="relative z-10 flex flex-col items-center justify-center text-sanctuary-300 group-hover:text-amber-200 transition-colors">
-          <ArrowUp className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
-          <span className="text-[8px] font-mono leading-none font-bold text-d2-unique/90 scale-90">
+          <ArrowUp className="w-4 h-4 transition-transform duration-200" />
+          <span className="text-xs font-mono leading-none font-bold text-d2-unique/90 scale-90">
             {Math.round(scrollProgress)}%
           </span>
         </div>
 
         {/* Tooltip 提示 */}
-        <span className="hidden lg:group-hover:inline-block absolute right-13 px-2 py-1 rounded bg-sanctuary-950 border border-sanctuary-750 text-[11px] text-sanctuary-200 whitespace-nowrap shadow-xl pointer-events-none font-sans font-medium">
-          {isEn ? "Back to top " : "返回頂端 "}<span className="text-sanctuary-500 font-mono text-[10px]">(Home)</span>
+        <span className="hidden lg:group-hover:inline-block absolute right-13 px-2 py-1 rounded bg-sanctuary-950 border border-sanctuary-750 text-xs text-sanctuary-200 whitespace-nowrap shadow-xl pointer-events-none font-sans font-medium">
+          {isEn ? "Back to top " : "返回頂端 "}<span className="text-sanctuary-500 font-mono text-xs">(Home)</span>
         </span>
       </button>
     </div>

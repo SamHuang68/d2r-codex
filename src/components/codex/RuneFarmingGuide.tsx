@@ -9,23 +9,11 @@ import { ItemIcon } from '../common/ItemIcon';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   MapPin,
-  Flame,
-  Users,
-  Compass,
-  Award,
   ChevronDown,
   ChevronUp,
-  Table,
-  LayoutGrid,
-  Info,
-  CheckCircle2,
   Sparkles,
-  Filter,
-  Layers,
   Skull,
-  Gem,
-  Coins
-} from 'lucide-react';
+  } from 'lucide-react';
 
 export interface RuneFarmingGuideProps {
   onSelectRune?: (runeNumber: number) => void;
@@ -85,134 +73,62 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
   const difficultyFilters = [
     { id: 'all', labelZh: '全部難度', labelEn: 'All Difficulties' },
-    { id: 'normal', labelZh: '普通難度 (Normal)', labelEn: 'Normal' },
-    { id: 'nightmare', labelZh: '惡夢難度 (Nightmare)', labelEn: 'Nightmare' },
-    { id: 'hell', labelZh: '地獄難度 (Hell)', labelEn: 'Hell' }
+    { id: 'normal', labelZh: '普通難度', labelEn: 'Normal' },
+    { id: 'nightmare', labelZh: '惡夢難度', labelEn: 'Nightmare' },
+    { id: 'hell', labelZh: '地獄難度', labelEn: 'Hell' }
   ] as const;
 
   const currentInsight = RUNE_MECHANICS_GUIDE.find((item) => item.id === activeMechanicTab) ?? RUNE_MECHANICS_GUIDE[0];
 
   return (
-    <div className="space-y-6 rounded-2xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-800 p-4 sm:p-6 shadow-xl scroll-mt-20">
-      {/* 標題與簡介 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-sanctuary-850 pb-5">
-        <div>
-          <div className="flex items-center gap-2 text-d2-fire text-xs font-mono tracking-widest uppercase">
-            <Compass className="w-4 h-4 text-d2-fire animate-pulse" />
-            {t('符文取得聖地與固定掉落機制全鑑', 'Rune Farming Spots & Fixed Drop Mechanics')}
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-diablo font-bold text-sanctuary-100 mt-1 flex items-center gap-2.5">
-            <span>{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')}</span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-950/80 border border-amber-600/40 text-amber-300 font-mono font-normal">
-              Patch 2.4 ~ 2.7
-            </span>
-          </h2>
-          <p className="text-xs sm:text-sm text-sanctuary-400 mt-1 max-w-3xl leading-relaxed">
+    <div className="border-t border-sanctuary-600 pt-4 space-y-6 scroll-mt-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h2 className="d2-h2">{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')} <span className="ml-2 font-sans text-sm font-normal text-sanctuary-400">Patch 2.4 ~ 2.7</span></h2>
+          <p className="text-sm text-sanctuary-300 mt-1 max-w-3xl leading-relaxed">
             {t(
               '詳解高塔女伯爵專屬掉落表、第四章敲石頭 (地獄熔爐) 1/11 等機率產出、下庫拉斯特 30# 貝上限、崔凡克瘸子 3 倍掉落、混沌魔殿開封印秒殺機制、世界之石五波怪與 85 級場景速查。',
               'Detailed analysis of The Countess dedicated Rune TC, Hellforge 1/11 equal probability caps, Lower Kurast 30# Ber patterns, Travincal 3x multipliers, Chaos Sanctuary seal popping, Worldstone waves, and alvl 85 areas.'
             )}
           </p>
         </div>
-
-        {/* 視圖切換器（卡片 / 對照表 / 首領上限速查） */}
-        <div className="flex items-center gap-2 self-start md:self-center shrink-0">
-          <div className="p-1 rounded-xl bg-sanctuary-900 border border-sanctuary-800 flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                viewMode === 'cards'
-                  ? 'bg-amber-600 text-sanctuary-950 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-200'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>{t('攻略卡片', 'Detail Cards')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-amber-600 text-sanctuary-950 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-200'
-              }`}
-            >
-              <Table className="w-3.5 h-3.5" />
-              <span>{t('速查對照表', 'Quick Matrix')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('bosses')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                viewMode === 'bosses'
-                  ? 'bg-amber-600 text-sanctuary-950 font-bold shadow'
-                  : 'text-sanctuary-400 hover:text-sanctuary-200'
-              }`}
-            >
-              <Skull className="w-3.5 h-3.5 text-red-400" />
-              <span>{t('快刷首領上限', 'Boss Caps')}</span>
-            </button>
-          </div>
+        <div className="d2-seg shrink-0" role="group" aria-label={t('檢視方式', 'View')}>
+          <button type="button" onClick={() => setViewMode('cards')} aria-pressed={viewMode === 'cards'}>{t('攻略卡片', 'Detail Cards')}</button>
+          <button type="button" onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'}>{t('速查對照表', 'Quick Matrix')}</button>
+          <button type="button" onClick={() => setViewMode('bosses')} aria-pressed={viewMode === 'bosses'}>{t('快刷首領上限', 'Boss Caps')}</button>
         </div>
       </div>
 
       {/* 階段二：農符文三大核心機制與硬核迷思破除專區 (Drop Mechanics & Myths) */}
-      <div className="rounded-xl border border-sanctuary-800 bg-sanctuary-950/80 overflow-hidden shadow-md">
-        <button
-          type="button"
-          onClick={() => setShowMechanicsSection(!showMechanicsSection)}
-          className="w-full px-4 py-3 bg-gradient-to-r from-amber-950/30 via-sanctuary-900/60 to-sanctuary-950 hover:bg-sanctuary-900 transition-colors flex items-center justify-between cursor-pointer border-b border-sanctuary-850"
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-amber-950/80 border border-amber-600/50 text-amber-300">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-            </div>
-            <div className="text-left">
-              <div className="font-diablo text-sm sm:text-base font-bold text-amber-200 flex items-center gap-2">
-                <span>{t('農符文核心機制、高符經濟與寶石口訣', 'Core Rune Farming Mechanics, Currency Index & Gem Cycle')}</span>
-                <span className="text-[10px] font-mono px-2 py-0.2 rounded bg-amber-900/60 text-amber-300 border border-amber-700/40 font-normal">
-                  P7/P8 · MF · Gems · Economy
-                </span>
-              </div>
-              <p className="text-[11px] text-sanctuary-400 hidden sm:block">
-                {t(
-                  '詳解 No-Drop 人數公式與 8 人迷思、尋寶率 (MF) 對符文完全無效、黃紫藍紅綠白寶石色彩循環口訣、高符流通硬通貨與方塊合成性價比。',
-                  'Covers No-Drop scaling vs P8 myth, why MF does not affect runes, Topaz-Amethyst-Sapphire-Ruby-Emerald-Diamond cycle, High Rune currency index, and cube economy.'
-                )}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs font-mono text-amber-400 shrink-0">
-            <span>{showMechanicsSection ? t('收合專題', 'Collapse') : t('展開專題', 'Expand')}</span>
+      <div>
+        <button type="button" aria-expanded={showMechanicsSection} onClick={() => setShowMechanicsSection(!showMechanicsSection)} className="d2-stone w-full px-4 py-3 border-y border-sanctuary-600 flex items-center justify-between gap-4 text-left cursor-pointer">
+          <span className="min-w-0">
+            <span className="block font-diablo text-lg font-bold text-sanctuary-100">{t('農符文核心機制、高符經濟與寶石口訣', 'Core Rune Farming Mechanics, Currency Index & Gem Cycle')}</span>
+            <span className="hidden sm:block text-sm text-sanctuary-300">
+              {t(
+                '詳解 No-Drop 人數公式與 8 人迷思、尋寶率 (MF) 對符文完全無效、黃紫藍紅綠白寶石色彩循環口訣、高符流通硬通貨與方塊合成性價比。',
+                'Covers No-Drop scaling vs P8 myth, why MF does not affect runes, Topaz-Amethyst-Sapphire-Ruby-Emerald-Diamond cycle, High Rune currency index, and cube economy.'
+              )}
+            </span>
+          </span>
+          <span className="flex items-center gap-1.5 text-sm text-d2-gold shrink-0">
+            {showMechanicsSection ? t('收合專題', 'Collapse') : t('展開專題', 'Expand')}
             {showMechanicsSection ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </div>
+          </span>
         </button>
 
         {showMechanicsSection && (
-          <div className="p-4 sm:p-5 space-y-4 animate-fade-in bg-sanctuary-950/90 text-xs">
+          <div className="py-4 space-y-4 text-sm">
             {/* 標籤導覽列 */}
-            <div className="flex flex-wrap gap-2 border-b border-sanctuary-850 pb-3">
+            <div className="flex flex-wrap border-b border-sanctuary-700">
               {RUNE_MECHANICS_GUIDE.map((insight) => {
                 const isActive = activeMechanicTab === insight.id;
                 return (
                   <button
                     key={insight.id}
                     type="button"
-                    onClick={() => setActiveMechanicTab(insight.id)}
-                    className={`px-3 py-1.5 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-amber-600 text-sanctuary-950 border-amber-400 shadow'
-                        : 'bg-sanctuary-900 text-sanctuary-400 border-sanctuary-800 hover:text-sanctuary-200 hover:border-sanctuary-750'
-                    }`}
+                    onClick={() => setActiveMechanicTab(insight.id)} className="d2-tog" aria-pressed={isActive}
                   >
-                    {insight.iconType === 'players' && <Users className="w-3.5 h-3.5" />}
-                    {insight.iconType === 'magic_find' && <Sparkles className="w-3.5 h-3.5" />}
-                    {insight.iconType === 'gem' && <Gem className="w-3.5 h-3.5 text-amber-300" />}
-                    {insight.iconType === 'cube' && <Layers className="w-3.5 h-3.5" />}
-                    {insight.iconType === 'coins' && <Coins className="w-3.5 h-3.5 text-amber-300" />}
                     <span>{isEn ? insight.titleEn : insight.titleZh}</span>
                   </button>
                 );
@@ -224,20 +140,20 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="font-diablo text-base font-bold text-amber-300 flex items-center gap-2">
                   <span>{isEn ? currentInsight.titleEn : currentInsight.titleZh}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-400 font-normal">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-400 font-normal">
                     {isEn ? currentInsight.tagEn : currentInsight.tagZh}
                   </span>
                 </h4>
               </div>
 
-              <p className="text-xs text-sanctuary-300 leading-relaxed bg-sanctuary-900/40 p-3 rounded-xl border border-sanctuary-850">
+              <p className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 leading-relaxed">
                 {isEn ? currentInsight.summaryEn : currentInsight.summaryZh}
               </p>
 
               {/* 寶石色彩循環專屬視覺導引條 */}
               {currentInsight.id === 'gem_color_cycle' && (
-                <div className="p-3 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800 space-y-2">
-                  <div className="text-[11px] font-mono font-bold text-amber-300 flex items-center gap-1.5">
+                <div className="border-t border-sanctuary-800 pt-2.5 space-y-2">
+                  <div className="text-xs font-mono font-bold text-amber-300 flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3 text-amber-400" />
                     <span>{t('六色寶石循環記憶條 (黃紫藍紅綠白)：', '6-Gem Color Cycle Visual Chain:')}</span>
                   </div>
@@ -251,7 +167,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                       { colorZh: '鑽石(白)', colorEn: 'Diamond', bg: 'bg-slate-100 text-slate-900 border-white' }
                     ].map((gem, gIdx, arr) => (
                       <React.Fragment key={gem.colorEn}>
-                        <span className={`px-2.5 py-1 rounded-lg border shadow-sm ${gem.bg} shrink-0`}>
+                        <span className={`px-2.5 py-1 rounded-lg border ${gem.bg} shrink-0`}>
                           {isEn ? gem.colorEn : gem.colorZh}
                         </span>
                         {gIdx < arr.length - 1 && <span className="text-sanctuary-500 shrink-0">➔</span>}
@@ -277,7 +193,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                 <div className="pt-2">
                   <div className="rounded-xl border border-sanctuary-800 overflow-x-auto bg-sanctuary-950">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-sanctuary-900/90 text-sanctuary-300 font-mono text-[11px] border-b border-sanctuary-800">
+                      <thead className="bg-sanctuary-900/90 text-sanctuary-300 font-mono text-xs border-b border-sanctuary-800">
                         <tr>
                           {(isEn ? currentInsight.tableData.headersEn : currentInsight.tableData.headersZh).map((h, hIdx) => (
                             <th key={hIdx} className="py-2.5 px-3">
@@ -292,7 +208,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                             <td className="py-2.5 px-3 text-amber-300 font-bold whitespace-nowrap">{isEn ? r.col1En : r.col1Zh}</td>
                             <td className="py-2.5 px-3 text-red-400 whitespace-nowrap">{r.col2}</td>
                             <td className="py-2.5 px-3 text-emerald-400 whitespace-nowrap">{isEn ? (r.col3En ?? r.col3) : (r.col3Zh ?? r.col3)}</td>
-                            <td className="py-2.5 px-3 text-sanctuary-300 font-sans text-[11px] leading-relaxed">
+                            <td className="py-2.5 px-3 text-sanctuary-300 font-sans text-xs leading-relaxed">
                               {isEn ? r.col4En : r.col4Zh}
                             </td>
                           </tr>
@@ -308,24 +224,19 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
       </div>
 
       {/* 篩選控制器（含階段三：目標符文反向篩選器） */}
-      <div className="space-y-3 bg-sanctuary-950/70 p-3.5 rounded-xl border border-sanctuary-850">
+      <div className="space-y-1">
         {/* 第一列：分類與難度篩選 */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* 類型篩選 */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] text-sanctuary-400 font-mono mr-1">
+            <span className="text-sm text-sanctuary-400 mr-1">
               {t('分類:', 'Category:')}
             </span>
             {categoryFilters.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.id as any)}
-                className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer border ${
-                  selectedCategory === cat.id
-                    ? 'bg-sanctuary-800 text-d2-gold border-d2-gold/50 font-bold'
-                    : 'bg-sanctuary-900/60 text-sanctuary-400 border-sanctuary-800 hover:text-sanctuary-200 hover:border-sanctuary-700'
-                }`}
+                onClick={() => setSelectedCategory(cat.id as any)} className="d2-tog" aria-pressed={selectedCategory === cat.id}
               >
                 {isEn ? cat.labelEn : cat.labelZh}
               </button>
@@ -334,19 +245,14 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
           {/* 難度篩選 */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] text-sanctuary-400 font-mono mr-1">
+            <span className="text-sm text-sanctuary-400 mr-1">
               {t('難度:', 'Difficulty:')}
             </span>
             {difficultyFilters.map((diff) => (
               <button
                 key={diff.id}
                 type="button"
-                onClick={() => setSelectedDifficulty(diff.id as any)}
-                className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer border ${
-                  selectedDifficulty === diff.id
-                    ? 'bg-sanctuary-800 text-amber-300 border-amber-500/50 font-bold'
-                    : 'bg-sanctuary-900/60 text-sanctuary-400 border-sanctuary-800 hover:text-sanctuary-200 hover:border-sanctuary-700'
-                }`}
+                onClick={() => setSelectedDifficulty(diff.id as any)} className="d2-tog" aria-pressed={selectedDifficulty === diff.id}
               >
                 {isEn ? diff.labelEn : diff.labelZh}
               </button>
@@ -357,10 +263,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
         {/* 第二列：階段三 目標符文快速篩選（反向查詢） */}
         <div className="pt-2.5 border-t border-sanctuary-850 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs font-mono text-d2-gold">
-              <Filter className="w-3.5 h-3.5 text-amber-400" />
-              <span>{t('目標符文反向篩選:', 'Target Rune Filter:')}</span>
-            </div>
+            <span className="text-sm text-sanctuary-400">{t('目標符文反向篩選:', 'Target Rune Filter:')}</span>
 
             {/* 常用高階神符快捷按鈕 */}
             <div className="flex items-center gap-1 flex-wrap">
@@ -371,12 +274,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                   <button
                     key={num}
                     type="button"
-                    onClick={() => setSelectedRuneFilter(isSelected ? null : num)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-all cursor-pointer border flex items-center gap-1 ${
-                      isSelected
-                        ? 'bg-amber-600 text-sanctuary-950 border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.5)]'
-                        : 'bg-sanctuary-900/80 text-amber-300 border-sanctuary-750 hover:border-amber-500/50 hover:bg-sanctuary-850'
-                    }`}
+                    onClick={() => setSelectedRuneFilter(isSelected ? null : num)} className="d2-tog" aria-pressed={isSelected}
                   >
                     <ItemIcon runeNumber={num} size="xs" showBorder={false} />
                     <span>{num}# {isEn ? r?.nameEn : r?.name}</span>
@@ -391,7 +289,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                 aria-label={t('選擇特定符文', 'Select specific rune')}
                 value={selectedRuneFilter ?? ''}
                 onChange={(e) => setSelectedRuneFilter(e.target.value ? Number(e.target.value) : null)}
-                className="px-2.5 py-1 rounded-lg bg-sanctuary-900 border border-sanctuary-750 text-xs font-mono text-sanctuary-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="d2-field"
               >
                 <option value="">{t('-- 選擇特定符文 (1-33#) --', '-- Select Specific Rune (1-33#) --')}</option>
                 {RUNES_DATA.map((r) => (
@@ -406,7 +304,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedRuneFilter(null)}
-                className="text-[11px] font-mono text-red-400 hover:text-red-300 px-2 py-0.5 rounded bg-red-950/40 border border-red-900/50 cursor-pointer flex items-center gap-1"
+                className="d2-tog"
               >
                 ✕ {t('清除目標', 'Clear Filter')}
               </button>
@@ -414,7 +312,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
           </div>
 
           {/* 篩選結果計數提示 */}
-          <div className="text-[11px] font-mono text-sanctuary-400">
+          <div className="text-xs font-mono text-sanctuary-400">
             {t('符合條件場景: ', 'Matching Sources: ')}
             <strong className="text-amber-300 font-bold">{filteredSources.length}</strong>
             {t(' / 共 ', ' / Total ')}
@@ -425,174 +323,61 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
       {/* 視圖 A：詳盡攻略卡片視圖 */}
       {viewMode === 'cards' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="border-t border-sanctuary-600">
           {filteredSources.map((source) => {
             const isExpanded = expandedSourceId === source.id;
-            const dropCount = source.drops.length;
-            const gridColsClass =
-              dropCount === 1
-                ? 'grid-cols-1'
-                : dropCount === 2
-                ? 'grid-cols-1 sm:grid-cols-2'
-                : 'grid-cols-1 sm:grid-cols-3';
-
             return (
-              <div
-                key={source.id}
-                className="rounded-xl bg-sanctuary-950 border border-sanctuary-800 hover:border-sanctuary-700 transition-all shadow-md flex flex-col justify-between overflow-hidden"
-              >
-                {/* 卡片頭部：分層佈局，徹底根除標題被右側標籤壓縮折行的排版失誤 */}
-                <div className="p-4 sm:p-5 space-y-2.5 border-b border-sanctuary-850 bg-gradient-to-r from-sanctuary-900/40 to-transparent">
-                  {/* 第一層：章節、分類標籤與推薦人數徽章 */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-700/40">
-                        {source.act === 0 ? t('全章節', 'All Acts') : isEn ? `Act ${source.act}` : `第 ${source.act} 章`}
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sanctuary-850 text-sanctuary-300 border border-sanctuary-750">
-                        {isEn ? source.categoryLabelEn : source.categoryLabelZh}
-                      </span>
-                    </div>
-
-                    {/* 推薦人數標章（獨立於上方右側，享有充裕空間） */}
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-sanctuary-900 border border-sanctuary-750 text-xs font-mono text-d2-gold max-w-full">
-                      <Users className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span className="min-w-0 break-words">{isEn ? source.recommendedPlayerCountEn : source.recommendedPlayerCountZh}</span>
-                    </div>
-                  </div>
-
-                  {/* 第二層：完整標題獨立佔用一行，字體大氣舒展，絕不被擠壓換行 */}
+              <article key={source.id} className="border-b border-sanctuary-700 py-5 text-sm leading-relaxed">
+                <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
                   <div>
-                    <h3 className="text-lg sm:text-xl font-diablo font-bold text-sanctuary-100 tracking-wide">
-                      {isEn ? source.nameEn : source.nameZh}
-                    </h3>
-                    {!isEn && (
-                      <div className="text-xs font-mono text-sanctuary-400 mt-0.5">
-                        {source.nameEn}
-                      </div>
-                    )}
+                    <div className="text-sanctuary-400">
+                      {source.act === 0 ? t('全章節', 'All Acts') : isEn ? `Act ${source.act}` : `第 ${source.act} 章`}・{isEn ? source.categoryLabelEn : source.categoryLabelZh}
+                    </div>
+                    <h3 className="font-diablo text-xl font-black leading-snug text-sanctuary-100">{isEn ? source.nameEn : source.nameZh}</h3>
+                    {!isEn && <div className="text-sanctuary-400">{source.nameEn}</div>}
+                    <div className="text-sanctuary-300">{isEn ? source.locationEn : source.locationZh}</div>
+                    <p className="mt-2 text-sanctuary-200">{isEn ? source.summaryEn : source.summaryZh}</p>
+                    <div className="mt-2 text-d2-gold">{isEn ? source.recommendedPlayerCountEn : source.recommendedPlayerCountZh}</div>
                   </div>
 
-                  {/* 第三層：地點標記 */}
-                  <div className="text-xs text-sanctuary-400 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-d2-fire shrink-0" />
-                    <span>{isEn ? source.locationEn : source.locationZh}</span>
-                  </div>
-
-                  {/* 第四層：簡介文字 */}
-                  <p className="text-xs text-sanctuary-300 leading-relaxed pt-0.5">
-                    {isEn ? source.summaryEn : source.summaryZh}
-                  </p>
-                </div>
-
-                {/* 難度與掉落上限區塊 */}
-                <div className="p-4 sm:p-5 space-y-3 bg-sanctuary-950/80">
-                  <div className="text-[11px] font-mono text-sanctuary-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-d2-unique" />
-                    <span>{t('各難度最高符文上限與產出範圍:', 'Max Rune Caps by Difficulty:')}</span>
-                  </div>
-
-                  <div className={`grid ${gridColsClass} gap-2.5`}>
+                  {/* 各難度最高符文上限 */}
+                  <div className="grid content-start divide-y divide-sanctuary-750 sm:grid-cols-3 sm:divide-x sm:divide-y-0" role="group" aria-label={t('各難度最高符文上限與產出範圍', 'Max Rune Caps by Difficulty')}>
                     {source.drops.map((drop) => {
-                      const isHell = drop.difficulty === 'hell';
-                      const isNM = drop.difficulty === 'nightmare';
-                      const isSingleCard = dropCount === 1;
-
-                      // 階段三：若此難度上限涵蓋使用者篩選的符文，標記高亮
-                      const isTargetMatched =
-                        selectedRuneFilter !== null &&
-                        (drop.specialMaxRuneNumber ?? drop.maxRuneNumber) >= selectedRuneFilter;
-
+                      const cap = drop.specialMaxRuneNumber ?? drop.maxRuneNumber;
+                      const isTargetMatched = selectedRuneFilter !== null && cap >= selectedRuneFilter;
                       return (
-                        <div
-                          key={drop.difficulty}
-                          className={`p-3 rounded-xl border flex flex-col justify-between space-y-2 transition-all ${
-                            isTargetMatched
-                              ? 'ring-1 ring-amber-500/80 border-amber-500/80 shadow-[0_0_12px_rgba(245,158,11,0.25)]'
-                              : isHell
-                              ? 'bg-red-950/20 border-red-900/40'
-                              : isNM
-                              ? 'bg-amber-950/20 border-amber-900/40'
-                              : 'bg-sanctuary-900/40 border-sanctuary-800'
-                          } ${isSingleCard ? 'sm:flex-row sm:items-center sm:space-y-0 sm:gap-4' : ''}`}
-                        >
-                          <div className={isSingleCard ? 'sm:w-1/3 space-y-1' : ''}>
-                            <div className="flex items-center justify-between pb-1.5 border-b border-sanctuary-800/60">
-                              <span className="text-[11px] font-bold font-mono text-sanctuary-200">
-                                {isEn ? drop.labelEn : drop.labelZh}
-                              </span>
-                              <div className="flex items-center gap-1">
-                                {isTargetMatched && (
-                                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                                    ✓ {t('可出此符文', 'Covers Target')}
-                                  </span>
-                                )}
-                                <span
-                                  className={`text-[9px] font-mono px-1.5 py-0.2 rounded font-bold uppercase ${
-                                    isHell
-                                      ? 'bg-red-900/60 text-red-300'
-                                      : isNM
-                                      ? 'bg-amber-900/60 text-amber-300'
-                                      : 'bg-sanctuary-800 text-sanctuary-300'
-                                  }`}
-                                >
-                                  {drop.difficulty}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="pt-1">
-                              <span className="text-[11px] text-sanctuary-400 mr-2">{t('最高掉落:', 'Max Drop:')}</span>
-                              <button
-                                type="button"
-                                onClick={() => onSelectRune?.(drop.specialMaxRuneNumber ?? drop.maxRuneNumber)}
-                                className="font-diablo text-xs font-bold text-d2-rune hover:underline cursor-pointer inline-flex items-center gap-1"
-                                title={t('點擊定位此符文', 'Click to view rune details')}
-                              >
-                                <ItemIcon runeNumber={drop.specialMaxRuneNumber ?? drop.maxRuneNumber} size="xs" showBorder={false} />
-                                <span>{isEn ? drop.specialMaxRuneNameEn ?? drop.maxRuneNameEn : drop.specialMaxRuneNameZh ?? drop.maxRuneNameZh}</span>
-                              </button>
-                            </div>
-
-                            {drop.runeRangeZh && (
-                              <div className="text-[10px] text-sanctuary-400 font-mono">
-                                {isEn ? drop.runeRangeEn : drop.runeRangeZh}
-                              </div>
-                            )}
+                        <div key={drop.difficulty} className={`px-4 py-3 ${isTargetMatched ? 'bg-[#2c2418] shadow-[inset_0_-3px_0_#d2b877]' : ''} ${source.drops.length === 1 ? 'sm:col-span-3' : ''} ${source.drops.length === 2 ? 'sm:last:col-span-2' : ''}`}>
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                            <strong className="text-sanctuary-100">{isEn ? drop.labelEn : drop.labelZh}</strong>
+                            {isTargetMatched && <span className="text-d2-gold">{t('可出此符文', 'Covers Target')}</span>}
                           </div>
-
-                          <p className={`text-[11px] text-sanctuary-300 leading-snug ${isSingleCard ? 'sm:w-2/3 sm:border-l sm:border-sanctuary-800/60 sm:pl-4' : 'pt-1'}`}>
-                            {isEn ? drop.noteEn : drop.noteZh}
-                          </p>
+                          <button type="button" onClick={() => onSelectRune?.(cap)} title={t('點擊定位此符文', 'Click to view rune details')} className="mt-1 flex items-center gap-2 text-left cursor-pointer group">
+                            <ItemIcon runeNumber={cap} size="sm" showBorder={false} />
+                            <span>
+                              <span className="block text-sanctuary-400 leading-tight">{t('最高掉落', 'Max Drop')}</span>
+                              <span className="font-diablo text-base font-bold text-d2-rune group-hover:underline underline-offset-4">{isEn ? drop.specialMaxRuneNameEn ?? drop.maxRuneNameEn : drop.specialMaxRuneNameZh ?? drop.maxRuneNameZh}</span>
+                            </span>
+                          </button>
+                          {drop.runeRangeZh && <div className="mt-1 text-sanctuary-400">{isEn ? drop.runeRangeEn : drop.runeRangeZh}</div>}
+                          <p className="mt-1 text-sanctuary-200">{isEn ? drop.noteEn : drop.noteZh}</p>
                         </div>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* 核心機制與專家技巧折疊面板 */}
-                <div className="border-t border-sanctuary-850 bg-sanctuary-900/30">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedSourceId(isExpanded ? null : source.id)}
-                    className="w-full px-4 py-2.5 text-xs font-mono text-sanctuary-400 hover:text-sanctuary-200 hover:bg-sanctuary-900/50 transition-colors flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5 text-amber-300">
-                      <Flame className="w-3.5 h-3.5 text-d2-fire" />
-                      {t('展開深入掉落機制與專家技巧', 'View In-Depth Mechanics & Pro Tips')}
-                    </span>
-                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-
-                  {isExpanded && (
-                    <div className="px-4 pb-4 pt-1 space-y-3 border-t border-sanctuary-850/60 bg-sanctuary-950/60 animate-fade-in text-xs">
+                <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedSourceId(isExpanded ? null : source.id)} className="mt-3 min-h-8 inline-flex items-center gap-1.5 text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:decoration-d2-gold cursor-pointer">
+                  {isExpanded ? t('收合掉落機制與專家技巧', 'Hide Mechanics & Pro Tips') : t('展開深入掉落機制與專家技巧', 'View In-Depth Mechanics & Pro Tips')}
+                  {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+                {isExpanded && (
+                  <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
                       {/* 機制清單 */}
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-bold font-mono text-amber-300 flex items-center gap-1">
-                          <Info className="w-3.5 h-3.5" />
-                          <span>{t('核心掉落機制 (Drop Mechanics):', 'Drop Mechanics:')}</span>
+                        <div className="font-bold text-sanctuary-100">
+                          <span>{t('核心掉落機制', 'Drop Mechanics:')}</span>
                         </div>
-                        <ul className="space-y-1 text-sanctuary-300 pl-4 list-disc marker:text-amber-500">
+                        <ul className="space-y-1 text-sanctuary-300 pl-4 list-disc marker:text-sanctuary-400">
                           {(isEn ? source.mechanicsEn : source.mechanicsZh).map((m, idx) => (
                             <li key={idx} className="leading-relaxed">
                               {m}
@@ -603,12 +388,11 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
                       {/* 專家技巧 */}
                       {source.proTipsZh.length > 0 && (
-                        <div className="space-y-1.5 pt-2 border-t border-sanctuary-850/60">
-                          <div className="text-[11px] font-bold font-mono text-emerald-400 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{t('拓荒實戰建議 (Pro Tips):', 'Pro Tips:')}</span>
+                        <div className="space-y-1.5">
+                          <div className="font-bold text-sanctuary-100">
+                            <span>{t('拓荒實戰建議', 'Pro Tips:')}</span>
                           </div>
-                          <ul className="space-y-1 text-sanctuary-300 pl-4 list-disc marker:text-emerald-500">
+                          <ul className="space-y-1 text-sanctuary-300 pl-4 list-disc marker:text-sanctuary-400">
                             {(isEn ? source.proTipsEn : source.proTipsZh).map((tip, idx) => (
                               <li key={idx} className="leading-relaxed">
                                 {tip}
@@ -617,10 +401,9 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                           </ul>
                         </div>
                       )}
-                    </div>
-                  )}
-                </div>
-              </div>
+                  </div>
+                )}
+              </article>
             );
           })}
         </div>
@@ -630,7 +413,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
       {viewMode === 'table' && (
         <div className="rounded-xl border border-sanctuary-800 bg-sanctuary-950 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-sanctuary-900 border-b border-sanctuary-800 text-[11px] font-mono text-sanctuary-300">
+            <thead className="bg-sanctuary-900 border-b border-sanctuary-800 text-xs font-mono text-sanctuary-300">
               <tr>
                 <th className="py-3 px-4">{t('場景 / 任務名稱', 'Source / Quest')}</th>
                 <th className="py-3 px-3">{t('章節', 'Act')}</th>
@@ -663,15 +446,15 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                     <td className="py-3 px-4">
                       <div className="font-bold text-sanctuary-100 flex items-center gap-1.5">
                         <span>{isEn ? s.nameEn : s.nameZh}</span>
-                        {!isEn && <span className="text-[10px] font-mono text-sanctuary-400">({s.nameEn})</span>}
+                        {!isEn && <span className="text-xs font-mono text-sanctuary-400">({s.nameEn})</span>}
                       </div>
-                      <div className="text-[10px] text-sanctuary-500">{isEn ? s.locationEn : s.locationZh}</div>
+                      <div className="text-xs text-sanctuary-500">{isEn ? s.locationEn : s.locationZh}</div>
                     </td>
                     <td className="py-3 px-3 font-mono text-sanctuary-300">
                       {s.act === 0 ? t('全章', 'All') : isEn ? `Act ${s.act}` : `第 ${s.act} 章`}
                     </td>
                     <td className="py-3 px-3">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-sanctuary-300">
+                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-sanctuary-300">
                         {isEn ? s.categoryLabelEn : s.categoryLabelZh}
                       </span>
                     </td>
@@ -717,10 +500,10 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                         <span className="text-sanctuary-600">-</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 font-mono text-d2-gold text-[11px]">
+                    <td className="py-3 px-4 font-mono text-d2-gold text-xs">
                       {isEn ? s.recommendedPlayerCountEn : s.recommendedPlayerCountZh}
                     </td>
-                    <td className="py-3 px-4 text-sanctuary-300 max-w-xs leading-relaxed text-[11px]">
+                    <td className="py-3 px-4 text-sanctuary-300 max-w-xs leading-relaxed text-xs">
                       {isEn ? s.summaryEn : s.summaryZh}
                     </td>
                   </tr>
@@ -735,7 +518,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
       {viewMode === 'bosses' && (
         <div className="space-y-5 animate-fade-in">
           {/* 首領專用頂部指南說明 */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-red-950/40 via-sanctuary-900/60 to-sanctuary-950 border border-red-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="border-t border-sanctuary-800 pt-2.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-xs font-mono font-bold text-red-400 flex items-center gap-1.5 uppercase">
                 <Skull className="w-4 h-4 text-red-400" />
@@ -748,8 +531,8 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                 )}
               </p>
             </div>
-            <div className="px-3 py-2 rounded-lg bg-sanctuary-950 border border-sanctuary-800 text-[11px] font-mono text-sanctuary-300 shrink-0 space-y-1">
-              <div className="text-d2-gold font-bold">{t('⚡ 快刷核心法則：', '⚡ Speed Farming Rules:')}</div>
+            <div className="border-t border-sanctuary-800 pt-2.5 text-xs font-mono text-sanctuary-300 shrink-0 space-y-1">
+              <div className="text-d2-gold font-bold">{t('快刷核心法則：', 'Speed Farming Rules:')}</div>
               <div>• {t('首領兼刷：MF 穿裝不扣減符文率', 'Boss MF runs never penalize rune rates')}</div>
               <div>• {t('紅門定點：暴皮 10 秒、山克艾德瑞奇 15 秒', 'Pindle 10s runs • Shenk/Eldritch 15s')}</div>
             </div>
@@ -763,9 +546,9 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
               return (
                 <div
                   key={boss.id}
-                  className={`p-4 rounded-xl bg-sanctuary-950 border transition-all flex flex-col justify-between space-y-3.5 shadow-md ${
+                  className={`p-4 rounded-xl bg-sanctuary-950 border transition-all flex flex-col justify-between space-y-3.5 ${
                     isHellMatch
-                      ? 'border-amber-500 ring-1 ring-amber-500/70 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                      ? 'border-amber-500 ring-1 ring-amber-500/70'
                       : 'border-sanctuary-800 hover:border-sanctuary-700'
                   }`}
                 >
@@ -773,15 +556,15 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                     {/* 頭部：名稱、章節與角色定位 */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-700/50">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-700/50">
                           {isEn ? `Act ${boss.act}` : `第 ${boss.act} 章`}
                         </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-amber-300">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-amber-300">
                           {isEn ? boss.farmRoleEn : boss.farmRoleZh}
                         </span>
                       </div>
                       {isHellMatch && (
-                        <span className="text-[9px] font-mono px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span className="text-xs font-mono px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                           ✓ {t('涵蓋目標', 'Matches Filter')}
                         </span>
                       )}
@@ -793,7 +576,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                         <span>{isEn ? boss.nameEn : boss.nameZh}</span>
                       </h3>
                       {!isEn && (
-                        <div className="text-[11px] font-mono text-sanctuary-400 mt-0.5">
+                        <div className="text-xs font-mono text-sanctuary-400 mt-0.5">
                           {boss.nameEn}
                         </div>
                       )}
@@ -806,14 +589,14 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                   </div>
 
                   {/* 各難度符文上限三欄展示 */}
-                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-sanctuary-900/50 border border-sanctuary-850 text-center font-mono text-xs">
+                  <div className="border-t border-sanctuary-800 pt-2.5 grid grid-cols-3 gap-2 text-center font-mono text-xs">
                     {/* 普通 */}
                     <div className="space-y-1">
-                      <div className="text-[10px] text-sanctuary-400">{t('普通', 'Norm')}</div>
+                      <div className="text-xs text-sanctuary-400">{t('普通', 'Norm')}</div>
                       <button
                         type="button"
                         onClick={() => onSelectRune?.(boss.normalMaxRune)}
-                        className="font-bold text-d2-rune hover:underline cursor-pointer inline-flex items-center gap-0.5 text-[11px]"
+                        className="font-bold text-d2-rune hover:underline cursor-pointer inline-flex items-center gap-0.5 text-xs"
                         title={t('點擊查看符文', 'Click to view rune')}
                       >
                         <ItemIcon runeNumber={boss.normalMaxRune} size="xs" showBorder={false} />
@@ -823,11 +606,11 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
                     {/* 惡夢 */}
                     <div className="space-y-1 border-x border-sanctuary-800">
-                      <div className="text-[10px] text-sanctuary-400">{t('惡夢', 'NM')}</div>
+                      <div className="text-xs text-sanctuary-400">{t('惡夢', 'NM')}</div>
                       <button
                         type="button"
                         onClick={() => onSelectRune?.(boss.nightmareMaxRune)}
-                        className="font-bold text-d2-rune hover:underline cursor-pointer inline-flex items-center gap-0.5 text-[11px]"
+                        className="font-bold text-d2-rune hover:underline cursor-pointer inline-flex items-center gap-0.5 text-xs"
                         title={t('點擊查看符文', 'Click to view rune')}
                       >
                         <ItemIcon runeNumber={boss.nightmareMaxRune} name={RUNE_BY_NUMBER.get(boss.nightmareMaxRune)?.name} nameEn={RUNE_BY_NUMBER.get(boss.nightmareMaxRune)?.nameEn} size="xs" showBorder={false} />
@@ -837,11 +620,11 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
                     {/* 地獄 */}
                     <div className="space-y-1">
-                      <div className="text-[10px] text-amber-400 font-bold">{t('地獄', 'Hell')}</div>
+                      <div className="text-xs text-amber-400 font-bold">{t('地獄', 'Hell')}</div>
                       <button
                         type="button"
                         onClick={() => onSelectRune?.(boss.hellMaxRune)}
-                        className={`font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 text-[11px] ${
+                        className={`font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 text-xs ${
                           boss.hellMaxRune >= 30 ? 'text-amber-300' : 'text-d2-rune'
                         }`}
                         title={t('點擊查看符文', 'Click to view rune')}
@@ -854,8 +637,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
 
                   {/* 實戰秘技 */}
                   <div className="pt-1 border-t border-sanctuary-850/60 text-xs">
-                    <div className="flex items-start gap-1.5 text-sanctuary-300 leading-relaxed text-[11px]">
-                      <span className="text-amber-400 shrink-0 font-bold">💡</span>
+                    <div className="flex items-start gap-1.5 text-sanctuary-300 leading-relaxed text-xs">
                       <span>{isEn ? boss.proTipEn : boss.proTipZh}</span>
                     </div>
                   </div>

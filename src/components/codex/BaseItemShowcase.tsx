@@ -1,18 +1,6 @@
 import React, { useId, useState } from 'react';
-import {
-  Swords,
-  Sparkles,
-  Layers,
-  ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Weight,
-  Info,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Gem
-} from 'lucide-react';
+import { Sparkles, Layers, ArrowRight, CheckCircle2, AlertTriangle, Weight, Info, ChevronRight, Gem } from 'lucide-react';
+import { ShowcaseHeader } from '../common/ShowcaseHeader';
 import { useLanguage } from '../../context/LanguageContext';
 
 export interface BaseItemShowcaseProps {
@@ -508,87 +496,30 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
   };
 
   return (
-    <div className={`rounded-3xl bg-gradient-to-b from-sanctuary-900/90 via-sanctuary-950 to-sanctuary-950 border border-sanctuary-750 p-6 md:p-8 shadow-2xl ${isExpanded ? 'space-y-6' : ''}`}>
-      {/* 標題與切換 Tabs */}
-      <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${isExpanded ? 'pb-4 border-b border-sanctuary-800' : ''}`}>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-d2-socket uppercase tracking-wider">
-            <Sparkles className="w-4 h-4 text-d2-socket" />
-            <span>{isEn ? 'BiS Base Strategy & Mechanics' : '頂級符文之語底材權威展廳'}</span>
-          </div>
-          <h2 className="text-xl md:text-2xl font-diablo font-bold text-sanctuary-100 flex items-center gap-3">
-            <span>{isEn ? 'Hall of Elite Bases & Armory Science' : '四大符文之語底材首選與護甲重量科學'}</span>
-          </h2>
-          <p className="text-xs text-sanctuary-400">
-            {isEn
-              ? 'Deep-dive tactical comparison of Enigma, Infinity, Spirit, Grief bases and armor speed penalty mechanics.'
-              : '深入解析謎團、無限/靈光、精神盾、悔恨的首選底材博弈，以及輕/中/重甲移速懲罰與無形增益。'}
-          </p>
-        </div>
-
-        {/* 控制切換頁簽與展開/收合按鈕 */}
-        <div className="flex items-center gap-2 self-start lg:self-auto max-w-full min-w-0">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-sanctuary-900 border border-sanctuary-800 max-w-full min-w-0">
-          <button
-            type="button"
-            aria-controls={panelId}
-            onClick={() => selectTab('bis')}
-            className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'bis'
-                ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
-                : 'text-sanctuary-400 hover:text-sanctuary-200 hover:bg-sanctuary-850'
-            }`}
-          >
-            <Swords className="w-3.5 h-3.5" />
-            <span>{isEn ? 'BiS Runeword Bases' : '四大首選底材對決'}</span>
-          </button>
-
-          <button
-            type="button"
-            aria-controls={panelId}
-            onClick={() => selectTab('weight')}
-            className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'weight'
-                ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
-                : 'text-sanctuary-400 hover:text-sanctuary-200 hover:bg-sanctuary-850'
-            }`}
-          >
-            <Weight className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Armor Speed Penalty' : '護甲重量與跑速懲罰'}</span>
-          </button>
-
-          <button
-            type="button"
-            aria-controls={panelId}
-            onClick={() => selectTab('eth')}
-            className={`min-h-11 px-3.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'eth'
-                ? 'bg-d2-socket text-sanctuary-950 font-bold shadow-md shadow-d2-socket/20'
-                : 'text-sanctuary-400 hover:text-sanctuary-200 hover:bg-sanctuary-850'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Ethereal & Superior' : '無形與特等的價值聖典'}</span>
-          </button>
-        </div>
-          <button
-            type="button"
-            onClick={() => setIsExpanded((prev) => !prev)}
-            aria-expanded={isExpanded}
-            aria-controls={panelId}
-            className="shrink-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-sanctuary-950 border border-sanctuary-750 text-sanctuary-400 hover:text-white transition-colors"
-            title={toggleLabel}
-            aria-label={toggleLabel}
-          >
-            {isExpanded ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
-          </button>
-        </div>
-      </div>
+    <div>
+      <ShowcaseHeader
+        title={isEn ? 'Hall of Elite Bases & Armory Science' : '四大符文之語底材首選與護甲重量科學'}
+        desc={isEn
+          ? 'Deep-dive tactical comparison of Enigma, Infinity, Spirit, Grief bases and armor speed penalty mechanics.'
+          : '深入解析謎團、無限/靈光、精神盾、悔恨的首選底材博弈，以及輕/中/重甲移速懲罰與無形增益。'}
+        tabsLabel={isEn ? 'Showcase topics' : '展廳主題'}
+        tabs={[
+          { id: 'bis' as const, label: isEn ? 'BiS Runeword Bases' : '四大首選底材對決' },
+          { id: 'weight' as const, label: isEn ? 'Armor Speed Penalty' : '護甲重量與跑速懲罰' },
+          { id: 'eth' as const, label: isEn ? 'Ethereal & Superior' : '無形與特等的價值' },
+        ]}
+        active={activeTab}
+        onSelect={selectTab}
+        expanded={isExpanded}
+        onToggle={() => setIsExpanded((prev) => !prev)}
+        toggleLabel={toggleLabel}
+        panelId={panelId}
+      />
 
       {/* 展廳內容主體：容器常駐（供 aria-controls 指向），收合時不渲染內容 */}
       <div id={panelId} role="region" aria-label={isEn ? 'Base item showcase' : '底材展廳'} hidden={!isExpanded}>
       {isExpanded && (
-      <div className="space-y-6">
+      <div className="space-y-6 pt-4">
       {/* Tab 1: 四大首選底材對決 (BiS Matchups) */}
       {activeTab === 'bis' && (
         <div className="space-y-6">
@@ -596,14 +527,14 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
             {BIS_MATCHUPS.map((matchup) => (
               <div
                 key={matchup.id}
-                className="rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 hover:border-sanctuary-700 p-5 md:p-6 shadow-xl flex flex-col justify-between space-y-4 group transition-all"
+                className="border-t border-sanctuary-600 pt-4 flex flex-col justify-between space-y-4 group"
               >
                 <div>
                   {/* 頭部標題與目標符文之語 */}
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-sanctuary-800">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-sanctuary-800 text-[10px] font-mono text-d2-gold font-bold border border-d2-gold/30">
+                        <span className="px-2 py-0.5 rounded-md bg-sanctuary-800 text-xs font-mono text-d2-gold font-bold border border-d2-gold/30">
                           {isEn ? matchup.badgeEn : matchup.badge}
                         </span>
                         <h3 className="text-base md:text-lg font-diablo font-bold text-sanctuary-100 group-hover:text-d2-socket transition-colors break-words">
@@ -635,7 +566,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                         key={cand.name}
                         className={`p-3.5 rounded-xl border transition-all ${
                           cand.isRecommended
-                            ? 'bg-sanctuary-900/90 border-d2-socket/60 shadow-lg shadow-d2-socket/5'
+                            ? 'bg-sanctuary-900/90 border-d2-socket/60'
                             : 'bg-sanctuary-900/40 border-sanctuary-850 hover:border-sanctuary-800'
                         }`}
                       >
@@ -649,7 +580,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                                 ({cand.nameEn})
                               </span>
                             )}
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sanctuary-800 text-sanctuary-400">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-sanctuary-800 text-sanctuary-400">
                               {isEn ? cand.typeEn : cand.type}
                             </span>
                           </div>
@@ -657,7 +588,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                           <div className="flex items-center gap-2">
                             {cand.recommendationTag && (
                               <span
-                                className={`text-[10px] font-mono px-2 py-0.5 rounded-md font-bold ${
+                                className={`text-xs font-mono px-2 py-0.5 rounded-md font-bold ${
                                   cand.isRecommended
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                     : 'bg-sanctuary-800 text-sanctuary-400'
@@ -671,7 +602,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                             <button
                               type="button"
                               onClick={() => onScrollToBase?.(cand.baseId)}
-                              className="text-[10px] text-d2-socket hover:underline flex items-center gap-0.5"
+                              className="text-xs text-d2-socket hover:underline flex items-center gap-0.5"
                               title={isEn ? "Inspect base details below" : "在下方寶典中定位此底材"}
                             >
                               <span>{isEn ? 'Inspect' : '查看底材'}</span>
@@ -681,7 +612,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                         </div>
 
                         {/* 數值速覽 */}
-                        <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-sanctuary-950/60 p-2 rounded-lg border border-sanctuary-850 mb-2">
+                        <div className="border-t border-sanctuary-800 pt-2.5 grid grid-cols-2 gap-2 text-xs font-mono mb-2">
                           <div>
                             <span className="text-sanctuary-500">{isEn ? 'Req Str: ' : '力量需求: '}</span>
                             <span className="font-bold text-amber-200">{cand.reqStr} {isEn ? 'Str' : '點'}</span>
@@ -695,13 +626,13 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                         {/* 優缺點分析 */}
                         <div className="space-y-1 text-xs">
                           {(isEn ? cand.prosEn : cand.pros).map((pro, pIdx) => (
-                            <div key={pIdx} className="flex items-start gap-1.5 text-sanctuary-300 text-[11px] leading-relaxed">
+                            <div key={pIdx} className="flex items-start gap-1.5 text-sanctuary-300 text-xs leading-relaxed">
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                               <span>{pro}</span>
                             </div>
                           ))}
                           {(isEn ? cand.consEn : cand.cons).map((con, cIdx) => (
-                            <div key={cIdx} className="flex items-start gap-1.5 text-sanctuary-400 text-[11px] leading-relaxed">
+                            <div key={cIdx} className="flex items-start gap-1.5 text-sanctuary-400 text-xs leading-relaxed">
                               <AlertTriangle className="w-3.5 h-3.5 text-amber-400/80 shrink-0 mt-0.5" />
                               <span>{con}</span>
                             </div>
@@ -713,7 +644,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                 </div>
 
                 {/* 戰術定論評析 */}
-                <div className="p-3 rounded-xl bg-sanctuary-900/60 border border-sanctuary-800 text-xs text-sanctuary-300 leading-relaxed font-mono">
+                <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 leading-relaxed font-mono">
                   {isEn ? matchup.tacticalVerdictEn : matchup.tacticalVerdict}
                 </div>
               </div>
@@ -729,7 +660,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
             {ARMOR_WEIGHT_DATA.map((tier) => (
               <div
                 key={tier.tier}
-                className={`rounded-2xl p-5 border shadow-xl flex flex-col justify-between space-y-4 ${tier.color}`}
+                className={`rounded-2xl p-5 border flex flex-col justify-between space-y-4 ${tier.color}`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -737,7 +668,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                     <Weight className="w-4 h-4 opacity-80" />
                   </div>
 
-                  <div className="space-y-2 bg-sanctuary-950/70 p-3 rounded-xl border border-sanctuary-850 font-mono text-xs">
+                  <div className="border-t border-sanctuary-800 pt-2.5 space-y-2 font-mono text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-sanctuary-400">{isEn ? 'Speed Penalty:' : '移動速度懲罰:'}</span>
                       <span className="font-bold">{isEn ? tier.speedPenaltyEn : tier.speedPenalty}</span>
@@ -749,14 +680,14 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                   </div>
 
                   <div>
-                    <div className="text-[10px] font-mono text-sanctuary-400 mb-1 font-bold">
+                    <div className="text-xs font-mono text-sanctuary-400 mb-1 font-bold">
                       {isEn ? 'Common Base Examples:' : '代表性常見底材：'}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {(isEn ? tier.examplesEn : tier.examples).map((ex) => (
                         <span
                           key={ex}
-                          className="px-2 py-0.5 rounded-md bg-sanctuary-900/80 border border-sanctuary-800 text-[11px] text-sanctuary-200 font-mono"
+                          className="px-2 py-0.5 rounded-md bg-sanctuary-900/80 border border-sanctuary-800 text-xs text-sanctuary-200 font-mono"
                         >
                           {ex}
                         </span>
@@ -765,15 +696,15 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-sanctuary-800/80 text-[11px] text-sanctuary-300 leading-relaxed">
-                  💡 {isEn ? tier.tacticalTipEn : tier.tacticalTip}
+                <div className="pt-3 border-t border-sanctuary-800/80 text-xs text-sanctuary-300 leading-relaxed">
+                  {isEn ? tier.tacticalTipEn : tier.tacticalTip}
                 </div>
               </div>
             ))}
           </div>
 
           {/* 深度機制說明卡片 */}
-          <div className="p-5 rounded-2xl bg-sanctuary-900/40 border border-sanctuary-800 text-xs text-sanctuary-300 space-y-2 leading-relaxed">
+          <div className="border-t border-sanctuary-600 pt-4 text-xs text-sanctuary-300 space-y-2 leading-relaxed">
             <div className="flex items-center gap-2 text-d2-socket font-bold font-mono text-sm">
               <Info className="w-4 h-4" />
               <span>{isEn ? 'Why Armor Weight Penalties Are Crucial:' : '為什麼重甲跑速懲罰如此致命？'}</span>
@@ -791,7 +722,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
       {activeTab === 'eth' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* 無形神話 */}
-          <div className="rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-6 shadow-xl space-y-4">
+          <div className="border-t border-sanctuary-600 pt-4 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-sanctuary-800">
               <Sparkles className="w-5 h-5 text-d2-cold" />
               <h3 className="text-lg font-diablo font-bold text-sanctuary-100">
@@ -800,13 +731,13 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
             </div>
 
             <div className="space-y-3 text-xs text-sanctuary-300 leading-relaxed">
-              <div className="p-3 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 space-y-1.5 font-mono">
+              <div className="border-t border-sanctuary-800 pt-2.5 space-y-1.5 font-mono">
                 <div className="text-d2-cold font-bold text-sm">
                   {isEn ? 'Innate Ethereal Properties:' : '無形屬性天然加成：'}
                 </div>
-                <div>{isEn ? '⚔ Weapons: +50% Base Physical Damage, -10 Str/Dex requirements' : '⚔ 武器：基礎物理傷害 +50%、力量/敏捷需求各降低 10 點'}</div>
-                <div>{isEn ? '🛡 Armor/Shields: +50% Base Defense, -10 Str requirement' : '🛡 防具：基礎防禦力 +50%、力量需求降低 10 點'}</div>
-                <div>{isEn ? '⚠ Limitation: Cannot be repaired; breaks at 0 durability (Mercs consume no durability)' : '⚠ 限制：無法修理，耐久度歸零即損壞（傭兵穿戴不損耐久）'}</div>
+                <div>{isEn ? 'Weapons: +50% Base Physical Damage, -10 Str/Dex requirements' : '武器：基礎物理傷害 +50%、力量/敏捷需求各降低 10 點'}</div>
+                <div>{isEn ? 'Armor/Shields: +50% Base Defense, -10 Str requirement' : '防具：基礎防禦力 +50%、力量需求降低 10 點'}</div>
+                <div>{isEn ? 'Limitation: Cannot be repaired; breaks at 0 durability (Mercs consume no durability)' : '限制：無法修理，耐久度歸零即損壞（傭兵穿戴不損耐久）'}</div>
               </div>
 
               <div className="space-y-2">
@@ -832,8 +763,8 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                 </ul>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-sanctuary-900/40 border border-sanctuary-800 text-[11px] text-sanctuary-400">
-                💡 <strong>{isEn ? 'D2R eBug Fix Note: ' : 'D2R 重製版 eBug 修正說明：'}</strong>
+              <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-400">
+                <strong>{isEn ? 'D2R eBug Fix Note: ' : 'D2R 重製版 eBug 修正說明：'}</strong>
                 {isEn
                   ? 'Legacy 1.14 featured a glitch where cube socketing multiplied ethereal armor defense an extra 1.5x (eBug). In D2R, this bug has been patched: ethereal armor receives a standard 1.5x multiplier regardless of whether Larzuk or the Cube is used.'
                   : '舊版 1.14 以前存在「方塊打孔使無形防禦二次乘算 1.5 倍 (俗稱 eBug)」的機制。D2R 官方已修正此 bug，現在無論是拉蘇克打孔還是方塊打孔，無形防具均統一只享有一次天然 +50% 防禦加成，公平性與透明度大幅提升。'}
@@ -842,7 +773,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
           </div>
 
           {/* 特等的 (Superior) 天價標誌 */}
-          <div className="rounded-2xl bg-sanctuary-950/80 border border-sanctuary-800 p-6 shadow-xl space-y-4">
+          <div className="border-t border-sanctuary-600 pt-4 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-sanctuary-800">
               <Gem className="w-5 h-5 text-d2-gold" />
               <h3 className="text-lg font-diablo font-bold text-sanctuary-100">
@@ -851,13 +782,13 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
             </div>
 
             <div className="space-y-3 text-xs text-sanctuary-300 leading-relaxed">
-              <div className="p-3 rounded-xl bg-sanctuary-900/60 border border-sanctuary-850 space-y-1.5 font-mono">
+              <div className="border-t border-sanctuary-800 pt-2.5 space-y-1.5 font-mono">
                 <div className="text-d2-gold font-bold text-sm">
                   {isEn ? 'Superior Stat Ceiling:' : '特等的屬性池極限：'}
                 </div>
-                <div>{isEn ? '⚔ Weapons: Up to +15% Enhanced Damage (ED) and +3 Attack Rating (AR)' : '⚔ 武器：最高 +15% 增加傷害 (ED) 以及 +3 命中率 (AR)'}</div>
-                <div>{isEn ? '🛡 Armor/Shields: Up to +15% Enhanced Defense (ED) and +15% Maximum Durability' : '🛡 防具：最高 +15% 增加防禦力 (ED) 以及 +15% 增加耐久度上限'}</div>
-                <div>{isEn ? '⚠ Warning: Superior bases cannot be socketed in the Horadric Cube (Larzuk only)' : '⚠ 警語：特等的底材「無法放入方塊進行打孔」，只能找拉蘇克打孔'}</div>
+                <div>{isEn ? 'Weapons: Up to +15% Enhanced Damage (ED) and +3 Attack Rating (AR)' : '武器：最高 +15% 增加傷害 (ED) 以及 +3 命中率 (AR)'}</div>
+                <div>{isEn ? 'Armor/Shields: Up to +15% Enhanced Defense (ED) and +15% Maximum Durability' : '防具：最高 +15% 增加防禦力 (ED) 以及 +15% 增加耐久度上限'}</div>
+                <div>{isEn ? 'Warning: Superior bases cannot be socketed in the Horadric Cube (Larzuk only)' : '警語：特等的底材「無法放入方塊進行打孔」，只能找拉蘇克打孔'}</div>
               </div>
 
               <div className="space-y-2">
@@ -869,8 +800,8 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                     ? 'Equipping armor with increased max durability (such as 15% ED / 15% Durability Mage Plate Enigma) multiplies blacksmith repair fees tenfold, reaching up to hundreds of thousands of gold per repair.'
                     : '裝備帶有「增加耐久度上限」的特等的護甲（如 15ED/15耐久 法師鎧甲謎團），鐵匠鋪金幣修理費會暴增數十倍，修一次可能高達數十萬至百萬金幣！'}
                 </p>
-                <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-600/40 text-amber-200 font-mono text-[11px]">
-                  🔧 <strong>{isEn ? 'Horadric Cube Zero-Gold Repair Recipes:' : '赫拉迪姆方塊免錢修理公式：'}</strong><br />
+                <div className="border-t border-sanctuary-800 pt-2.5 text-amber-200 font-mono text-xs">
+                  <strong>{isEn ? 'Horadric Cube Zero-Gold Repair Recipes:' : '赫拉迪姆方塊免錢修理公式：'}</strong><br />
                   • {isEn ? 'Armor Repair: ' : '護甲修理：'}<strong>{isEn ? 'Cube + Ral Rune (#8) + Damaged Armor = 100% Repaired Durability' : '方塊 + 8# 拉爾 (Ral) + 任意受損護甲 = 瞬間全滿耐久度'}</strong><br />
                   • {isEn ? 'Weapon Repair: ' : '武器修理：'}<strong>{isEn ? 'Cube + Ort Rune (#9) + Damaged Weapon = 100% Repaired Durability' : '方塊 + 9# 歐特 (Ort) + 任意受損武器 = 瞬間全滿耐久度'}</strong><br />
                   {isEn ? 'Stash low Ral runes to repair your superior Enigma instantly without spending a single gold coin!' : '平時隨手撿 8# 放在倉庫，即可零金幣秒修頂級特等的謎團！'}

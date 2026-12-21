@@ -183,7 +183,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono text-sanctuary-400 bg-sanctuary-850 rounded border border-sanctuary-700">
+            <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-mono text-sanctuary-400 bg-sanctuary-850 rounded border border-sanctuary-700">
               {t('ESC 關閉', 'ESC to Close')}
             </kbd>
           )}
@@ -247,7 +247,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <span className={`text-[11px] px-2 py-0.5 rounded border shrink-0 font-medium ${getTypeBadgeClass(item.type)}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded border shrink-0 font-medium ${getTypeBadgeClass(item.type)}`}>
                       {item.badge}
                     </span>
                   </div>
@@ -264,7 +264,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         {/* Footer info */}
         <div className="px-4 py-2 border-t border-sanctuary-800 bg-sanctuary-950 flex items-center justify-between text-xs text-sanctuary-400">
           <span role="status">{loading ? t("正在搜尋…", "Searching…") : t(`顯示 ${Math.min(visibleCount, filtered.length)}／${filtered.length} 筆結果`, `Showing ${Math.min(visibleCount, filtered.length)} of ${filtered.length} results`)}</span>
-          <span className="text-[11px]">{t('按「Q」鍵隨時喚出此視窗', 'Press "Q" anytime to search')}</span>
+          <span className="text-xs">{t('按「Q」鍵隨時喚出此視窗', 'Press "Q" anytime to search')}</span>
         </div>
       </div>
     </dialog>

@@ -3,14 +3,26 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    --fs-xs: 0.875rem; --fs-sm: 0.9375rem; --fs-base: 1rem; --fs-lg: 1.125rem;
+    /* 思源宋體還沒載到時先用黑體，不讓瀏覽器退到新細明體 */
+    --font-title: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .8 0 0 0 0 .72 0 0 0 0 .55 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  :root[lang="en"] { --font-title: Cinzel, "Trajan Pro", Georgia, serif; }
+  /* 配裝模擬器是既有的密排介面，沿用原本字級 */
+  .d2sim { --fs-xs: 0.75rem; --fs-sm: 0.875rem; }
+
   body {
     @apply bg-sanctuary-950 text-sanctuary-100 antialiased;
     font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 
   /* 鍵盤焦點。utilities 的 focus:outline-none 會蓋掉這條；用了它的控制項必須自己補 focus-visible:ring-2 focus-visible:ring-d2-gold（或等效）樣式。 */
   :focus-visible {
-    outline: 2px solid #d4af37;
+    outline: 2px solid #d2b877;
     outline-offset: 2px;
   }
 }
@@ -22,17 +34,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #060709;
+  background: #0c0906;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e2432;
-  border-radius: 4px;
-  border: 1px solid #11141c;
+  background: #4a3f2a;
+  border: 1px solid #0c0906;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #384259;
+  background: #6b5a37;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -52,11 +63,196 @@
 .search-dialog:modal { overscroll-behavior: contain; }
 .search-dialog::backdrop { background: rgb(0 0 0 / 80%); overflow: hidden; overscroll-behavior: contain; }
 
+/* ---- 石材元件：全站共用，頁面不要各自再畫一套 ---- */
+@layer components {
+  /* 頁面外殼：所有分頁同寬、同邊距 */
+  .d2-page { @apply mx-auto w-full min-w-0; max-width: 90rem; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem; }
+  .d2-page > * + * { margin-top: 1.25rem; }
+
+  /* 頁內段落：上緣一條分隔線，不用一格一格的框 */
+  .d2-sec { @apply border-t border-sanctuary-700 pt-4; }
+  .d2-sec > * + * { margin-top: 0.75rem; }
+  .d2-h2 { @apply font-diablo text-xl font-bold leading-snug text-sanctuary-100; }
+
+  /* 石面：噪點加暖色漸層，頂欄與橫幅用 */
+  .d2-stone { background: var(--noise), linear-gradient(#261f16, #17120c); }
+
+  /* 篩選列：貼在頂欄下方 */
+  .d2-bar { @apply bg-sanctuary-900 border-y border-sanctuary-700 py-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2.5; }
+
+  /* 分段切換：單選一律用這個；選取是舊金底、深色字 */
+  .d2-seg { @apply flex max-w-full overflow-x-auto border border-sanctuary-700 self-start; background: #080604; scrollbar-width: none; }
+  .d2-seg > button { @apply text-sanctuary-400;
+    @apply shrink-0 min-h-11 px-4 text-sm whitespace-nowrap flex items-center justify-center gap-1.5; border-radius: 0; }
+  .d2-seg > button:hover { @apply text-sanctuary-100; }
+  .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]), .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]):hover { @apply bg-d2-gold text-sanctuary-950 font-bold; }
+  .d2-seg > button:focus-visible { outline-offset: -3px; }
+
+  /* 輸入框、下拉與核取方塊 */
+  .d2-field { @apply min-h-11 border border-sanctuary-600 px-3 text-sm text-sanctuary-100 placeholder-sanctuary-400; background-color: #080604; border-radius: 0; }
+  .d2-check { @apply inline-flex items-center gap-2 min-h-11 text-sm text-sanctuary-200 cursor-pointer select-none; }
+  .d2-check input { @apply w-[1.125rem] h-[1.125rem]; accent-color: #d2b877; }
+
+  /* 按鈕：古銅；每頁最重要的一個動作加 d2-btn-ember */
+  .d2-btn { @apply inline-flex items-center justify-center gap-2 min-h-10 px-4 text-sm font-bold cursor-pointer; color: #f1da8c; background: linear-gradient(#4a3a1f, #2b2112); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #6b5a37; }
+  .d2-btn:hover { background: linear-gradient(#5e4a28, #382b17); }
+  .d2-btn-ember { color: #fff3dc; background: linear-gradient(#b04314, #7c2a09); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #e98a4d; }
+  .d2-btn-ember:hover { background: linear-gradient(#c04a16, #8f330d); }
+
+  /* 物品提示框：雙層舊金框，詳情面板用 */
+  .d2-tip { background: var(--noise), radial-gradient(120% 60% at 50% 0, #2c2418, transparent 70%), #0e0b08; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #5a4c2f, inset 0 0 0 5px #0a0806, inset 0 0 0 6px #6b5a37, 0 18px 40px #000; }
+
+  /* 切換鈕：不成組分段時用（數量多、會換行的篩選） */
+  .d2-tog { @apply inline-flex items-center gap-1.5 shrink-0 min-h-10 px-3 text-sm text-sanctuary-300 text-left cursor-pointer; }
+  .d2-tog:hover { @apply text-sanctuary-100 bg-sanctuary-850; }
+  .d2-link { @apply inline-flex items-center min-h-8 text-left text-sm text-sanctuary-200 cursor-pointer underline-offset-4; }
+  .d2-link:hover { @apply text-d2-gold underline; }
+  .d2-tog[aria-current="location"] { color: #f1da8c; background: #2c2418; box-shadow: inset 0 -2px 0 #d2b877; }
+  .d2-tog:is([aria-pressed="true"], [aria-selected="true"]) { color: #f1da8c; background: #2c2418; box-shadow: inset 0 -2px 0 #d2b877; }
+
+  /* 職業立像列 */
+  .d2-classes { @apply flex border-b border-sanctuary-600; background: radial-gradient(70% 90% at 50% 118%, #a8430d 0, #4e1c08 42%, transparent 78%), #0c0a09; }
+  .d2-classes button { position: relative; flex: 1 1 0; min-width: 0; height: 8.5rem; overflow: hidden; cursor: pointer; }
+  .d2-classes img { position: absolute; top: 0; left: 50%; height: 15rem; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); mix-blend-mode: lighten; filter: brightness(0.7) saturate(0.75); transition: filter 0.2s; -webkit-mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); }
+  .d2-classes button:hover img { filter: brightness(1); }
+  .d2-classes button[aria-pressed="true"] img { filter: brightness(1.3); }
+  .d2-classes button[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #d2b877; }
+  .d2-classes button:focus-visible { outline-offset: -4px; }
+  .d2-classes b { position: absolute; inset: auto 0 0; padding: 1.75rem 0.25rem 0.625rem; font: 900 1rem/1.25 var(--font-title); text-align: center; color: #e0d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000; background: linear-gradient(transparent, rgba(12, 9, 6, 0.85)); }
+  .d2-classes button[aria-pressed="true"] b { color: #f1da8c; }
+  .d2-classes small { display: block; font-size: 0.8125rem; line-height: 1.3; color: #ff9d66; }
+  @media (max-width: 900px) {
+    .d2-classes { overflow-x: auto; scrollbar-width: none; }
+    .d2-classes button { flex: 0 0 5.75rem; height: 7.5rem; }
+    .d2-classes img { height: 12.5rem; }
+  }
+
+  /* 33 枚符文牆 */
+  .d2-runewall { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); @apply border-t border-l border-sanctuary-750; }
+  .d2-runewall button { @apply border-b border-r border-sanctuary-750 flex flex-col items-center gap-1 py-2.5 text-sm text-sanctuary-300 cursor-pointer; background: radial-gradient(60% 60% at 50% 40%, #241a10, #0c0906); }
+  .d2-runewall button:hover { @apply text-sanctuary-100; background: radial-gradient(70% 70% at 50% 40%, #4a2a10, #0c0906); }
+  .d2-runewall button[aria-pressed="true"] { color: #f1da8c; background: radial-gradient(80% 80% at 50% 40%, #a8430d, #2a1206); box-shadow: inset 0 0 0 1px #d2b877; }
+  .d2-runewall button:focus-visible { outline-offset: -3px; }
+  @media (max-width: 767px) { .d2-runewall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .d2-runewall button { font-size: 0.8125rem; } }
+
+  /* 五大章節列 */
+  .d2-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); @apply border-y border-sanctuary-600; }
+  .d2-acts button { @apply px-4 py-3.5 text-left border-l border-sanctuary-750 cursor-pointer; }
+  .d2-acts button:first-child { border-left-width: 0; }
+  .d2-acts button:hover { @apply bg-sanctuary-850; }
+  .d2-acts button[aria-pressed="true"] { background: #2c2418; box-shadow: inset 0 -3px 0 #d2b877; }
+
+  /* 斷點檔位尺 */
+  .d2-bps { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); @apply border-t border-l border-sanctuary-700; }
+  .d2-bps button { @apply bg-sanctuary-950 border-b border-r border-sanctuary-700 px-2 py-2.5 text-center cursor-pointer; }
+  .d2-bps button:hover { @apply bg-sanctuary-850; }
+  .d2-bps b { display: block; font: 900 1.375rem/1.2 var(--font-title); @apply text-sanctuary-300; }
+  .d2-bps small { font-size: 0.8125rem; font-weight: 400; }
+  .d2-bps span { @apply text-sm text-sanctuary-400; }
+  .d2-bps button[data-past] { background: #2c2418; }
+  .d2-bps button[data-past] b { color: #f1da8c; }
+  .d2-bps button[aria-pressed="true"] { @apply bg-d2-gold; }
+  .d2-bps button[aria-pressed="true"] :is(b, span) { @apply text-sanctuary-950; }
+
+  /* 單一職業的大幅立像 */
+  .d2-figure { position: relative; overflow: hidden; height: 25rem; background: radial-gradient(75% 55% at 50% 104%, #d2560f 0, #6e270a 38%, transparent 78%), #0c0a09; }
+  .d2-figure img { position: absolute; bottom: 0; left: 50%; height: 106%; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); mix-blend-mode: lighten; filter: brightness(1.2); -webkit-mask: linear-gradient(90deg, transparent, #000 22% 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22% 78%, transparent); }
+
+  /* 首頁主視覺：八位職業並排站在營火前。原圖 834×470，人物集中在右側 476–816px */
+  .d2-hero { position: relative; overflow: hidden; background: radial-gradient(64% 58% at 50% 106%, #d2560f 0, #6e270a 36%, transparent 76%), linear-gradient(#0c0a09, #100c09); }
+  .d2-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, rgba(12, 9, 6, 0.85)); pointer-events: none; z-index: 1; }
+  .d2-lineup { position: relative; display: flex; height: 29rem; padding-inline: clamp(0px, 2vw, 30px); }
+  .d2-lineup button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; cursor: pointer; }
+  .d2-lineup button[aria-pressed="true"] { z-index: 2; }
+  .d2-lineup button:focus-visible { outline-offset: -4px; }
+  /* 立繪比自己的按鈕寬、會蓋到隔壁：不收點擊，否則點到的是隔壁職業 */
+  .d2-lineup img { pointer-events: none; position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); transform-origin: 50% 100%; mix-blend-mode: lighten; filter: brightness(0.62) saturate(0.75); transition: filter 0.25s, transform 0.25s; -webkit-mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent), linear-gradient(transparent, #000 13%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent), linear-gradient(transparent, #000 13%); mask-composite: intersect; }
+  .d2-lineup button:hover img { filter: brightness(1); }
+  .d2-lineup button[aria-pressed="true"] img { filter: brightness(1.3) contrast(1.04); transform: translateX(-50%) scale(1.07); }
+  .d2-lineup b { position: absolute; inset: auto 0 0; z-index: 3; padding: 2.75rem 0 0.75rem; font: 900 1.125rem/1.2 var(--font-title); text-align: center; color: #e0d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+  .d2-lineup button[aria-pressed="true"] b { color: #f1da8c; font-size: 1.3125rem; }
+  @media (max-width: 900px) {
+    .d2-lineup { height: 22rem; overflow-x: auto; scroll-snap-type: x proximity; padding: 0; scrollbar-width: none; }
+    .d2-lineup button { flex: 0 0 7.375rem; scroll-snap-align: center; }
+    .d2-lineup button:first-child { margin-left: 1.875rem; }
+    .d2-lineup button:last-child { margin-right: 1.875rem; }
+  }
+
+  /* 抗性矩陣（怪物圖鑑）：一列一隻，六欄元素。手機改兩排，元素欄名留在頂欄下方 */
+  .d2-mx { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem repeat(6, minmax(3.5rem, 4.75rem)) 6rem; align-items: stretch; min-height: 3.25rem; }
+  .d2-mx-name { @apply min-w-0 flex items-center gap-3 px-2 py-1; }
+  .d2-mx-lv, .d2-mx-end { @apply self-center text-sm text-sanctuary-300 text-center; }
+  .d2-mx-end { @apply text-xs text-sanctuary-400; }
+  .d2-mx-head { @apply sticky z-20 bg-sanctuary-950 border-b border-sanctuary-600 text-sm text-sanctuary-400; min-height: 2.25rem; top: 3.5rem; }
+  @media (min-width: 1400px) { .d2-bar-stick { position: sticky; top: 3.5rem; z-index: 30; } .d2-mx-head.under-bar { top: 7.75rem; } }
+  .d2-res { --c: #d9c7a0; @apply relative flex flex-col items-center justify-center text-center text-sm px-1; border-left: 1px solid #0c0906; }
+  .d2-res[data-e="magic"] { --c: #c79bff; }
+  .d2-res[data-e="fire"] { --c: #ff7d55; }
+  .d2-res[data-e="lightning"] { --c: #ffe35a; }
+  .d2-res[data-e="cold"] { --c: #6cc8ff; }
+  .d2-res[data-e="poison"] { --c: #62e06f; }
+  .d2-res[data-l="im"] { background: var(--c); color: #140e07; font-weight: 700; }
+  .d2-res[data-l="hi"] { background: color-mix(in srgb, var(--c) 24%, #0c0906); color: var(--c); }
+  .d2-res[data-l="wk"] { box-shadow: inset 0 0 0 2px var(--c); color: #fff; font-weight: 700; }
+  .d2-res[data-l="md"] { color: #cfc4a8; }
+  .d2-res[data-l="z"] { color: #a09272; }
+  .d2-res[data-l="safe"] { background: #1f3a1c; color: #8ce78f; font-weight: 700; }
+  .d2-res-head { color: var(--c); font-weight: 700; }
+  @media (max-width: 1023px) {
+    .d2-mx { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .d2-mx-name { grid-column: 1 / 5; }
+    .d2-mx-lv { grid-column: 5 / 7; text-align: right; padding-right: 0.5rem; }
+    .d2-mx-end { display: none; }
+    .d2-mx .d2-res { min-height: 1.75rem; }
+    .d2-mx-head > .d2-mx-name, .d2-mx-head > .d2-mx-lv { display: none; }
+  }
+
+  /* 詞綴清單：六欄；窄畫面名稱與屬性各占整列，其餘併成一行 */
+  .d2-affix { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 6.5rem 6.5rem 5.5rem 5.5rem; column-gap: 1rem; align-items: center; }
+  .d2-affix > :nth-child(n + 3) { @apply text-sm text-sanctuary-300 text-right; }
+  .d2-affix-head { @apply sticky z-20 bg-sanctuary-950 border-b border-sanctuary-600 px-2; top: 3.5rem; min-height: 2.25rem; }
+  .d2-affix-head > * { @apply text-sm text-sanctuary-400; }
+  @media (max-width: 1023px) {
+    .d2-affix { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+    .d2-affix > :nth-child(-n + 2) { flex: 1 0 100%; }
+    .d2-affix-head { display: none; }
+  }
+
+  /* 魔王橫帶：灰階原圖乘上炭火色，六張不同來源的圖統一成單色版畫 */
+  .d2-boss { @apply grid grid-cols-6 border-y border-sanctuary-600; }
+  .d2-boss button { position: relative; height: 11.25rem; overflow: hidden; background: #15110c; isolation: isolate; text-align: left; }
+  /* 炭火色疊在圖上，圖還沒載入時只看到深底，不會閃出橘色方塊 */
+  .d2-boss button::before, .d2-mono::after { content: ""; position: absolute; inset: 0; background: #b8470f; mix-blend-mode: multiply; pointer-events: none; z-index: 1; }
+  .d2-boss img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.35) brightness(1.15); transition: transform 0.3s; }
+  /* 迪亞布羅原圖是灰底，壓暗；其餘原圖偏暗，提亮 */
+  .d2-boss button:not([data-boss="diablo"]) img { filter: grayscale(1) contrast(1.2) brightness(1.9); }
+  .d2-boss button[data-boss="diablo"] img { filter: grayscale(1) contrast(1.9) brightness(0.8); }
+  .d2-boss button:hover img { transform: scale(1.05); }
+  .d2-boss button::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 45%, rgba(12, 9, 6, 0.94)); }
+  .d2-boss button[aria-pressed="true"] { box-shadow: 0 3px 0 #d2b877; z-index: 1; }
+  .d2-boss button[aria-pressed="true"]::before { background: #e8641c; }
+  .d2-boss button:focus-visible { outline-offset: -4px; }
+  .d2-boss b { position: absolute; inset: auto 0 0; z-index: 2; padding: 0 0.75rem 0.625rem; font: 900 1.1875rem/1.2 var(--font-title); color: #ebe2cd; }
+  .d2-boss button[aria-pressed="true"] b { color: #f1da8c; }
+  .d2-boss small { display: block; font: 400 0.875rem/1.4 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; color: #e8d9b8; }
+  @media (max-width: 1023px) {
+    .d2-boss { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .d2-boss button { flex: 0 0 9.375rem; height: 9.375rem; }
+  }
+
+  /* 其他頁的魔王縮圖沿用同一套單色版畫 */
+  .d2-mono { position: relative; background: #15110c; isolation: isolate; }
+  .d2-mono > img { filter: grayscale(1) contrast(1.2) brightness(1.7); }
+
+  /* 物品圖多半是黑底 GIF：在深色底上用變亮混合，黑框就看不見 */
+  .d2-art { mix-blend-mode: lighten; }
+}
+
 /* ---- 視覺與互動 token（色盤沿用 tailwind.config.js，不新增顏色） ---- */
 
 /* 骨架：只動 opacity，不造成版面位移 */
 .d2-skeleton {
-  background-color: #171b26; /* sanctuary-800 */
+  background-color: #2b2419; /* sanctuary-800 */
   animation: d2-skeleton-pulse 1.6s ease-in-out infinite;
 }
 @keyframes d2-skeleton-pulse {
@@ -71,15 +267,12 @@
   to { opacity: 1; }
 }
 
-/* 卡片互動統一：hover 抬升邊框與陰影、active 輕壓、focus 用全域 :focus-visible。時間 150ms */
+/* 卡片互動統一：hover 換邊框與底色、active 輕壓、focus 用全域 :focus-visible。時間 150ms */
 .d2-interactive {
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-.d2-interactive:hover { transform: translateY(-2px); }
-/* 已選取的磚（aria-pressed）本來就有金色光暈，不要被 hover 的陰影蓋掉；按下時只壓回原位，陰影不動，回饋才不會錯亂 */
-.d2-interactive:not([aria-pressed="true"]):hover { box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8); }
 .d2-interactive:active { transform: translateY(1px); }
-@media (prefers-reduced-motion: reduce) { .d2-interactive:hover, .d2-interactive:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .d2-interactive:active { transform: none; } }
 
 /* 減少動態：關閉所有動畫與過渡（骨架改為靜態，淡入直接顯示） */
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { GameIcon } from '../common/GameIcons';
 
 import { NAV_GROUPS, isPlainLeftClick, tabHref } from './navConfig';
@@ -66,7 +66,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   return (
     <>
       {/* 底部浮動導航條 (Mobile Dock) */}
-      <nav aria-label={t('快速導覽', 'Quick navigation')} className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-sanctuary-950/95 backdrop-blur-lg border-t border-sanctuary-800 px-1 py-1.5 grid grid-cols-7 items-center shadow-2xl safe-area-pb">
+      <nav aria-label={t('快速導覽', 'Quick navigation')} className="lg:hidden fixed bottom-0 left-0 right-0 z-40 d2-stone border-t border-sanctuary-600 px-1 grid grid-cols-7 items-stretch safe-area-pb">
         {quickTabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -75,14 +75,14 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               href={tabHref(tab.id)}
               onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); handleSelectTab(tab.id); }}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center min-h-11 min-w-0 py-1 px-0.5 rounded-xl transition-all duration-150 shrink-0 ${
+              className={`flex flex-col items-center justify-center min-h-14 min-w-0 pt-1.5 px-0.5 rounded-xl transition-all duration-150 shrink-0 ${
                 isActive
-                  ? 'text-d2-unique font-bold scale-105'
-                  : 'text-sanctuary-400 hover:text-sanctuary-200'
+                  ? 'text-amber-200 font-bold shadow-[inset_0_3px_0_#d2b877]'
+                  : 'text-sanctuary-300 hover:text-amber-200'
               }`}
             >
               {tab.icon}
-              <span className="text-[10px] mt-0.5">{t(tab.label, tab.labelEn)}</span>
+              <span className="text-[13px] leading-5 whitespace-nowrap">{t(tab.label, tab.labelEn)}</span>
             </a>
           );
         })}
@@ -94,42 +94,37 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           aria-expanded={isDrawerOpen}
           aria-controls="mobile-drawer"
           onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-          className={`flex flex-col items-center justify-center min-h-11 min-w-0 py-1 px-0.5 rounded-xl transition-all duration-150 shrink-0 ${
-            isDrawerOpen ? 'text-d2-gold font-bold scale-105' : 'text-sanctuary-400 hover:text-sanctuary-200'
+          className={`flex flex-col items-center justify-center min-h-14 min-w-0 pt-1.5 px-0.5 rounded-xl transition-all duration-150 shrink-0 ${
+            isDrawerOpen ? 'text-d2-gold font-bold' : 'text-sanctuary-300 hover:text-amber-200'
           }`}
         >
           {isDrawerOpen ? <X className="w-5 h-5 text-d2-gold" /> : <Menu className="w-5 h-5" />}
-          <span className="text-[10px] mt-0.5">{t('全站功能', 'Menu')}</span>
+          <span className="text-[13px] leading-5 whitespace-nowrap">{t('全站功能', 'Menu')}</span>
         </button>
 
         {/* 全域快速搜尋按鈕 */}
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex flex-col items-center justify-center min-h-11 min-w-0 py-1 px-0.5 text-d2-unique rounded-xl shrink-0"
+          className="flex flex-col items-center justify-center min-h-14 min-w-0 pt-1.5 px-0.5 text-d2-unique rounded-xl shrink-0"
         >
-          <div className="w-6 h-6 rounded-full bg-d2-unique/20 flex items-center justify-center border border-d2-unique/40 shadow-glow-gold/20">
-            <span className="text-[10px] font-bold font-mono">Q</span>
-          </div>
-          <span className="text-[10px] mt-0.5 font-bold">{t('搜尋', 'Search')}</span>
+          <Search aria-hidden="true" className="w-5 h-5" />
+          <span className="text-[13px] leading-5 whitespace-nowrap font-bold">{t('搜尋', 'Search')}</span>
         </button>
       </nav>
 
       {/* 全功能清單抽屜面板 (Mobile Drawer) */}
       {isDrawerOpen && (
-        <div id="mobile-drawer" ref={drawerRef} role="dialog" aria-label={t('全站功能選單', 'Site menu')} className="lg:hidden fixed inset-0 z-30 bg-black/80 backdrop-blur-md flex flex-col justify-end animate-fade-in">
+        <div id="mobile-drawer" ref={drawerRef} role="dialog" aria-label={t('全站功能選單', 'Site menu')} className="lg:hidden fixed inset-0 z-30 bg-black/80 flex flex-col justify-end animate-fade-in">
           <div 
             className="flex-1"
             onClick={() => setIsDrawerOpen(false)}
           />
 
-          <div className="bg-sanctuary-950 border-t-2 border-d2-gold/50 rounded-t-3xl max-h-[80vh] overflow-y-auto p-5 pb-24 shadow-2xl space-y-6">
+          <div className="bg-sanctuary-950 border-t border-sanctuary-600 max-h-[80vh] overflow-y-auto p-5 pb-24 shadow-2xl space-y-6">
             <div className="flex items-center justify-between border-b border-sanctuary-800 pb-3">
               <div>
-                <div className="font-diablo text-lg font-bold text-d2-gold">SANCTUARY CODEX</div>
-                <div className="text-[10px] text-sanctuary-400 font-mono">
-                  {t('暗黑破壞神 II：獄火重生 21 大核心寶典', 'Diablo II: Resurrected 21 Core Compendiums')}
-                </div>
+                <div className="font-brand text-lg font-bold text-d2-gold">Sanctuary Codex</div>
               </div>
               <div className="flex items-center gap-2">
                 <LanguageToggle />
@@ -138,7 +133,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                   type="button"
                   onClick={() => setIsDrawerOpen(false)}
                   aria-label={t('關閉選單', 'Close menu')}
-                  className="w-11 h-11 rounded-full bg-sanctuary-900 border border-sanctuary-750 flex items-center justify-center text-sanctuary-400 hover:text-white"
+                  className="w-11 h-11 border border-sanctuary-600 flex items-center justify-center text-sanctuary-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -149,10 +144,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             <div className="space-y-5">
               {allModules.map((cat, cIdx) => (
                 <div key={cIdx} className="space-y-2">
-                  <div className="text-xs font-mono font-bold text-sanctuary-400 border-l-2 border-d2-gold pl-2">
+                  <div className="font-diablo font-bold text-d2-gold border-b border-sanctuary-700 pb-1.5">
                     {t(cat.category, cat.categoryEn)}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-x-4">
                     {cat.items.map((item) => {
                       const isCurrent = activeTab === item.id;
                       const label = t(item.label, item.labelEn);
@@ -163,23 +158,13 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                           href={tabHref(item.id)}
                           onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); handleSelectTab(item.id); }}
                           aria-current={isCurrent ? 'page' : undefined}
-                          className={`p-3 rounded-2xl border text-left transition-all flex items-center gap-3 ${
-                            isCurrent
-                              ? 'bg-sanctuary-850 border-d2-gold text-d2-gold font-bold shadow-md'
-                              : 'bg-sanctuary-900/60 border-sanctuary-800 text-sanctuary-200 hover:border-sanctuary-700'
-                          }`}
+                          className={`min-h-12 py-1.5 flex items-center gap-2.5 text-left border-b border-sanctuary-800 ${isCurrent ? 'text-amber-200' : 'text-sanctuary-100 hover:text-amber-200'}`}
                         >
-                          <div className="p-2 rounded-xl bg-sanctuary-950 border border-sanctuary-800 shrink-0">
-                            {item.icon}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-sm font-diablo font-bold truncate">
-                              {label}
-                            </div>
-                            <div className="text-[11px] text-sanctuary-400 truncate">
-                              {desc}
-                            </div>
-                          </div>
+                          <span className="shrink-0 [&_img]:w-6 [&_img]:h-6">{item.icon}</span>
+                          <span className="min-w-0">
+                            <span className="block font-bold truncate">{label}</span>
+                            <span className="block text-xs text-sanctuary-400 line-clamp-2">{desc}</span>
+                          </span>
                         </a>
                       );
                     })}
