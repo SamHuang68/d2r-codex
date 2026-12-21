@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BUILDS } from '../../../data/simulatorPresets';
-import { MERC_GOALS, MERC_GOAL_LABEL, adviseMerc, mercStateFromAdvice, type MercGearAdvice, type MercGoal } from '../../../data/mercAdvisor';
+import { MERC_GOALS, MERC_GOAL_LABEL, adviseMercOptions, mercStateFromAdvice, type MercGearAdvice, type MercGoal } from '../../../data/mercAdvisor';
 import { BUILD_NAME_EN } from './ProfilePanel';
 import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
 import { eligibleBases, withBase, type CatalogEntry } from '../../../engine/catalog';
@@ -30,7 +30,7 @@ const baseByCode = new Map(gameData.bases.map((b) => [b.code, b]));
 
 /**
  * 傭兵能用的武器種類。遊戲資料表（hireling.txt）沒有這項規則，這是玩家社群的共識：
- * 第一章弓與弩；第二章長矛與長柄；第三章單手劍；第五章依子類型用雙手劍或單手劍。只提醒，不阻擋。
+ * 第一章弓與弩；第二章長矛與長柄；第三章單手劍；第五章劍類（雙持的那一型只能用單手劍）。只提醒，不阻擋。
  */
 const weaponWarning = (act: number, subType: string, entry: CatalogEntry): string | undefined => {
   const b = baseByCode.get(entry.baseCode); if (!b) return undefined;
@@ -38,7 +38,7 @@ const weaponWarning = (act: number, subType: string, entry: CatalogEntry): strin
   const ok = act === 1 ? a.includes('bow') || a.includes('xbow')
     : act === 2 ? a.includes('pole') || a.includes('spea')
     : act === 3 ? a.includes('swor') && !two
-    : subType.startsWith('2hs') ? a.includes('swor') && two : a.includes('swor') && !two;
+    : a.includes('swor') && (subType.startsWith('2hs') || !two);
   return ok ? undefined : '這個傭兵通常無法使用這種武器（社群共識，遊戲資料表沒有這項規則），數值仍會照算';
 };
 
@@ -86,17 +86,20 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
   const builds = useMemo(() => BUILDS.filter((b) => b.classCode === classCode), [classCode]);
   const [buildId, setBuildId] = useState(builds[0]?.id ?? '');
   const [goal, setGoal] = useState<MercGoal>('damage');
+  const [pick, setPick] = useState(0);
   useEffect(() => { if (!builds.some((b) => b.id === buildId)) setBuildId(builds[0]?.id ?? ''); }, [builds, buildId]);
+  useEffect(() => { setPick(0); }, [buildId, goal, classCode]);
   const build = builds.find((b) => b.id === buildId) ?? builds[0];
   if (!build) return null;
-  const advice = adviseMerc(build, goal, { playerHasConviction: playerWeaponEn === 'Infinity' });
+  const options = adviseMercOptions(build, goal, { playerWeaponEn });
+  const advice = options[pick] ?? options[0];
   const { merc: next, errors } = mercStateFromAdvice(advice, playerLevel);
   const hire = hirelingById(advice.hirelingId);
   const buildName = (b: typeof build) => (isEn ? BUILD_NAME_EN[b.id] ?? b.name : b.name);
   const gear: [MercSlot, MercGearAdvice][] = [['weaponI', advice.weapon], ['head', advice.helm], ['body', advice.armor]];
   const apply = () => {
     onApply(next);
-    const zh = `已套用傭兵推薦：${build.name}・${MERC_GOAL_LABEL[goal].zh}`; const en = `Mercenary recommendation applied: ${BUILD_NAME_EN[build.id] ?? build.name} · ${MERC_GOAL_LABEL[goal].en}`;
+    const zh = `已套用傭兵推薦：${build.name}・${advice.titleZh}`; const en = `Mercenary recommendation applied: ${BUILD_NAME_EN[build.id] ?? build.name} · ${advice.titleEn}`;
     say(localizedMessage((e) => (e ? en : zh)));
   };
   const stepTitle = (n: number, zh: string, en: string) => <div className="t-gold text-sm mb-1.5" style={{ fontWeight: 700 }}>{isEn ? `Step ${n}: ${en}` : `步驟 ${n}　${zh}`}</div>;
@@ -125,6 +128,15 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
       </div>
       <div aria-live="polite">
         {stepTitle(3, '建議', 'Recommendation')}
+        {options.length > 1 && (
+          <div className="flex flex-wrap gap-2 mb-2" role="radiogroup" aria-label={isEn ? 'Mercenary setup' : '傭兵方案'}>
+            {options.map((o, i) => (
+              <button key={o.titleEn} type="button" role="radio" aria-checked={advice === o} className={`d2-btn ${advice === o ? '' : 'is-quiet'}`} onClick={() => setPick(i)}>
+                {isEn ? o.titleEn : o.titleZh}{i === 0 && <span className="text-xs t-dim ml-1.5">{isEn ? 'default' : '預設'}</span>}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="d2-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
           <span className="t-dim" style={{ minWidth: 48 }}>{isEn ? 'Merc' : '傭兵'}</span>
           <span className="min-w-0 flex-1"><span className="t-gold">{hire ? hirelingLabel(hire, isEn) : advice.hirelingId}</span><span className="block text-xs t-dim">{isEn ? advice.hireWhyEn : advice.hireWhyZh}</span></span>
@@ -135,7 +147,7 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
             <div key={slot} className="d2-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
               <span className="t-dim" style={{ minWidth: 48 }}>{isEn ? MERC_SLOT_EN[slot] : MERC_SLOT_ZH[slot]}</span>
               <span className="min-w-0 flex-1">
-                <span className="t-unique">{eq ? (isEn ? eq.entry.nameEn : eq.entry.name) : x.nameEn}</span>
+                <span className={eq?.entry.kind === 'set' ? 't-set' : 't-unique'}>{eq ? (isEn ? eq.entry.nameEn : eq.entry.name) : x.nameEn}</span>
                 {eq && <span className="t-dim text-xs ml-2">{isEn ? (eq.entry.baseNameEn || eq.entry.baseName) : eq.entry.baseName}{x.ethereal ? (isEn ? ' · Ethereal' : '・無形') : ''}</span>}
                 <span className="block text-xs t-dim">{isEn ? x.whyEn : x.whyZh}</span>
               </span>

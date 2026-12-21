@@ -24,7 +24,7 @@ function build(p: SimPreset, isEn = false): { snap: SimSnapshot; notes: string[]
   const plan = planSkills(p.classCode, p.level, p.skill, 3, isEn);
   // 傭兵：依流派與檔位帶入推薦（頂裝＝傷害、減傷檔＝鐵壁、其餘＝續航），見 data/mercAdvisor.ts
   const def = BUILDS.find((b) => b.id === p.build);
-  const mercRes = def ? mercStateFromAdvice(adviseMerc(def, goalOfTier(p.tier), { playerHasConviction: p.items.weaponI?.nameEn === 'Infinity' }), p.level) : undefined;
+  const mercRes = def ? mercStateFromAdvice(adviseMerc(def, goalOfTier(p.tier), { playerWeaponEn: p.items.weaponI?.nameEn }), p.level) : undefined;
   const notes = [...r.errors.map((e) => `${isEn ? 'Gear: ' : '裝備：'}${e}`), ...plan.notes.map((x) => `${isEn ? 'Skills: ' : '技能：'}${x}`), ...(mercRes?.errors ?? []).map((e) => `${isEn ? 'Mercenary: ' : '傭兵：'}${e}`)];
   return {
     snap: {
