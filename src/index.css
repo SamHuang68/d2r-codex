@@ -72,26 +72,69 @@
 
 /* ---- 石材元件：全站共用，頁面不要各自再畫一套 ---- */
 @layer components {
+  /* 場景畫：各頁主區塊頂端的橫幅。圖靠右、左側壓暗放標題，往下淡入石底。
+     畫在 <main> 的背景層而不是獨立元素：<main> 不能自成圖層，否則裡面 .d2-art 的去黑底會失效 */
+  .d2-scene, .d2-acts button, .d2-strip { --art: var(--scene); }
+  .d2-scene {
+    --dim: 0;
+    /* --band：標題列底緣，圖在這之上清楚、之下壓暗給內容；--sy：每張圖往上裁掉的比例，讓主體落在帶內 */
+    --pad: clamp(2.5rem, 7vw, 6.25rem); --band: calc(var(--pad) + 3.5rem);
+    --ih: clamp(17rem, 31vw, 36rem); --iw: calc(var(--ih) * 2.4);
+    background:
+      linear-gradient(rgba(12, 9, 6, var(--dim)), rgba(12, 9, 6, calc(0.12 + var(--dim))) calc(var(--band) - 6rem), rgba(12, 9, 6, calc(0.42 + var(--dim) * 0.5)) calc(var(--band) - 1.5rem), rgba(12, 9, 6, 0.86) calc(var(--band) + 1.25rem), #0c0906 calc(var(--ih) * 0.7)) 0 0 / 100% var(--ih) no-repeat,
+      linear-gradient(90deg, #0c0906 calc(100% - var(--iw)), rgba(12, 9, 6, 0.7) calc(100% - var(--iw) * 0.76), transparent calc(100% - var(--iw) * 0.5)) 0 0 / 100% var(--ih) no-repeat,
+      var(--art) 100% calc(var(--ih) * var(--sy) * -1) / auto var(--ih) no-repeat,
+      linear-gradient(#0c0906, rgba(10, 7, 5, 0.93) 16rem) 0 var(--ih) / 100% 100% no-repeat,
+      url("./assets/ornaments/stone.webp") 0 0 / 384px,
+      #0c0906;
+  }
+  @media (max-width: 1023px) { .d2-scene, .d2-hero, .d2-acts button, .d2-strip { --art: var(--scene-sm); } }
+  /* 手機的標題橫跨整張圖，整體再壓暗一些 */
+  @media (max-width: 767px) { .d2-scene { --dim: 0.24; } }
+
+  /* 頁面主標題：浮在場景畫上 */
+  .d2-h1 { @apply font-diablo font-bold text-sanctuary-100; font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.875rem); line-height: 1.2; text-shadow: 0 2px 4px #000, 0 0 22px rgba(0, 0, 0, 0.9); }
+  /* 標題前的物品圖用變亮混合，亮景上會消失：背後墊一團暗影 */
+  .d2-h1 > .shrink-0 { background: radial-gradient(closest-side, rgba(12, 9, 6, 0.95) 55%, transparent); }
+
+  /* 標題列右側的筆數與小字：背後墊一塊柔邊暗底（切換鈕與按鈕自己有底，不用） */
+  .d2-head > :nth-child(2):not(.d2-seg, .d2-btn) { background: rgba(12, 9, 6, 0.78); box-shadow: 0 0 0.75rem 0.625rem rgba(12, 9, 6, 0.78); }
+
   /* 頁面外殼：所有分頁同寬、同邊距 */
-  .d2-page { @apply mx-auto w-full min-w-0; max-width: 90rem; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem; }
+  .d2-page { @apply mx-auto w-full min-w-0; max-width: 90rem; padding: var(--pad) clamp(1rem, 3vw, 2.5rem) 4rem; }
   .d2-page > * + * { margin-top: 1.25rem; }
 
   /* 頁內段落：上緣一條分隔線，不用一格一格的框 */
-  .d2-sec { @apply border-t border-sanctuary-700 pt-4; border-image: linear-gradient(90deg, #5f4f31, #292117 75%) 1; }
+  .d2-sec { @apply border-t border-sanctuary-700 pt-4; border-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='10'><linearGradient id='g'><stop stop-color='%23a58d55'/><stop offset='.35' stop-color='%235f4f31'/><stop offset='1' stop-color='%23292117'/></linearGradient><path d='m5 0 5 5-5 5-5-5z' fill='%23d2b877'/><path d='m5 2 3 3H2z' fill='%23fff0c4' opacity='.55'/><path d='M14 4.5h206v1H14z' fill='url(%23g)'/></svg>") 10 0 0 14 / 10px 0 0 14px / 5px 0 0; }
   .d2-sec > * + * { margin-top: 0.75rem; }
   .d2-h2 { @apply font-diablo text-xl font-bold leading-snug text-sanctuary-100; }
 
   /* 標題底線：由金漸淡 */
   .d2-rule { border-bottom: 1px solid #5f4f31; border-image: linear-gradient(90deg, #8a713c, #423623 40%, #292117) 1; }
 
-  /* 石面：噪點加暖色漸層，頂欄與橫幅用 */
-  .d2-stone { background: var(--noise), linear-gradient(#261f16, #17120c); }
+  /* 石面：鑿面石材加暖色漸層，頂欄、側邊欄、橫幅與頁尾用 */
+  .d2-stone { background: linear-gradient(rgba(46, 37, 25, 0.84), rgba(20, 15, 10, 0.9)), url("./assets/ornaments/stone.webp") 0 0 / 256px; }
 
-  /* 石板：面板與卡片。上亮下暗，頂緣一道細高光 */
-  .d2-slab { border: 1px solid #3a2f1f; background: linear-gradient(#1b160f, #120e09 12rem); box-shadow: inset 0 1px 0 rgba(235, 214, 160, 0.06); }
+  /* 側邊欄：同一塊石面壓得更暗，右緣一道金屬邊 */
+  .d2-stone-side { background-image: linear-gradient(90deg, rgba(26, 20, 13, 0.9), rgba(15, 11, 8, 0.93)), url("./assets/ornaments/stone.webp"); box-shadow: inset -1px 0 0 #4a3e27, inset -2px 0 0 #000; }
+  /* 頁尾：上緣正中一枚寶石捲葉 */
+  .d2-foot { box-shadow: inset 0 1px 0 #4a3e27; }
+  .d2-foot::before { content: ""; position: absolute; top: -10px; left: 50%; width: 160px; height: 20px; margin-left: -80px; background: url("./assets/ornaments/divider.webp") 0 0 / 100% 100%; pointer-events: none; }
+
+  /* 展示櫃：一組圖磚外圍的雕花框，疊在磚上面 */
+  .d2-case { position: relative; }
+  .d2-case::after { content: ""; position: absolute; inset: -4px; z-index: 11; border: 1px solid transparent; border-image: url("./assets/ornaments/frame.webp") 80 / 40px; pointer-events: none; }
+
+  /* 石板：面板與卡片。上亮下暗，外圍一圈細金屬框，四角小角釘 */
+  .d2-slab { border: 1px solid #3a2f1f; border-image: url("./assets/ornaments/frame-slim.webp") 40 / 20px; background: linear-gradient(#1b160f, #120e09 12rem); box-shadow: inset 0 1px 0 rgba(235, 214, 160, 0.06); }
+
+  .d2-slab.group:hover { box-shadow: inset 0 1px 0 rgba(235, 214, 160, 0.06), 0 0 0 1px rgba(210, 184, 119, 0.55); }
 
   /* 清單中的目前位置（側邊欄、目錄、清單列）：左側金線加淡金底；實心金只留給分段切換 */
   .d2-picked { color: #f3e2ab; background: linear-gradient(90deg, rgba(210, 184, 119, 0.26), rgba(210, 184, 119, 0.08)); box-shadow: inset 2px 0 0 #d2b877; }
+
+  /* 索引小標：場景畫條，字壓在下緣（首頁全站索引） */
+  .d2-strip { @apply font-diablo text-lg font-bold text-d2-gold flex items-end px-3 pb-2 mb-2; height: 6rem; border: 1px solid #3a2f1f; border-image: url("./assets/ornaments/frame-slim.webp") 40 / 20px; text-shadow: 0 1px 3px #000, 0 0 10px #000; background: linear-gradient(rgba(12, 9, 6, 0.05), rgba(12, 9, 6, 0.86)), var(--art) 80% 45% / cover no-repeat, #0c0906; }
 
   /* 標籤：底與框都由文字色淡化而來，只要給文字色 */
   .d2-tag { @apply inline-flex items-center whitespace-nowrap px-1.5 text-xs; min-height: 1.5rem; background: color-mix(in srgb, currentColor 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
@@ -128,11 +171,8 @@
   .d2-btn-ember { color: #fff3dc; background: linear-gradient(#b04314, #7c2a09); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #e98a4d; }
   .d2-btn-ember:hover { background: linear-gradient(#c04a16, #8f330d); }
 
-  /* 物品提示框：雙層舊金框加四角包角，詳情面板用 */
-  .d2-tip { --k: linear-gradient(#b89c5c, #b89c5c) no-repeat; background:
-      var(--k) left 9px top 9px / 10px 1px, var(--k) left 9px top 9px / 1px 10px, var(--k) right 9px top 9px / 10px 1px, var(--k) right 9px top 9px / 1px 10px,
-      var(--k) left 9px bottom 9px / 10px 1px, var(--k) left 9px bottom 9px / 1px 10px, var(--k) right 9px bottom 9px / 10px 1px, var(--k) right 9px bottom 9px / 1px 10px,
-      var(--noise), radial-gradient(120% 60% at 50% 0, #2c2418, transparent 70%), #0e0b08; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #5a4c2f, inset 0 0 0 5px #0a0806, inset 0 0 0 6px #4a3e27, 0 18px 40px #000; }
+  /* 物品提示框：雕花金屬框，詳情面板用 */
+  .d2-tip { border: 1px solid #5a4c2f; border-image: url("./assets/ornaments/frame.webp") 80 / 40px; background: var(--noise), radial-gradient(120% 60% at 50% 0, #2c2418, transparent 70%), #0e0b08; box-shadow: 0 0 0 1px #000, 0 18px 40px #000; }
 
   /* 切換鈕：不成組分段時用（數量多、會換行的篩選） */
   .d2-tog { @apply inline-flex items-center gap-1.5 shrink-0 min-h-10 px-3 text-sm text-sanctuary-300 text-left cursor-pointer; }
@@ -169,10 +209,10 @@
 
   /* 五大章節列 */
   .d2-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); @apply border-y border-sanctuary-600; }
-  .d2-acts button { @apply px-4 py-3.5 text-left border-l border-sanctuary-750 cursor-pointer; }
+  .d2-acts button { @apply px-4 pb-3.5 pt-24 text-left border-l border-sanctuary-750 cursor-pointer; background: linear-gradient(rgba(12, 9, 6, 0), rgba(12, 9, 6, 0.3) 3.5rem, rgba(12, 9, 6, 0.88) 6.5rem, #0c0906 9rem), var(--art) 74% calc(var(--sy) * -12rem) / auto 12rem no-repeat, #0c0906; transition: background-size 0.3s; }
   .d2-acts button:first-child { border-left-width: 0; }
-  .d2-acts button:hover { @apply bg-sanctuary-850; }
-  .d2-acts button[aria-pressed="true"] { background: linear-gradient(#211a11, #362b1a); box-shadow: inset 0 -3px 0 #d2b877; }
+  .d2-acts button:hover { background-size: auto, auto 13rem, auto; }
+  .d2-acts button[aria-pressed="true"] { background-image: linear-gradient(rgba(54, 43, 26, 0), rgba(54, 43, 26, 0.2) 3.5rem, rgba(54, 43, 26, 0.92) 6.5rem, #362b1a 9rem), var(--art); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #d2b877; }
 
   /* 斷點檔位尺 */
   .d2-bps { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); @apply border-t border-l border-sanctuary-700; }
@@ -191,9 +231,11 @@
   .d2-figure img { position: absolute; bottom: 0; left: 50%; height: 106%; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); mix-blend-mode: lighten; filter: brightness(1.2); -webkit-mask: linear-gradient(90deg, transparent, #000 22% 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22% 78%, transparent); }
 
   /* 首頁主視覺：八位職業並排站在營火前。原圖 834×470，人物集中在右側 476–816px */
-  .d2-hero { position: relative; overflow: hidden; background: radial-gradient(64% 58% at 50% 106%, #d2560f 0, #6e270a 36%, transparent 76%), linear-gradient(#0c0a09, #100c09); }
+  /* 背景是大教堂，立在右半邊；人物後方壓到近黑（人物用變亮混合，底太亮會透出來） */
+  .d2-hero { position: relative; overflow: hidden; --art: var(--scene); background: radial-gradient(64% 58% at 50% 106%, #d2560f 0, #6e270a 36%, transparent 76%), linear-gradient(transparent 11rem, rgba(12, 9, 6, 0.88) 19rem, #0c0906 27rem), linear-gradient(90deg, #0c0906 calc(74% - 59rem), rgba(12, 9, 6, 0.75) calc(74% - 52rem), rgba(12, 9, 6, 0.2) calc(74% - 24rem), transparent 62%), var(--art) calc(74% + 25rem) -14.5rem / auto 57rem no-repeat, #0c0906; }
+  @media (max-width: 1023px) { .d2-hero { background: radial-gradient(64% 58% at 50% 106%, #d2560f 0, #6e270a 36%, transparent 76%), linear-gradient(rgba(12, 9, 6, 0.1) 5rem, rgba(12, 9, 6, 0.8) 11.5rem, #0c0906 20rem), var(--art) calc(76% + 16.3rem) -9rem / auto 34rem no-repeat, #0c0906; } }
   .d2-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, rgba(12, 9, 6, 0.85)); pointer-events: none; z-index: 1; }
-  .d2-lineup { position: relative; display: flex; height: 29rem; padding-inline: clamp(0px, 2vw, 30px); }
+  .d2-lineup { position: relative; display: flex; height: 27rem; padding-inline: clamp(0px, 2vw, 30px); }
   .d2-lineup button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; cursor: pointer; }
   .d2-lineup button[aria-pressed="true"] { z-index: 2; }
   .d2-lineup button:focus-visible { outline-offset: -4px; }

@@ -12,6 +12,8 @@ import { HeroSection } from './components/portal/HeroSection';
 import { KNOWN_TABS, ROUTES, parsePath, pathForTab } from './utils/routes';
 import { CUBE_NAV_EVENT } from './data/cubeCategories';
 import { BASES_NAV_EVENT } from './data/basesNav';
+import { sceneVars } from './utils/sceneArt';
+import { ACT_EVENT } from './utils/actMusicBus';
 import { CategoryGrid } from './components/portal/CategoryGrid';
 import { ClassShowcase } from './components/portal/ClassShowcase';
 import { DLCReign } from './components/portal/DLCReign';
@@ -115,8 +117,14 @@ const AppContent: React.FC = () => {
       // 沒有狀態＝使用者直接改了網址列的 hash：只看分頁
       applyNav(saved?.[NAV_KEY] ?? { tab: tabFromLocation(), query: '', cls: navRef.current.cls, item: itemFromLocation() });
       const y = saved?.scrollY ?? 0;
-      // 分頁內容是延遲載入的，高度不是一次到位：還原捲動位置分幾次嘗試
-      [0, 150, 500].forEach((ms) => window.setTimeout(() => window.scrollTo(0, y), ms));
+      // 分頁內容是延遲載入的，高度不是一次到位：還原捲動位置分幾次嘗試。
+      // 位置和上一次嘗試後不同，代表使用者已經自己捲動，就不再拉回去（按下與放開之間被拉走，點擊會落到別的元素上）
+      let left: number | null = null;
+      [0, 150, 500].forEach((ms) => window.setTimeout(() => {
+        if (left !== null && Math.abs(window.scrollY - left) > 1) return;
+        window.scrollTo(0, y);
+        left = window.scrollY;
+      }, ms));
     };
     // 同一頁內改 #分頁（手動改網址列、舊連結被點到）：只換頁，不改寫網址。
     // 不能在 hashchange 裡呼叫 history.replaceState：WebKit 上會讓 React 的 Suspense 停在「載入中」不再恢復（冒煙測試約一半機率重現）；
@@ -133,6 +141,15 @@ const AppContent: React.FC = () => {
       window.removeEventListener('hashchange', onHash);
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 頁首場景畫：任務、場景頁選了某一章就換成該章的景；換頁時歸零
+  const [sceneAct, setSceneAct] = useState(0);
+  useEffect(() => {
+    setSceneAct(0);
+    const onAct = (e: Event) => setSceneAct((e as CustomEvent<number>).detail);
+    window.addEventListener(ACT_EVENT, onAct);
+    return () => window.removeEventListener(ACT_EVENT, onAct);
+  }, [activeTab]);
 
   // 分頁標題：瀏覽器的歷史紀錄清單、分頁列才看得出是哪一頁
   useEffect(() => {
@@ -240,7 +257,7 @@ const AppContent: React.FC = () => {
       <div className="flex-1 flex min-w-0">
       <SideNav activeTab={activeTab} setActiveTab={(t) => handleNavigate(t)} />
       {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="focus:outline-none scroll-mt-14 flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
+      <main id="main-content" tabIndex={-1} style={sceneVars(activeTab, sceneAct)} className="d2-scene focus:outline-none scroll-mt-14 flex-1 min-w-0 pb-16 lg:pb-0 min-h-[calc(100svh-3.5rem)]">
         <Suspense fallback={<PageSkeleton />}>
         {activeTab === 'overview' && (
           <div>
@@ -363,8 +380,8 @@ const AppContent: React.FC = () => {
         {activeTab === 'grail' && <HolyGrailTracker />}
         {activeTab === 'planner' && (
           <div className="space-y-4">
-            <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 flex flex-wrap items-center justify-between gap-3">
-              <h1 className="font-diablo text-xl sm:text-2xl font-bold text-d2-unique text-balance leading-tight min-w-0">
+            <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-end justify-between gap-3">
+              <h1 className="d2-h1 text-balance min-w-0">
                 {plannerSubMode === 'armory'
                   ? t('1:1 配裝模擬器', 'Armory Planner')
                   : t('配裝筆記工坊', 'Legacy Build Notes')}

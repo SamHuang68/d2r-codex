@@ -25,7 +25,7 @@ export const SourcesPage: React.FC = () => {
   );
 
   return (
-    <div className="py-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+    <div className="pt-[var(--pad)] pb-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
       <PageHeader
         icon={<Scale className="w-6 h-6" />}
         title={header.title}

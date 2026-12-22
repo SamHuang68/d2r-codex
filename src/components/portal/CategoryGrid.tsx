@@ -3,6 +3,7 @@ import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
 import portalSummary from '../../data/codex/portalSummary.json';
 import { NAV_GROUPS, isPlainLeftClick, tabHref } from '../layout/navConfig';
 import { useLanguage } from '../../context/LanguageContext';
+import { sceneVars } from '../../utils/sceneArt';
 
 interface CategoryGridProps {
   /** node：裝備寶典要停在的樹節點（暗金裝備磚 'u'、成套裝備磚 's'） */
@@ -17,6 +18,9 @@ const GEAR_TILE_EN: Record<string, { labelEn: string; subEn: string }> = {
   runes: { labelEn: 'Runes Vault', subEn: '#1–#33 Runes' },
   props: { labelEn: 'Relics & Charms', subEn: 'Gems, Keys & Potions' },
 };
+
+/** 各組索引上緣的場景條，借該組某一頁的場景畫 */
+const GROUP_SCENE: Record<string, string> = { 總覽: 'patches', 英雄與加點: 'characters', 裝備圖鑑: 'upgrades', 合成與估價: 'props', 戰役與終局: 'uber' };
 
 /** 首頁：六格裝備大圖加全站索引。所有分頁入口都在這兩區與側邊欄 */
 export const CategoryGrid: React.FC<CategoryGridProps> = ({ onNavigateTab }) => {
@@ -43,7 +47,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onNavigateTab }) => 
       <div className="columns-2 lg:columns-3 gap-x-6 sm:gap-x-10 !mt-8">
         {groups.map((g) => (
           <section key={g.category} className="break-inside-avoid pb-6">
-            <h3 className="font-diablo text-lg font-bold text-d2-gold d2-rule pb-1.5 mb-1">{t(g.category, g.categoryEn)}</h3>
+            <h3 style={sceneVars(GROUP_SCENE[g.category])} className="d2-strip">{t(g.category, g.categoryEn)}</h3>
             {g.items.map((m) => (
               <a
                 key={m.id}

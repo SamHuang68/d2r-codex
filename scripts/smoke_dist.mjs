@@ -334,6 +334,15 @@ async function runOnce(base, browser) {
         if (!(await hp.title()).includes('裝備寶典')) failures.push(`[桌面] 分頁標題沒有跟著分頁變：${await hp.title()}`);
         await hp.goBack(); await hp.waitForFunction(() => (document.body?.innerText ?? "").includes('遊戲資料版本') && !location.pathname.endsWith('/items/'), null, { timeout: 10000 });
         await hp.goForward(); await hp.waitForFunction(() => location.pathname.endsWith('/items/'), null, { timeout: 10000 });
+        // 上一頁回到離開前的捲動位置；還原分幾次嘗試，這段期間使用者自己捲動就不能再被拉回去（否則按下與放開之間頁面跳走，點擊落空）
+        const restored = () => hp.waitForFunction(() => location.pathname.endsWith('/items/') && Math.abs(scrollY - 600) <= 2, null, { timeout: 10000 });
+        await hp.waitForFunction(() => document.documentElement.scrollHeight > 1800 && !document.body.innerText.includes('載入中'), null, { timeout: 15000 });
+        await sleep(700); await hp.evaluate(() => scrollTo(0, 600));
+        await side('符文寶庫').click(); await hp.waitForFunction(() => location.pathname.endsWith('/runes/'), null, { timeout: 10000 });
+        await sleep(700); await hp.goBack(); await restored().catch(() => { throw new Error('上一頁沒有回到離開前的捲動位置'); });
+        await hp.evaluate(() => scrollTo(0, 250)); await sleep(800);
+        const y = await hp.evaluate(() => Math.round(scrollY));
+        if (Math.abs(y - 250) > 2) failures.push(`[桌面] 按上一頁後自己捲動到 250，又被拉到 ${y}`);
       } catch (e) {
         failures.push(`[桌面] 瀏覽器上一頁／下一頁沒有在分頁之間切換：${String(e.message).split('\n')[0]}`);
       }

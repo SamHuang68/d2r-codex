@@ -51,8 +51,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTab, onOpenS
 
   return (
     <section className="d2-hero">
-      <div className="relative z-10 grid gap-x-10 gap-y-3 lg:grid-cols-2 items-end px-[clamp(1rem,3vw,2.5rem)] pt-7 lg:pt-9">
-        <h1 className="font-diablo text-[2rem] sm:text-[2.75rem] xl:text-[3.375rem] font-bold leading-[1.12] text-sanctuary-100">
+      <div className="relative z-10 grid gap-y-3 max-w-[38rem] lg:max-w-[42%] px-[clamp(1rem,3vw,2.5rem)] pt-7 lg:pr-0">
+        <h1 className="font-diablo text-[2rem] sm:text-[2.75rem] xl:text-[3.375rem] font-bold leading-[1.12] text-sanctuary-100 [text-shadow:0_2px_4px_#000,0_0_24px_#000]">
           {isEn ? <>The Fate of Sanctuary, <span className="whitespace-nowrap">In Your Hands</span></> : <>聖休亞瑞的命運，<br />由你執掌</>}
         </h1>
         <div className="min-w-0">

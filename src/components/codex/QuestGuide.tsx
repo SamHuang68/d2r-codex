@@ -24,7 +24,7 @@ import { announceAct } from '../../utils/actMusicBus';
 export const QuestGuide: React.FC = () => {
   const { isEn } = useLanguage();
   const [selectedAct, setSelectedActRaw] = useState<number | 'events'>(1);
-  const setSelectedAct = (a: number | 'events') => { setSelectedActRaw(a); if (typeof a === 'number') announceAct(a); };
+  const setSelectedAct = (a: number | 'events') => { setSelectedActRaw(a); announceAct(a === 'events' ? 0 : a); };
   const [filterPermanentOnly, setFilterPermanentOnly] = useState<boolean>(false);
   const [filterMandatoryOnly, setFilterMandatoryOnly] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
