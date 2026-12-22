@@ -196,9 +196,9 @@ export const NON_LADDER_NOW = {
  * 文章用遊戲內的公開英文名；本站把同一個符文之語的兩個版本合併成一筆（Hustle 護甲版＝Hysteria／歇斯底里、武器版＝Mania／狂躁，
  * 遊戲資料表的 Runeword171／172，內部英文名都叫 Hustle），所以這兩個名稱要對到合併後的那一筆。
  */
-export const RUNEWORD_ALIASES: Record<string, { resolveAs: string; zh: string; noteZh: string; noteEn: string }> = {
-  Mania: { resolveAs: 'Hustle', zh: '狂躁', noteZh: '武器版', noteEn: 'weapon version' },
-  Hysteria: { resolveAs: 'Hustle', zh: '歇斯底里', noteZh: '護甲版', noteEn: 'armor version' },
+export const RUNEWORD_ALIASES: Record<string, { resolveAs: string; zh: string; noteZh: string; noteEn: string; /** 分類樹的底材分組（utils/runewordGroups） */ group: string }> = {
+  Mania: { resolveAs: 'Hustle', zh: '狂躁', noteZh: '武器版', noteEn: 'weapon version', group: 'melee' },
+  Hysteria: { resolveAs: 'Hustle', zh: '歇斯底里', noteZh: '護甲版', noteEn: 'armor version', group: 'armor' },
 };
 
 export const PATCH_SOURCE = { name: 'd2db.net', url: 'https://d2db.net/?page=article&id=112', titleEn: 'Ladder Season 15 & 16 Item Changes' };
