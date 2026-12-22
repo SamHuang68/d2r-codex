@@ -19,19 +19,19 @@ export const PageTitle: React.FC<PageTitleProps> = ({ icon, title, desc, eyebrow
   const Tag = headingTag;
   return (
     <div className="min-w-0">
-      {isEn && eyebrow && <div className="text-xs text-sanctuary-400 mb-1">{eyebrow}</div>}
-      <Tag className="font-diablo text-[1.625rem] sm:text-[2.125rem] font-bold leading-tight text-sanctuary-100 flex items-center gap-3 min-w-0 text-balance">
+      {isEn && eyebrow && <div className="text-xs text-sanctuary-200 mb-1 [text-shadow:0_1px_2px_#000,0_0_8px_#000]">{eyebrow}</div>}
+      <Tag className="d2-h1 flex items-center gap-3 min-w-0 text-balance">
         <span className="shrink-0">{icon}</span>
         <span className="min-w-0 flex-1"><HeadingText text={title} /></span>
       </Tag>
-      {desc && (isEn || keepDesc) && <p className="text-sm text-sanctuary-400 mt-1 max-w-3xl">{desc}</p>}
+      {desc && (isEn || keepDesc) && <p className="text-sm text-sanctuary-200 mt-1 max-w-3xl [text-shadow:0_1px_2px_#000,0_0_6px_#000,0_0_12px_#000]">{desc}</p>}
     </div>
   );
 };
 
 /** 標題列：左標題、右側放筆數或子分頁切換 */
 export const PageHeader: React.FC<PageTitleProps & { right?: React.ReactNode }> = ({ right, ...title }) => (
-  <div className="d2-fade-in flex flex-col md:flex-row md:items-center justify-between gap-x-6 gap-y-3">
+  <div className="d2-fade-in d2-head flex flex-col md:flex-row md:items-end justify-between gap-x-6 gap-y-3">
     <PageTitle {...title} />
     {right}
   </div>

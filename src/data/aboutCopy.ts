@@ -61,9 +61,11 @@ export const getAboutSections = (lang: Lang): AboutSectionData[] => {
       paragraphs: isEn
         ? [
             'The site icon and ambient music are original to this site: the site icon is a hand-drawn vector and the music is synthesized in real time, not the game soundtrack. Topic icons in the navigation and page titles use in-game item, shrine and character artwork, which remains the property of its rights holder.',
+            'The scene paintings at the top of each page, the metal frames and the stone textures are also original: they are rendered by a program written for this site, and are not screenshots or artwork from the game.',
           ]
         : [
             '網站圖示與背景氛圍音樂為本站原創：網站圖示是自行繪製的向量圖，音樂由程式即時合成，不是遊戲原聲帶。導覽列與各頁標題的主題圖示使用遊戲內的物品、聖壇與角色圖樣，版權屬於原權利人。',
+            '各頁頂端的場景畫、金屬邊框與石材紋理也是本站原創：由本站自己寫的程式算圖產生，不是遊戲畫面或遊戲美術圖。',
           ],
     },
   ];

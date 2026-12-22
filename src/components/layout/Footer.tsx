@@ -11,7 +11,7 @@ export const Footer: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNav
     });
   };
   return (
-    <footer className="w-full bg-sanctuary-950 border-t border-sanctuary-700 pb-20 xl:pb-4 text-xs text-sanctuary-400">
+    <footer className="relative w-full d2-stone d2-foot border-t border-black pb-20 xl:pb-4 text-xs text-sanctuary-400">
       <div className="mx-auto max-w-[90rem] px-[clamp(1rem,3vw,2.5rem)] py-7 grid gap-x-10 gap-y-4 lg:grid-cols-[auto_1fr] lg:items-center">
         <div>
           <div className="font-diablo text-base font-bold text-sanctuary-100">{isEn ? 'SANCTUARY CODEX • DIABLO II ARCHIVE' : 'SANCTUARY CODEX • 聖休亞瑞典藏中樞'}</div>

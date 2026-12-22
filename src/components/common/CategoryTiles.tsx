@@ -40,7 +40,7 @@ export const CategoryTiles: React.FC<CategoryTilesProps> = ({
 }) => {
   const { isEn } = useLanguage();
   return (
-  <div className={`grid pl-px pt-px bg-black ${className}`}>
+  <div className={`d2-case grid pl-px pt-px bg-black ${className}`}>
     {tiles.map((t) => {
       const tone = TONE[t.tone ?? 'unique'];
       const active = activeId === t.id;

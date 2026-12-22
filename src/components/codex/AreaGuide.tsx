@@ -7,6 +7,7 @@ import {
 import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { announceAct } from '../../utils/actMusicBus';
+import { actSceneVars } from '../../utils/sceneArt';
 
 /**
  * 五大章節原版地理環境設定
@@ -282,7 +283,7 @@ const Immunities: React.FC<{ list: string[] }> = ({ list }) => (
 export const AreaGuide: React.FC = () => {
   const { t, isEn } = useLanguage();
   const [selectedAct, setSelectedActRaw] = useState<number | 'all'>('all');
-  const setSelectedAct = (a: number | 'all') => { setSelectedActRaw(a); if (typeof a === 'number') announceAct(a); };
+  const setSelectedAct = (a: number | 'all') => { setSelectedActRaw(a); announceAct(a === 'all' ? 0 : a); };
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [onlyAlvl85, setOnlyAlvl85] = useState<boolean>(false);
   const [activeSubTab, setActiveSubTab] = useState<'areas' | 'terror_zone'>('areas');
@@ -336,7 +337,7 @@ export const AreaGuide: React.FC = () => {
             {ACT_GEOGRAPHY_HUBS.map((hub) => {
               const isSelected = selectedAct === hub.act;
               return (
-                <button key={hub.act} type="button" aria-pressed={isSelected} title={isEn ? 'Click an Act to filter' : '點擊章節即可快速切換過濾'} onClick={() => setSelectedAct(isSelected ? 'all' : hub.act)}>
+                <button key={hub.act} type="button" style={actSceneVars(hub.act)} aria-pressed={isSelected} title={isEn ? 'Click an Act to filter' : '點擊章節即可快速切換過濾'} onClick={() => setSelectedAct(isSelected ? 'all' : hub.act)}>
                   <span className="flex items-baseline justify-between gap-2 text-sm text-sanctuary-400">
                     <span>{isEn ? hub.titleEn : hub.titleZh}</span>
                     <span>alvl 85 ({hub.alvl85Count})</span>

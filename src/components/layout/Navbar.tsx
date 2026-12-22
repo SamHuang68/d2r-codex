@@ -113,7 +113,7 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
   };
 
   return (
-    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-sanctuary-750 bg-gradient-to-r from-[#16110b] to-[#110d09] transition-[width] duration-150 ${collapsed ? 'w-11' : 'w-44'}`}>
+    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-black d2-stone d2-stone-side transition-[width] duration-150 ${collapsed ? 'w-11' : 'w-44'}`}>
       <nav
         aria-label={t('全站分頁', 'Site Tabs')}
         className={`sticky top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto no-scrollbar pb-3`}
