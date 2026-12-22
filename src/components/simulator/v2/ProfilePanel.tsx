@@ -2,7 +2,7 @@ import { localizedMessage, type LocalizedMessage } from '../../../utils/動態�
 import presetNotesEn from '../../../data/presetNotesEn.json';
 import React, { useEffect, useState } from 'react';
 import { BUILDS, PRESET_TIER_ZH, SIM_PRESETS, tierOf, type PresetTier } from '../../../data/simulatorPresets';
-import { previewPreset, stateFromPreset } from '../../../data/presetState';
+import { LOW_RES_BIS, previewPreset, stateFromPreset } from '../../../data/presetState';
 import { ALL_PARTS, exportProfile, fromSavedData, loadProfiles, newProfile, storeProfiles, type ApplyParts, type SavedProfile, type SimSnapshot } from '../../../data/profileStore';
 import { buildShareUrl, parseProfileOrShareUrl } from '../../../data/profileShare';
 import { ProfileCompare } from './ProfileCompare';
@@ -113,6 +113,12 @@ const BUILD_SUMMARY_EN: Record<string, string> = {
   'war-chaos-apocalypse': 'Rains apocalyptic hellfire and tear reality with abyssal rifts, devastating wide battlefields with high cast rate chaos spells.',
   'war-eldritch-blade': 'Empowers melee weapons with eldritch void energy and psychic shielding to slice through demonic legions with deadly cleaved strikes.',
 };
+
+/**
+ * 數值還沒算好時，用同樣長度的隱形文字先佔位。數值是一筆一筆算出來的，算好才插入會讓按鈕折行、把下方的分頁列往下推，
+ * 使用者（和冒煙測試）按下與放開之間版面一動，那一下點擊就會落空。
+ */
+const PendingText: React.FC<{ ready: boolean; children: React.ReactNode }> = ({ ready, children }) => <span className={ready ? undefined : 'invisible'}>{children}</span>;
 
 export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUndo, onUndo, say }) => {
   const { isEn } = useLanguage();
@@ -313,17 +319,18 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                       })}
                       {(() => {
                         const pv = previews[`${b.id}:bis`];
-                        if (!pv || pv.survival.minRes >= 75) return null;
+                        if (pv ? pv.survival.minRes >= 75 : !LOW_RES_BIS.has(b.id)) return null;
+                        const minRes = pv?.survival.minRes ?? 60;
                         const same = sameItems(tierOf(b, 'tankEff').items, tierOf(b, 'bis').items);
                         return (
                           <span
-                            className="d2-sub"
+                            className={pv ? 'd2-sub' : 'd2-sub invisible'}
                             style={{ color: 'var(--bad)' }}
                             title={isEn ? 'Hell penalty is -100 all resists. Gloves, belt, rings and boots are already optimized. Modifying helm, armor or weapons would compromise build identity.' : '地獄難度有 −100 抗性懲罰。頂裝已在不降技能加成與施法／攻速的條件下調整過手套、腰帶、戒指、鞋子；要再補得動頭盔、護甲、武器或盾，那就不是原本的流派了'}
                           >
                             {isEn
-                              ? `BiS minimum Hell resist is ${pv.survival.minRes}%, ${same ? 'consider Maximum DR' : 'consider Balanced DR'}`
-                              : `頂裝在地獄的最低抗性只有 ${pv.survival.minRes}%，${same ? '可試「極致減傷」' : '可試「平衡減傷」'}`}
+                              ? `BiS minimum Hell resist is ${minRes}%, ${same ? 'consider Maximum DR' : 'consider Balanced DR'}`
+                              : `頂裝在地獄的最低抗性只有 ${minRes}%，${same ? '可試「極致減傷」' : '可試「平衡減傷」'}`}
                           </span>
                         );
                       })()}
@@ -333,11 +340,10 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                       {(['mfEff', 'mfMax'] as PresetTier[]).map((t) => {
                         const pv = previews[`${b.id}:${t}`];
                         const tierLabel = isEn ? PRESET_TIER_EN[t] : PRESET_TIER_ZH[t];
-                        const statText = pv
-                          ? (isEn
-                            ? ` | MF ${pv.mf}% (Unique Eff. ${Math.floor(effectiveMf(pv.mf, 'unique'))}%) - Life ${pv.life.toLocaleString()}`
-                            : `　MF ${pv.mf}%（暗金有效 ${Math.floor(effectiveMf(pv.mf, 'unique'))}%）・生命 ${pv.life.toLocaleString()}`)
-                          : '';
+                        const mf = pv?.mf ?? 500; const life = (pv?.life ?? 1000).toLocaleString();
+                        const statText = isEn
+                          ? ` | MF ${mf}% (Unique Eff. ${Math.floor(effectiveMf(mf, 'unique'))}%) - Life ${life}`
+                          : `　MF ${mf}%（暗金有效 ${Math.floor(effectiveMf(mf, 'unique'))}%）・生命 ${life}`;
                         return (
                           <button
                             key={t}
@@ -347,7 +353,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                             onClick={() => applyTemplate(b.id, t)}
                             title={isEn ? englishPresetNotes(tierOf(b, t).notes) : tierOf(b, t).notes}
                           >
-                            {tierLabel}{statText}
+                            {tierLabel}<PendingText ready={!!pv}>{statText}</PendingText>
                           </button>
                         );
                       })}
@@ -369,11 +375,10 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                           );
                         }
                         const tierLabel = isEn ? PRESET_TIER_EN[t] : PRESET_TIER_ZH[t];
-                        const statText = pv
-                          ? (isEn
-                            ? ` | DR ${pv.survival.pdr}% - Min Res ${pv.survival.minRes}% - EHP ${pv.survival.ehpPhys.toLocaleString()}`
-                            : `　物減 ${pv.survival.pdr}%・最低抗性 ${pv.survival.minRes}%・有效生命 ${pv.survival.ehpPhys.toLocaleString()}`)
-                          : '';
+                        const { pdr, minRes, ehpPhys } = pv?.survival ?? { pdr: 50, minRes: 75, ehpPhys: 3000 };
+                        const statText = isEn
+                          ? ` | DR ${pdr}% - Min Res ${minRes}% - EHP ${ehpPhys.toLocaleString()}`
+                          : `　物減 ${pdr}%・最低抗性 ${minRes}%・有效生命 ${ehpPhys.toLocaleString()}`;
                         return (
                           <button
                             key={t}
@@ -383,7 +388,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
                             onClick={() => applyTemplate(b.id, t)}
                             title={isEn ? englishPresetNotes(tierOf(b, t).notes) : tierOf(b, t).notes}
                           >
-                            {tierLabel}{statText}
+                            {tierLabel}<PendingText ready={!!pv}>{statText}</PendingText>
                           </button>
                         );
                       })}

@@ -486,6 +486,7 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     const low = [];
     for (const b of BUILDS) { const bp = SIM_PRESETS.find((x) => x.id === `${b.id}:bis`); const a = E.previewPreset(bp).survival.minRes; const z = E.previewPreset({ ...bp, charms: bp.charms.filter((c) => !c.small) }).survival.minRes; assert.ok(a >= z, b.id); if (a < 75) low.push(b.id); }
     assert.deepEqual(low.sort(), ['ass-lightning-trap', 'ass-mosaic', 'nec-poison-nova', 'sor-blizzard', 'sor-fire'], '達不到 75% 的流派清單（有變動要同步更新範本說明）');
+    assert.deepEqual(low, [...E.LOW_RES_BIS].sort(), '預留提醒位置的名單要與計算結果一致');
     // 存檔往返後技能頁編號還在
     const back = fromSavedData(JSON.parse(JSON.stringify(toSavedData(snap))));
     assert.deepEqual(back.snap.charms.filter((c) => c.custom)[0].mods[0], { code: 'skilltab', par: tabId('sor', 3), min: 1, max: 1 });

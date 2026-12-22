@@ -41,6 +41,9 @@ export function stateFromPreset(p: SimPreset, isEn = false): { snap: SimSnapshot
   return { snap, notes };
 }
 
+/** 頂裝在地獄補不到 75% 抗性的流派。卡片上的提醒要等數值算好才知道內容，先用這份名單預留位置；引擎測試會核對名單與計算結果一致 */
+export const LOW_RES_BIS: ReadonlySet<string> = new Set(['ass-lightning-trap', 'ass-mosaic', 'nec-poison-nova', 'sor-blizzard', 'sor-fire']);
+
 /** 範本套用後的主要數值（卡片上顯示 MF、生存力等，讓使用者先比較再套用）。不含光環、增益 */
 export function previewPreset(p: SimPreset): { mf: number; gold: number; life: number; defense: number; survival: Survival } {
   const { snap, items, className } = build(p);
