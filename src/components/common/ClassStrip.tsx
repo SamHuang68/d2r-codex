@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
+import { classImageProps } from '../../utils/classImages';
 
 interface ClassStripProps {
   /** id 可用英文代號或中文職業名稱（classImages 兩者皆認得） */
@@ -16,7 +16,7 @@ export const ClassStrip: React.FC<ClassStripProps> = ({ classes, selected, onSel
     <div className="d2-classes" role="group" aria-label={isEn ? 'Class' : '職業'}>
       {classes.map((c) => (
         <button key={c.id} type="button" aria-pressed={c.id === selected} onClick={() => onSelect(c.id)}>
-          <img src={getClassImage(c.id)} srcSet={getClassImageSrcSet(c.id)} sizes="420px" width={834} height={470} alt="" decoding="async" />
+          <img {...classImageProps(c.id, '420px')} alt="" />
           <b>{c.label}{c.note && <small>{c.note}</small>}</b>
         </button>
       ))}

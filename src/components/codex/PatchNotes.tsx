@@ -5,8 +5,11 @@ import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { pathForTab } from '../../utils/routes';
 import { isPlainLeftClick } from '../layout/navConfig';
-import { PATCH_SOURCE, type PatchChange, type PatchKind, type PatchVersion } from '../../data/patchNotes';
-import { resolvedPatchNotes, resolvedNonLadder, type ResolvedRef, type NonLadderRef } from '../../utils/patchResolve';
+import { PATCH_SOURCE, type PatchChange, type PatchKind } from '../../data/patchNotes';
+import type { ResolvedRef } from '../../utils/patchResolve';
+import { PATCH_TREE_DEFS, countByLeaf, patchRows, sectionOf, type PatchGroup, type PatchRow } from '../../utils/patchTree';
+import { TIER_LABEL, TIER_LABEL_EN, buildTree, inNode, recount, relPath } from '../../utils/equipTaxonomy';
+import { TreeIndex, Crumbs, SectionHead, crumbsOf } from '../common/TreeIndex';
 import meta from '../../data/game/meta.json';
 
 export interface PatchNotesProps {
@@ -21,16 +24,21 @@ const KIND_LABEL: Record<PatchKind, { zh: string; en: string }> = {
   setItem: { zh: '套裝部件', en: 'Set item' },
 };
 
-const VERSIONS: { v: PatchVersion; zh: string; en: string; noteZh: string; noteEn: string }[] = [
+const GROUPS: { v: PatchGroup; short: string; shortEn: string; zh: string; en: string; noteZh: string; noteEn: string }[] = [
   {
-    v: '3.4', zh: 'Patch 3.4・天梯第 16 季', en: 'Patch 3.4 · Ladder Season 16',
+    v: '3.4', short: '3.4', shortEn: '3.4', zh: 'Patch 3.4・天梯第 16 季', en: 'Patch 3.4 · Ladder Season 16',
     noteZh: '以下是 3.4 版（天梯第 16 季）的物品改動（舊值 → 新值）。下列物品的改動僅適用於線上天梯與離線模式；此變更僅適用於《術士軍臨》，經典版與《毀滅之王》不受影響。本站物品的基本資料目前是 3.3.93847 版（取自遊戲檔案），單品卡片已同步標註 S16 改動預覽附註；等 3.4 的官方遊戲資料發布後將正式合併基礎屬性。',
     noteEn: 'Item changes in Patch 3.4 (Ladder Season 16, old → new). These changes apply exclusively to Online Ladder and Offline modes in "Reign of the Warlock"; Classic and Lord of Destruction are unaffected. Item cards now feature dedicated S16 preview notes; base stats will merge once patch 3.4 data drops.',
   },
   {
-    v: '3.3', zh: 'Patch 3.3・天梯第 15 季', en: 'Patch 3.3 · Ladder Season 15',
+    v: '3.3', short: '3.3', shortEn: '3.3', zh: 'Patch 3.3・天梯第 15 季', en: 'Patch 3.3 · Ladder Season 15',
     noteZh: '3.3 版的物品改動；這些在本站目前的資料（3.3.93847）裡大多已經是新值。',
     noteEn: 'Item changes in patch 3.3; most of these are already reflected in the data on this site (3.3.93847).',
+  },
+  {
+    v: 'nonladder', short: '非天梯新增', shortEn: 'Non-ladder', zh: '非天梯新增', en: 'Now available in non-ladder',
+    noteZh: '先前僅限天梯、現在非天梯也能取得的項目。',
+    noteEn: 'Items and runewords that were ladder-only before and can now also be found in non-ladder.',
   },
 ];
 
@@ -43,8 +51,16 @@ const MARK: Record<PatchChange['type'], { sym: string; cls: string; zh: string; 
 /** 版本改動頁：列出 3.4／3.3 的物品改動（舊值 → 新值），每個項目連到它的單品頁 */
 export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
   const { t, isEn } = useLanguage();
-  const entries = React.useMemo(() => resolvedPatchNotes(), []);
-  const nonLadder = React.useMemo(() => resolvedNonLadder(), []);
+  const rows = React.useMemo(() => patchRows(), []);
+  const [group, setGroup] = React.useState<PatchGroup | 'all'>('all');
+  const [sel, setSel] = React.useState('all');
+  const baseTree = React.useMemo(() => buildTree(PATCH_TREE_DEFS, countByLeaf(rows)), [rows]);
+  const shown = React.useMemo(() => rows.filter((r) => group === 'all' || r.group === group), [rows, group]);
+  // 切換版本時只重算數量，樹的結構不變
+  const tree = React.useMemo(() => recount(baseTree, countByLeaf(shown)), [baseTree, shown]);
+  const total = tree.reduce((n, x) => n + x.count, 0);
+  const here = shown.filter((r) => inNode(r.leaf, sel));
+  const rootLabel = t('全部改動', 'All changes');
 
   const itemLink = (ref: ResolvedRef) => (
     <a
@@ -56,11 +72,41 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
     </a>
   );
 
-  const chips = (list: NonLadderRef[]) => (
-    <ul className="flex flex-wrap gap-2">
+  /** 分級與類型，例如「菁英・頭盔」 */
+  const gearText = (r: PatchRow) => [r.tier && (isEn ? TIER_LABEL_EN : TIER_LABEL)[r.tier], r.type && (isEn ? r.type.en : r.type.zh)].filter(Boolean).join(isEn ? ' · ' : '・');
+  const tag = 'text-xs rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300';
+
+  const chips = (list: PatchRow[]) => (
+    <ul className="flex flex-wrap gap-x-5 gap-y-1">
       {list.map((x) => (
-        <li key={x.nameEn} className="border-t border-sanctuary-800 pt-2.5 text-sm text-sanctuary-200">
-          {x.ref ? <>{itemLink(x.ref)}{x.aliasNote && <span className="ml-1.5 text-xs text-sanctuary-400">{isEn ? `(${x.aliasNote.en})` : `（${x.aliasNote.zh}）`}</span>}</> : <span>{x.nameEn}<span className="ml-1.5 text-xs text-sanctuary-400">{t('（本站尚未收錄）', '(not in this site\'s data yet)')}</span></span>}
+        <li key={x.nameEn} className="pt-1.5 text-sm text-sanctuary-200">
+          {x.ref ? itemLink(x.ref) : x.nameEn}
+          {(x.aliasNote || gearText(x)) && <span className="ml-1.5 text-xs text-sanctuary-400">{isEn ? `(${x.aliasNote?.en ?? gearText(x)})` : `（${x.aliasNote?.zh ?? gearText(x)}）`}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+
+  const changeList = (list: PatchRow[]) => (
+    <ul className="grid gap-x-6 gap-y-3 xl:grid-cols-2">
+      {list.map((r) => r.ref && r.entry && (
+        <li key={`${r.entry.kind}-${r.nameEn}`} className="border-t border-sanctuary-800 pt-2.5 first:border-t-0 xl:[&:nth-child(2)]:border-t-0">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <h4 className={`font-diablo text-base font-bold ${r.leaf.startsWith('s/') ? 'text-d2-set' : 'text-d2-unique'}`}>{itemLink(r.ref)}</h4>
+            {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{r.nameEn}</span>}
+            <span className={tag}>{isEn ? KIND_LABEL[r.entry.kind].en : KIND_LABEL[r.entry.kind].zh}</span>
+            {gearText(r) && <span className={tag}>{gearText(r)}</span>}
+            {r.entry.ladderOnly && <span className="text-xs rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
+          </div>
+          {r.entry.parentSet && <div className="text-xs text-sanctuary-400 mt-0.5">{t('所屬套裝：', 'Set: ')}{r.entry.parentSet}</div>}
+          <ul className="mt-2 space-y-1 text-sm text-sanctuary-200">
+            {r.entry.changes.map((c, i) => (
+              <li key={i} className="flex gap-2 leading-snug">
+                <span className={`shrink-0 w-4 text-center font-bold ${MARK[c.type].cls}`} aria-hidden="true">{MARK[c.type].sym}</span>
+                <span><span className="sr-only">{isEn ? MARK[c.type].en : MARK[c.type].zh}：</span>{isEn ? c.en : c.zh}</span>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>
@@ -74,42 +120,42 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
         desc={t('暗黑破壞神 II：獄火重生 3.3、3.4 版（天梯第 15、16 季）的物品改動：暗金、套裝與符文之語的數值調整。', 'Item changes in Diablo II: Resurrected patches 3.3 and 3.4 (Ladder Seasons 15 and 16): balance changes to uniques, sets and runewords.')}
       />
 
-      {VERSIONS.map((ver) => (
-        <section key={ver.v} aria-labelledby={`patch-${ver.v}`} className="space-y-3">
-          <h2 id={`patch-${ver.v}`} className="font-diablo text-xl font-bold text-d2-unique">{isEn ? ver.en : ver.zh}</h2>
-          <p className="text-sm text-sanctuary-400 max-w-3xl">{isEn ? ver.noteEn : ver.noteZh}</p>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {entries.filter((e) => e.entry.version === ver.v).map((e) => (
-              <li key={`${e.entry.kind}-${e.nameEn}`} className="border-t border-sanctuary-800 pt-2.5">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <h3 className="font-diablo text-base font-bold text-d2-unique">{itemLink(e)}</h3>
-                  {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{e.nameEn}</span>}
-                  <span className="text-xs rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300">{isEn ? KIND_LABEL[e.entry.kind].en : KIND_LABEL[e.entry.kind].zh}</span>
-                  {e.entry.ladderOnly && <span className="text-xs rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
-                </div>
-                {e.entry.parentSet && <div className="text-xs text-sanctuary-400 mt-0.5">{t('所屬套裝：', 'Set: ')}{e.entry.parentSet}</div>}
-                <ul className="mt-2 space-y-1 text-sm text-sanctuary-200">
-                  {e.entry.changes.map((c, i) => (
-                    <li key={i} className="flex gap-2 leading-snug">
-                      <span className={`shrink-0 w-4 text-center font-bold ${MARK[c.type].cls}`} aria-hidden="true">{MARK[c.type].sym}</span>
-                      <span><span className="sr-only">{isEn ? MARK[c.type].en : MARK[c.type].zh}：</span>{isEn ? c.en : c.zh}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className="d2-seg w-fit" role="group" aria-label={t('版本', 'Patch')}>
+        {[{ v: 'all' as const, short: '全部版本', shortEn: 'All patches' }, ...GROUPS].map((g) => (
+          <button key={g.v} type="button" aria-pressed={group === g.v} onClick={() => setGroup(g.v)}>{isEn ? g.shortEn : g.short}</button>
+        ))}
+      </div>
 
-      <section aria-labelledby="patch-nonladder" className="space-y-3">
-        <h2 id="patch-nonladder" className="font-diablo text-xl font-bold text-d2-unique">{t('非天梯新增', 'Now available in non-ladder')}</h2>
-        <p className="text-sm text-sanctuary-400 max-w-3xl">{t('先前僅限天梯、現在非天梯也能取得的項目。', 'Items and runewords that were ladder-only before and can now also be found in non-ladder.')}</p>
-        <h3 className="text-sm font-semibold text-sanctuary-300">{t('暗金與套裝', 'Uniques and sets')}</h3>
-        {chips(nonLadder.items)}
-        <h3 className="text-sm font-semibold text-sanctuary-300">{t('符文之語', 'Runewords')}</h3>
-        {chips(nonLadder.runewords)}
-      </section>
+      <TreeIndex title={t('改動索引', 'Change index')} rootLabel={rootLabel} rootCount={total} nodes={tree} activeId={sel} onSelect={setSel}>
+        <div className="space-y-8">
+          <Crumbs crumbs={crumbsOf(rootLabel, tree, sel, isEn)} onSelect={setSel} />
+          {here.length === 0 && (
+            <p className="py-8 text-sm text-sanctuary-300">
+              {t('這個分類在所選版本沒有改動。', 'No changes in this category for the selected patch.')}{' '}
+              <button type="button" onClick={() => setGroup('all')} className="min-h-11 text-d2-gold underline underline-offset-4">{t('看全部版本', 'Show all patches')}</button>
+            </p>
+          )}
+          {GROUPS.map((g) => {
+            const list = here.filter((r) => r.group === g.v);
+            if (!list.length) return null;
+            return (
+              <section key={g.v} aria-labelledby={`patch-${g.v}`} className="space-y-4">
+                <h2 id={`patch-${g.v}`} className="font-diablo text-xl font-bold text-d2-unique">{isEn ? g.en : g.zh}</h2>
+                <p className="text-sm text-sanctuary-400 max-w-3xl">{isEn ? g.noteEn : g.noteZh}</p>
+                {[...new Set(list.map((r) => sectionOf(r.leaf)))].map((id) => {
+                  const part = list.filter((r) => sectionOf(r.leaf) === id);
+                  return (
+                    <div key={id} className="space-y-2">
+                      <SectionHead level={3} title={relPath(tree, id, 'all', isEn)} count={part.length} tone={id.startsWith('s/') ? 'set' : 'unique'} onOpen={id !== sel && inNode(id, sel) ? () => setSel(id) : undefined} openLabel={t('只看這類', 'Only this')} />
+                      {g.v === 'nonladder' ? chips(part) : changeList(part)}
+                    </div>
+                  );
+                })}
+              </section>
+            );
+          })}
+        </div>
+      </TreeIndex>
 
       <p className="text-xs text-sanctuary-400 border-t border-sanctuary-800 pt-4">
         {t('改動內容整理自 ', 'Change list compiled from ')}

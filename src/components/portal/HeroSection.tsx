@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Play, X, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { CHARACTER_CLASSES_DATA } from '../../data/classes';
-import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
+import { classImageProps } from '../../utils/classImages';
 import { isPlainLeftClick, tabHref } from '../layout/navConfig';
 
 interface HeroSectionProps {
@@ -90,7 +90,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTab, onOpenS
           if (!cls) return null;
           return (
             <button key={id} type="button" aria-pressed={id === classId} onClick={() => onSelectClass(id)}>
-              <img src={getClassImage(id)} srcSet={getClassImageSrcSet(id)} sizes="834px" width={834} height={470} alt="" decoding="async" draggable={false} />
+              <img {...classImageProps(id, '834px')} alt="" draggable={false} />
               <b>{isEn ? cls.nameEn : cls.name}</b>
             </button>
           );

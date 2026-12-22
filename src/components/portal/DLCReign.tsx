@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
+import { classImageProps } from '../../utils/classImages';
 
 interface DLCReignProps {
   onExploreDLCItems: () => void;
@@ -55,7 +55,7 @@ export const DLCReign: React.FC<DLCReignProps> = ({
 
   return (
     <section className="relative overflow-hidden bg-[#0b0c0e] border-y border-sanctuary-600">
-      <img src={getClassImage('warlock')} srcSet={getClassImageSrcSet('warlock')} sizes="(min-width: 1024px) 62vw, 100vw" width={834} height={470} alt="" loading="lazy" decoding="async"
+      <img {...classImageProps('warlock', '(min-width: 1024px) 62vw, 100vw')} alt=""
         className="absolute right-0 top-0 w-full h-60 lg:h-full lg:w-[62%] object-cover object-[80%_10%] lg:object-[72%_20%]" />
       <div className="relative px-[clamp(1rem,3vw,2.5rem)] pt-52 lg:pt-10 pb-10 max-w-3xl">
         <h2 className="font-diablo text-[2rem] sm:text-[2.875rem] font-bold leading-tight [text-shadow:0_0_14px_#000]">{t('術士軍臨', 'Reign of the Warlock')}</h2>

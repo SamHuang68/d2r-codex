@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CHARACTER_CLASSES_DATA } from '../../data/classes';
 import { CLASS_TRANSLATIONS } from '../../data/classTranslations';
 import { useLanguage } from '../../context/LanguageContext';
-import { getClassImage, getClassImageSrcSet } from '../../utils/classImages';
+import { classImageProps } from '../../utils/classImages';
 import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { ClassStrip } from '../common/ClassStrip';
@@ -117,8 +117,8 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
       {/* 職業主檔：立像、定位、成長數值 */}
       <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-x-8 gap-y-5">
         <div className="d2-figure hidden lg:block">
-          <img src={getClassImage(currentClass.id)} srcSet={getClassImageSrcSet(currentClass.id)} sizes="760px" width={834} height={470}
-            alt={isEn ? currentClass.nameEn : `${currentClass.name} (${currentClass.nameEn})`} decoding="async" />
+          <img {...classImageProps(currentClass.id, '760px')}
+            alt={isEn ? currentClass.nameEn : `${currentClass.name} (${currentClass.nameEn})`} />
         </div>
         <div className="space-y-5 min-w-0">
           <div>
