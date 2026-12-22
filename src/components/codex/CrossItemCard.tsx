@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { PATCH_34_ENTRIES_BY_NAME } from '../../data/patchNotes';
 import { PatchChangeNote } from '../common/PatchChangeNote';
 import { RUNE_BY_NUMBER } from '../../data/runes';
+import { isPieceSetBonus } from '../../utils/setBonusLine';
 
 export interface CrossItemCardProps {
   item: UnifiedGearItem;
@@ -250,10 +251,8 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                   <div
                     key={idx}
                     className={`flex items-start gap-1.5 transition-colors ${
-                      highlighted
-                        ? 'text-green-200 font-semibold bg-d2-set/10 px-1.5 py-0.5 rounded border border-d2-set/30'
-                        : 'text-d2-magic'
-                    }`}
+                      isPieceSetBonus(attr) ? 'text-d2-set' : 'text-d2-magic'
+                    } ${highlighted ? 'font-semibold bg-d2-set/10 px-1.5 py-0.5 rounded border border-d2-set/30' : ''}`}
                   >
                     <span className={highlighted ? 'text-d2-set' : 'text-sanctuary-500'}>
                       •
