@@ -57,26 +57,22 @@ function resolveClassBase(idOrName: string): { prefix: string; id: string } | nu
 }
 
 /**
- * 取得指定職業之立繪/形象圖 (Profile / Spotlight Image)
- * 資源置於 public/images/classes/{id}.webp，為 834x470 高解析度官方/高階美術立繪。
+ * 職業立繪 <img> 的圖片屬性（public/images/classes/：160w 頭像縮圖、420w 行動版、640w 桌機卡片、834x470 原圖）。
+ *
+ * loading 一定要排在 src 前面（React 依屬性順序設定）。React 掛上 <img> 後會再設定一次同樣的 src；圖片若在那之前就開始下載：
+ * - Firefox 會中止重抓，被中止的那次若正由 Service Worker 處理，就印出「A ServiceWorker intercepted the request and encountered an unexpected error」；
+ * - WebKit（Safari）會連原圖與較小的尺寸一起下載，每張圖約多下載兩次。
  */
-export function getClassImage(idOrName: string): string {
+export function classImageProps(idOrName: string, sizes: string) {
   const resolved = resolveClassBase(idOrName);
-  if (!resolved) return '';
-  return `${resolved.prefix}images/classes/${resolved.id}.webp`;
-}
-
-/**
- * 取得職業立繪之響應式 srcset（160w 頭像縮圖、420w 行動版、640w 桌機卡片、834w 原圖）。
- */
-export function getClassImageSrcSet(idOrName: string): string {
-  const resolved = resolveClassBase(idOrName);
-  if (!resolved) return '';
-  const { prefix, id } = resolved;
-  return [
-    `${prefix}images/classes/${id}-160.webp 160w`,
-    `${prefix}images/classes/${id}-420.webp 420w`,
-    `${prefix}images/classes/${id}-640.webp 640w`,
-    `${prefix}images/classes/${id}.webp 834w`,
-  ].join(', ');
+  const base = resolved && `${resolved.prefix}images/classes/${resolved.id}`;
+  return {
+    loading: 'lazy',
+    src: base ? `${base}.webp` : '',
+    srcSet: base ? `${base}-160.webp 160w, ${base}-420.webp 420w, ${base}-640.webp 640w, ${base}.webp 834w` : '',
+    sizes,
+    width: 834,
+    height: 470,
+    decoding: 'async',
+  } as const;
 }

@@ -109,7 +109,8 @@ async function runOnce(base, browser) {
   const origin = new URL(base).origin;
   const track = (page, tag) => {
     // Firefox 在換頁或關分頁時，若還有經 Service Worker 的圖片下載被中止，會印「A ServiceWorker intercepted the request and encountered an unexpected error」，
-    // 被算成頁面錯誤（偶發，視圖片下載速度而定）。所以每次離開頁面前先等網路靜止；等過了還出現同樣訊息，才是 Service Worker 真的有問題。
+    // 被算成頁面錯誤（偶發，視圖片下載速度而定）。所以每次離開頁面前先等網路靜止。
+    // 等過了還出現同樣訊息，先查是不是頁面自己在下載途中重設圖片的 src（原因與寫法見 src/utils/classImages.ts 的 classImageProps）。
     for (const leave of ['goto', 'close']) {
       const run = page[leave].bind(page);
       page[leave] = async (...args) => { await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}); return run(...args); };
