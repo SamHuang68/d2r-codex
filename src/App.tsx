@@ -117,8 +117,14 @@ const AppContent: React.FC = () => {
       // 沒有狀態＝使用者直接改了網址列的 hash：只看分頁
       applyNav(saved?.[NAV_KEY] ?? { tab: tabFromLocation(), query: '', cls: navRef.current.cls, item: itemFromLocation() });
       const y = saved?.scrollY ?? 0;
-      // 分頁內容是延遲載入的，高度不是一次到位：還原捲動位置分幾次嘗試
-      [0, 150, 500].forEach((ms) => window.setTimeout(() => window.scrollTo(0, y), ms));
+      // 分頁內容是延遲載入的，高度不是一次到位：還原捲動位置分幾次嘗試。
+      // 位置和上一次嘗試後不同，代表使用者已經自己捲動，就不再拉回去（按下與放開之間被拉走，點擊會落到別的元素上）
+      let left: number | null = null;
+      [0, 150, 500].forEach((ms) => window.setTimeout(() => {
+        if (left !== null && Math.abs(window.scrollY - left) > 1) return;
+        window.scrollTo(0, y);
+        left = window.scrollY;
+      }, ms));
     };
     // 同一頁內改 #分頁（手動改網址列、舊連結被點到）：只換頁，不改寫網址。
     // 不能在 hashchange 裡呼叫 history.replaceState：WebKit 上會讓 React 的 Suspense 停在「載入中」不再恢復（冒煙測試約一半機率重現）；
@@ -374,7 +380,7 @@ const AppContent: React.FC = () => {
         {activeTab === 'grail' && <HolyGrailTracker />}
         {activeTab === 'planner' && (
           <div className="space-y-4">
-            <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-14 flex flex-wrap items-end justify-between gap-3">
+            <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-end justify-between gap-3">
               <h1 className="d2-h1 text-balance min-w-0">
                 {plannerSubMode === 'armory'
                   ? t('1:1 配裝模擬器', 'Armory Planner')
