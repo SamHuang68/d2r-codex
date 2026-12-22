@@ -13,6 +13,7 @@ import type { SetItemCollection, UniqueItemData, GearSlot } from '../../types';
 import { CLASS_ZH_TO_EN } from '../../engine/slots';
 import { TIER_LABEL, TIER_LABEL_EN, DEFAULT_TIER, TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } from '../../utils/equipTaxonomy';
 import { sameBaseItems } from '../../utils/sameBaseItems';
+import { isPieceSetBonus } from '../../utils/setBonusLine';
 import { FactGrid, RelatedLinks, type RelatedLink } from './DetailAside';
 import { ITEM_TREE_DEFS, CHARM_LABEL, CHARM_LABEL_EN, U_ENTRIES, S_ENTRIES, UEntry, SEntry } from '../../utils/itemIndex';
 import { CrossPropertyFilterBar } from './CrossPropertyFilterBar';
@@ -494,7 +495,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                     <div className={piecePatch34 && !panel ? 'grid md:grid-cols-2 gap-3 items-start' : 'space-y-2'}>
                       <div className="space-y-0.5 text-d2-magic min-w-0">
                         {(isEn ? piece.attributesEn ?? piece.attributes : piece.attributes).map((attr, i) => (
-                          <div key={i}>• {attr}</div>
+                          <div key={i} className={isPieceSetBonus(attr) ? 'text-d2-set' : undefined}>• {attr}</div>
                         ))}
                       </div>
                       {piecePatch34 && (

@@ -2,6 +2,7 @@ import React from 'react';
 import { ItemRarity } from '../../types';
 import { ItemIcon } from './ItemIcon';
 import { useLanguage } from '../../context/LanguageContext';
+import { isPieceSetBonus } from '../../utils/setBonusLine';
 
 interface ItemTooltipProps {
   title: string;
@@ -146,7 +147,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
       <div className={`border-t border-[#5a4c2f] pt-3 ${rightAddon ? `grid gap-4 items-start ${row ? 'md:grid-cols-2' : ''}` : ''}`}>
         <div className={`space-y-0.5 text-sm text-d2-magic min-w-0 ${row ? '' : 'text-center'}`}>
           {attributes.map((attr, idx) => (
-            <div key={idx} className="leading-snug">
+            <div key={idx} className={`leading-snug ${rarity === 'set' && isPieceSetBonus(attr) ? 'text-d2-set' : ''}`}>
               {attr}
             </div>
           ))}
