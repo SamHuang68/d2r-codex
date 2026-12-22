@@ -335,11 +335,11 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
                     <span className="px-1.5 py-0.5 rounded bg-sanctuary-800 text-sanctuary-300">
                       {item.category === 'weapon' ? (isEn ? 'Weapon' : '武器') : (isEn ? 'Armor' : '防具')} · {item.itemType}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-d2-gold/10 text-d2-gold border border-d2-gold/20 whitespace-nowrap">
+                    <span className="d2-tag text-d2-gold">
                       {isEn ? (TIER_LABEL_EN[item.grade as TierKey] || item.grade) : `${TIER_LABEL[item.grade as TierKey] ?? item.qualityTier}品階`}
                     </span>
                     {/* 最大孔數徽章 */}
-                    <span className="px-2 py-0.5 rounded-lg bg-sanctuary-800/90 border border-sanctuary-700 text-d2-socket font-bold whitespace-nowrap">
+                    <span className="d2-tag text-d2-socket font-bold">
                       {isEn ? `Max ${item.maxSockets} Sockets` : `最多 ${item.maxSockets} 孔`}
                     </span>
                   </div>
@@ -575,7 +575,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             <a
               key={l.id}
               aria-current={on ? 'location' : undefined}
-              className={`${dirLink} ${on ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-white'}`}
+              className={`${dirLink} ${on ? 'text-amber-200 font-bold bg-gradient-to-b from-[#211a11] to-[#362b1a] shadow-[inset_0_-2px_0_#d2b877]' : 'text-sanctuary-300 hover:text-white'}`}
               {...link(typeHash(l.id))}
             >
               <span className="whitespace-nowrap">{nodeLabel(l)}</span>
@@ -589,7 +589,7 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
             <a
               key={tk}
               aria-current={on ? 'location' : undefined}
-              className={`${dirLink} ${on ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-white'}`}
+              className={`${dirLink} ${on ? 'text-amber-200 font-bold bg-gradient-to-b from-[#211a11] to-[#362b1a] shadow-[inset_0_-2px_0_#d2b877]' : 'text-sanctuary-300 hover:text-white'}`}
               {...link(tierHash(tk))}
             >
               <span className="whitespace-nowrap">{isEn ? `${TIER_LABEL_EN[tk]} tier` : `${TIER_LABEL[tk]}品階`}</span>

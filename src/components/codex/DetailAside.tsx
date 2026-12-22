@@ -4,9 +4,9 @@ export const FactGrid: React.FC<{ rows: { label: string; value: string }[]; acce
   const shown = rows.filter((row) => row.value.trim());
   if (!shown.length) return null;
   return (
-    <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+    <dl className="d2-facts">
       {shown.map((row) => (
-        <div key={row.label} className="min-w-0 rounded-lg border border-sanctuary-800 bg-sanctuary-950/80 px-3 py-2">
+        <div key={row.label}>
           {/* 標籤固定一行（窄格以 ellipsis 截斷，title 顯示全文）；數值維持 14px 可換行，但不在詞中間斷 */}
           <dt className={`text-xs tracking-wide truncate ${accent}`} title={row.label}>{row.label}</dt>
           <dd className="text-sm text-sanctuary-100 font-medium break-words [text-wrap:pretty] tabular-nums">{row.value}</dd>

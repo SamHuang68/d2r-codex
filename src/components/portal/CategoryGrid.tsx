@@ -43,7 +43,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onNavigateTab }) => 
       <div className="columns-2 lg:columns-3 gap-x-6 sm:gap-x-10 !mt-8">
         {groups.map((g) => (
           <section key={g.category} className="break-inside-avoid pb-6">
-            <h3 className="font-diablo text-lg font-bold text-d2-gold border-b border-sanctuary-600 pb-1.5 mb-1">{t(g.category, g.categoryEn)}</h3>
+            <h3 className="font-diablo text-lg font-bold text-d2-gold d2-rule pb-1.5 mb-1">{t(g.category, g.categoryEn)}</h3>
             {g.items.map((m) => (
               <a
                 key={m.id}

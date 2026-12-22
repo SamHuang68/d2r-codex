@@ -440,7 +440,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-diablo text-[1.625rem] font-bold leading-tight text-d2-set">{itemLink(set.id, isEn && set.nameEn ? set.nameEn : set.name)}</h3>
               {setPatch34 && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-purple-900/70 text-purple-200 border border-purple-500/40 font-semibold">
+                <span className="d2-tag font-mono text-purple-200 font-semibold">
                   {isEn ? 'S16 Preview' : 'S16 改動預覽'}
                 </span>
               )}
@@ -471,7 +471,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                     <div className="font-diablo font-bold text-d2-set text-lg leading-snug flex items-center justify-between gap-1 flex-wrap">
                       <span>{itemLink(piece.id, isEn && piece.nameEn ? piece.nameEn : piece.name)} {!isEn && piece.nameEn && <span className="font-sans text-xs text-sanctuary-400 font-normal">({piece.nameEn})</span>}</span>
                       {piecePatch34 && (
-                        <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-purple-900/60 text-purple-300 border border-purple-500/40">
+                        <span className="d2-tag font-mono text-purple-300">
                           {isEn ? 'S16' : 'S16 改動'}
                         </span>
                       )}

@@ -44,7 +44,7 @@ interface ListRowProps {
 
 /** 清單的一列：分隔線而不是一格一格的卡片，整列可點 */
 export const ListRow: React.FC<ListRowProps> = ({ id, href, open, wide, onPick, onOpen, hint, className = '', children, detail }) => {
-  const cls = `w-full text-left border-b border-sanctuary-750 min-h-12 px-2 py-1.5 scroll-mt-40 ${open ? 'bg-[#33291a] shadow-[inset_0_0_0_1px_#5a4c2f]' : 'hover:bg-sanctuary-850'} ${className}`;
+  const cls = `w-full text-left border-b border-sanctuary-750 min-h-12 px-2 py-1.5 scroll-mt-40 ${open ? 'd2-picked' : 'hover:bg-sanctuary-850'} ${className}`;
   return (
     <div>
       {href && wide ? (

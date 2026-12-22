@@ -167,7 +167,7 @@ export const UniqueUpgrades: React.FC = () => {
           <UpgradeTable rows={playerRows} who="player" noteHead="用於流派" noteHeadEn="Used in builds" note={(r) => (
             <div className="flex flex-wrap gap-1">
               {byClass(used.get(r.id) ?? []).map(([code, list]) => (
-                <span key={code} title={list.map((b) => (isEn ? b.main : b.name)).join(isEn ? ', ' : '、')} className="text-xs px-1.5 py-0.5 rounded border border-sanctuary-700 text-sanctuary-300">{isEn ? CLASS_CODE_EN[code] : CLASS_CODE_ZH[code]} × {list.length}</span>
+                <span key={code} title={list.map((b) => (isEn ? b.main : b.name)).join(isEn ? ', ' : '、')} className="d2-tag text-sanctuary-300">{isEn ? CLASS_CODE_EN[code] : CLASS_CODE_ZH[code]} × {list.length}</span>
               ))}
             </div>
           )} />

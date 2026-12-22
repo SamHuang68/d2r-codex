@@ -82,7 +82,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
           <div>
             <h2 className="font-diablo text-base font-bold text-sanctuary-100 flex items-center gap-2">
               <span>{t('跨裝備特殊屬性篩選', 'Cross-Equipment Special Property Filter')}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-d2-unique/15 text-d2-unique border border-d2-unique/30 font-sans font-semibold">
+              <span className="d2-tag text-d2-unique font-sans font-semibold">
                 {t('暗金 · 套裝 · 符文組', 'Uniques · Sets · Runewords')}
               </span>
             </h2>
@@ -138,7 +138,7 @@ export const CrossPropertyFilterBar: React.FC<CrossPropertyFilterBarProps> = ({
             aria-label={isEn ? 'Filter by slot' : '依裝備部位篩選'}
             value={selectedSlot}
             onChange={(e) => onSelectSlot(e.target.value as any)}
-            className="min-h-11 bg-sanctuary-900 border border-sanctuary-750 rounded-lg px-2.5 text-xs text-sanctuary-200 focus:outline-none focus:border-d2-gold focus-visible:ring-2 focus-visible:ring-d2-gold"
+            className="d2-field"
           >
             {slotOptions.map((opt) => (
               <option key={opt.id} value={opt.id}>

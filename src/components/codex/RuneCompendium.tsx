@@ -197,7 +197,7 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
           if (tierFilter !== 'all' && tierFilter !== grp.id) return null;
           return (
             <section key={grp.id} id={`rune-tier-${grp.id}`} aria-label={grp.label} className="scroll-mt-20 mb-6">
-              <h2 className="d2-h2 border-b border-sanctuary-600 pb-2">{grp.label} <span className="font-sans text-sm font-normal text-sanctuary-400">{grp.sub}</span></h2>
+              <h2 className="d2-h2 d2-rule pb-2">{grp.label} <span className="font-sans text-sm font-normal text-sanctuary-400">{grp.sub}</span></h2>
               {RUNES_DATA.filter((r) => grp.test(r.number)).map((r) => (
                 <ListRow
                   key={r.number}

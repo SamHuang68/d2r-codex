@@ -657,7 +657,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-xs whitespace-nowrap px-2 py-0.5 bg-amber-950/80 text-amber-300 border border-amber-600/50 font-mono font-bold shrink-0">
+                      <span className="d2-tag text-amber-300 font-mono font-bold shrink-0">
                         {isEn ? item.tierChangeEn : item.tierChange}
                       </span>
                     </div>
@@ -761,7 +761,7 @@ export const CubeCraftShowcase: React.FC<CubeCraftShowcaseProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className="text-xs whitespace-nowrap px-2 py-0.5 bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 font-mono font-bold shrink-0">
+                      <span className="d2-tag text-emerald-300 font-mono font-bold shrink-0">
                         {isEn ? `Max ${item.maxSockets} Sockets` : `最大 ${item.maxSockets} 孔`}
                       </span>
                     </div>

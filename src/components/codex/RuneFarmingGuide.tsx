@@ -140,7 +140,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="font-diablo text-base font-bold text-amber-300 flex items-center gap-2">
                   <span>{isEn ? currentInsight.titleEn : currentInsight.titleZh}</span>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-400 font-normal">
+                  <span className="d2-tag font-mono text-amber-400 font-normal">
                     {isEn ? currentInsight.tagEn : currentInsight.tagZh}
                   </span>
                 </h4>
@@ -454,7 +454,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                       {s.act === 0 ? t('全章', 'All') : isEn ? `Act ${s.act}` : `第 ${s.act} 章`}
                     </td>
                     <td className="py-3 px-3">
-                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-sanctuary-300">
+                      <span className="d2-tag font-mono text-sanctuary-300">
                         {isEn ? s.categoryLabelEn : s.categoryLabelZh}
                       </span>
                     </td>
@@ -556,15 +556,15 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                     {/* 頭部：名稱、章節與角色定位 */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-700/50">
+                        <span className="d2-tag font-mono font-bold text-red-300">
                           {isEn ? `Act ${boss.act}` : `第 ${boss.act} 章`}
                         </span>
-                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-amber-300">
+                        <span className="d2-tag font-mono text-amber-300">
                           {isEn ? boss.farmRoleEn : boss.farmRoleZh}
                         </span>
                       </div>
                       {isHellMatch && (
-                        <span className="text-xs font-mono px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span className="d2-tag font-mono font-bold text-amber-300">
                           ✓ {t('涵蓋目標', 'Matches Filter')}
                         </span>
                       )}

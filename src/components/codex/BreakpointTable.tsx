@@ -262,7 +262,7 @@ export const BreakpointTable: React.FC<BreakpointTableProps> = ({ initialClass =
                           return (
                             <span
                               key={i}
-                              className="px-1.5 py-0.5 text-xs rounded bg-sanctuary-900 text-sanctuary-300 border border-sanctuary-800"
+                              className="d2-tag text-sanctuary-300"
                             >
                               {immDisplay}
                             </span>

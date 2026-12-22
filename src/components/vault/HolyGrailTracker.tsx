@@ -503,13 +503,13 @@ export const HolyGrailTracker: React.FC = () => {
           </dl>
         </div>
 
-        <div className="h-3 bg-black border border-sanctuary-700"><div className="h-full bg-d2-gold" style={{ width: `${progressPercent}%` }} /></div>
+        <div className="h-3 bg-[#080604] border border-sanctuary-700 shadow-[inset_0_2px_4px_#000]"><div className="h-full bg-gradient-to-b from-[#e2cd94] to-[#c3a763]" style={{ width: `${progressPercent}%` }} /></div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-3 text-sm">
           {slotStats.map((slot) => (
             <div key={slot.id}>
               <div className="flex justify-between"><span className="text-sanctuary-200">{slot.label}</span><span className="text-sanctuary-400">{slot.obtained}/{slot.total}　<b className="text-sanctuary-100">{slot.pct}%</b></span></div>
-              <div className="mt-1 h-1.5 bg-black"><div className="h-full bg-d2-gold" style={{ width: `${slot.pct}%` }} /></div>
+              <div className="mt-1 h-1.5 bg-[#080604] shadow-[inset_0_0_0_1px_#352b1c]"><div className="h-full bg-gradient-to-b from-[#e2cd94] to-[#c3a763]" style={{ width: `${slot.pct}%` }} /></div>
             </div>
           ))}
         </div>

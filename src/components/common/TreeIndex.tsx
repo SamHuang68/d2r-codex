@@ -12,8 +12,8 @@ const TONE: Record<IndexTone, { text: string }> = {
   socket: { text: 'text-sanctuary-100' },
   magic: { text: 'text-d2-magic' },
 };
-// 選取一律舊金，和側邊欄、分段切換同一種狀態
-const PICKED = 'bg-d2-gold text-sanctuary-950';
+// 和側邊欄、清單列同一種「目前位置」
+const PICKED = 'd2-picked';
 
 interface TreeIndexProps {
   /** 索引標題，例如「裝備索引」 */
@@ -207,8 +207,8 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
   );
 
   const panel = (
-    <div className="border border-sanctuary-700 bg-sanctuary-900">
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-sanctuary-800">
+    <div className="d2-slab">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-sanctuary-750">
         <div className="flex items-center gap-1.5 text-xs font-bold text-sanctuary-200">
           <ListTree className={`w-3.5 h-3.5 ${t.text}`} />
           {title}
@@ -266,7 +266,7 @@ export const TreeIndex: React.FC<TreeIndexProps> = ({
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
           aria-expanded={mobileOpen}
-          className="lg:hidden w-full flex items-center justify-between gap-2 rounded-xl border border-sanctuary-700 bg-sanctuary-900 px-3.5 py-2.5 text-left"
+          className="lg:hidden w-full flex items-center justify-between gap-2 d2-slab px-3.5 py-2.5 text-left"
         >
           <span className="flex items-center gap-2 min-w-0">
             <ListTree className={`w-4 h-4 shrink-0 ${t.text}`} />
@@ -327,7 +327,7 @@ export const SectionHead: React.FC<{
     ? `${title}${sub ? ` ${sub}` : ''}, ${countText} items`
     : `${title}${sub ? ` ${sub}` : ''}，${countText} 項`;
   return (
-    <div id={id} className={`flex items-baseline justify-between gap-3 border-b border-sanctuary-600 pb-1.5 scroll-mt-20`}>
+    <div id={id} className={`flex items-baseline justify-between gap-3 d2-rule pb-1.5 scroll-mt-20`}>
       {/* title／sub／count 各自為不可拆的單位：手機換行顯示全文；寬畫面過長時省略並以 title 屬性顯示全文，英文副標次之，數量永不縮 */}
       <Tag aria-label={ariaLabel} className={`flex flex-wrap sm:flex-nowrap items-baseline gap-x-1.5 min-w-0 font-diablo font-bold ${level === 2 ? 'text-xl' : 'text-lg'} ${TONE[tone].text}`}>
         <span className="min-w-0 sm:truncate sm:whitespace-nowrap" title={title}>{title}</span>

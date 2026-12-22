@@ -179,7 +179,7 @@ export const SkillSynergyPanel: React.FC<SkillSynergyPanelProps> = ({
             </span>
           </div>
           {synergyProfile.totalIncomingPercent > 0 && (
-            <span className="text-xs font-mono font-bold text-d2-cold bg-cyan-950/80 px-2 py-0.5 border border-cyan-800">
+            <span className="d2-tag font-mono font-bold text-d2-cold">
               {isEn
                 ? `+${synergyProfile.totalIncomingPercent}% Total Synergy Bonus`
                 : `已累積 +${synergyProfile.totalIncomingPercent}% 協同增幅`}

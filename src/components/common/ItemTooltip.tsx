@@ -125,7 +125,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
       {badges && badges.length > 0 && (
         <div className={`flex flex-wrap gap-1 pt-1.5 ${row ? '' : 'justify-center'}`}>
           {badges.map((b) => (
-            <span key={b} className="text-xs px-1.5 text-d2-gold border border-sanctuary-600">
+            <span key={b} className="d2-tag text-d2-gold">
               {b}
             </span>
           ))}

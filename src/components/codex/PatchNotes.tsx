@@ -74,7 +74,7 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
 
   /** 分級與類型，例如「菁英・頭盔」 */
   const gearText = (r: PatchRow) => [r.tier && (isEn ? TIER_LABEL_EN : TIER_LABEL)[r.tier], r.type && (isEn ? r.type.en : r.type.zh)].filter(Boolean).join(isEn ? ' · ' : '・');
-  const tag = 'text-xs rounded border border-sanctuary-700 px-1.5 py-0.5 text-sanctuary-300';
+  const tag = 'd2-tag text-sanctuary-300';
 
   const chips = (list: PatchRow[]) => (
     <ul className="flex flex-wrap gap-x-5 gap-y-1">
@@ -96,7 +96,7 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
             {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{r.nameEn}</span>}
             <span className={tag}>{isEn ? KIND_LABEL[r.entry.kind].en : KIND_LABEL[r.entry.kind].zh}</span>
             {gearText(r) && <span className={tag}>{gearText(r)}</span>}
-            {r.entry.ladderOnly && <span className="text-xs rounded border border-amber-600/60 px-1.5 py-0.5 text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
+            {r.entry.ladderOnly && <span className="d2-tag text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
           </div>
           {r.entry.parentSet && <div className="text-xs text-sanctuary-400 mt-0.5">{t('所屬套裝：', 'Set: ')}{r.entry.parentSet}</div>}
           <ul className="mt-2 space-y-1 text-sm text-sanctuary-200">
