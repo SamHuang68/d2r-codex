@@ -230,7 +230,7 @@ export const ValuationGuide: React.FC = () => {
             if (rows.length === 0) return null;
             return (
               <section key={cat.id} id={`val-${cat.id}`} aria-label={isEn ? cat.labelEn : cat.label} className="scroll-mt-20">
-                <h2 className="d2-h2 border-b border-sanctuary-600 pb-2">{isEn ? cat.labelEn : cat.label} <span className="font-sans text-sm font-normal text-sanctuary-400">{rows.length}</span></h2>
+                <h2 className="d2-h2 d2-rule pb-2">{isEn ? cat.labelEn : cat.label} <span className="font-sans text-sm font-normal text-sanctuary-400">{rows.length}</span></h2>
                 {rows.map((item) => {
                   const isMagic = item.rarity === 'magic';
                   return (

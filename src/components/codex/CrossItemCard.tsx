@@ -39,7 +39,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
   // 1. 暗金裝備卡片 (Unique)
   if (item.rarity === 'unique') {
     return (
-      <div className={`bg-sanctuary-950 border border-sanctuary-800 hover:border-d2-unique/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
+      <div className={`d2-slab hover:border-d2-unique/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
         <div>
           {/* 標題列 */}
           <div className="flex items-start justify-between gap-3 border-b border-sanctuary-850 pb-3 mb-3">
@@ -58,7 +58,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                   <h4 className="font-diablo text-base font-bold text-d2-unique group-hover:text-amber-300 transition-colors break-normal">
                     {isEn && item.nameEn ? item.nameEn : item.name}
                   </h4>
-                  <span className={`text-xs px-1.5 py-0.5 rounded bg-d2-unique/20 text-d2-unique border border-d2-unique/40 font-mono shrink-0 ${NOWRAP}`}>
+                  <span className={`d2-tag text-d2-unique font-mono shrink-0`}>
                     {isEn ? 'Unique' : '暗金'}
                   </span>
                 </div>
@@ -76,22 +76,22 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
             {/* 標籤 Badge */}
             <div className="flex flex-col items-end gap-1 shrink-0">
               {patch34 && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-purple-900/60 text-purple-200 border border-purple-500/40 font-semibold font-mono ${NOWRAP}`}>
+                <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
                   {isEn ? 'S16 Preview' : 'S16 改動預覽'}
                 </span>
               )}
               {item.isNewDLC && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-d2-fire/20 text-d2-fire border border-d2-fire/40 font-bold font-mono ${NOWRAP}`}>
+                <span className={`d2-tag text-d2-fire font-bold font-mono`}>
                   RotW DLC
                 </span>
               )}
               {item.ladderOnly && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-d2-unique/20 text-d2-unique border border-d2-unique/40 font-medium ${NOWRAP}`}>
+                <span className={`d2-tag text-d2-unique font-medium`}>
                   {isEn ? 'Ladder Only' : '天梯限定'}
                 </span>
               )}
               {item.classOnly && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-sanctuary-900 text-d2-magic border border-d2-magic/30 font-medium ${NOWRAP}`}>
+                <span className={`d2-tag text-d2-magic font-medium`}>
                   {isEn ? `${CLASS_NAME_EN[item.classOnly] || item.classOnly} Only` : `${item.classOnly}專用`}
                 </span>
               )}
@@ -164,7 +164,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
   // 2. 套裝配件卡片 (Set)
   if (item.rarity === 'set') {
     return (
-      <div className={`bg-sanctuary-950 border border-sanctuary-800 hover:border-d2-set/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
+      <div className={`d2-slab hover:border-d2-set/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
         <div>
           {/* 標題列 */}
           <div className="flex items-start justify-between gap-3 border-b border-sanctuary-850 pb-3 mb-3">
@@ -183,7 +183,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                   <h4 className="font-diablo text-base font-bold text-d2-set group-hover:text-green-300 transition-colors break-normal">
                     {isEn && item.nameEn ? item.nameEn : item.name}
                   </h4>
-                  <span className={`text-xs px-1.5 py-0.5 rounded bg-d2-set/20 text-d2-set border border-d2-set/40 font-mono shrink-0 ${NOWRAP}`}>
+                  <span className={`d2-tag text-d2-set font-mono shrink-0`}>
                     {isEn ? 'Set Piece' : '套裝配件'}
                   </span>
                 </div>
@@ -201,12 +201,12 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
             {/* 專用標籤 */}
             <div className="flex flex-col items-end gap-1 shrink-0">
               {patch34 && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-purple-900/60 text-purple-200 border border-purple-500/40 font-semibold font-mono ${NOWRAP}`}>
+                <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
                   {isEn ? 'S16 Preview' : 'S16 改動預覽'}
                 </span>
               )}
               {item.classOnly && (
-                <span className={`text-xs px-2 py-0.5 rounded bg-sanctuary-900 text-d2-set border border-d2-set/30 font-medium ${NOWRAP}`}>
+                <span className={`d2-tag text-d2-set font-medium`}>
                   {isEn ? `${CLASS_NAME_EN[item.classOnly] || item.classOnly} Only` : `${item.classOnly}專用`}
                 </span>
               )}
@@ -277,7 +277,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
   // 3. 符文之語卡片 (Runeword)
   const allowedBasesText = `${isEn ? 'Allowed Bases: ' : '適用底材: '}${isEn && item.baseItemEn ? item.baseItemEn : item.baseItem}`;
   return (
-    <div className={`bg-sanctuary-950 border border-sanctuary-800 hover:border-d2-rune/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
+    <div className={`d2-slab hover:border-d2-rune/60 rounded-xl p-4 sm:p-5 transition-all flex flex-col justify-between group ${patch34 ? 'xl:col-span-2' : ''}`}>
       <div>
         {/* 標題列 */}
         <div className="flex items-start justify-between gap-3 border-b border-sanctuary-850 pb-3 mb-3">
@@ -295,7 +295,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                 <h4 className="font-diablo text-base font-bold text-d2-unique group-hover:text-amber-300 transition-colors break-normal">
                   {isEn && item.nameEn ? item.nameEn : item.name}
                 </h4>
-                <span className={`text-xs px-1.5 py-0.5 rounded bg-d2-rune/20 text-d2-rune border border-d2-rune/40 font-mono font-semibold shrink-0 ${NOWRAP}`}>
+                <span className={`d2-tag text-d2-rune font-mono font-semibold shrink-0`}>
                   {isEn ? `Runeword (${item.sockets} Sockets)` : `符文之語 (${item.sockets} 孔)`}
                 </span>
               </div>
@@ -313,17 +313,17 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
           {/* 標籤 Badge */}
           <div className="flex flex-col items-end gap-1 shrink-0">
             {patch34 && (
-              <span className={`text-xs px-2 py-0.5 rounded bg-purple-900/60 text-purple-200 border border-purple-500/40 font-semibold font-mono ${NOWRAP}`}>
+              <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
                 {isEn ? 'S16 Preview' : 'S16 改動預覽'}
               </span>
             )}
             {item.isNewDLC && (
-              <span className={`text-xs px-2 py-0.5 rounded bg-d2-fire/20 text-d2-fire border border-d2-fire/40 font-bold font-mono ${NOWRAP}`}>
+              <span className={`d2-tag text-d2-fire font-bold font-mono`}>
                 RotW DLC
               </span>
             )}
             {item.ladderOnly && (
-              <span className={`text-xs px-2 py-0.5 rounded bg-d2-unique/20 text-d2-unique border border-d2-unique/40 font-medium ${NOWRAP}`}>
+              <span className={`d2-tag text-d2-unique font-medium`}>
                 {isEn ? 'Ladder Only' : '天梯限定'}
               </span>
             )}

@@ -40,7 +40,7 @@ export const MaxBlockAegis: React.FC<MaxBlockAegisProps> = ({
           <div>
             <h2 className="d2-h2">
               <span>{isEn ? '75% Max Block Aegis Defense Station' : '75% 滿格擋防禦圓盤儀表 (Max Block Aegis)'}</span>
-              <span className="text-xs px-2 py-0.5 bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-mono font-bold">
+              <span className="d2-tag text-d2-gold font-mono font-bold">
                 75% CAP
               </span>
             </h2>

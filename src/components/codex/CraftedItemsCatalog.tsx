@@ -281,7 +281,7 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                         {isEn ? fam.labelEn : fam.label}
                       </span>
                       {r.highlight && (
-                        <span className="text-xs whitespace-nowrap px-1.5 py-0.5 rounded bg-amber-950/70 text-d2-gold border border-d2-gold/40 font-semibold">
+                        <span className="d2-tag text-d2-gold font-semibold">
                           ★ {isEn ? r.highlight.tagEn : r.highlight.tag}
                         </span>
                       )}
@@ -307,14 +307,14 @@ export const CraftedItemsCatalog: React.FC<CraftedItemsCatalogProps> = ({ onNavi
                           {r.runeNumber}# {isEn ? r.runeNameEn : r.runeName}
                         </button>
                       ) : (
-                        <span className="px-2 py-0.5 rounded bg-d2-rune/15 text-d2-rune border border-d2-rune/40 font-mono">
+                        <span className="d2-tag text-d2-rune font-mono">
                           {r.runeNumber}# {isEn ? r.runeNameEn : r.runeName}
                         </span>
                       )}
                       <span className={`px-2 py-0.5 rounded border ${fam.badgeCls}`}>
                         {isEn ? r.gemNameEn : r.gemName}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-sanctuary-950 text-sanctuary-300 border border-sanctuary-800">
+                      <span className="d2-tag text-sanctuary-300">
                         {t('任意珠寶', 'Any Jewel')}
                       </span>
                     </div>

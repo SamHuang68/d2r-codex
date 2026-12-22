@@ -212,7 +212,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                         )}
                       </div>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-d2-magic/15 text-d2-magic border border-d2-magic/30 font-medium">
+                    <span className="d2-tag text-d2-magic font-medium">
                       {isEn ? `Req Lv ${gem.requiredLevel}` : `需求 Lv ${gem.requiredLevel}`}
                     </span>
                   </div>
@@ -312,7 +312,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-750 text-d2-fire font-bold">
+                    <span className="d2-tag text-d2-fire font-bold">
                       Act {item.act}
                     </span>
                   </div>
@@ -451,7 +451,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-sanctuary-900 border border-sanctuary-800 text-sanctuary-300 font-medium">
+                    <span className="d2-tag text-sanctuary-300 font-medium">
                       {pot.category.toUpperCase()}
                     </span>
                   </div>
@@ -522,7 +522,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs px-1.5 py-0.2 rounded font-mono font-bold bg-d2-gold/20 text-d2-gold border border-d2-gold/40 shrink-0">
+                    <span className="d2-tag font-mono font-bold text-d2-gold shrink-0">
                       {isEn ? `Tier ${charm.tradeValueTier}` : `階級 ${charm.tradeValueTier}`}
                     </span>
                   </div>

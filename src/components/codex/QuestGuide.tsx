@@ -238,7 +238,7 @@ export const QuestGuide: React.FC = () => {
                               </span>
                             )}
                             {visual.isBoss && (
-                              <span className="text-xs px-2 py-0.5 bg-d2-gold/20 text-d2-gold border border-d2-gold/40 font-semibold flex items-center gap-1">
+                              <span className="d2-tag text-d2-gold font-semibold gap-1">
                                 <Flame className="w-3 h-3 text-d2-fire" />
                                 {isEn ? 'Key Objective / Boss' : '關鍵首領 / 目標'}
                               </span>

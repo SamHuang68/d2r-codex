@@ -16,9 +16,16 @@
 
   body {
     @apply bg-sanctuary-950 text-sanctuary-100 antialiased;
+    /* 頂欄下方由亮漸暗，內容區不是一整片死黑 */
+    background-image: linear-gradient(#15100a, #0c0906 26rem);
+    background-repeat: no-repeat;
     font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
   }
+
+  /* 底線退到文字後面，滑過才變實 */
+  :where(a, button) { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.22em; }
+  :where(a, button):hover { text-decoration-color: currentColor; }
 
   /* 鍵盤焦點。utilities 的 focus:outline-none 會蓋掉這條；用了它的控制項必須自己補 focus-visible:ring-2 focus-visible:ring-d2-gold（或等效）樣式。 */
   :focus-visible {
@@ -70,28 +77,50 @@
   .d2-page > * + * { margin-top: 1.25rem; }
 
   /* 頁內段落：上緣一條分隔線，不用一格一格的框 */
-  .d2-sec { @apply border-t border-sanctuary-700 pt-4; }
+  .d2-sec { @apply border-t border-sanctuary-700 pt-4; border-image: linear-gradient(90deg, #5f4f31, #292117 75%) 1; }
   .d2-sec > * + * { margin-top: 0.75rem; }
   .d2-h2 { @apply font-diablo text-xl font-bold leading-snug text-sanctuary-100; }
+
+  /* 標題底線：由金漸淡 */
+  .d2-rule { border-bottom: 1px solid #5f4f31; border-image: linear-gradient(90deg, #8a713c, #423623 40%, #292117) 1; }
 
   /* 石面：噪點加暖色漸層，頂欄與橫幅用 */
   .d2-stone { background: var(--noise), linear-gradient(#261f16, #17120c); }
 
-  /* 篩選列：貼在頂欄下方 */
-  .d2-bar { @apply bg-sanctuary-900 border-y border-sanctuary-700 py-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2.5; }
+  /* 石板：面板與卡片。上亮下暗，頂緣一道細高光 */
+  .d2-slab { border: 1px solid #3a2f1f; background: linear-gradient(#1b160f, #120e09 12rem); box-shadow: inset 0 1px 0 rgba(235, 214, 160, 0.06); }
 
-  /* 分段切換：單選一律用這個；選取是舊金底、深色字 */
-  .d2-seg { @apply flex max-w-full overflow-x-auto border border-sanctuary-700 self-start; background: #080604; scrollbar-width: none; }
+  /* 清單中的目前位置（側邊欄、目錄、清單列）：左側金線加淡金底；實心金只留給分段切換 */
+  .d2-picked { color: #f3e2ab; background: linear-gradient(90deg, rgba(210, 184, 119, 0.26), rgba(210, 184, 119, 0.08)); box-shadow: inset 2px 0 0 #d2b877; }
+
+  /* 標籤：底與框都由文字色淡化而來，只要給文字色 */
+  .d2-tag { @apply inline-flex items-center whitespace-nowrap px-1.5 text-xs; min-height: 1.5rem; background: color-mix(in srgb, currentColor 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
+
+  /* 數據格：一塊石板切成數格，格間一條細線 */
+  .d2-facts { @apply d2-slab; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); overflow: hidden; }
+  .d2-facts > div { min-width: 0; margin: -1px 0 0 -1px; padding: 0.625rem 0.875rem; border: solid #352b1c; border-width: 1px 0 0 1px; }
+
+  /* 篩選列：貼在頂欄下方 */
+  .d2-bar { @apply border-y border-sanctuary-700 py-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2.5; background: linear-gradient(#18130d, #110d09); }
+
+  /* 分段切換：單選一律用這個；凹槽裡嵌一塊有刻面的金牌 */
+  .d2-seg { @apply flex max-w-full overflow-x-auto border border-sanctuary-700 self-start; background: #080604; box-shadow: inset 0 2px 5px #000; scrollbar-width: none; }
   .d2-seg > button { @apply text-sanctuary-400;
     @apply shrink-0 min-h-11 px-4 text-sm whitespace-nowrap flex items-center justify-center gap-1.5; border-radius: 0; }
+  .d2-seg > button + button { border-left: 1px solid #292117; }
   .d2-seg > button:hover { @apply text-sanctuary-100; }
-  .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]), .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]):hover { @apply bg-d2-gold text-sanctuary-950 font-bold; }
+  .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]), .d2-seg > button:is([aria-pressed="true"], [aria-selected="true"]):hover { @apply text-sanctuary-950 font-bold; background: linear-gradient(#e2cd94, #c3a763); box-shadow: inset 0 1px 0 #f6e8bd, inset 0 -1px 0 #93794250; }
   .d2-seg > button:focus-visible { outline-offset: -3px; }
 
   /* 輸入框、下拉與核取方塊 */
-  .d2-field { @apply min-h-11 border border-sanctuary-600 px-3 text-sm text-sanctuary-100 placeholder-sanctuary-400; background-color: #080604; border-radius: 0; }
+  .d2-field { @apply min-h-11 border border-sanctuary-600 px-3 text-sm text-sanctuary-100 placeholder-sanctuary-400; border-color: #6b5a37; background-color: #080604; box-shadow: inset 0 2px 5px #000; border-radius: 0; transition: border-color 150ms ease; }
+  .d2-field:hover { border-color: #8a713c; }
+  select.d2-field { appearance: none; padding-right: 1.75rem; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d2b877' stroke-width='1.6'><path d='M1.5 1.5 6 6l4.5-4.5'/></svg>"); background-repeat: no-repeat; background-position: right 0.625rem center; }
   .d2-check { @apply inline-flex items-center gap-2 min-h-11 text-sm text-sanctuary-200 cursor-pointer select-none; }
-  .d2-check input { @apply w-[1.125rem] h-[1.125rem]; accent-color: #d2b877; }
+  .d2-check input { @apply w-[1.125rem] h-[1.125rem] shrink-0 cursor-pointer; appearance: none; border: 1px solid #6b5a37; background: #080604 center / 0.75rem no-repeat; box-shadow: inset 0 1px 3px #000; }
+  .d2-check:hover input { border-color: #a58d55; }
+  .d2-check input:checked { border-color: #d2b877; background-color: #d2b877; box-shadow: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230c0906' stroke-width='2'><path d='m2 6.2 2.8 2.8L10 3.4'/></svg>"); }
+  @media (forced-colors: active) { select.d2-field, .d2-check input { appearance: auto; } }
 
   /* 按鈕：古銅；每頁最重要的一個動作加 d2-btn-ember */
   .d2-btn { @apply inline-flex items-center justify-center gap-2 min-h-10 px-4 text-sm font-bold cursor-pointer; color: #f1da8c; background: linear-gradient(#4a3a1f, #2b2112); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #6b5a37; }
@@ -99,16 +128,19 @@
   .d2-btn-ember { color: #fff3dc; background: linear-gradient(#b04314, #7c2a09); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #e98a4d; }
   .d2-btn-ember:hover { background: linear-gradient(#c04a16, #8f330d); }
 
-  /* 物品提示框：雙層舊金框，詳情面板用 */
-  .d2-tip { background: var(--noise), radial-gradient(120% 60% at 50% 0, #2c2418, transparent 70%), #0e0b08; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #5a4c2f, inset 0 0 0 5px #0a0806, inset 0 0 0 6px #6b5a37, 0 18px 40px #000; }
+  /* 物品提示框：雙層舊金框加四角包角，詳情面板用 */
+  .d2-tip { --k: linear-gradient(#b89c5c, #b89c5c) no-repeat; background:
+      var(--k) left 9px top 9px / 10px 1px, var(--k) left 9px top 9px / 1px 10px, var(--k) right 9px top 9px / 10px 1px, var(--k) right 9px top 9px / 1px 10px,
+      var(--k) left 9px bottom 9px / 10px 1px, var(--k) left 9px bottom 9px / 1px 10px, var(--k) right 9px bottom 9px / 10px 1px, var(--k) right 9px bottom 9px / 1px 10px,
+      var(--noise), radial-gradient(120% 60% at 50% 0, #2c2418, transparent 70%), #0e0b08; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #5a4c2f, inset 0 0 0 5px #0a0806, inset 0 0 0 6px #4a3e27, 0 18px 40px #000; }
 
   /* 切換鈕：不成組分段時用（數量多、會換行的篩選） */
   .d2-tog { @apply inline-flex items-center gap-1.5 shrink-0 min-h-10 px-3 text-sm text-sanctuary-300 text-left cursor-pointer; }
   .d2-tog:hover { @apply text-sanctuary-100 bg-sanctuary-850; }
   .d2-link { @apply inline-flex items-center min-h-8 text-left text-sm text-sanctuary-200 cursor-pointer underline-offset-4; }
   .d2-link:hover { @apply text-d2-gold underline; }
-  .d2-tog[aria-current="location"] { color: #f1da8c; background: #2c2418; box-shadow: inset 0 -2px 0 #d2b877; }
-  .d2-tog:is([aria-pressed="true"], [aria-selected="true"]) { color: #f1da8c; background: #2c2418; box-shadow: inset 0 -2px 0 #d2b877; }
+  .d2-tog[aria-current="location"] { color: #f1da8c; background: linear-gradient(#211a11, #362b1a); box-shadow: inset 0 -2px 0 #d2b877; }
+  .d2-tog:is([aria-pressed="true"], [aria-selected="true"]) { color: #f1da8c; background: linear-gradient(#211a11, #362b1a); box-shadow: inset 0 -2px 0 #d2b877; }
 
   /* 職業立像列 */
   .d2-classes { @apply flex border-b border-sanctuary-600; background: radial-gradient(70% 90% at 50% 118%, #a8430d 0, #4e1c08 42%, transparent 78%), #0c0a09; }
@@ -116,7 +148,7 @@
   .d2-classes img { position: absolute; top: 0; left: 50%; height: 15rem; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); mix-blend-mode: lighten; filter: brightness(0.7) saturate(0.75); transition: filter 0.2s; -webkit-mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); }
   .d2-classes button:hover img { filter: brightness(1); }
   .d2-classes button[aria-pressed="true"] img { filter: brightness(1.3); }
-  .d2-classes button[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #d2b877; }
+  .d2-classes button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, transparent, #e2cd94 25% 75%, transparent); }
   .d2-classes button:focus-visible { outline-offset: -4px; }
   .d2-classes b { position: absolute; inset: auto 0 0; padding: 1.75rem 0.25rem 0.625rem; font: 900 1rem/1.25 var(--font-title); text-align: center; color: #e0d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000; background: linear-gradient(transparent, rgba(12, 9, 6, 0.85)); }
   .d2-classes button[aria-pressed="true"] b { color: #f1da8c; }
@@ -140,7 +172,7 @@
   .d2-acts button { @apply px-4 py-3.5 text-left border-l border-sanctuary-750 cursor-pointer; }
   .d2-acts button:first-child { border-left-width: 0; }
   .d2-acts button:hover { @apply bg-sanctuary-850; }
-  .d2-acts button[aria-pressed="true"] { background: #2c2418; box-shadow: inset 0 -3px 0 #d2b877; }
+  .d2-acts button[aria-pressed="true"] { background: linear-gradient(#211a11, #362b1a); box-shadow: inset 0 -3px 0 #d2b877; }
 
   /* 斷點檔位尺 */
   .d2-bps { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); @apply border-t border-l border-sanctuary-700; }
@@ -151,7 +183,7 @@
   .d2-bps span { @apply text-sm text-sanctuary-400; }
   .d2-bps button[data-past] { background: #2c2418; }
   .d2-bps button[data-past] b { color: #f1da8c; }
-  .d2-bps button[aria-pressed="true"] { @apply bg-d2-gold; }
+  .d2-bps button[aria-pressed="true"] { background: linear-gradient(#e2cd94, #c3a763); box-shadow: inset 0 1px 0 #f6e8bd; }
   .d2-bps button[aria-pressed="true"] :is(b, span) { @apply text-sanctuary-950; }
 
   /* 單一職業的大幅立像 */
@@ -191,8 +223,8 @@
   .d2-res[data-e="lightning"] { --c: #ffe35a; }
   .d2-res[data-e="cold"] { --c: #6cc8ff; }
   .d2-res[data-e="poison"] { --c: #62e06f; }
-  .d2-res[data-l="im"] { background: var(--c); color: #140e07; font-weight: 700; }
-  .d2-res[data-l="hi"] { background: color-mix(in srgb, var(--c) 24%, #0c0906); color: var(--c); }
+  .d2-res[data-l="im"] { background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 84%, #0c0906)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); color: #140e07; font-weight: 700; }
+  .d2-res[data-l="hi"] { background: color-mix(in srgb, var(--c) 17%, #0c0906); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); }
   .d2-res[data-l="wk"] { box-shadow: inset 0 0 0 2px var(--c); color: #fff; font-weight: 700; }
   .d2-res[data-l="md"] { color: #cfc4a8; }
   .d2-res[data-l="z"] { color: #a09272; }
@@ -261,7 +293,7 @@
 }
 
 /* 內容淡入：只用 opacity，不位移、不延遲內容出現（起點 0.6 已可讀） */
-.d2-fade-in { animation: d2-fade-in 160ms ease-out both; }
+.d2-fade-in { animation: d2-fade-in 160ms ease-out; /* 不加 both：播完若留著會自成圖層，裡面 .d2-art 的去黑底就失效 */ }
 @keyframes d2-fade-in {
   from { opacity: 0.6; }
   to { opacity: 1; }

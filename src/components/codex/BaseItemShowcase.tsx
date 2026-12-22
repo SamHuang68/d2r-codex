@@ -534,7 +534,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-sanctuary-800">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-sanctuary-800 text-xs font-mono text-d2-gold font-bold border border-d2-gold/30">
+                        <span className="d2-tag font-mono text-d2-gold font-bold">
                           {isEn ? matchup.badgeEn : matchup.badge}
                         </span>
                         <h3 className="text-base md:text-lg font-diablo font-bold text-sanctuary-100 group-hover:text-d2-socket transition-colors break-words">
@@ -687,7 +687,7 @@ export const BaseItemShowcase: React.FC<BaseItemShowcaseProps> = ({
                       {(isEn ? tier.examplesEn : tier.examples).map((ex) => (
                         <span
                           key={ex}
-                          className="px-2 py-0.5 rounded-md bg-sanctuary-900/80 border border-sanctuary-800 text-xs text-sanctuary-200 font-mono"
+                          className="d2-tag text-sanctuary-200 font-mono"
                         >
                           {ex}
                         </span>

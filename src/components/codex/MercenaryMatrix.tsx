@@ -175,7 +175,7 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
           <img
             src={getMercenaryVisual(`act${tier.mercAct === 1 ? '1_rogue' : tier.mercAct === 2 ? '2_desert' : tier.mercAct === 3 ? '3_ironwolf' : '5_barbarian'}`).image}
             alt=""
-            className="w-9 h-9 object-cover object-top shrink-0"
+            className="d2-art w-9 h-9 object-cover object-top shrink-0"
             loading="lazy"
           />
           <span className="font-bold text-sanctuary-100 min-w-0">{isEn ? (MERC_TYPE_EN[tier.mercTypeZh] || tier.mercTypeZh) : tier.mercTypeZh}</span>

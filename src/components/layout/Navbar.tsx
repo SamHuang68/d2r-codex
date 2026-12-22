@@ -34,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full d2-stone border-b border-black shadow-[0_1px_0_#5a4c2f]">
+    <header className="sticky top-0 z-40 w-full d2-stone border-b border-black shadow-[inset_0_1px_0_rgba(235,214,160,0.06),0_1px_0_#4a3e27,0_10px_24px_-14px_#000]">
       <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <a
           href={tabHref('overview')}
@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex items-center justify-center md:justify-start gap-2.5 min-h-11 min-w-11 px-3 md:flex-1 md:max-w-md border border-sanctuary-600 bg-[#080604] text-sm text-sanctuary-400 hover:border-d2-gold hover:text-sanctuary-200 transition-colors"
+            className="flex items-center justify-center md:justify-start gap-2.5 min-h-11 min-w-11 px-3 md:flex-1 md:max-w-md border border-sanctuary-600 bg-[#080604] shadow-[inset_0_2px_5px_#000] text-sm text-sanctuary-400 hover:border-d2-gold hover:text-sanctuary-200 transition-colors"
             title={t('按下 Q 或 / 鍵快速搜尋', 'Press Q or / to search')}
           >
             <Search aria-hidden="true" className="w-4 h-4 shrink-0 text-d2-gold" />
@@ -113,7 +113,7 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
   };
 
   return (
-    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-sanctuary-750 bg-sanctuary-900 transition-[width] duration-150 ${collapsed ? 'w-11' : 'w-44'}`}>
+    <aside aria-label={t('全站功能列', 'Site Navigation')} className={`hidden lg:block shrink-0 border-r border-sanctuary-750 bg-gradient-to-r from-[#16110b] to-[#110d09] transition-[width] duration-150 ${collapsed ? 'w-11' : 'w-44'}`}>
       <nav
         aria-label={t('全站分頁', 'Site Tabs')}
         className={`sticky top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto no-scrollbar pb-3`}
@@ -136,7 +136,7 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
         </button>
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.category} role="group" aria-label={t(group.category, group.categoryEn)} className={gi === 0 ? '' : collapsed ? 'mt-1 pt-1 border-t border-sanctuary-750' : 'mt-2'}>
-            <div className={collapsed ? 'sr-only' : 'pl-[1.125rem] text-xs leading-5 text-sanctuary-400 whitespace-nowrap'}>
+            <div className={collapsed ? 'sr-only' : 'flex items-center gap-2 pl-[1.125rem] text-xs leading-5 text-sanctuary-400 whitespace-nowrap after:h-px after:flex-1 after:bg-gradient-to-r after:from-[#423623] after:to-transparent'}>
               {t(group.category, group.categoryEn)}
             </div>
             <div>
@@ -158,7 +158,7 @@ export const SideNav: React.FC<{ activeTab: string; setActiveTab: (tab: string) 
                     aria-label={label}
                     aria-current={isActive ? 'page' : undefined}
                     className={`w-full flex items-center min-h-[26px] [@media(min-height:980px)]:min-h-[30px] text-sm leading-6 text-left transition-colors ${collapsed ? 'justify-center' : 'px-[1.125rem]'} ${
-                      isActive ? 'bg-d2-gold text-sanctuary-950 font-bold' : 'text-sanctuary-300 hover:text-amber-200'
+                      isActive ? 'd2-picked font-bold' : 'text-sanctuary-300 hover:text-amber-200 hover:bg-white/[0.03]'
                     }`}
                   >
                     {collapsed ? item.icon : <span className="truncate">{label}</span>}

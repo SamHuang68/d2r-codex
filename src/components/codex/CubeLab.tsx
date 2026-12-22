@@ -267,7 +267,7 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
                 <div className="text-xs text-sanctuary-400 font-mono italic">{recipe.titleEn}</div>
               )}
             </div>
-            <span className="shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded bg-d2-magic/10 text-d2-magic border border-d2-magic/30 font-medium">
+            <span className="d2-tag shrink-0 text-d2-magic font-medium">
               {L(CAT_LABEL[recipe.category])}
             </span>
           </div>
