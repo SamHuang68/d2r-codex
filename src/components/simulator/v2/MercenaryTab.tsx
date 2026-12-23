@@ -66,8 +66,8 @@ const SlotCard: React.FC<{ slot: MercSlot; eq?: Equipped; warn?: string; onPick:
                 {bases.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
               </select>
             )}
-            <label className="d2-field ml-3" title="無形：底材防禦／傷害 ×1.5">
-              <input type="checkbox" aria-label={isEn ? `${MERC_SLOT_EN[slot]} Ethereal` : `${MERC_SLOT_ZH[slot]}無形`} className="d2-check" checked={!!eq.ethereal} onChange={(e) => onChange({ ...eq, ethereal: e.target.checked || undefined })} />{isEn ? "Eth" : "無形"}
+            <label className="d2-lbl ml-3" title="無形：底材防禦／傷害 ×1.5">
+              <input type="checkbox" aria-label={isEn ? `${MERC_SLOT_EN[slot]} Ethereal` : `${MERC_SLOT_ZH[slot]}無形`} className="d2-tick" checked={!!eq.ethereal} onChange={(e) => onChange({ ...eq, ethereal: e.target.checked || undefined })} />{isEn ? "Eth" : "無形"}
             </label>
             {warn && <span className="block text-xs t-bad">{warn}</span>}
           </>
@@ -114,7 +114,7 @@ const MercAdvisor: React.FC<{ classCode: string; playerLevel: number; playerWeap
   return (
     <section className="d2-build space-y-3" aria-label={isEn ? 'Mercenary recommendation wizard' : '傭兵推薦精靈'}>
       <div>
-        <div className="t-gold tracking-[.2em]" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? 'MERCENARY WIZARD' : '傭 兵 推 薦 精 靈'}</div>
+        <div className="d2-h3">{isEn ? 'MERCENARY WIZARD' : '傭兵推薦精靈'}</div>
         <div className="d2-sub">{isEn ? 'Pick your build and what you want from the mercenary; the wizard suggests a mercenary and its gear with reasons.' : '選你的流派和想要傭兵做什麼，精靈會建議傭兵類型與裝備，並說明理由。'}</div>
       </div>
       <div>
@@ -186,14 +186,14 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
       <MercAdvisor classCode={classCode} playerLevel={playerLevel} playerWeaponEn={playerWeaponEn} onApply={onChange} say={say} />
       <div className="d2-row" style={{ flexWrap: 'wrap', gap: 10 }}>
         <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" className="d2-check" checked={merc.on} onChange={(e) => set({ on: e.target.checked })} aria-label={isEn ? 'Include mercenary' : '計入傭兵'} />
+          <input type="checkbox" className="d2-tick" checked={merc.on} onChange={(e) => set({ on: e.target.checked })} aria-label={isEn ? 'Include mercenary' : '計入傭兵'} />
           <span>{isEn ? "Count Mercenary Auras" : "計入傭兵的光環"}</span>
         </label>
         <span className="d2-sub">{isEn ? "When enabled, mercenary auras (innate or gear granted, e.g. Conviction from Infinity) appear in Attributes tab buffs and are always active." : "開啟後，傭兵的光環（原生與裝備給的，例如無限的信念）會出現在屬性頁的增益面板，恆啟用；傭兵死亡時請關掉。"}</span>
       </div>
 
       <div className="d2-row" style={{ flexWrap: 'wrap', gap: 10 }}>
-        <label className="d2-field">{isEn ? "Mercenary" : "傭兵"}
+        <label className="d2-lbl">{isEn ? "Mercenary" : "傭兵"}
           <select className="d2-select" value={h?.id ?? ''} onChange={(e) => { const nh = hirelingById(Number(e.target.value)); if (!nh) return; const eqp = { ...merc.equipped }; if (!mercOffhandKind(nh)) delete eqp.shieldI; set({ id: nh.id, level: clampMercLevel(nh, merc.level), equipped: eqp }); }} aria-label={isEn ? 'Mercenary type' : '傭兵類型'}>
             {byDiff.map(({ d, list }) => (
               <optgroup key={d} label={isEn ? (d === 1 ? 'Normal' : d === 2 ? 'Nightmare' : 'Hell') : DIFFICULTY_ZH[d]}>
@@ -202,7 +202,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
             ))}
           </select>
         </label>
-        <label className="d2-field">{isEn ? "Merc Level" : "傭兵等級"}
+        <label className="d2-lbl">{isEn ? "Merc Level" : "傭兵等級"}
           <input type="number" className="d2-input" style={{ width: 66 }} min={minLv} max={MERC_MAX_LEVEL} value={merc.level}
             onChange={(e) => set({ level: h ? clampMercLevel(h, Number(e.target.value)) : merc.level })} aria-label={isEn ? 'Mercenary level' : '傭兵等級'} />
         </label>
@@ -223,7 +223,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
 
       {result && (
         <div aria-label={isEn ? 'Mercenary stats' : '傭兵數值'}>
-          <div className="t-gold text-sm tracking-[.2em] mb-1.5" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "MERCENARY STATS" : "傭 兵 數 值"}</div>
+          <div className="d2-h3 mb-1.5">{isEn ? "MERCENARY STATS" : "傭兵數值"}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             <Row label={isEn ? "Life" : "生命"} value={result.life.toLocaleString()} title={isEn ? `Base ${result.base.life} (${hirelingLabel(result.hireling, true)}, Level ${result.level}) + equipment` : `基礎 ${result.base.life}（${hirelingLabel(result.hireling, isEn)}，${result.level} 級）＋裝備`} />
             <Row label={isEn ? "Defense" : "防禦"} value={result.defense.toLocaleString()} title={isEn ? `Base ${result.base.defense} + equipment. Excludes unverified dexterity-based defense.` : `基礎 ${result.base.defense} ＋ 裝備。不含敏捷帶來的防禦（沒有可核對的來源）`} />
@@ -241,7 +241,7 @@ export const MercenaryTab: React.FC<Props> = ({ merc, onChange, result, playerLe
             </div>
           )}
           <div className="mt-3">
-            <div className="t-gold text-sm tracking-[.2em] mb-1.5" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "AURAS & SKILLS" : "光 環 與 技 能"}</div>
+            <div className="d2-h3 mb-1.5">{isEn ? "AURAS & SKILLS" : "光環與技能"}</div>
             {/* 光環（mode 1）在下面和裝備給的光環一起列；mode 14 是普通攻擊（戳刺） */}
             {result.skills.filter((s) => s.mode !== 14 && s.mode !== 1).map((s) => (
               <div key={s.nameEn} className="d2-row"><span><span className="t-gold">{isEn && s.nameEn ? s.nameEn : s.name}</span><span className="t-dim text-xs ml-2">Lv {s.level}{(s.plus ?? 0) > 0 && (isEn ? ` (base ${s.level - (s.plus ?? 0)} + ${s.plus} from gear)` : `（基礎 ${s.level - (s.plus ?? 0)} ＋裝備 ${s.plus}）`)}</span></span><span className="t-dim text-xs">{isEn ? `Chance: ${s.chance}%` : `施放機率 ${s.chance}%`}</span></div>

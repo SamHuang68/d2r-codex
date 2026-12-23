@@ -157,7 +157,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-4 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(13rem,300px)_minmax(14.5rem,1fr)] gap-4 items-start">
         {/* 左：6×3 技能格 */}
         <div className="mx-auto w-full" style={{ maxWidth: 300 }}>
           <div className="d2-skillboard" aria-label={isEn ? `${treeName(tree)} skill tree` : `${tree.name} 技能樹`}>
@@ -264,7 +264,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
                           <span className="min-w-0 flex-1">
                             <span className="t-gold">{isEn ? (x.skill.nameEn ?? x.skill.name) : (x.skill.name ?? x.skill.nameEn)}</span>
                             <span className="t-dim text-xs ml-2">{isEn ? `+${x.perPoint}% per point` : `每點 +${x.perPoint}%`}</span>
-                            <span className="d2-bar block mt-1"><i style={{ width: `${(x.points / x.skill.maxLvl) * 100}%` }} /></span>
+                            <span className="d2-meter block mt-1"><i style={{ width: `${(x.points / x.skill.maxLvl) * 100}%` }} /></span>
                           </span>
                           <span className={`text-xs ${x.points > 0 ? 't-gold' : 't-dim'}`} style={{ whiteSpace: 'nowrap' }}>{x.points} / {x.skill.maxLvl}</span>
                         </button>

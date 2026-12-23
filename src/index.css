@@ -187,11 +187,11 @@
   .d2-classes button { position: relative; flex: 1 1 0; min-width: 0; height: 8.5rem; overflow: hidden; cursor: pointer; }
   .d2-classes img { position: absolute; top: 0; left: 50%; height: 15rem; width: auto; aspect-ratio: 340 / 470; max-width: none; object-fit: cover; object-position: 96.4% 50%; transform: translateX(-50%); mix-blend-mode: lighten; filter: brightness(0.7) saturate(0.75); transition: filter 0.2s; -webkit-mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); mask: linear-gradient(90deg, transparent, #000 26% 74%, transparent); }
   .d2-classes button:hover img { filter: brightness(1); }
-  .d2-classes button[aria-pressed="true"] img { filter: brightness(1.3); }
-  .d2-classes button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, transparent, #e2cd94 25% 75%, transparent); }
+  .d2-classes button:is([aria-pressed="true"], [aria-selected="true"]) img { filter: brightness(1.3); }
+  .d2-classes button:is([aria-pressed="true"], [aria-selected="true"])::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, transparent, #e2cd94 25% 75%, transparent); }
   .d2-classes button:focus-visible { outline-offset: -4px; }
   .d2-classes b { position: absolute; inset: auto 0 0; padding: 1.75rem 0.25rem 0.625rem; font: 900 1rem/1.25 var(--font-title); text-align: center; color: #e0d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000; background: linear-gradient(transparent, rgba(12, 9, 6, 0.85)); }
-  .d2-classes button[aria-pressed="true"] b { color: #f1da8c; }
+  .d2-classes button:is([aria-pressed="true"], [aria-selected="true"]) b { color: #f1da8c; }
   .d2-classes small { display: block; font-size: 0.8125rem; line-height: 1.3; color: #ff9d66; }
   @media (max-width: 900px) {
     .d2-classes { overflow-x: auto; scrollbar-width: none; }
@@ -203,7 +203,7 @@
   .d2-runewall { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); @apply border-t border-l border-sanctuary-750; }
   .d2-runewall button { @apply border-b border-r border-sanctuary-750 flex flex-col items-center gap-1 py-2.5 text-sm text-sanctuary-300 cursor-pointer; background: radial-gradient(60% 60% at 50% 40%, #241a10, #0c0906); }
   .d2-runewall button:hover { @apply text-sanctuary-100; background: radial-gradient(70% 70% at 50% 40%, #4a2a10, #0c0906); }
-  .d2-runewall button[aria-pressed="true"] { color: #f1da8c; background: radial-gradient(80% 80% at 50% 40%, #a8430d, #2a1206); box-shadow: inset 0 0 0 1px #d2b877; }
+  .d2-runewall button:is([aria-pressed="true"], [data-own]) { color: #f1da8c; background: radial-gradient(80% 80% at 50% 40%, #a8430d, #2a1206); box-shadow: inset 0 0 0 1px #d2b877; }
   .d2-runewall button:focus-visible { outline-offset: -3px; }
   @media (max-width: 767px) { .d2-runewall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .d2-runewall button { font-size: 0.8125rem; } }
 

@@ -206,8 +206,8 @@ export const ProfileCompare: React.FC<Props> = ({ classCode, capture, profiles }
   return (
     <section aria-label={isEn ? 'Compare Two Builds' : '配裝對比'} style={{ borderTop: '1px solid #2e271c', paddingTop: 12 }}>
       <div className="flex items-center justify-between gap-2">
-        <div className="t-gold text-sm tracking-[.2em]" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>
-          {isEn ? 'COMPARE BUILDS (A vs B)' : '配 裝 數 值 對 比（A vs B）'}
+        <div className="d2-h3">
+          {isEn ? 'COMPARE BUILDS (A vs B)' : '配裝數值對比（A vs B）'}
         </div>
         <button
           type="button"
@@ -222,13 +222,13 @@ export const ProfileCompare: React.FC<Props> = ({ classCode, capture, profiles }
       {open && (
         <div className="mt-3 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="d2-field">
+            <label className="d2-lbl">
               <span className="text-xs font-mono t-gold">A</span>
               <select aria-label={isEn ? 'Build A' : '對比配裝 A'} value={idA} onChange={(e) => setPickA(e.target.value)} className="d2-select flex-1 min-w-0">
                 {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
             </label>
-            <label className="d2-field">
+            <label className="d2-lbl">
               <span className="text-xs font-mono text-d2-magic">B</span>
               <select aria-label={isEn ? 'Build B' : '對比配裝 B'} value={idB} onChange={(e) => setPickB(e.target.value)} className="d2-select flex-1 min-w-0">
                 {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}

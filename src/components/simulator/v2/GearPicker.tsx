@@ -207,7 +207,7 @@ export const GearPicker: React.FC<Props> = ({ open, onClose, level, engineClassC
         onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
       >
         <div className="d2-float-title" onPointerDown={onTitleDown} onPointerMove={onTitleMove} onPointerUp={onTitleUp} onPointerCancel={onTitleUp}>
-          <span className="d2-float-name">{isEn ? "Gear Library" : "裝 備 庫"}</span>
+          <span className="d2-float-name">{isEn ? "Gear Library" : "裝備庫"}</span>
           <span className="d2-sub" style={{ marginRight: 'auto' }}>{wide ? (isEn ? 'Drag title to move' : '可拖曳標題移動') : (isEn ? 'Bottom drawer' : '底部抽屜')}</span>
           <button type="button" className="d2-icon-btn" onClick={() => setMinimized((v) => !v)} aria-label={isEn ? (minimized ? 'Expand Gear Library' : 'Collapse Gear Library') : (minimized ? '展開裝備庫' : '收合裝備庫')} title={isEn ? (minimized ? 'Expand' : 'Collapse') : (minimized ? '展開' : '收合')}>{minimized ? '▢' : '—'}</button>
           <button type="button" className="d2-icon-btn" onClick={onClose} aria-label={isEn ? 'Close Gear Library' : '關閉裝備庫'} title={isEn ? 'Close (Esc)' : '關閉（Esc）'}>✕</button>

@@ -14,6 +14,8 @@ import { TreeNode, buildTree, recount, findNode } from '../../utils/equipTaxonom
 import { RUNEWORD_GROUPS as GROUPS, RUNEWORD_SOCKETS as SOCKETS, RUNEWORD_TREE_DEFS as TREE_DEFS, runewordGroupsOf as groupsOf } from '../../utils/runewordGroups';
 import { Search, X } from 'lucide-react';
 import { RunewordShowcase } from './RunewordShowcase';
+import { OwnedRunes, type OwnedMode } from './OwnedRunes';
+import { loadOwnedRunes, saveOwnedRunes, ownedTotal, runeSlotsCovered } from '../../utils/ownedRunes';
 import { useLanguage } from '../../context/LanguageContext';
 import { pathForTab } from '../../utils/routes';
 import { isPlainLeftClick } from '../layout/navConfig';
@@ -159,6 +161,13 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   const [onlyDLC, setOnlyDLC] = useState<boolean>(false);
   const [onlyS16, setOnlyS16] = useState<boolean>(false);
   const [sel, setSel] = useState<string>('all');
+  // 手上符文反查：面板打開且至少選了一顆才會影響清單
+  const [owned, setOwned] = useState(loadOwnedRunes);
+  const [ownedOpen, setOwnedOpen] = useState(false);
+  const [ownedMode, setOwnedMode] = useState<OwnedMode>('make');
+  const ownedN = ownedTotal(owned);
+  const byOwned = ownedOpen && ownedN > 0;
+  const changeOwned = (next: typeof owned) => { setOwned(next); saveOwnedRunes(next); };
 
   const baseImg = (nameEn: string) => {
     const b = BASE_ITEMS_DATA.find((i) => i.nameEn === nameEn);
@@ -210,7 +219,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   }, []);
 
   // Filter logic（搜尋與篩選；分類由分類索引負責）
-  const filteredRunewords = useMemo(() => {
+  const matchedRunewords = useMemo(() => {
     // 搜尋字串只解析一次，不在每一件符文之語的篩選裡重算
     const hasQuery = Boolean(searchQuery.trim());
     const norm = hasQuery ? normalizeItemQuery(searchQuery) : null;
@@ -253,7 +262,14 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     });
   }, [searchQuery, selectedSockets, selectedBase, selectedTag, onlyLadder, onlyDLC, onlyS16]);
 
-  const dir = useDirectory(sel, `${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${onlyS16}`);
+  const { filteredRunewords, ownedCounts } = useMemo(() => {
+    const lacking = (n: number) => matchedRunewords.filter((rw) => runeSlotsCovered(rw.runeNumbers, owned).filter((ok) => !ok).length === n);
+    const lists: Record<OwnedMode, RW[]> = { make: byOwned ? lacking(0) : [], one: byOwned ? lacking(1) : [], all: matchedRunewords };
+    return { filteredRunewords: byOwned ? lists[ownedMode] : matchedRunewords, ownedCounts: { make: lists.make.length, one: lists.one.length, all: lists.all.length } };
+  }, [matchedRunewords, owned, byOwned, ownedMode]);
+  const ownedKey = byOwned ? `${ownedMode}${JSON.stringify(owned)}` : '';
+
+  const dir = useDirectory(sel, `${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${onlyS16}|${ownedKey}`);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -263,6 +279,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     setOnlyLadder(false);
     setOnlyDLC(false);
     setOnlyS16(false);
+    setOwnedOpen(false);
     setSel('all');
   };
 
@@ -297,7 +314,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   const [picked, setPicked] = useState<string | null>(null);
   const pickedRw = here.find((rw) => rw.id === picked) ?? (wide || here.length === 1 ? here[0] : undefined);
   // 詳細模式分批畫卡（每批 48 張），換節點或篩選就回到第一批
-  const budget = useDetailBudget(`${sel}|${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${dirMode}`);
+  const budget = useDetailBudget(`${sel}|${searchQuery}|${selectedSockets}|${selectedBase}|${selectedTag}|${onlyLadder}|${onlyDLC}|${ownedKey}|${dirMode}`);
   let left = dirMode ? Infinity : budget.n;
   let shownN = 0;
   const go = (id: string) => setSel(id);
@@ -325,6 +342,9 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
   const rwRow = (rw: RW) => {
     const open = pickedRw?.id === rw.id;
     const bases = isEn && rw.allowedBasesEn ? rw.allowedBasesEn : rw.allowedBases;
+    // 反查時：手上沒有的符文淡掉，並寫出缺哪幾顆
+    const have = byOwned ? runeSlotsCovered(rw.runeNumbers, owned) : null;
+    const lack = have ? rw.runeNumbers.filter((_, i) => !have[i]) : [];
     return (
       <ListRow
         key={rw.id}
@@ -339,7 +359,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
         detail={() => runewordCard(rw)}
       >
         <span className="flex row-start-2 col-start-1 sm:row-start-1">
-          {rw.runeNumbers.map((n, i) => <span key={i} className="w-6 h-7"><ItemIcon as="span" runeNumber={n} name={RUNE_BY_NUMBER.get(n)?.name} nameEn={rw.runes[i]} fit="fill" showBorder={false} className="[&_img]:!p-0" /></span>)}
+          {rw.runeNumbers.map((n, i) => <span key={i} className={`w-6 h-7 ${have && !have[i] ? 'opacity-30' : ''}`}><ItemIcon as="span" runeNumber={n} name={RUNE_BY_NUMBER.get(n)?.name} nameEn={rw.runes[i]} fit="fill" showBorder={false} className="[&_img]:!p-0" /></span>)}
         </span>
         <span className="col-start-1 sm:col-start-2 row-start-1 min-w-0">
           <span className="font-diablo text-lg font-bold leading-snug text-d2-unique">{isEn ? rw.nameEn : rw.name}</span>
@@ -347,6 +367,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           {rw.isNewDLC && <span className="ml-2 text-xs text-d2-fire whitespace-nowrap">RotW</span>}
           {rw.ladderOnly && <span className="ml-2 text-xs text-d2-gold whitespace-nowrap">{t('天梯', 'Ladder')}</span>}
           {PATCH_34_ENTRIES_BY_NAME[rw.nameEn] && <span className="ml-2 text-xs text-purple-300 whitespace-nowrap">S16</span>}
+          {lack.length > 0 && <span className="ml-2 inline-block text-sm text-d2-fire">{t('缺 ', 'Need ')}{lack.map((n) => (isEn ? RUNE_BY_NUMBER.get(n)?.nameEn : RUNE_BY_NUMBER.get(n)?.name) ?? n).join(t('、', ', '))}</span>}
         </span>
         <span className="row-start-2 sm:row-start-1 col-start-2 sm:col-start-3 text-xs text-sanctuary-300 text-right sm:text-left">{bases.join(isEn ? ', ' : '、')}</span>
         <span className="row-start-1 col-start-2 sm:col-start-4 text-sm text-right"><span className="sm:sr-only text-sanctuary-400">{t('需求等級 ', 'Req Lv ')}</span>{rw.requiredLevel}</span>
@@ -617,6 +638,8 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
         onNavigateToRune={onNavigateToRune}
         onNavigateToBase={onNavigateToBase}
       />
+
+      <OwnedRunes open={ownedOpen} onToggle={() => { setOwnedOpen(!ownedOpen); setSel('all'); }} owned={owned} onChange={changeOwned} mode={ownedMode} onMode={setOwnedMode} counts={ownedCounts} />
 
       <div className="d2-bar lg:sticky lg:top-14 z-30">
         <div className="relative basis-40 sm:basis-44 grow sm:max-w-sm">

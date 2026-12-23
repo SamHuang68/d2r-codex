@@ -36,7 +36,7 @@ export const GearTreeTab: React.FC<Props> = ({ open, onOpen, onClose, level, onE
         <span className="d2-sub">{open ? (isEn ? 'Window is open (drag title to move, — to minimize, Esc to close)' : '視窗已開啟（可拖曳標題移動、按 — 收合、Esc 關閉）') : (isEn ? 'Window is closed' : '視窗目前關閉')}</span>
       </div>
       <div>
-        <div className="t-gold text-sm tracking-[.2em] mb-2" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "QUICK ACCESS" : "快速進入"}</div>
+        <div className="d2-h3 mb-2">{isEn ? "QUICK ACCESS" : "快速進入"}</div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {GROUPS.map((g) => (
             <button key={g} type="button" className="d2-node" onClick={() => onOpen(g)}>

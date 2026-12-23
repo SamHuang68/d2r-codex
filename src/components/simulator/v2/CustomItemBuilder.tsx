@@ -123,11 +123,11 @@ export const CustomItemBuilder: React.FC<Props> = ({ level, onEquip, say }) => {
 
   return (
     <section aria-label={isEn ? 'Custom items' : '自訂飾品'} className="d2-panel" style={{ marginTop: 12 }}>
-      <div className="d2-title">{isEn ? "CUSTOM ITEM BUILDER" : "自 訂 飾 品"}</div>
+      <div className="d2-title">{isEn ? "CUSTOM ITEM BUILDER" : "自訂飾品"}</div>
       <div className="d2-panel-body space-y-3">
         <div className="d2-sub">{isEn ? "Craft custom magic or rare jewelry/charms by picking affixes from the game database. The In-Game Check validates rolls against the affix tables for reference." : "魔法或稀有的戒指、護身符、咒符，詞綴是隨機的，遊戲資料裡沒有現成物品可選，所以由你自己組。詞綴從清單選、數值自己填；數值上限只是防呆。下方的「遊戲內檢查」會對照遊戲的詞綴表，提示這組詞綴能不能長出來，只是參考，不會擋下穿戴或儲存。"}</div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="d2-field">{isEn ? "Type" : "種類"}
+          <label className="d2-lbl">{isEn ? "Type" : "種類"}
             <select value={baseCode} onChange={(e) => setBaseCode(e.target.value)} className="d2-select" aria-label={isEn ? 'Custom item type' : '自訂飾品種類'}>
               {CUSTOM_BASES.map((b) => <option key={b.code} value={b.code}>{isEn ? BASE_EN[b.code] : b.label}</option>)}
             </select>
@@ -164,7 +164,7 @@ export const CustomItemBuilder: React.FC<Props> = ({ level, onEquip, say }) => {
         </div>
 
         <div style={{ borderTop: '1px solid #2e271c', paddingTop: 10 }}>
-          <div className="t-gold text-sm tracking-[.2em] mb-1.5" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>{isEn ? "MY CUSTOM ITEMS" : "我的自訂飾品"}</div>
+          <div className="d2-h3 mb-1.5">{isEn ? "MY CUSTOM ITEMS" : "我的自訂飾品"}</div>
           {library.length === 0 ? <div className="d2-empty">{isEn ? "No custom items saved yet." : "還沒有存過。"}</div> : (
             <ul className="space-y-1.5">
               {library.map((d, i) => (
