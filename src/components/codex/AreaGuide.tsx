@@ -4,7 +4,6 @@ import { AREA_LEVELS_DATA, TERROR_ZONE_GUIDE } from '../../data/areaLevels';
 import { 
   Search, 
   } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { announceAct } from '../../utils/actMusicBus';
 import { actSceneVars } from '../../utils/sceneArt';
@@ -317,7 +316,6 @@ export const AreaGuide: React.FC = () => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="map" className="w-8 h-8" />}
         eyebrow="Endgame Farming & Terror Zones"
         title={t('場景寶典與邪惡威脅區域', 'Area Levels & Terror Zones Guide')}
         desc="Database of Area Level 85 zones (TC87 drop tables), monster immunities, and Terror Zone scaling tiers."

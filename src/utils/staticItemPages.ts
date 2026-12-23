@@ -18,10 +18,10 @@ const patch34Html = (nameEn: string, lang: 'zh' | 'en'): string => {
   if (!entry) return '';
   if (lang === 'en') {
     const items = entry.changes.map((c) => `<li>${esc(c.en)}</li>`).join('');
-    return `<p><strong>Adjusted in Patch 3.4 — base values on this page are not yet updated; <a href="en/patches/">see Patch Changes →</a></strong></p><ul>${items}</ul>`;
+    return `<p><strong>Changed in Patch 3.4 for Ladder and Offline. Stats on this page are still from patch 3.3; the new values are below. <a href="en/patches/">See all patch changes</a></strong></p><ul>${items}</ul>`;
   }
   const items = entry.changes.map((c) => `<li>${esc(c.zh)}</li>`).join('');
-  return `<p><strong>此物品於 3.4 有調整，本頁數值尚未套用，以<a href="patches/">版本改動頁</a>為準 →</strong></p><ul>${items}</ul>`;
+  return `<p><strong>3.4 版調整了這件物品（天梯與離線模式）。本頁數值仍是 3.3 版，新值列在下面；<a href="patches/">查看全部版本改動</a></strong></p><ul>${items}</ul>`;
 };
 
 const runewordPages = (): ItemPage[] => RUNEWORDS_DATA.map((rw) => {

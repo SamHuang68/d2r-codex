@@ -4,6 +4,7 @@ import { QUESTS_EN, WORLD_EVENTS_EN } from '../../data/questsEn';
 import { actZh } from '../../utils/actLabel';
 import { useLanguage } from '../../context/LanguageContext';
 import { getQuestVisual, getWorldEventVisual } from '../../utils/questImages';
+import { PrintPicture } from './MonsterPicture';
 import { 
   MapPin, 
   Sparkles, 
@@ -17,7 +18,6 @@ import {
   BookOpen,
   Flame
 } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { announceAct } from '../../utils/actMusicBus';
 
@@ -65,7 +65,6 @@ export const QuestGuide: React.FC = () => {
     <div className="d2-page">
       {/* 標題與簡介 */}
       <PageHeader
-        icon={<GameIcon name="scroll" className="w-8 h-8" />}
         eyebrow="Complete Questline & World Events Almanac"
         title={isEn ? 'All Acts Quest Guide & Endgame World Events' : '全章節任務寶典與終局世界事件'}
         desc="Covers all 27 quests across Acts 1 to 5, permanent +12 Skill Points, +15 Stat Points, +60 Life, and +30 All Resistances rewards guide, with Secret Cow Level, Uber Tristram, Diablo Clone, and Terror Zones (TZ) walkthroughs."
@@ -166,13 +165,8 @@ export const QuestGuide: React.FC = () => {
                       </div>
 
                       {/* Quest Avatar Portrait Thumbnail */}
-                      <div className={`relative h-14 w-14 shrink-0 overflow-hidden ${visual.isBoss ? 'd2-mono' : 'bg-sanctuary-950'}`}>
-                        <img
-                          src={visual.image}
-                          alt={isEn ? visual.subjectEn : visual.subjectZh}
-                          className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-110"
-                          loading="lazy"
-                        />
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-sanctuary-950">
+                        <PrintPicture print={visual.print} alt={isEn ? visual.subjectEn : visual.subjectZh} size={56} className="w-full h-full transition-transform duration-300 group-hover:scale-110" />
                       </div>
 
                       <div className="min-w-0 flex-1">
@@ -210,16 +204,8 @@ export const QuestGuide: React.FC = () => {
                     <div className="space-y-4 px-2 pb-6 pt-1 text-sm md:pl-12">
                       {/* Quest Visual Identity Showcase Header */}
                       <div className="flex items-center gap-4">
-                        <div className={`relative h-24 w-24 shrink-0 overflow-hidden sm:h-28 sm:w-28 ${visual.isBoss ? 'd2-mono' : 'bg-sanctuary-950'}`}>
-                          <img
-                            src={visual.image}
-                            alt={isEn ? visual.subjectEn : visual.subjectZh}
-                            width={96}
-                            height={96}
-                            className="w-full h-full object-cover object-top"
-                            loading="lazy"
-                            decoding="async"
-                          />
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-sanctuary-950 sm:h-28 sm:w-28">
+                          <PrintPicture print={visual.print} alt={isEn ? visual.subjectEn : visual.subjectZh} size={112} className="w-full h-full" />
                           {visual.isBoss && (
                             <div className="absolute top-1 right-1 px-1.5 py-0.2 rounded bg-d2-gold/90 text-sanctuary-950 text-xs font-bold font-mono tracking-wider shadow">
                               BOSS
@@ -320,16 +306,8 @@ export const QuestGuide: React.FC = () => {
                   {/* Event Visual Header */}
                   <div className="flex items-start justify-between gap-3 border-b border-sanctuary-800 pb-4">
                     <div className="flex items-center gap-3.5">
-                      <div className={`relative h-24 w-24 shrink-0 overflow-hidden ${evtVisual.isBoss && evtVisual.image.includes('/monsters/') ? 'd2-mono' : 'bg-sanctuary-950'}`}>
-                        <img
-                          src={evtVisual.image}
-                          alt={isEn ? evtVisual.subjectEn : evtVisual.subjectZh}
-                          width={64}
-                          height={64}
-                          className="w-full h-full object-cover object-top"
-                          loading="lazy"
-                          decoding="async"
-                        />
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-sanctuary-950">
+                        <PrintPicture print={evtVisual.print} alt={isEn ? evtVisual.subjectEn : evtVisual.subjectZh} size={96} className="w-full h-full" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">

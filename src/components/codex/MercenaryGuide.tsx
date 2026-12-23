@@ -7,7 +7,6 @@ import type { MercTierBuild } from '../../data/mercenaryMatrix';
 import { useLanguage } from '../../context/LanguageContext';
 import { getMercenaryVisual } from '../../utils/mercenaryImages';
 import { ItemIcon } from '../common/ItemIcon';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 
 export interface MercenaryGuideProps {
@@ -76,7 +75,6 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="swords" className="w-8 h-8" />}
         eyebrow="Mercenaries Compendium & Meta Builds"
         title={t('傭兵搭配矩陣與終局配裝', 'Mercenary Matrix & Meta Builds')}
         desc="Comprehensive class-by-class mercenary build matrix with Starter, Magic Find, and BiS setups, 1-click armory export, and Patch 2.4 act compendiums."

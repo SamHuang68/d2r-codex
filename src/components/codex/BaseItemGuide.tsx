@@ -2,7 +2,6 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { BASE_ITEMS_DATA, BaseItemData } from '../../data/bases';
 import { BASES_NAV_EVENT, BASE_HASH_PREFIX } from '../../data/basesNav';
 import { ItemIcon } from '../common/ItemIcon';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { pathForTab } from '../../utils/routes';
@@ -764,7 +763,6 @@ export const BaseItemGuide: React.FC<BaseItemGuideProps> = ({
   return (
     <div id="bases-top" className="d2-page min-w-0 scroll-mt-20">
       <PageHeader
-        icon={<GameIcon name="shield" className="w-8 h-8" />}
         title={t('底材寶典', 'Base Items')}
         desc={view.kind === 'dir'
           ? t(

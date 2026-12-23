@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { CLASS_CODE_EN, CLASS_CODE_ZH } from '../../engine/classes';
@@ -116,7 +115,6 @@ export const UniqueUpgrades: React.FC = () => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="upgrade" className="w-8 h-8" />}
         title={t('暗金升級', 'Unique Upgrades')}
         desc={t(
           '哪些暗金值得用方塊升級底材，升級後防禦與傷害差多少，以及角色與傭兵該不該用無形。',

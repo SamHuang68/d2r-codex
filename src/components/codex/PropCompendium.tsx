@@ -11,7 +11,6 @@ import { ItemIcon } from '../common/ItemIcon';
 import { UNIQUE_ITEMS_DATA } from '../../data/uniqueItems';
 import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
 import { PageHeader } from '../common/PageHeader';
-import { GameIcon } from '../common/GameIcons';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
   Gem, 
@@ -58,7 +57,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
   const propTiles: CategoryTile[] = [
     { id: 'gems', label: isEn ? 'Perfect Gems & Crafting' : '完美寶石與工藝', count: GEMS_DATA.length, tone: 'magic', icon: { name: '完美紫寶石', nameEn: 'Perfect Amethyst', rarity: 'prop' } },
     { id: 'keys', label: isEn ? 'Uber Keys & Organs' : '六王鑰匙與器官', count: UBER_KEYS_ORGANS_DATA.length, tone: 'rune', icon: { name: '恐懼之鑰', nameEn: 'Key of Terror', rarity: 'prop' } },
-    { id: 'essences', label: isEn ? '4 Essences & Respec Token' : '四大精華與洗點徽章', count: ESSENCES_DATA.length, tone: 'unique', icon: { name: '精華', nameEn: 'Essence', rarity: 'prop' } },
+    { id: 'essences', label: isEn ? '4 Essences & Respec Token' : '四大精華與洗點徽章', count: ESSENCES_DATA.length, tone: 'unique', icon: { name: '扭曲的苦怨精華', nameEn: 'Twisted Essence of Suffering', rarity: 'prop' } },
     { id: 'potions', label: isEn ? 'Combat Potions & Elixirs' : '戰鬥藥劑與黑科技', count: COMBAT_POTIONS_DATA.length, tone: 'rare', icon: { name: '全效活力藥水', nameEn: 'Full Rejuvenation Potion', rarity: 'prop' } },
     { id: 'charms', label: isEn ? 'Sunder Charms & Top Jewels' : '破免板與頂級珠寶', count: CHARMS_JEWELS_DATA.length, tone: 'set', icon: { name: '地獄火炬', nameEn: 'Hellfire Torch', rarity: 'unique' } },
   ];
@@ -82,7 +81,6 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="flask" className="w-8 h-8" />}
         title={isEn ? "Items, Gems & Combat Relics Compendium" : "道具、寶石與戰鬥聖物全典藏"}
         desc={isEn ? "Full database of 7 Perfect Gems socketing & crafting recipes, Pandemonium Event keys & organs, 4 Prime Evil Essences & Token of Absolution, and combat potions." : "收錄七大完美寶石鑲嵌與手工工藝、崔斯特姆紅門鑰匙與六王器官、四大魔神精華與洗點徽章，以及解毒/解凍抗性黑科技藥劑。"}
         right={

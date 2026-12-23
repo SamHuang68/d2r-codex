@@ -77,7 +77,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
             <div className="flex flex-col items-end gap-1 shrink-0">
               {patch34 && (
                 <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
-                  {isEn ? 'S16 Preview' : 'S16 改動預覽'}
+                  {isEn ? 'S16 changes' : 'S16 改動'}
                 </span>
               )}
               {item.isNewDLC && (
@@ -202,7 +202,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
             <div className="flex flex-col items-end gap-1 shrink-0">
               {patch34 && (
                 <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
-                  {isEn ? 'S16 Preview' : 'S16 改動預覽'}
+                  {isEn ? 'S16 changes' : 'S16 改動'}
                 </span>
               )}
               {item.classOnly && (
@@ -314,7 +314,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
           <div className="flex flex-col items-end gap-1 shrink-0">
             {patch34 && (
               <span className={`d2-tag text-purple-200 font-semibold font-mono`}>
-                {isEn ? 'S16 Preview' : 'S16 改動預覽'}
+                {isEn ? 'S16 changes' : 'S16 改動'}
               </span>
             )}
             {item.isNewDLC && (

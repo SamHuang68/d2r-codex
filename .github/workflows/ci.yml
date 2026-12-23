@@ -39,6 +39,9 @@ jobs:
       - name: Data English coverage
         run: node scripts/check_data_i18n.mjs
 
+      - name: Title font coverage
+        run: npm run check:font
+
       - name: Item images
         run: node scripts/check_item_images.mjs
 

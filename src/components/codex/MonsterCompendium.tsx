@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Ghost, MapPin, Search } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
+import { MoreFilters } from '../common/MoreFilters';
 import { useLanguage } from '../../context/LanguageContext';
-import { MAJOR_BOSS_SPOTLIGHT, type BossSpotlightItem } from '../../utils/monsterImages';
+import { MAJOR_BOSS_SPOTLIGHT, monsterPrint, type BossSpotlightItem } from '../../utils/monsterImages';
 import { BossTactics, hasBossTactics } from './BossTacticsShowcase';
-import { MonsterPicture } from './MonsterPicture';
+import { BossPicture, PrintPicture } from './MonsterPicture';
 import { ImmunityCells, MatrixHead, ResCell } from './ResMatrix';
 import { zhName } from '../../utils/zhName';
 import {
@@ -41,7 +41,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
       <button type="button" onClick={onToggle} aria-expanded={open} className="d2-mx w-full text-left hover:bg-sanctuary-850">
         <span className="d2-mx-name">
           <span className="w-11 h-11 shrink-0 overflow-hidden bg-black">
-            <MonsterPicture monster={m} alt="" sizes="44px" className="w-full h-full object-cover object-top" />
+            <PrintPicture print={monsterPrint(m)} alt="" size={44} className="w-full h-full" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-base font-bold text-sanctuary-100">
@@ -64,7 +64,7 @@ const MonsterRow: React.FC<{ m: Monster; diff: Diff; open: boolean; onToggle: ()
       {open && (
         <div className="px-3 sm:px-4 pt-3 pb-6 grid gap-x-8 gap-y-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
           <div className="w-36 h-36 lg:w-44 lg:h-44 overflow-hidden bg-black">
-            <MonsterPicture monster={m} alt={name} sizes="176px" className="w-full h-full object-cover object-top" animated />
+            <PrintPicture print={monsterPrint(m)} alt={name} size={176} className="w-full h-full" animated />
           </div>
           <div className="min-w-0 space-y-4">
             <div>
@@ -195,7 +195,7 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
         <div className="d2-boss" role="group" aria-label={t('章節魔王：點選看弱點與對策', 'Act bosses: select for weaknesses and counters')}>
           {MAJOR_BOSS_SPOTLIGHT.map((boss) => (
             <button key={boss.id} type="button" data-boss={boss.id} onClick={() => toggleBoss(boss)} aria-pressed={bossId === boss.id}>
-              <MonsterPicture monster={{ id: boss.id, boss: true, kind: 'demon' }} alt="" sizes="(min-width: 1024px) 220px, 150px" eager />
+              <BossPicture id={boss.id} sizes="(min-width: 1024px) 220px, 150px" />
               <b>
                 {isEn ? boss.nameEn : boss.name}
                 <small>{isEn ? boss.titleEn : zhName(boss.title)}</small>
@@ -208,10 +208,11 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
 
       <div className="d2-bar d2-bar-stick">
         <DiffButtons diff={diff} onChange={setDiff} />
-        <label className="relative grow basis-full sm:basis-52 lg:max-w-xs">
+        <label className="relative grow basis-40 sm:basis-52 lg:max-w-xs">
           <Search className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder={t('搜尋怪物名稱、英文名或代碼…', 'Search monster by name, English name, or ID...')} aria-label={t('搜尋怪物', 'Search monsters')} className="d2-field w-full pl-9" />
         </label>
+        <MoreFilters active={(kind !== 'all' ? 1 : 0) + (sort !== 'name' ? 1 : 0) + immune.length}>
         <select value={kind} onChange={(e) => { setKind(e.target.value); setLimit(PAGE); }} aria-label={t('分類', 'Category')} className="d2-field grow sm:grow-0">
           <option value="all">{t('全部分類', 'All Categories')}</option>
           <option value="boss">{t('頭目', 'Bosses & Superuniques')}</option>
@@ -229,6 +230,7 @@ const MonstersTab: React.FC<{ initialQuery?: string }> = ({ initialQuery }) => {
           </div>
           {immune.length > 0 && <button type="button" onClick={() => setImmune([])} className="shrink-0 min-h-11 text-sm text-d2-gold underline">{t('清除', 'Clear')}</button>}
         </div>
+        </MoreFilters>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
@@ -273,7 +275,7 @@ const AreaRow: React.FC<{ area: Area; diff: Diff }> = ({ area, diff }) => {
         <ul className="px-3 pb-4 grid gap-x-8 text-sm sm:grid-cols-2 xl:grid-cols-3">
           {info.monsters.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 border-b border-sanctuary-800">
-              <MonsterPicture monster={m} alt="" sizes="28px" className="w-7 h-7 object-cover object-top shrink-0" />
+              <PrintPicture print={monsterPrint(m)} alt="" size={28} className="w-7 h-7 shrink-0" />
               <span className="text-sanctuary-100">{isEn ? monsterNameEn(m) : m.name}</span>
               <span className="text-sanctuary-400 text-xs">Lv {m.levels[diff] ?? '—'}</span>
               <span className="flex flex-wrap gap-1 ml-auto">
@@ -328,7 +330,6 @@ export const MonsterCompendium: React.FC<{ initialQuery?: string }> = ({ initial
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="demon" className="w-8 h-8" />}
         title={t('怪物圖鑑', 'Monster Bestiary')}
         desc={t('遊戲資料表（monstats、levels）裡每種怪物在三個難度的等級與六種抗性，以及每個場景出現哪些怪物、有哪些元素免疫。規劃配裝與選場景時，用它查「這個場景能不能用我的元素」。', 'Game data tables detailing monster levels, 6 resistance types across 3 difficulties, and area monster spawns.')}
         right={

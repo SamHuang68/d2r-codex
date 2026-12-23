@@ -8,7 +8,7 @@ import { ItemIcon } from '../common/ItemIcon';
 import { BASE_ITEMS_DATA } from '../../data/bases';
 import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
 import { PageHeader } from '../common/PageHeader';
-import { GameIcon } from '../common/GameIcons';
+import { MoreFilters } from '../common/MoreFilters';
 import { TreeIndex, Crumbs, SectionHead, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
 import { TreeNode, buildTree, recount, findNode } from '../../utils/equipTaxonomy';
 import { RUNEWORD_GROUPS as GROUPS, RUNEWORD_SOCKETS as SOCKETS, RUNEWORD_TREE_DEFS as TREE_DEFS, runewordGroupsOf as groupsOf } from '../../utils/runewordGroups';
@@ -376,7 +376,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           {!isEn && <div className="text-xs text-sanctuary-400">{rw.nameEn}</div>}
           {(patch34 || rw.isNewDLC || rw.ladderOnly) && (
             <div className="mt-1 flex flex-wrap justify-center gap-x-3 text-xs font-bold">
-              {patch34 && <span className="text-purple-300">{t('S16 改動預覽', 'S16 Preview')}</span>}
+              {patch34 && <span className="text-purple-300">{t('S16 改動', 'S16 changes')}</span>}
               {rw.isNewDLC && <span className="text-d2-fire">RotW DLC</span>}
               {rw.ladderOnly && <span className="text-d2-gold">{t('天梯限定', 'Ladder Only')}</span>}
             </div>
@@ -589,7 +589,6 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
       <PageHeader
         headingTag={detailRw ? 'h2' : 'h1'}
-        icon={<GameIcon name="rune" className="w-8 h-8" />}
         title={t('符文之語全能檢索手冊', 'Runewords Complete Codex')}
         desc={t('包含全經典、天梯限定及最新《術士軍臨》DLC 符文之語，支援按底材孔數與關鍵屬性即時交叉篩選。依「底材類型 → 孔數」分層，每層內依需求等級排序。', 'Complete database of Classic, Ladder-only, and Reign of the Warlock DLC runewords with multi-dimensional filtering by sockets, bases, and affixes.')}
         right={
@@ -620,7 +619,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
       />
 
       <div className="d2-bar lg:sticky lg:top-14 z-30">
-        <div className="relative basis-full sm:basis-44 grow sm:max-w-sm">
+        <div className="relative basis-40 sm:basis-44 grow sm:max-w-sm">
           <Search aria-hidden="true" className="w-4 h-4 text-d2-gold absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -641,6 +640,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
             </button>
           )}
         </div>
+        <MoreFilters active={[selectedSockets, selectedBase, selectedTag].filter((v) => v !== 'all').length + [onlyLadder, onlyDLC, onlyS16].filter(Boolean).length}>
         <div className="d2-seg" role="group" aria-label={t('孔數', 'Sockets')}>
           {(['all', 2, 3, 4, 5, 6] as const).map((n) => (
             <button key={n} type="button" aria-pressed={selectedSockets === n} onClick={() => setSelectedSockets(n)} className="!px-3">
@@ -680,6 +680,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           {t('S16 改動', 'S16 changes')}
         </label>
         <button type="button" onClick={resetFilters} className="min-h-11 px-1 text-sm text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:text-amber-200">{t('清除篩選', 'Reset')}</button>
+        </MoreFilters>
       </div>
 
       <TreeIndex title={t('底材索引', 'Base Index')} rootLabel={t('全部符文之語', 'All Runewords')} rootCount={root.count} nodes={tree} activeId={node.id} onSelect={go} tone="rune" initialOpen="none">

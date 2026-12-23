@@ -2,7 +2,6 @@ import React, { lazy, Suspense, useState } from 'react';
 import { BREAKPOINTS_DATA } from '../../data/breakpoints';
 import { AREA_LEVELS_DATA } from '../../data/areaLevels';
 import { CLASS_ZH_TO_EN } from '../../engine/slots';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { ClassStrip } from '../common/ClassStrip';
 import { useLanguage } from '../../context/LanguageContext';
@@ -109,7 +108,6 @@ export const BreakpointTable: React.FC<BreakpointTableProps> = ({ initialClass =
     <div className="d2-page">
       {/* 標題與導言 */}
       <PageHeader
-        icon={<GameIcon name="steps" className="w-8 h-8" />}
         eyebrow="Mechanic Breakpoints & Defenses"
         title={t('機制斷點與動作幀數寶典', 'Action Breakpoints & Frame Engine')}
         desc="Breakpoints for FCR, FHR, and FBR across all 8 classes, an attack speed (IAS) calculator for standard attacks, the interactive 75% Max Block Aegis, and Level 85 area tables."

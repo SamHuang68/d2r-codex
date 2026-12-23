@@ -42,11 +42,11 @@ interface ListRowProps {
   detail?: () => React.ReactNode;
 }
 
-/** 清單的一列：分隔線而不是一格一格的卡片，整列可點 */
+/** 清單的一列：分隔線而不是一格一格的卡片，整列可點。列裡若有 .d2-art 物品圖，圖要放在 .d2-well 裡（見 index.css） */
 export const ListRow: React.FC<ListRowProps> = ({ id, href, open, wide, onPick, onOpen, hint, className = '', children, detail }) => {
   const cls = `w-full text-left border-b border-sanctuary-750 min-h-12 px-2 py-1.5 scroll-mt-40 ${open ? 'd2-picked' : 'hover:bg-sanctuary-850'} ${className}`;
   return (
-    <div>
+    <div className={open ? undefined : 'd2-lazy-row'}>
       {href && wide ? (
         <a id={id} href={href} title={hint} aria-expanded={open} className={cls} onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); (open && wide && onOpen ? onOpen : onPick)(); }}>{children}</a>
       ) : (

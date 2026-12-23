@@ -16,9 +16,9 @@ export const GAME_ICON_IMAGES: Partial<Record<GameIconName, string>> = {
   swords: 'mercenaries/act1_rogue.jpg', // 傭兵：第一章俠盜斥候
   sword: 'items/uniques/harlequin_crest.gif', // 裝備寶典：軍帽
   upgrade: 'items/bases/colossus_blade.gif', // 暗金升級：巨神刃
-  rune: 'items/runes/ber.png', // 符文之語：Ber 符文
+  rune: 'items/runes/r30-s.webp', // 符文之語：Ber 符文
   shield: 'icons/shield.webp', // 底材：君主盾（48px 小圖示專用最佳化）
-  stone: 'items/runes/el.png', // 符文寶庫：El 符文
+  stone: 'items/runes/r01-s.webp', // 符文寶庫：El 符文
   flask: 'items/props/full_rejuvenation.gif', // 道具：全效回復藥劑
   cube: 'items/props/horadric_cube.gif', // 方塊：赫拉迪克方塊
   tag: 'icons/tag.webp', // 詞綴：超大型護身符（48px 小圖示專用最佳化）

@@ -5,7 +5,6 @@ import { ItemIcon } from '../common/ItemIcon';
 import { 
   Search,
   } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 
 /** 天價神物的部位分類（依序分段顯示） */
@@ -190,7 +189,6 @@ export const ValuationGuide: React.FC = () => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="gem" className="w-8 h-8" />}
         eyebrow="Trophy Item Price & Affix Valuation Guide"
         title={isEn ? 'Trophy Item & Affix Valuation Guide' : '極品藍黃詞綴與鑑寶估價指南'}
         desc="Comprehensive appraisal guide for D2R high-tier trophies: JMoD, 3/20/20 charms, 45-life skillers, 2/20/30 circlets, and tri-res boots, with an interactive online appraiser."
