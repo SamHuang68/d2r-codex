@@ -4,6 +4,7 @@
 // 只輸出模擬器需要的子集，不複製原始資料表。
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildDrops } from './lib/drops.mjs';
 
 const root = process.argv[2];
 const outDir = process.argv[3] || 'src/data/game';
@@ -357,6 +358,8 @@ const areas = tsv('levels.txt').filter((r) => r.LevelName).map((r) => {
   const list = (pre) => { const out = []; for (let i = 1; i <= 25; i++) { const id = r[`${pre}${i}`]; if (id && monsterIds.has(id) && !out.includes(id)) out.push(id); } return out; };
   return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [list('mon'), list('nmon'), list('umon')] };
 }).filter((a) => a.mon.some((l) => l.length));
+// --- 掉落表（見 lib/drops.mjs）---
+const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas });
 // --- 召喚物的怪物基礎數值（monstats.txt；普通／惡夢／地獄三組）---
 // 召喚技能（skills.json 的 summonId）召喚的怪物。生命沒有難度區分（遊戲再依等級換算），其餘三組依序是 普通、惡夢、地獄。
 // 只輸出資料表的值，不合併技能提供的加成（合併規則沒有可核對的來源）。
@@ -467,7 +470,7 @@ const write = (n, d) => fs.writeFileSync(path.join(outDir, n), JSON.stringify(d)
 write('meta.json', meta); write('itemtypes.json', itemtypes); write('bases.json', bases); write('uniques.json', uniques);
 write('gems.json', gems); write('sets.json', sets); write('setItems.json', setItems); write('runewords.json', runewords);
 write('properties.json', properties); write('stats.json', stats); write('statStrings.zhTW.json', statStrings);
-write('charstats.json', charstats); write('skills.json', skills); write('skillNames.json', skillNames); write('skillTabs.json', skillTabs); write('skillTabsEn.json', skillTabsEn); write('inventory.json', inventory); write('uiCategories.json', uiCategories); write('itemSkills.json', itemSkills); write('skillCalc.json', skillCalcFns); write('hireling.json', hireling); write('summons.json', summonMonsters); write('monsters.json', monsters); write('areas.json', areas); write('affixes.json', affixes); write('shrines.json', shrines); write('experience.json', experience); write('cube.json', cube); if (animations) write('animations.json', animations);
+write('charstats.json', charstats); write('skills.json', skills); write('skillNames.json', skillNames); write('skillTabs.json', skillTabs); write('skillTabsEn.json', skillTabsEn); write('inventory.json', inventory); write('uiCategories.json', uiCategories); write('itemSkills.json', itemSkills); write('skillCalc.json', skillCalcFns); write('hireling.json', hireling); write('summons.json', summonMonsters); write('monsters.json', monsters); write('areas.json', areas); write('drops.json', drops); write('affixes.json', affixes); write('shrines.json', shrines); write('experience.json', experience); write('cube.json', cube); if (animations) write('animations.json', animations);
 
 console.log(JSON.stringify(meta.counts));
 console.log('missing property defs:', missingProps.length, missingProps.slice(0, 20).join(','));

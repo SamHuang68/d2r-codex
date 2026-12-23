@@ -1,0 +1,107 @@
+// 掉落表（drops.json）：treasureclassex.txt、itemratio.txt、superuniques.txt 與 monstats.txt 的掉落欄位，供 src/engine/drops.ts 計算機率。
+// 只收非恐怖地帶、非先驅怪的情況。恐怖地帶另有 Desecrated 掉落表，怪物等級又依玩家等級變動，沒有收。
+// 計算不需要分辨的東西（金幣、藥水、寶石、鑰匙、消耗品等）合併成一個 '-'：它們仍然占一次掉落，只是不查它們的機率。
+
+/** 有名字的精英出沒的場景（areas.json／levels.txt 的編號）。資料表沒有這個欄位（位置寫在地圖檔裡），所以人工對照。
+ *  null＝資料表有但遊戲裡沒有放出來的。不收：古代野蠻人（不掉東西）、烏柏與宏偉山巔的首領（固定掉落，不是一般打寶）。 */
+const SUPER_AREA = {
+  Bishibosh: 3, Bonebreak: 18, Coldcrow: 9, Rakanishu: 4, 'Treehead WoodFist': 5, Griswold: 38, 'The Countess': 25, 'Pitspawn Fouldog': 30, 'Flamespike the Crawler': null, Boneash: 33,
+  Radament: 49, 'Bloodwitch the Wild': 60, Fangskin: 61, Beetleburst: 43, Leatherarm: 59, 'Coldworm the Burrower': 64, 'Fire Eye': 54, 'Dark Elder': 44, 'The Summoner': 74, 'Ancient Kaa the Soulless': 66, 'The Smith': 28,
+  'Web Mage the Burning': 85, 'Witch Doctor Endugu': 91, Stormtree: 79, 'Sarina the Battlemaid': 94, 'Icehawk Riftwing': 92,
+  'Ismail Vilehand': 83, 'Geleb Flamefinger': 83, 'Bremm Sparkfist': 102, 'Toorc Icefist': 83, 'Wyand Voidfinger': 102, 'Maffer Dragonhand': 102,
+  'Winged Death': null, 'The Tormentor': null, Taintbreeder: null, 'Riftwraith the Cannibal': null, 'Infector of Souls': 108, 'Lord De Seis': 108, 'Grand Vizier of Chaos': 108, 'The Cow King': 39, Corpsefire: 8, 'The Feature Creep': 107,
+  'Siege Boss': 110, 'Axe Dweller': null, 'Bonesaw Breaker': 115, 'Dac Farren': 110, 'Megaflow Rectifier': 111, 'Eyeback Unleashed': 111, 'Threash Socket': 112, Pindleskin: 121, 'Snapchip Shatter': 119, 'Anodized Elite': null, 'Vinvear Molech': null,
+  'Sharp Tooth Sayer': 111, 'Magma Torquer': null, 'Blaze Ripper': null, Frozenstein: 114, 'Nihlathak Boss': 124,
+  'Baal Subject 1': 131, 'Baal Subject 2': 131, 'Baal Subject 3': 131, 'Baal Subject 4': 131, 'Baal Subject 5': 131,
+};
+/** 固定等級的首領（monstats 的 boss）：出沒場景 */
+const BOSS_AREA = { bloodraven: 17, andariel: 37, duriel: 73, mephisto: 102, izual: 105, diablo: 108, baalcrab: 132 };
+
+export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas }) {
+  const tcRows = tsv('treasureclassex.txt').filter((r) => r['Treasure Class']);
+  const byName = new Map(tcRows.map((r) => [r['Treasure Class'], r]));
+  const groups = new Map();
+  for (const r of tcRows) if (r.group && r.level !== undefined) (groups.get(r.group) ?? groups.set(r.group, []).get(r.group)).push(r);
+  const itemtypes = new Map(tsv('itemtypes.txt').filter((r) => r.Code).map((r) => [r.Code, r]));
+
+  // 自動分組：weap3＝等級 1~3 的武器、armo87＝等級 85~87 的防具…，權重是物品類型的 Rarity
+  const equips = bases.filter((b) => b.kind !== 'misc' && b.spawnable && b.level > 0);
+  const auto = {}; const baseInfo = {};
+  const ratioIdx = (b) => (b.tier === 'exceptional' || b.tier === 'elite' ? 1 : 0) + (b.class ? 2 : 0);
+  const noteBase = (b) => { baseInfo[b.code] = [b.level, ratioIdx(b)]; };
+  const autoGroup = (code) => {
+    const m = /^(weap|armo|bow|mele)(\d+)$/.exec(code); if (!m) return false;
+    auto[code] ??= equips.filter((b) => b.ancestors.includes(m[1]) && b.level > m[2] - 3 && b.level <= +m[2]).map((b) => { noteBase(b); return [b.code, num(itemtypes.get(b.type).Rarity)]; });
+    return true;
+  };
+  const JEWELRY = new Set(['rin', 'amu', 'jew', 'cm1', 'cm2', 'cm3']);
+
+  const index = new Map(); const tc = [];
+  const use = (name) => {
+    const row = byName.get(name); if (!row) throw new Error(`掉落表找不到 ${name}`);
+    // 有分組的掉落表會依怪物等級升級，同組的都要收
+    for (const r of row.group && row.level !== undefined ? groups.get(row.group) : [row]) add(r);
+    return add(row);
+  };
+  const add = (r) => {
+    const name = r['Treasure Class'];
+    if (index.has(name)) return index.get(name);
+    const i = tc.length; index.set(name, i); tc.push(null);
+    const items = [];
+    for (let k = 1; k <= 10; k++) {
+      const it = r[`Item${k}`]; const p = num(r[`Prob${k}`]); if (!it || !p) continue;
+      const child = byName.get(it);
+      // 條件不成立的（恐怖地帶、先驅怪）等於選到了也不掉東西，用 null 表示
+      if (child) items.push(/Desecrated'\)(?!==0)|herald/.test(child.ConditionCalc ?? '') ? null : add(child), p);
+      else if (autoGroup(it) || JEWELRY.has(it) || /^r\d\d$/.test(it)) items.push(it, p);
+      else items.push('-', p);
+    }
+    // 同一張表裡的 '-' 合併（picks 是負數時順序有意義，不合併）
+    const picks = num(r.Picks) ?? 1;
+    const merged = [];
+    for (let k = 0; k < items.length; k += 2) { const at = picks > 0 && items[k] === '-' ? merged.indexOf('-') : -1; if (at >= 0) merged[at + 1] += items[k + 1]; else merged.push(items[k], items[k + 1]); }
+    tc[i] = [r.group && r.level !== undefined ? num(r.group) : 0, num(r.level) ?? 0, picks, num(r.Unique) ?? 0, num(r.Set) ?? 0, num(r.NoDrop) ?? 0, merged];
+    return i;
+  };
+  for (const c of JEWELRY) noteBase(bases.find((b) => b.code === c));
+
+  // --- 來源 ---
+  const ms = new Map(tsv('monstats.txt').map((r) => [r.Id, r]));
+  const three = (r, k) => [r[k], r[`${k}(N)`], r[`${k}(H)`]].map((v) => (v ? use(v) : null));
+  const lvl3 = (r) => [r.Level, r['Level(N)'], r['Level(H)']].map(num);
+  const areaRows = new Map(tsv('levels.txt').map((r) => [num(r.Id), r]));
+  const named = [];
+  for (const [id, area] of Object.entries(BOSS_AREA)) {
+    const r = ms.get(id); const quest = three(r, 'TreasureClassQuest'); const std = three(r, 'TreasureClass');
+    named.push({ id, name: monStrings.get(r.NameStr)?.zhTW, nameEn: monStrings.get(r.NameStr)?.enUS, area, lvl: lvl3(r), tc: std, quest: quest.some((q, i) => q !== null && q !== std[i]) ? quest : undefined });
+  }
+  for (const r of tsv('superuniques.txt').filter((x) => x.Class)) {
+    if (!r.TC) continue;
+    if (!(r.Superunique in SUPER_AREA)) throw new Error(`superuniques.txt 有新的精英 ${r.Superunique}，請補上出沒場景`);
+    const area = SUPER_AREA[r.Superunique]; if (area === null) continue;
+    const m = ms.get(r.Class); const a = areaRows.get(area);
+    // 惡夢與地獄用場景等級，monstats 標成 boss 的用自己的等級；有名字的精英一律再加 3
+    const lvl = (m.boss === '1' ? lvl3(m) : [m.Level, a['MonLvlEx(N)'], a['MonLvlEx(H)']].map(num)).map((v) => v + 3);
+    // 尼拉塞克在怪物字串表裡沒有名字
+    const str = monStrings.get(r.Name) ?? (r.Superunique === 'Nihlathak Boss' ? { zhTW: '尼拉塞克', enUS: 'Nihlathak' } : {});
+    named.push({ id: `su${r.hcIdx}`, name: str.zhTW, nameEn: str.enUS, area, lvl, tc: [r.TC, r['TC(N)'], r['TC(H)']].map((v) => use(v)) });
+  }
+  const monsters = {};
+  for (const id of new Set(monsterAreas.flatMap((a) => a.mon.flat()))) {
+    const r = ms.get(id); if (!r.TreasureClass) continue;
+    monsters[id] = [three(r, 'TreasureClass'), three(r, 'TreasureClassChamp'), three(r, 'TreasureClassUnique')];
+  }
+  // 沒列在場景清單（areas.json，只收有隨機怪物的場景）裡的地點名稱
+  const extraAreas = {};
+  for (const n of named) if (!monsterAreas.some((a) => a.id === n.area)) { const k = areaRows.get(n.area).LevelName; extraAreas[n.area] = [levelStrings.get(k)?.zhTW, levelStrings.get(k)?.enUS]; }
+
+  // --- 品質與挑選 ---
+  const ratioRows = tsv('itemratio.txt').filter((r) => r.Version === '1');
+  const ratio = (k) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, c]) => { const r = ratioRows.find((x) => x.Uber === String(u) && x['Class Specific'] === String(c)); return [num(r[k]), num(r[`${k}Divisor`]), num(r[`${k}Min`])]; });
+  const pick = (file, codeCol) => {
+    const out = {};
+    for (const r of tsv(file)) if (r[codeCol] && r.spawnable === '1' && r.rarity) (out[r[codeCol]] ??= []).push([num(r['*ID']), num(r.lvl) ?? 0, num(r.rarity), ...(/hell/.test(r.DropConditionCalc ?? '') ? [1] : [])]);
+    return out;
+  };
+  return { ratio: { unique: ratio('Unique'), set: ratio('Set') }, tc, auto, base: baseInfo, uniques: pick('uniqueitems.txt', 'code'), sets: pick('setitems.txt', 'item'), named, monsters, extraAreas };
+}

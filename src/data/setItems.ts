@@ -41,6 +41,8 @@ const pieceOf = (r: ItemRow, setSize: number): SetPiece => {
     grade: base?.tier ?? 'normal',
     classOnly: base ? classOnlyOf(base) : null,
     qlvl: r.level,
+    gameId: r.gameId,
+    baseCode: r.code,
   }, {
     // 這件單品自己的成套加成（湊齊件數才生效）：以「(件數)」標在行尾，沿用舊百科的寫法
     attributes: () => [...itemAttributes(base, r.mods, { levelReq: r.levelReq }), ...r.setBonusByCount.flatMap((m) => describeRanges([m]).map((l) => `${l.text} (${m.slot + 1 >= setSize ? '全套' : m.slot + 1})`))],

@@ -5,7 +5,7 @@ import { AREA_LEVELS_DATA } from '../areaLevels';
  * 打寶場景（階段 A）：依流派的主要傷害元素，挑出地獄難度高等級場景裡「免疫怪物最少」的。
  * 場景與免疫來自怪物圖鑑的 areas.json／monsters.json（遊戲資料表 levels.txt、monstats.txt）；
  * 備註（箱子、首領）沿用「場景恐區」頁的 AREA_LEVELS_DATA，不另寫一份。
- * 不含：掉落機率（沒有抽掉落表）、怪物密度、跑圖時間、秘密乳牛關等沒有怪物清單的場景，
+ * 不含：掉落機率（見 engine/drops.ts）、怪物密度、跑圖時間、秘密乳牛關等沒有怪物清單的場景，
  * 也不含精英與獨特怪的額外抗性（見 monsters.ts）。
  */
 

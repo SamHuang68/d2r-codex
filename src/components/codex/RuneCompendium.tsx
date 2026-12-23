@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { RUNES_DATA, RUNE_BY_NUMBER } from '../../data/runes';
 import { RUNEWORDS_DATA } from '../../data/runewords';
 import { RUNE_MILESTONE_BADGES, RUNE_SPECIAL_UTILITIES } from '../../data/codex/runeFarming';
@@ -8,6 +8,8 @@ import { PageHeader } from '../common/PageHeader';
 import { ListDetail, ListRow, useWide } from '../common/ListDetail';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+
+const DropSources = lazy(() => import('./DropSources').then((m) => ({ default: m.DropSources })));
 
 type Rune = (typeof RUNES_DATA)[number];
 
@@ -49,15 +51,19 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
     }, 120);
   };
 
-  const handleFilterFarmingByRune = (num: number) => {
+  const openFarmingGuide = () => {
     setShowFarmingGuide(true);
-    setFarmingTargetRune(num);
     setTimeout(() => {
       const el = document.getElementById('rune-farming-guide-section');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 100);
+  };
+
+  const handleFilterFarmingByRune = (num: number) => {
+    setFarmingTargetRune(num);
+    openFarmingGuide();
   };
 
   // 若外部指定了目標符文，展開該符文並捲到那一列
@@ -126,6 +132,10 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
           </div>
         )}
 
+        <Suspense fallback={<div className="min-h-[24rem] border-t border-sanctuary-700" role="status"><span className="sr-only">{t('載入中…', 'Loading…')}</span></div>}>
+          <DropSources target={{ kind: 'rune', code: `r${String(rune.number).padStart(2, '0')}` }} inPanel />
+        </Suspense>
+
         {utilities.length > 0 && (
           <div className="border-t border-sanctuary-700 pt-3 space-y-1.5">
             <div className="text-sanctuary-400">{isEn ? 'Cube uses' : '方塊用途'}</div>
@@ -161,7 +171,7 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
       <PageHeader
         title={t('33 枚符文全典藏與熱門符文語互聯', 'All 33 Runes Codex & Runewords Directory')}
         desc="From 1# El to 33# Zod: complete socket effects, Horadric Cube upgrade formulas, farming spots & max drop caps, and cross-referenced Runewords."
-        right={<a href="#rune-farming-guide-section" className="d2-btn">{t('符文產地與掉落上限', 'Rune Farming & Drop Caps')}</a>}
+        right={<button type="button" onClick={openFarmingGuide} className="d2-btn">{t('符文產地與掉落上限', 'Rune Farming & Drop Caps')}</button>}
       />
 
       {/* 符文牆：點選即展開該符文 */}

@@ -44,6 +44,8 @@ export const UNIQUE_ITEMS_DATA: UniqueItemData[] = rows.filter(included).map((r)
     grade: base?.tier ?? 'normal',
     classOnly: base ? classOnlyOf(base) : null,
     qlvl: r.level,
+    gameId: r.gameId,
+    baseCode: r.code,
   }, {
     attributes: () => itemAttributes(base, r.mods, { levelReq: r.levelReq, staticLines: o?.staticLines, extraLines: o?.extraLines, dropMods: o?.dropMods }),
     attributesEn: () => itemAttributes(base, r.mods, { lang: 'en', levelReq: r.levelReq, staticLines: o?.staticLines?.map(l => (extraLinesEn as Record<string, string>)[l] ?? l), extraLines: o?.extraLines?.map(l => (extraLinesEn as Record<string, string>)[l] ?? l), dropMods: o?.dropMods }),

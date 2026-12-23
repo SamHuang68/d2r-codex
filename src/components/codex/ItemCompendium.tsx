@@ -1,5 +1,5 @@
 import { DataVersionNote } from '../common/DataVersionNote';
-import React, { useState, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNormalizer';
 import { ItemTooltip } from '../common/ItemTooltip';
 import { ItemIcon } from '../common/ItemIcon';
@@ -32,6 +32,9 @@ import {
   SPECIAL_PROPERTIES,
   UnifiedItemRarity,
 } from '../../utils/propertyFilter';
+
+/** 掉落表另外載入，只有打開單品頁才需要 */
+const DropSources = lazy(() => import('./DropSources').then((m) => ({ default: m.DropSources })));
 
 export interface ItemCompendiumProps {
   initialQuery?: string;
@@ -329,6 +332,12 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
     >
       {label}
     </a>
+  );
+
+  const dropSection = (kind: 'unique' | 'set', item: { gameId?: number; baseCode?: string }) => item.baseCode && item.gameId !== undefined && (
+    <Suspense fallback={<div className="min-h-[24rem]" role="status"><span className="sr-only">{t('載入中…', 'Loading…')}</span></div>}>
+      <DropSources target={{ kind, code: item.baseCode, gameId: item.gameId }} />
+    </Suspense>
   );
 
   const flashCls = (id: string) => (dir.flash === id ? 'ring-2 ring-d2-unique rounded-xl transition-shadow' : '');
@@ -781,6 +790,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                 links={sameBaseItems(detailHit.uEntry.item.baseItem, detailHit.uEntry.item.baseItemId, detailHit.uEntry.item.id).map((hit) => itemHref(hit.id, hit.name, hit.nameEn, hit.kind === 'set' ? 'text-d2-set' : 'text-d2-unique'))}
               />
               {uniqueCard(detailHit.uEntry)}
+              {dropSection('unique', detailHit.uEntry.item)}
             </>
           )}
           {detailHit.kind === 'set' && setCard(detailHit.sEntry.set)}
@@ -833,6 +843,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                     {isEn ? sEntry.set.nameEn : `${sEntry.set.name} (${sEntry.set.nameEn})`}
                   </a>
                 </div>
+                {dropSection('set', piece)}
               </div>
             );
           })()}
