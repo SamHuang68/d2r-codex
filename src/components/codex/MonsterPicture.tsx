@@ -8,7 +8,7 @@ export const BossPicture: React.FC<{ id: string; sizes: string }> = ({ id, sizes
     <picture className="contents">
       {img.avifSrcSet && <source type="image/avif" srcSet={img.avifSrcSet} sizes={sizes} />}
       <source type="image/webp" srcSet={img.webpSrcSet} sizes={sizes} />
-      <img src={img.src} alt="" width={img.width} height={img.height} loading="eager" decoding="async" />
+      <img loading="lazy" decoding="async" src={img.src} alt="" width={img.width} height={img.height} />
     </picture>
   );
 };

@@ -22,7 +22,7 @@ const ShrineRow: React.FC<{ s: Shrine }> = ({ s }) => {
   return (
     <li className="border-b border-sanctuary-800 px-2 py-3 grid gap-x-8 gap-y-2 items-start lg:grid-cols-[17rem_minmax(0,1fr)_17rem]">
       <div className="flex items-center gap-3 min-w-0">
-        <img src={getShrineVisual(s.code).icon} alt="" className="d2-art w-11 h-11 shrink-0 object-contain" loading="lazy" />
+        <img loading="lazy" src={getShrineVisual(s.code).icon} alt="" className="d2-art w-11 h-11 shrink-0 object-contain" />
         <div className="min-w-0">
           <h2 className="font-diablo text-lg font-bold leading-snug text-sanctuary-100">{isEn && s.nameEn ? s.nameEn : s.name}</h2>
           <div className="text-xs text-sanctuary-400">{!isEn && s.nameEn && <>{s.nameEn}　</>}{t('編號', 'Code')} {s.code}</div>
@@ -94,8 +94,8 @@ export const ShrineCompendium: React.FC<{ initialQuery?: string }> = ({ initialQ
       {/* 聖壇與水井的共通規則 */}
       <div className="flex items-center gap-4">
         <span className="hidden sm:flex shrink-0 items-end gap-2">
-          <img src={imgShrinePillar} alt={t('聖壇', 'Shrine')} className="d2-art h-14 w-auto object-contain" />
-          <img src={imgWell} alt={t('水井', 'Well')} className="d2-art h-14 w-auto object-contain" />
+          <img loading="lazy" src={imgShrinePillar} alt={t('聖壇', 'Shrine')} className="d2-art h-14 w-auto object-contain" />
+          <img loading="lazy" src={imgWell} alt={t('水井', 'Well')} className="d2-art h-14 w-auto object-contain" />
         </span>
         <p className="text-sm text-sanctuary-300 max-w-[60rem]">
           <b className="text-sanctuary-100">{isEn ? 'Buffs overwrite each other: only one is active at a time. ' : '增益會互相覆蓋，同時只有一種有效。'}</b>

@@ -7,7 +7,7 @@ export interface GameIconProps {
   className?: string;
   /** true 時強制使用向量圖示（網站標誌等品牌用途）；預設優先顯示遊戲內圖樣 */
   vector?: boolean;
-  /** 首屏圖示不要延遲載入（頂欄標誌） */
+  /** 首屏圖示優先下載（頂欄標誌） */
   priority?: boolean;
 }
 
@@ -20,10 +20,10 @@ export const GameIcon: React.FC<GameIconProps> = ({ name, className, vector, pri
   if (img) {
     return (
       <img
+        loading="lazy"
         src={img}
         alt=""
         aria-hidden="true"
-        loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'low'}
         draggable={false}

@@ -100,7 +100,7 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
               const visual = getMercenaryVisual(merc.id);
               return (
                 <button key={merc.id} type="button" onClick={() => setSelectedActId(merc.id)} aria-pressed={merc.id === selectedActId} className="flex items-center gap-3.5">
-                  <img src={visual.image} alt="" className="w-16 h-16 object-cover object-top shrink-0" loading="lazy" />
+                  <img loading="lazy" src={visual.image} alt="" className="w-16 h-16 object-cover object-top shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-sm text-sanctuary-400">
                       Act {merc.act}
@@ -120,7 +120,7 @@ export const MercenaryGuide: React.FC<MercenaryGuideProps> = ({ onNavigateItem, 
             {/* Overview Banner with Large Mercenary Portrait & Badges */}
             <div className="border-t border-sanctuary-600 pt-4 space-y-5">
               <div className="flex flex-col sm:flex-row items-start gap-6">
-                <img src={currentVisual.image} alt={isEn ? currentMerc.nameEn : currentMerc.name} className="w-32 h-32 sm:w-44 sm:h-44 object-cover object-top shrink-0" />
+                <img loading="lazy" src={currentVisual.image} alt={isEn ? currentMerc.nameEn : currentMerc.name} className="w-32 h-32 sm:w-44 sm:h-44 object-cover object-top shrink-0" />
                 <div className="min-w-0 flex-1 text-sm leading-relaxed">
                   <h2 className="text-3xl font-diablo font-black text-sanctuary-100">
                     {isEn ? currentMerc.nameEn : currentMerc.name}

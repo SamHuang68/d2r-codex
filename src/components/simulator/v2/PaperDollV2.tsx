@@ -166,7 +166,7 @@ export const PaperDollV2: React.FC<Props> = ({ engineClass, equipped, charms, sw
                   {b.h > 60 && <span className={`d2-slot-name ${toneOf(eq.entry)}`}>{isEn ? eq.entry.nameEn : eq.entry.name}{eq.ethereal ? (isEn ? ' (Eth)' : '（無形）') : ''}</span>}
                 </div>
               ) : (
-                <><img src={ghostOf(key)} alt="" draggable={false} className="d2-slot-ghost" /><span className="d2-slot-empty" style={b.w < 45 ? { fontSize: 11, whiteSpace: 'nowrap' } : undefined}>{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span></>
+                <><img loading="lazy" src={ghostOf(key)} alt="" draggable={false} className="d2-slot-ghost" /><span className="d2-slot-empty" style={b.w < 45 ? { fontSize: 11, whiteSpace: 'nowrap' } : undefined}>{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span></>
               )}
             </div>
           );
