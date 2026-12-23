@@ -489,7 +489,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的冰寒免疫抗性直接被強制壓制為 95%",
       "自身的冰寒抗性降低 -(70-90)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (Terror Zones / TZ) 精英與暗金精英怪物",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "S+",
     guide: "冰法女王必備！搭配冰寒專精 (Cold Mastery) 的被動減抗，瞬間讓所有地獄冰免怪物脆如薄紙。"
   },
@@ -503,7 +503,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的閃電免疫抗性直接被強制壓制為 95%",
       "自身的閃電抗性降低 -(70-90)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (TZ)",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "S+",
     guide: "電法、標馬與陷阱刺客的最強質變神器！搭配獅鷲之眼與傭兵無限靈氣，全螢幕電系彈幕秒天秒地。"
   },
@@ -517,7 +517,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的火焰免疫抗性強制壓制為 95%",
       "自身的火焰抗性降低 -(70-90)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (TZ)",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "S",
     guide: "讓火法、火德與火陷阱刺客走出自閉！徹底破除第四章混沌魔殿全場火免騎士的防線。"
   },
@@ -531,7 +531,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的毒素免疫抗性強制壓制為 95%",
       "自身的毒素抗性降低 -(70-90)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (TZ)",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "A",
     guide: "毒死靈 (劇毒新星) 與狂犬病德魯伊專屬神器，配合死亡之網與塔格奧三件套降抗效果爆炸。"
   },
@@ -545,7 +545,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的物理免疫 (PI) 抗性強制壓制為 95%",
       "自身受到的物理傷害增加 +(10-20)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (TZ)",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "A",
     guide: "旋風野蠻人、弓馬與狂熱騎必備，不用依靠衰老或傷害加深即可平砍破物免幽靈怪。"
   },
@@ -559,7 +559,7 @@ export const CHARMS_JEWELS_DATA: CharmJewelMeta[] = [
       "怪物的魔法免疫抗性強制壓制為 95%",
       "自身的魔法抗性降低 -(45-65)%"
     ],
-    dropSource: "地獄難度邪惡威脅區域 (TZ)",
+    dropSource: "地獄難度等級 75 以上的怪物，邪惡威脅區域 (TZ) 內外都會掉",
     tradeValueTier: "B",
     guide: "專屬祝福之鎚聖騎士 (Hammerdin) 或骨系死靈，破除巴爾第二波木乃伊的原生魔免。"
   },

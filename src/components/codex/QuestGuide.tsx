@@ -419,7 +419,9 @@ export const QuestGuide: React.FC = () => {
                           </div>
                         </div>
                         <p className="text-xs text-sanctuary-300 font-sans leading-snug">
-                          <strong>破免板專屬產地</strong>：地獄 TZ 內所有精英怪與暗金怪均有機率掉落六大「破免咒符 (Sunder Charms)」，將怪物免疫直接壓至 95%，是法系流派終局通關聖地。
+                          {isEn
+                            ? <><strong>Sunder Charms</strong>: any Hell monster of level 75 or higher can drop the six Sunder Charms, inside or outside Terror Zones. They bring monster immunities down to 95%.</>
+                            : <><strong>破免咒符</strong>：地獄難度等級 75 以上的怪物都有機率掉落六大「破免咒符 (Sunder Charms)」，恐怖區域內外都會掉。它將怪物免疫直接壓至 95%，是法系流派終局通關的關鍵。</>}
                         </p>
                       </div>
                     )}
@@ -429,7 +431,7 @@ export const QuestGuide: React.FC = () => {
                         {isEn ? "Exclusive Rewards:" : "專屬神級獎勵:"}
                       </span>
                       <ul className="space-y-1">
-                        {evt.keyRewards.map((r, i) => (
+                        {((isEn && WORLD_EVENTS_EN[evt.id]?.rewards) || evt.keyRewards).map((r, i) => (
                           <li key={i} className="flex items-center gap-1.5 text-d2-unique font-mono">
                             <Sparkles className="w-3.5 h-3.5 shrink-0 text-d2-unique" />
                             {r}
@@ -444,7 +446,7 @@ export const QuestGuide: React.FC = () => {
                         {isEn ? "Strategy & Guide:" : "實戰攻略指南:"}
                       </div>
                       <p className="text-sanctuary-300 leading-relaxed text-xs">
-                        {evt.guide}
+                        {isEn ? (WORLD_EVENTS_EN[evt.id]?.guide || evt.guide) : evt.guide}
                       </p>
                     </div>
                   </div>

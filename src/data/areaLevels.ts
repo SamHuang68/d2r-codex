@@ -305,10 +305,10 @@ export const TERROR_ZONE_GUIDE = {
       contentEn: "Once clvl reaches 85+, every monster in the Terror Zone can drop TC87 endgame items, including Tyrael's Might, Death's Web, Fathom, Griffon's Eye, and Windforce!"
     },
     {
-      title: "破免咒符 (Sunder Charms) 唯一來源",
-      titleEn: "Exclusive Source of Sunder Charms",
-      content: "全 6 款破除免疫特大咒符 (破冰/破電/破火/破毒/破物/破魔) 僅能由地獄難度邪惡威脅區域中的精英怪、暗金怪以及 Boss 掉落 (角色需達 75 級以上)。",
-      contentEn: "All 6 Sunder Grand Charms (Cold, Light, Fire, Poison, Physical, Magic) drop exclusively from Champions, Uniques, and Bosses in Hell Terror Zones (req clvl 75+)."
+      title: "破免咒符 (Sunder Charms) 的來源",
+      titleEn: "Where Sunder Charms Drop",
+      content: "全 6 款破除免疫特大咒符 (破冰/破電/破火/破毒/破物/破魔) 由地獄難度等級 75 以上的怪物掉落，邪惡威脅區域內外都會掉；這裡的怪物等級高，達標的怪最多。",
+      contentEn: "All 6 Sunder Grand Charms (Cold, Light, Fire, Poison, Physical, Magic) can drop from any Hell monster of level 75 or higher, inside or outside Terror Zones. Terror Zones raise monster levels, so more monsters qualify."
     },
     {
       title: "沖級 99 等級質變",

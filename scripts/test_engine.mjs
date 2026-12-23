@@ -2421,7 +2421,7 @@ console.log('【傭兵與職業／流派搭配矩陣 (Mercenary Matrix & Preset 
 
 console.log('【掉落機率：drops.json 與 engine/drops】');
 {
-  const { createDropCalculator, dropSources, AREAS, monsterById, BOSS_RUNE_DROP_CAPS, RUNES_DATA, UNIQUE_ITEMS_DATA, ALL_SET_PIECES } = E;
+  const { createDropCalculator, dropSources, AREAS, monsterById, BOSS_RUNE_DROP_CAPS, RUNE_FARMING_SOURCES, RUNE_MILESTONE_BADGES, coversRune, RUNES_DATA, UNIQUE_ITEMS_DATA, ALL_SET_PIECES } = E;
   const D = rd('drops');
   const rune = (n) => ({ kind: 'rune', code: `r${String(n).padStart(2, '0')}` });
   const named = (en) => D.named.find((x) => x.nameEn === en);
@@ -2455,6 +2455,44 @@ console.log('【掉落機率：drops.json 與 engine/drops】');
     const rows = Object.entries(D.uniques).flatMap(([code, l]) => l.filter((x) => x[3]).map((x) => ({ kind: 'unique', code, gameId: x[0] })));
     assert.equal(rows.length, 6);
     for (const r of rows) { assert.equal(all(r, 0) + all(r, 1), 0); assert.ok(all(r, 2) > 0); }
+  });
+  /** 某個場景的隨機怪機率（場景用編號；七座古墓合併成一列，用第一座） */
+  const area = (target, diff, id) => dropSources(D, target, { diff, players: 1, mf: 0 }, AREAS, monsterById).areas.find((x) => x.area === id);
+  t('場景怪物：地獄和惡夢是同一份清單（levels.txt 的 nmon），用審查時獨立算出的機率核對', () => {
+    for (const a of AREAS) assert.deepEqual(a.mon[2], a.mon[1], a.nameEn);
+    near(area(rune(30), 2, 113).normal, 356143); // 水晶通道
+    const foothills = area(rune(24), 2, 110); near(foothills.unique, 69390); near(foothills.champion, 133430); near(foothills.normal, 276051);
+  });
+  t('沒有隨機怪、進不去、或沒有隨機精英的場景，不會列出打不到的機率', () => {
+    // 杜瑞爾的房間 73、亞瑞特山巔 120 沒有隨機怪；133～135 要在地獄用鑰匙開門
+    for (let n = 1; n <= 33; n++) for (const d of [0, 1, 2]) for (const id of d === 2 ? [73, 120] : [73, 120, ...D.keyAreas]) assert.equal(area(rune(n), d, id), undefined, `${n}# 難度 ${d} 場景 ${id}`);
+    for (const id of D.keyAreas) assert.ok(area(rune(24), 2, id));
+    // 邪惡洞窟、埋骨之地、後宮第二層
+    for (const d of [0, 1, 2]) for (const id of [8, 17, 51]) for (const n of [8, 16]) { const x = area(rune(n), d, id); if (x) assert.equal(x.champion + x.unique, 0); else assert.ok(d < 2); }
+    // 尼拉塞克那一層的勇士是地圖放好的，照樣要有
+    assert.ok(area(rune(24), 2, 124).unique > 0);
+  });
+  t('同名、同等級、機率也相同的場景合併成一列（七座塔拉夏的古墓）', () => {
+    const rows = dropSources(D, rune(8), { diff: 0, players: 1, mf: 0 }, AREAS, monsterById).areas.filter((x) => AREAS.find((a) => a.id === x.area).nameEn === "Tal Rasha's Tomb");
+    assert.deepEqual(rows.map((x) => x.count), [7]);
+  });
+  t('召喚者是一般怪物，不加精英的 3 級；投擲藥水不算在武器分組裡；首領的地點都查得到章節', () => {
+    assert.deepEqual(named('The Summoner').lvl, monsterById('summoner').levels);
+    assert.ok(Object.values(D.auto).flat().every(([code]) => !['opl', 'opm', 'ops', 'gpl', 'gpm', 'gps'].includes(code)));
+    for (const n of D.named) assert.ok(AREAS.some((a) => a.id === n.area) || D.extraAreas[n.area]?.[2] > 0, n.nameEn);
+  });
+  t('符文產地：女伯爵兩份表取高的上限，任務獎勵有下限；徽章寫的上限和來源卡一致', () => {
+    const src = (id) => RUNE_FARMING_SOURCES.find((s) => s.id === id); const drop = (id, d) => src(id).drops.find((x) => x.difficulty === d);
+    assert.ok(coversRune(drop('countess', 'hell'), 28) && !coversRune(drop('countess', 'hell'), 29));
+    assert.deepEqual([6, 7, 9, 10].map((n) => coversRune(src('qual_kehk').drops[0], n)), [false, true, true, false]);
+    assert.deepEqual([14, 15, 25, 26].map((n) => coversRune(drop('hellforge', 'hell'), n)), [false, true, true, false]);
+    // 下庫拉斯特的箱子（Act 3 Chest A～C）：8#、20#、30#
+    assert.deepEqual(src('lower_kurast').drops.map((x) => x.maxRuneNumber), [8, 20, 30]);
+    for (const [n, list] of Object.entries(RUNE_MILESTONE_BADGES)) for (const b of list) {
+      assert.equal(b.runeNumber, +n);
+      // 惡夢乳牛關寫的是一般母牛的上限，勇士與精英更高（來源卡寫 26#）
+      if (/上限$/.test(b.badgeZh) && b.badgeZh !== '乳牛關(惡夢)上限') assert.ok(src(b.sourceId).drops.some((x) => [x.maxRuneNumber, x.specialMaxRuneNumber].includes(+n)), b.badgeZh);
+    }
   });
   t('符文產地頁的首領符文上限與掉落表算出的一致，等級與符文名稱也是', () => {
     const who = { pindleskin: ['Pindleskin'], shenk_eldritch: ['Shenk the Overseer', 'Eldritch the Rectifier'], nihlathak: ['Nihlathak'], mephisto: ['Mephisto'], andariel: ['Andariel'], duriel: ['Duriel'], summoner: ['The Summoner'] };

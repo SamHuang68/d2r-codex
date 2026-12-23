@@ -110,7 +110,7 @@ export const VALUATION_ITEMS_DATA: ValuationItem[] = [
       "+41-45 生命 (Vita 最高檔位，需 ilvl 91+)"
     ],
     estimatedValue: "熱門電法/標馬 45 生命板身價 30-60 顆貝符文 (Ber)！",
-    description: "全遊戲最主流的終局背包填充物！41-45 生命詞綴的物品等級要求極高，唯有地獄巴爾 (ilvl 99)、大菠蘿 (ilvl 94)、尼拉塞克 (ilvl 92) 或 91 等級以上邪惡威脅區域的大板才能洗出。",
+    description: "全遊戲最主流的終局背包填充物！41-45 生命詞綴的物品等級要求極高，唯有地獄巴爾 (ilvl 99)、大菠蘿 (ilvl 94)、尼拉塞克 (ilvl 95) 或 91 等級以上邪惡威脅區域的大板才能洗出。",
     farmingSources: "擊殺巴爾、迪亞布羅、尼拉塞克或 91+ 級邪惡威脅區域掉落大板，使用 3 顆完美寶石無限重骰。",
     keyRule: "只有 ilvl 91+ 的大板才能出現 41-45 生命！一般 85 場景掉落最高只能到 40 生命。",
     itemTypeEn: "Grand Charm (3 slots)",
@@ -120,7 +120,7 @@ export const VALUATION_ITEMS_DATA: ValuationItem[] = [
     ],
     estimatedValueEn: "Lightning/Cold/Paladin Combat +45 Life worth 30-70 Ber Runes!",
     descriptionEn: "Top skill grand charm with maximum possible life roll. Essential for spellcasters seeking maximum skill levels and survivability.",
-    farmingSourcesEn: "Only dropped by Hell Diablo (ilvl 94), Nihlathak (ilvl 92), Baal (ilvl 99), or Level 89+ Terror Zones.",
+    farmingSourcesEn: "Only dropped by Hell Diablo (ilvl 94), Nihlathak (ilvl 95), Baal (ilvl 99), or Level 89+ Terror Zones.",
     keyRuleEn: "+41 to +45 Life Grand Charms CAN ONLY drop from Hell Diablo, Nihlathak, Baal, or high-level Terror Zones. Keep these for gem rerolls!",
   },
   {

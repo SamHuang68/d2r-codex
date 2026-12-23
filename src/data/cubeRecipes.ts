@@ -317,7 +317,7 @@ notes: "收集『墨菲斯托之腦 + 巴爾之眼 + 迪亞布羅之角』三樣
     output: "全新隨機屬性的同類型魔法物品 (維持原物品等級 ilvl 不變)",
         inputsEn: ["3x Any Perfect Gems (Including Skulls)","1x Magic Item (Grand Charm, Jewel, Circlet)"],
     outputEn: "Rerolled Magic Item (New random affixes, same ilvl preserved)",
-notes: "高等級特大咒符重洗：以 3 顆完美寶石（紫、紅、黃等皆可）將魔法物品重洗為新的魔法物品，物品等級 (ilvl) 維持不變。巴爾 (ilvl 99)、迪亞布羅 (ilvl 94)、尼拉塞克 (ilvl 92) 或 Terror Zone 邪惡威脅區域 (ilvl 91+) 掉落的特大咒符，可反覆重洗以嘗試『+1 職業單系技能 + 41-45 生命』的詞綴組合。\n附註（洗技能板）：ilvl 91 以上的特大咒符（巴爾、迪亞布羅、尼拉塞克等來源）才有機會洗出 +1 職業單系技能與高生命；每次結果隨機，不保證洗出。",
+notes: "高等級特大咒符重洗：以 3 顆完美寶石（紫、紅、黃等皆可）將魔法物品重洗為新的魔法物品，物品等級 (ilvl) 維持不變。巴爾 (ilvl 99)、迪亞布羅 (ilvl 94)、尼拉塞克 (ilvl 95) 或 Terror Zone 邪惡威脅區域 (ilvl 91+) 掉落的特大咒符，可反覆重洗以嘗試『+1 職業單系技能 + 41-45 生命』的詞綴組合。\n附註（洗技能板）：ilvl 91 以上的特大咒符（巴爾、迪亞布羅、尼拉塞克等來源）才有機會洗出 +1 職業單系技能與高生命；每次結果隨機，不保證洗出。",
     notesEn: "Reroll high-level Grand Charms repeatedly while hunting for +1 Skill and +41-45 Life.\nSub-note (skiller boards): only grand charms with ilvl 91+ (e.g. from Baal, Diablo, Nihlathak) can roll +1 skill tree and high life; every reroll is random and nothing is guaranteed."
   },
   {

@@ -59,8 +59,8 @@ const BIG_FOUR_TROPHIES: BigFourTrophy[] = [
     taglineEn: 'Lowest drop rate in D2R • The Ultimate Holy Grail Boss',
     keyStatsZh: '無法破壞 · 裝備需求 -100% · 無法凍結 · 全抗 +20-30',
     keyStatsEn: 'Indestructible · -100% Req · Cannot Be Frozen · All Res +20-30',
-    dropRarityZh: '掉落率約 1/400,000 (限巴爾/迪亞布羅/85場景)',
-    dropRarityEn: '~1/400,000 drop chance from Baal/Diablo/alvl85',
+    dropRarityZh: '地獄巴爾約 1/400,000 (尼拉塞克與高等級地獄場景也會掉)',
+    dropRarityEn: '~1/400,000 from Hell Baal (also Nihlathak and high-level Hell areas)',
   },
   {
     id: 'windforce',
@@ -101,8 +101,8 @@ const BIG_FOUR_TROPHIES: BigFourTrophy[] = [
     taglineEn: 'Endgame Lightning Crown • Javazon & Light Sorc Dream',
     keyStatsZh: '-15% 至 -20% 敵人閃電抗性 · +10-15% 閃電技能傷害 · 25% 快速施法',
     keyStatsEn: '-15% to -20% Enemy Light Res · +10-15% Light Dmg · 25% FCR',
-    dropRarityZh: 'TC87 權冠掉落 (限 85 場景/巴爾)',
-    dropRarityEn: 'TC87 Diadem (Only Level 85 Zones & Hell Baal)',
+    dropRarityZh: 'TC87 權冠掉落 (地獄巴爾/暴皮/尼拉塞克與高等級地獄場景)',
+    dropRarityEn: 'TC87 Diadem (Hell Baal, Pindleskin, Nihlathak & high-level Hell areas)',
   },
 ];
 

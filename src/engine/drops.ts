@@ -28,15 +28,22 @@ export interface DropData {
   named: { id: string; name: string; nameEn: string; area: number; lvl: number[]; tc: (number | null)[]; quest?: (number | null)[] }[];
   /** 場景裡的隨機怪物：[一般, 勇士, 精英] 各三個難度 */
   monsters: Record<string, (number | null)[][]>;
-  /** areas.json 沒有的場景名稱 [中文, 英文] */
-  extraAreas: Record<string, [string, string]>;
+  /** 場景清單的例外，依難度分三份：noRandom＝沒有隨機怪或這個難度進不去；noElite＝不會隨機出現勇士與精英 */
+  noRandom: number[][];
+  noElite: number[][];
+  /** 普通難度的勇士與精英清單（和一般怪不同的場景才有） */
+  normalElite: Record<string, string[]>;
+  /** 要用鑰匙開門才能進的場景 */
+  keyAreas: number[];
+  /** areas.json 沒有的場景：[中文名, 英文名, 第幾章] */
+  extraAreas: Record<string, [string, string, number]>;
 }
 export type DropTarget = { kind: 'unique' | 'set'; code: string; gameId: number } | { kind: 'rune'; code: string };
 export interface DropOptions { diff: Diff; players: number; mf: number }
 /** 首領與有名字的精英；quest＝任務還沒完成時的掉落表 */
 export interface NamedSource { id: string; quest: boolean; area: number; level: number; p: number }
-/** 一個場景裡的隨機怪：每一類取最容易掉的那一種，0＝不會掉 */
-export interface AreaSource { area: number; level: number; normal: number; champion: number; unique: number }
+/** 一個場景裡的隨機怪：每一類取最容易掉的那一種，0＝不會掉。count＝同名、同等級、機率也相同的場景有幾個（七座塔拉夏的古墓） */
+export interface AreaSource { area: number; count: number; level: number; normal: number; champion: number; unique: number }
 
 const MAX_DROPS = 6;
 /** state[k]＝「已經掉了 k 件、其中沒有要找的」的機率 */
@@ -165,17 +172,24 @@ export function dropSources(data: DropData, target: DropTarget, opts: DropOption
     add(n.tc[diff], false);
     if (n.quest && n.quest[diff] !== n.tc[diff]) add(n.quest[diff], true);
   }
-  const rows: AreaSource[] = [];
+  const rows: AreaSource[] = []; const same = new Map<string, AreaSource>();
   for (const a of areas) {
-    const best = [0, 0, 0];
-    for (const id of a.mon[diff]) {
+    if (data.noRandom[diff].includes(a.id)) continue;
+    /** 清單裡最容易掉的那一種；kind＝一般、勇士、精英 */
+    const best = (ids: string[], kind: 0 | 1 | 2) => Math.max(0, ...ids.map((id) => {
       const m = monster(id);
       // 普通難度與首領用怪物自己的等級，惡夢與地獄用場景等級；勇士加 2 級、精英加 3 級
       const level = diff === 0 || m?.boss ? m?.levels[diff] : a.mlvl[diff];
-      if (level) [0, 2, 3].forEach((bonus, k) => { best[k] = Math.max(best[k], chance(data.monsters[id]?.[k][diff], level + bonus, m?.boss)); });
-    }
-    const [normal, champion, unique] = best;
-    if (normal || champion || unique) rows.push({ area: a.id, level: a.mlvl[diff] ?? 0, normal, champion, unique });
+      return level ? chance(data.monsters[id]?.[kind][diff], level + [0, 2, 3][kind], m?.boss) : 0;
+    }));
+    const elites = data.noElite[diff].includes(a.id) ? [] : (diff === 0 && data.normalElite[a.id]) || a.mon[diff];
+    const normal = best(a.mon[diff], 0); const champion = best(elites, 1); const unique = best(elites, 2);
+    if (!normal && !champion && !unique) continue;
+    const level = a.mlvl[diff] ?? 0;
+    const key = [a.nameEn, a.act, level, normal, champion, unique].join('|');
+    const row = same.get(key);
+    if (row) row.count++;
+    else { const r = { area: a.id, count: 1, level, normal, champion, unique }; same.set(key, r); rows.push(r); }
   }
   return { named: named.sort((x, y) => y.p - x.p), areas: rows.sort((x, y) => y.unique - x.unique || y.champion - x.champion || y.normal - x.normal) };
 }

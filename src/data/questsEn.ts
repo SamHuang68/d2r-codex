@@ -262,7 +262,7 @@ export const QUESTS_EN: Record<string, QuestEnData> = {
     givenBy: "Deckard Cain",
     location: "River of Flame",
     rewardValue: "Hellforge Runes & Gems",
-    rewardDesc: "Hellforge Rune drop (up to Gul #25 in Hell) and perfect gems.",
+    rewardDesc: "Hellforge Rune drop (up to Gul #25 in Hell) plus 4 gems: 1 Perfect, 2 Flawless and 1 normal.",
     summary: "Take Mephisto's Soulstone to the Hellforge on the River of Flame and smash it with the Hellforge Hammer.",
     walkthrough: [
       "Reach the River of Flame and locate the Hellforge platform.",
@@ -379,7 +379,7 @@ export const WORLD_EVENTS_EN: Record<string, { trigger: string; location: string
     trigger: "Transmute 3 sets of Keys (Terror + Hate + Destruction) in Hell Harrogath to open 3 mini-portals, gather 3 organs, and transmute them into the final red portal!",
     location: "Uber Tristram",
     rewards: [
-      "Hellfire Torch Large Charm: +3 Random Class Skills / +10-20 All Attributes / +10-20 All Resistances / 25% Chance to cast Firestorm on attack!",
+      "Hellfire Torch Large Charm: +3 Random Class Skills / +10-20 All Attributes / +10-20 All Resistances / 5% Chance to cast Firestorm on striking!",
       "Standard of Heroes: Symbolic trophy of conquering the Pandemonium Event."
     ],
     guide: "Uber Tristram is guarded by three Prime Evils: Lv20 Conviction (-125 All Res) Uber Mephisto, minion-summoning Uber Baal, and Armageddon Uber Diablo! Hug the lower ruins to pull Mephisto out solo first."

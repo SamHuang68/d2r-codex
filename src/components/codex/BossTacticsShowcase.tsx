@@ -82,12 +82,12 @@ const BOSS_PROFILES: BossProfile[] = [
       },
     ],
     farmingValue: [
-      '【喬丹之石 (SoJ) 最佳提款機】惡夢難度安達莉爾的 SoJ 掉落率為全遊戲魔王之冠 (約 1/3800)！',
+      '【喬丹之石 (SoJ) 最佳提款機】惡夢難度安達莉爾的 SoJ 掉落率在可重複擊殺的魔王裡最高 (單人、尋寶率 0 約 1/4,600)！',
       '地獄難度常態掉落軍帽 (Harlequin Crest)、拿各的戒指、法師之拳、暗金飾品。',
       'D2R 重製版已固定常態啟用「首殺優質掉落率 (Quest Bug Drop)」，無需特殊卡 bug。',
     ],
     farmingValueEn: [
-      '[Prime SoJ Source] Nightmare Andariel has the highest Stone of Jordan drop rate in D2R (~1/3800)!',
+      '[Prime SoJ Source] Nightmare Andariel has the highest Stone of Jordan drop rate of any repeatable boss (~1/4,600 at 1 player, 0 MF)!',
       'Hell difficulty frequently yields Harlequin Crest (Shako), Nagelring, Magefist, and unique jewelry.',
       'D2R permanently enables Quest Bug Drop for Andariel by default with zero glitched setup needed.',
     ],

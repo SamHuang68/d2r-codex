@@ -132,10 +132,6 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
           </div>
         )}
 
-        <Suspense fallback={<div className="min-h-[24rem] border-t border-sanctuary-700" role="status"><span className="sr-only">{t('載入中…', 'Loading…')}</span></div>}>
-          <DropSources target={{ kind: 'rune', code: `r${String(rune.number).padStart(2, '0')}` }} inPanel />
-        </Suspense>
-
         {utilities.length > 0 && (
           <div className="border-t border-sanctuary-700 pt-3 space-y-1.5">
             <div className="text-sanctuary-400">{isEn ? 'Cube uses' : '方塊用途'}</div>
@@ -162,6 +158,10 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
             </div>
           </div>
         )}
+
+        <Suspense fallback={<div className="min-h-[24rem] border-t border-sanctuary-700" role="status"><span className="sr-only">{t('載入中…', 'Loading…')}</span></div>}>
+          <DropSources target={{ kind: 'rune', code: `r${String(rune.number).padStart(2, '0')}` }} inPanel />
+        </Suspense>
       </div>
     );
   };
