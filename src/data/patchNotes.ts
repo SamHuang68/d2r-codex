@@ -1,8 +1,8 @@
 /**
  * 版本改動（Patch 3.3／天梯第 15 季、Patch 3.4／天梯第 16 季）的物品改動清單。
  * 來源：d2db.net 的整理文章〈Ladder Season 15 & 16 Item Changes〉（資料來源頁有註明）；數值以文章為準，用本站的詞彙重新整理。
- * 本站物品資料版本是 3.3.93847（取自遊戲檔案）：3.3 的改動大多已在資料裡，3.4 的改動尚未套用，所以另開一頁列出「舊值 → 新值」，
- * 不直接改單品頁的數值；等 3.4 的遊戲資料出來，再由資料管線更新基本資料。
+ * 本站物品資料版本是 3.3.93847（取自遊戲檔案）：3.3 的改動大多已在資料裡，3.4 已上線但改動尚未套用，所以另開一頁列出「舊值 → 新值」，
+ * 不直接改單品頁的數值；等本機遊戲更新到 3.4，再由資料管線更新基本資料（天梯／離線與線上非天梯的數值不同，需要兩套）。
  * 名稱與單品網址的對應由 nameEn 在建置／執行時查現有資料（對不上會讓建置失敗，見 scripts/check_patch_notes 與 staticPatchNotes）。
  */
 export type PatchVersion = '3.4' | '3.3';
@@ -34,10 +34,8 @@ export interface PatchEntry {
 }
 
 export const S16_SCOPE_NOTES = {
-  badgeZh: 'S16 改動預覽',
-  badgeEn: 'S16 Preview',
   modeScopeZh: '僅適用於線上天梯與離線模式',
-  modeScopeEn: 'Online Ladder & Offline Only',
+  modeScopeEn: 'Online Ladder and Offline only',
   expansionScopeZh: '此變更僅適用於《術士軍臨》，經典版與《毀滅之王》不受影響。',
   expansionScopeEn: 'Applies exclusively to "Reign of the Warlock"; Classic & Lord of Destruction unaffected.',
 };

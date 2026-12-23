@@ -8,8 +8,8 @@ import {
   Shield,
   Sparkles
 } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
+import { PrintPicture } from './MonsterPicture';
 
 export const UberBossGuide: React.FC = () => {
   const { t, isEn } = useLanguage();
@@ -19,32 +19,21 @@ export const UberBossGuide: React.FC = () => {
   const baseUrl = env.endsWith('/') ? env : `${env}/`;
 
   // Image Asset Paths
-  const imgCountess = `${baseUrl}images/monsters/countess.webp`;
-  const imgSummoner = `${baseUrl}images/monsters/summoner.webp`;
-  const imgNihlathak = `${baseUrl}images/monsters/nihlathakboss.webp`;
   const imgUberKey = `${baseUrl}images/items/props/uber_key.gif`;
   const imgCube = `${baseUrl}images/items/props/horadric_cube.gif`;
 
-  const imgLilith = `${baseUrl}images/monsters/lilith.webp`;
-  const imgUberDuriel = `${baseUrl}images/monsters/uberduriel.webp`;
-  const imgUberIzual = `${baseUrl}images/monsters/uberizual.webp`;
   const imgBaalEye = `${baseUrl}images/items/props/baal_eye.gif`;
   const imgDiabloHorn = `${baseUrl}images/items/props/diablo_horn.gif`;
   const imgMephistoBrain = `${baseUrl}images/items/props/mephisto_brain.gif`;
 
-  const imgUberMephisto = `${baseUrl}images/monsters/ubermephisto.webp`;
-  const imgUberBaal = `${baseUrl}images/monsters/uberbaal.webp`;
-  const imgUberDiablo = `${baseUrl}images/monsters/uberdiablo.webp`;
   const imgTorch = `${baseUrl}images/items/charms/torch.jpg`;
 
-  const imgDiabloClone = `${baseUrl}images/monsters/diabloclone.webp`;
   const imgAnni = `${baseUrl}images/items/charms/anni.gif`;
   const imgPaladin = `${baseUrl}images/classes/paladin.webp`;
 
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="skull" className="w-8 h-8" />}
         eyebrow="Endgame Uber Tristram & Diablo Clone Guide"
         title={t('紅門六王與地表暗黑攻略寶典', 'Uber Tristram & Diablo Clone Guide')}
         desc="Complete endgame guide for Hellfire Torch (Key farming, Organs, Uber Tristram Smiter strategy) and Diablo Clone (Annihilus charm) spawning mechanics."
@@ -152,8 +141,8 @@ export const UberBossGuide: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2">
                       {/* Countess */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgCountess} alt="The Countess" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="countess" alt="The Countess" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Countess' : '女伯爵'}</span>
                         <span className="text-xs text-d2-gold font-mono">{isEn ? 'Terror Key' : '恐懼之鑰'}</span>
@@ -161,8 +150,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Summoner */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgSummoner} alt="The Summoner" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="summoner" alt="The Summoner" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Summoner' : '召喚師'}</span>
                         <span className="text-xs text-d2-gold font-mono">{isEn ? 'Hate Key' : '憎恨之鑰'}</span>
@@ -170,8 +159,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Nihlathak */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgNihlathak} alt="Nihlathak" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="nihlathakboss" alt="Nihlathak" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Nihlathak' : '尼拉塞克'}</span>
                         <span className="text-xs text-d2-gold font-mono">{isEn ? 'Destr. Key' : '毀滅之鑰'}</span>
@@ -232,8 +221,8 @@ export const UberBossGuide: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2">
                       {/* Lilith -> Eye */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="relative d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgLilith} alt="Lilith" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="lilith" alt="Lilith" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
                             <img loading="lazy" decoding="async" src={imgBaalEye} alt="Baal's Eye" className="w-full h-full object-contain" />
                           </div>
@@ -244,8 +233,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Uber Duriel -> Brain */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="relative d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgUberDuriel} alt="Uber Duriel" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="duriel" alt="Uber Duriel" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
                             <img loading="lazy" decoding="async" src={imgMephistoBrain} alt="Mephisto's Brain" className="w-full h-full object-contain" />
                           </div>
@@ -256,8 +245,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Uber Izual -> Horn */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="relative d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgUberIzual} alt="Uber Izual" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="izual" alt="Uber Izual" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
                             <img loading="lazy" decoding="async" src={imgDiabloHorn} alt="Diablo's Horn" className="w-full h-full object-contain" />
                           </div>
@@ -325,8 +314,8 @@ export const UberBossGuide: React.FC = () => {
                     <div className="grid grid-cols-3 gap-2">
                       {/* Uber Mephisto */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgUberMephisto} alt="Uber Mephisto" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="mephisto" alt="Uber Mephisto" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Uber Mephisto' : '超級墨菲'}</span>
                         <span className="text-xs text-d2-fire font-mono">{isEn ? 'Lv20 Aura' : '20級信念'}</span>
@@ -334,8 +323,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Uber Baal */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgUberBaal} alt="Uber Baal" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="baal" alt="Uber Baal" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Uber Baal' : '超級巴爾'}</span>
                         <span className="text-xs text-sanctuary-400 font-mono">{isEn ? 'Mana Burn' : '法力燃燒'}</span>
@@ -343,8 +332,8 @@ export const UberBossGuide: React.FC = () => {
 
                       {/* Uber Diablo */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="d2-mono w-full aspect-square overflow-hidden mb-1.5">
-                          <img loading="lazy" decoding="async" src={imgUberDiablo} alt="Uber Diablo" className="w-full h-full object-cover object-top" />
+                        <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
+                          <PrintPicture print="diablo" alt="Uber Diablo" size={170} className="w-full h-full" />
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Uber Diablo' : '超級菠蘿'}</span>
                         <span className="text-xs text-d2-fire font-mono">{isEn ? 'Armageddon' : '毀天滅地'}</span>
@@ -432,8 +421,8 @@ export const UberBossGuide: React.FC = () => {
           {/* Diablo Clone Visual Showcase Hero Card */}
           <div className="border-t border-sanctuary-600 pt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-5">
-              <div className="d2-mono relative h-28 w-28 shrink-0 overflow-hidden sm:h-40 sm:w-40">
-                <img loading="lazy" decoding="async" src={imgDiabloClone} alt="Diablo Clone" className="w-full h-full object-cover object-top" />
+              <div className="relative bg-sanctuary-950 h-28 w-28 shrink-0 overflow-hidden sm:h-40 sm:w-40">
+                <PrintPicture print="diablo" alt="Diablo Clone" size={160} className="w-full h-full" />
                 <div className="absolute right-0 top-0 z-10 bg-sanctuary-950 px-1.5 text-sanctuary-100 text-xs font-bold font-mono tracking-wider">
                   CLONE
                 </div>

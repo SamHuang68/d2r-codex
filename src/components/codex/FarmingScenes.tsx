@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { ELEMS, ELEM_ZH, areaNameEn, type ElemKey } from '../../data/codex/monsters';
@@ -28,7 +27,6 @@ export const FarmingScenes: React.FC = () => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="chest" className="w-8 h-8" />}
         title={t('打寶場景', 'Farming Areas')}
         desc={t(
           '選流派或主要傷害元素，列出地獄難度高等級場景裡免疫怪物最少的地方，附上箱子與首領備註。',

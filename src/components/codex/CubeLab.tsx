@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CUBE_RECIPES_DATA } from '../../data/cubeRecipes';
 import { ItemIcon } from '../common/ItemIcon';
 import { PageHeader } from '../common/PageHeader';
-import { GameIcon } from '../common/GameIcons';
 import { Plus, ArrowRight, Search } from 'lucide-react';
 import { CubeRecipeData } from '../../types';
 import { SectionHead } from '../common/TreeIndex';
@@ -580,7 +579,6 @@ export const CubeLab: React.FC<CubeLabProps> = ({ initialQuery, onNavigateToRune
   return (
     <div id="cube-lab-top" className="d2-page min-w-0">
       <PageHeader
-        icon={<GameIcon name="cube" className="w-8 h-8" />}
         title={t('赫拉迪姆方塊煉金工坊', 'Horadric Cube Alchemy Lab')}
         keepDesc
         desc={view.kind === 'dir'

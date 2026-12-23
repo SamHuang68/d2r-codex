@@ -5,7 +5,6 @@ import { RUNE_MILESTONE_BADGES, RUNE_SPECIAL_UTILITIES } from '../../data/codex/
 import { RuneFarmingGuide } from './RuneFarmingGuide';
 import { ItemIcon } from '../common/ItemIcon';
 import { PageHeader } from '../common/PageHeader';
-import { GameIcon } from '../common/GameIcons';
 import { ListDetail, ListRow, useWide } from '../common/ListDetail';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -160,7 +159,6 @@ export const RuneCompendium: React.FC<RuneCompendiumProps> = ({
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="stone" className="w-8 h-8" />}
         title={t('33 枚符文全典藏與熱門符文語互聯', 'All 33 Runes Codex & Runewords Directory')}
         desc="From 1# El to 33# Zod: complete socket effects, Horadric Cube upgrade formulas, farming spots & max drop caps, and cross-referenced Runewords."
         right={<a href="#rune-farming-guide-section" className="d2-btn">{t('符文產地與掉落上限', 'Rune Farming & Drop Caps')}</a>}

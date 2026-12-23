@@ -18,7 +18,6 @@ import {
   LayoutGrid,
   Network
 } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { ClassStrip } from '../common/ClassStrip';
 import { zhName } from '../../utils/zhName';
@@ -229,7 +228,6 @@ export const SkillPlanner: React.FC<SkillPlannerProps> = ({ initialClass = "魔�
     <div className="d2-page">
       <DynamicNotice message={notice} onDismiss={() => setNotice(null)} />
       <PageHeader
-        icon={<GameIcon name="tree" className="w-8 h-8" />}
         eyebrow="Authentic In-Game Skill Tree & Synergy Matrix"
         title={t('八大職業技能樹模擬器', 'Skill Trees & Synergy Matrix Planner')}
         desc="Faithfully reproduces the classic 6x3 Diablo II skill tree canvas and prerequisites, seamlessly integrating bidirectional synergy calculations, 110-point allocation simulation, tactical guidance, and build exports."

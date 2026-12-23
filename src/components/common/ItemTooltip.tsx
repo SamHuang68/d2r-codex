@@ -26,7 +26,7 @@ interface ItemTooltipProps {
   /** 標題改成指向單品網址的連結（一般點擊交給 onTitleClick 在站內換頁） */
   titleHref?: string;
   onTitleClick?: () => void;
-  /** 右側補充區塊（例如放置在原物品說明右側的 S16 版本更新預覽面板） */
+  /** 右側補充區塊（例如放置在原物品說明右側的 S16 改動面板） */
   rightAddon?: React.ReactNode;
 }
 

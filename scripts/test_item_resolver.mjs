@@ -222,8 +222,8 @@ for (const [oldName, gameName] of [['小護身符', '小型咒符'], ['大型護
 
 assertEqual(
   resolveItemImagePath({ name: '赦免徽章', nameEn: 'Token of Absolution' }),
-  'images/items/props/token_of_absolution.jpg',
-  'Token of Absolution must resolve to existing token_of_absolution.jpg'
+  'images/items/props/token_of_absolution.webp',
+  'Token of Absolution must resolve to existing token_of_absolution.webp'
 );
 
 assertEqual(
@@ -238,19 +238,16 @@ assertEqual(
   'Key of Destruction must resolve to existing uber_key.gif'
 );
 
-// 精華一律使用本站的精華圖 essences.png（不引用外部網站的圖）
-for (const [name, nameEn] of [['痛苦精華', 'Twisted Essence of Suffering'], ['燃燒的恐懼精華', 'Burning Essence of Terror'], ['潰爛的毀滅精華', 'Festering Essence of Destruction']]) {
-  assertEqual(resolveItemImagePath({ name, nameEn }), 'images/items/props/essences.png', `${nameEn} must resolve to existing essences.png`);
+// 四種精華各用自己的圖（由合圖 essences.png 拆出，不引用外部網站的圖），中文或英文名稱單獨出現也要認得
+for (const [name, nameEn, kind] of [['痛苦精華', 'Twisted Essence of Suffering', 'suffering'], ['扭曲的苦怨精華', '', 'suffering'], ['充能的憎恨精華', 'Charged Essence of Hatred', 'hatred'], ['燃燒的恐懼精華', 'Burning Essence of Terror', 'terror'], ['潰爛的毀滅精華', 'Festering Essence of Destruction', 'destruction']]) {
+  assertEqual(resolveItemImagePath({ name, nameEn }), `images/items/props/essence_${kind}.webp`, `${name} must resolve to essence_${kind}.webp`);
+  assertFileExists(`images/items/props/essence_${kind}.webp`, `Props: essence_${kind}.webp`);
 }
-// 憎恨精華與泛稱同樣使用 essences.png
-assertEqual(
-  resolveItemImagePath({ name: '充能的憎恨精華', nameEn: 'Charged Essence of Hatred' }),
-  'images/items/props/essences.png',
-  'Charged Essence of Hatred must resolve to existing essences.png'
-);
+// 泛稱使用合圖
+assertEqual(resolveItemImagePath({ name: '精華', nameEn: 'Essence' }), 'images/items/props/essences.png', 'Generic essence must resolve to essences.png');
 
 assertFileExists('images/items/props/horadric_cube.gif', 'Props: horadric_cube.gif');
-assertFileExists('images/items/props/token_of_absolution.jpg', 'Props: token_of_absolution.jpg');
+assertFileExists('images/items/props/token_of_absolution.webp', 'Props: token_of_absolution.webp');
 assertFileExists('images/items/props/perfect_ruby.gif', 'Props: perfect_ruby.gif');
 assertFileExists('images/items/props/uber_key.gif', 'Props: uber_key.gif');
 assertFileExists('images/items/props/essences.png', 'Props: essences.png');

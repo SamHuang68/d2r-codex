@@ -110,7 +110,7 @@ export function resolveItemImagePath({
 
   if (targetRuneNum !== undefined && targetRuneNum >= 1 && targetRuneNum <= 33) {
     const runeId = String(targetRuneNum).padStart(2, '0');
-    return `${base}images/items/runes/r${runeId}.png`;
+    return `${base}images/items/runes/r${runeId}.webp`;
   }
 
   // ──────────────────────────────────────────────
@@ -120,7 +120,7 @@ export function resolveItemImagePath({
     return `${base}images/items/props/horadric_cube.gif`;
   }
   if (n.includes('赦免徽章') || n.includes('赦免') || n.includes('洗點') || n.includes('token of absolution')) {
-    return `${base}images/items/props/token_of_absolution.jpg`;
+    return `${base}images/items/props/token_of_absolution.webp`;
   }
   if (n.includes('完美紫寶石') || n.includes('perfect amethyst')) {
     return `${base}images/items/props/perfect_amethyst.gif`;
@@ -155,8 +155,10 @@ export function resolveItemImagePath({
   if (n.includes('碎裂寶石') || n.includes('chipped gem') || n.includes('瑕疵寶石') || n.includes('flawed gem') || n.includes('完美寶石') || n.includes('perfect gem')) {
     return `${base}images/items/props/perfect_amethyst.gif`;
   }
-  // 精華（痛苦、恐懼、毀滅、憎恨與泛稱）共用本站的精華圖
+  // 四種精華各有自己的圖；泛稱用合圖
   if (n.includes('精華') || n.includes('essence')) {
+    const kind = [['suffering', '苦怨', '痛苦'], ['hatred', '憎恨'], ['terror', '恐懼'], ['destruction', '毀滅']].find((words) => words.some((w) => n.includes(w)))?.[0];
+    if (kind) return `${base}images/items/props/essence_${kind}.webp`;
     return `${base}images/items/props/essences.png`;
   }
   if ((!isWeaponSlot && n.includes('之鑰')) || n.includes('鑰匙') || n.includes('key of') || n.includes('uber key')) {

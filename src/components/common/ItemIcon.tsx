@@ -135,6 +135,8 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
 
   const isRemote = /^https?:/.test(imageSrc);
   const fill = fit === 'fill';
+  // 符文石是去背的高解析圖（64／160px 兩種），不需要黑底混合與像素銳化
+  const isRune = /\/runes\/r\d\d\.webp$/.test(imageSrc);
   const boxStyle: React.CSSProperties = fill
     ? {}
     : { height: px, minWidth: Math.round(px * 0.6), maxWidth: `min(100%, ${px}px)` };
@@ -155,6 +157,11 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     >
       {!imgError && imageSrc ? (
         <img
+          // 以下四項要排在 src 前面：React 依序設定屬性，順序反了瀏覽器會先抓一次 src
+          loading="lazy"
+          decoding="async"
+          sizes={isRune ? `${fill ? 48 : px}px` : undefined}
+          srcSet={isRune ? `${imageSrc.replace('.webp', '-s.webp')} 64w, ${imageSrc} 160w` : undefined}
           src={imageSrc}
           alt={alt}
           referrerPolicy={isRemote ? 'no-referrer' : undefined}
@@ -163,13 +170,11 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
             const el = e.currentTarget;
             if (!isRemote && !fill && el.naturalHeight > 0 && px / el.naturalHeight > 2.5) setSmooth(true);
           }}
-          className={`d2-art relative object-contain p-1 ${
-            isRemote || smooth ? '' : '[image-rendering:pixelated]'
+          className={`relative object-contain ${isRune ? '' : 'd2-art p-1'} ${
+            isRemote || smooth || isRune ? '' : '[image-rendering:pixelated]'
           } ${
             fill ? 'w-full h-full' : 'h-full w-auto max-w-full'
           }`}
-          loading="lazy"
-          decoding="async"
           onError={handleLoadError}
         />
       ) : (

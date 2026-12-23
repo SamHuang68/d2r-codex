@@ -1,6 +1,5 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { pathForTab } from '../../utils/routes';
@@ -27,8 +26,8 @@ const KIND_LABEL: Record<PatchKind, { zh: string; en: string }> = {
 const GROUPS: { v: PatchGroup; short: string; shortEn: string; zh: string; en: string; noteZh: string; noteEn: string }[] = [
   {
     v: '3.4', short: '3.4', shortEn: '3.4', zh: 'Patch 3.4・天梯第 16 季', en: 'Patch 3.4 · Ladder Season 16',
-    noteZh: '以下是 3.4 版（天梯第 16 季）的物品改動（舊值 → 新值）。下列物品的改動僅適用於線上天梯與離線模式；此變更僅適用於《術士軍臨》，經典版與《毀滅之王》不受影響。本站物品的基本資料目前是 3.3.93847 版（取自遊戲檔案），單品卡片已同步標註 S16 改動預覽附註；等 3.4 的官方遊戲資料發布後將正式合併基礎屬性。',
-    noteEn: 'Item changes in Patch 3.4 (Ladder Season 16, old → new). These changes apply exclusively to Online Ladder and Offline modes in "Reign of the Warlock"; Classic and Lord of Destruction are unaffected. Item cards now feature dedicated S16 preview notes; base stats will merge once patch 3.4 data drops.',
+    noteZh: '3.4 版（天梯第 16 季）已上線，以下是物品改動（舊值 → 新值），只適用於《術士軍臨》的線上天梯與離線模式；線上非天梯、經典版與《毀滅之王》沿用舊值。本站物品頁的基本數值目前是 3.3.93847 版（取自遊戲檔案），有改動的物品會在單品頁另列 S16 改動。',
+    noteEn: 'Patch 3.4 (Ladder Season 16) is live. These item changes (old → new) apply only to Online Ladder and Offline in "Reign of the Warlock"; online non-ladder, Classic and Lord of Destruction keep the old values. Base stats on this site are from 3.3.93847 (game files); changed items list their S16 changes on the item page.',
   },
   {
     v: '3.3', short: '3.3', shortEn: '3.3', zh: 'Patch 3.3・天梯第 15 季', en: 'Patch 3.3 · Ladder Season 15',
@@ -115,7 +114,6 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="patch" className="w-8 h-8" />}
         title={t('版本改動', 'Patch Changes')}
         desc={t('暗黑破壞神 II：獄火重生 3.3、3.4 版（天梯第 15、16 季）的物品改動：暗金、套裝與符文之語的數值調整。', 'Item changes in Diablo II: Resurrected patches 3.3 and 3.4 (Ladder Seasons 15 and 16): balance changes to uniques, sets and runewords.')}
       />

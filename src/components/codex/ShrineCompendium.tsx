@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { SHRINES, SHRINE_TYPES, SHRINE_TYPE_ZH, durationSeconds, shrineSummary, shrineSummaryEn, shrineMsgEn, type Shrine, type ShrineType } from '../../data/codex/shrines';
@@ -85,7 +84,6 @@ export const ShrineCompendium: React.FC<{ initialQuery?: string }> = ({ initialQ
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="altar" className="w-8 h-8" />}
         title={t('聖壇圖鑑', 'Shrines Compendium')}
         desc={t(
           '場景裡的聖壇（Shrine）：每種聖壇的效果、增益持續時間、重置時間與出現的最低場景等級。資料來自遊戲資料表。',

@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import { AREAS, DIFF_ZH, ELEMS, ELEM_ZH, areaImmunity, areaNameEn, type Diff, type ElemKey } from '../../data/codex/monsters';
@@ -61,7 +60,6 @@ export const LevelingScenes: React.FC = () => {
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="flag" className="w-8 h-8" />}
         title={t('練等場景', 'Leveling Areas')}
         desc={t(
           '輸入角色等級，列出各難度哪些場景的怪物經驗不會被等級差打折，並標出你的主要傷害元素會不會遇到免疫。',

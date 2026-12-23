@@ -4,8 +4,8 @@
 
 # 上面的 CSP 目前只回報、不攔截（Report-Only），觀察一段時間沒有誤報再考慮轉強制：
 # - script-src 'unsafe-inline'：index.html 與各分頁外殼有行內腳本（推算 <base> 的那段內容含建置時替換的分頁名單、
-#   首頁的預先抓取腳本含帶雜湊的 chunk 檔名，雜湊會隨內容變），以及載入 Google Fonts 的固定腳本；不允許 'unsafe-eval'。
-# - style-src 'unsafe-inline'：React 的 style 屬性與 Google Fonts 樣式表；font-src 為 fonts.gstatic.com。
+#   首頁的預先抓取腳本含帶雜湊的 chunk 檔名，雜湊會隨內容變），以及載入 Google Fonts（英文標題字型）的固定腳本；不允許 'unsafe-eval'。
+# - style-src 'unsafe-inline'：React 的 style 屬性與 Google Fonts 樣式表；font-src 為 fonts.gstatic.com（中文標題字型在站內）。
 # - static.cloudflareinsights.com / cloudflareinsights.com：Cloudflare Web Analytics 的 beacon 腳本與回傳。
 # - frame-src：首頁實機影片（youtube-nocookie）。img-src data:：CSS 裡的 data: SVG 雜訊材質。
 

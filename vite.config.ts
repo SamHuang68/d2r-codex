@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { ROUTES, ITEM_TABS, SITE_ORIGIN } from './src/utils/routes';
 import { itemPages } from './src/utils/staticItemPages';
 import { staticSummary } from './src/utils/staticSummaries';
+import { TAB_SCENE } from './src/utils/tabScene';
 
 /**
  * 首頁載完、閒下來之後，在背景預先抓好「百科各頁共用的大資料 chunk」（遊戲資料、暗金、符文之語、技能、描述…），
@@ -75,7 +76,7 @@ const staticRoutes = (): Plugin => {
       const nl = home.includes('\r\n') ? '\r\n' : '\n';
       const urlOf = (pathPart: string) => `${SITE_ORIGIN}/${pathPart}`;
       type L = 'zh' | 'en';
-      interface Page { lang: L; key: string; path: string; depth: number; title: string; description: string; summary: string; selfId?: string; ogImage: string; ld: object[] }
+      interface Page { lang: L; tab: string; key: string; path: string; depth: number; title: string; description: string; summary: string; selfId?: string; ogImage: string; ld: object[] }
       const prefixOf = (l: L) => (l === 'en' ? 'en/' : '');
       const siteTitle = (l: L) => (l === 'en' ? SITE_TITLE_EN : SITE_TITLE);
       const noscript = (pg: Page) => [
@@ -90,6 +91,13 @@ const staticRoutes = (): Plugin => {
         const enUrl = urlOf(`en/${pg.key ? `${pg.key}/` : ''}`);
         return [{ hreflang: 'zh-Hant', href: zhUrl }, { hreflang: 'en', href: enUrl }, { hreflang: 'x-default', href: zhUrl }];
       };
+      // 頁面頂端的場景畫是手機首屏最大的元素，但它是 CSS 背景，要等腳本跑完才會開始下載；在外殼裡先預載
+      const assets = fs.readdirSync(path.join(outDir, 'assets'));
+      const scenePreload = (tab: string) => [['', '(min-width: 1024px)'], ['-1100', '(max-width: 1023px)']].map(([size, media]) => {
+        const file = assets.find((f) => f.startsWith(`${TAB_SCENE[tab]}${size}-`) && f.endsWith('.webp') && (size !== '' || !f.startsWith(`${TAB_SCENE[tab]}-1100-`)));
+        if (!file) throw new Error(`找不到 ${tab} 的場景畫`);
+        return `    <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="${media}" href="assets/${file}" />`;
+      }).join(nl);
       const render = (pg: Page) => {
         const t = escapeAttr(pg.title), d = escapeAttr(pg.description), u = urlOf(pg.path);
         const alts = altOf(pg).map((a) => `    <link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`).join(nl);
@@ -105,7 +113,7 @@ const staticRoutes = (): Plugin => {
           .replace(/(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${t}$2`)
           .replace(/(<meta name="twitter:card" content="[^"]*" \/>)/, `$1${nl}    <meta name="twitter:title" content="${t}" />${nl}    <meta name="twitter:description" content="${d}" />`)
           // 結構化資料（JSON-LD）：< 一律跳脫，避免內容裡的字串提早結束 <script>
-          .replace('</head>', `    <link rel="canonical" href="${u}" />${nl}${alts}${nl}    <script type="application/ld+json">${JSON.stringify(pg.ld.length === 1 ? pg.ld[0] : { '@context': 'https://schema.org', '@graph': pg.ld }).replace(/</g, '\\u003c').replace(/^\{/, pg.ld.length === 1 ? '{"@context":"https://schema.org",' : '{')}</script>${nl}  </head>`)
+          .replace('</head>', `    <link rel="canonical" href="${u}" />${nl}${alts}${nl}${scenePreload(pg.tab)}${nl}    <script type="application/ld+json">${JSON.stringify(pg.ld.length === 1 ? pg.ld[0] : { '@context': 'https://schema.org', '@graph': pg.ld }).replace(/</g, '\\u003c').replace(/^\{/, pg.ld.length === 1 ? '{"@context":"https://schema.org",' : '{')}</script>${nl}  </head>`)
           .replace('<div id="root"></div>', `<div id="root"></div>${nl}    ${noscript(pg)}`);
         if (pg.lang === 'en') out = out.replace('<html lang="zh-Hant"', '<html lang="en"').replace(/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2');
         if (pg.depth > 0) out = out.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />${nl}    <base href="${'../'.repeat(pg.depth)}" />`);
@@ -128,6 +136,7 @@ const staticRoutes = (): Plugin => {
           const pagePath = `${pf}${key ? `${key}/` : ''}`;
           pages.push({
             lang: l,
+            tab: r.id,
             key,
             path: pagePath,
             depth: (l === 'en' ? 1 : 0) + (key ? 1 : 0),
@@ -154,6 +163,7 @@ const staticRoutes = (): Plugin => {
         const pagePath = `${pf}${key}/`;
         pages.push({
           lang: l,
+          tab: ip.tab,
           key,
           path: pagePath,
           depth: (l === 'en' ? 1 : 0) + 2,

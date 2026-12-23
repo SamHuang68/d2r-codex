@@ -3,7 +3,6 @@ import { HeadingText } from './HeadingText';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface PageTitleProps {
-  icon: React.ReactNode;
   title: string;
   /** 說明：英文介面顯示；中文介面標題即可辨識，不再佔第一屏（keepDesc 例外） */
   desc?: string;
@@ -13,17 +12,14 @@ interface PageTitleProps {
   keepDesc?: boolean;
 }
 
-/** 頁面標題：圖示加骨白標題一行。全站分頁共用 */
-export const PageTitle: React.FC<PageTitleProps> = ({ icon, title, desc, eyebrow, headingTag = 'h1', keepDesc }) => {
+/** 頁面標題：骨白標題一行。全站分頁共用 */
+export const PageTitle: React.FC<PageTitleProps> = ({ title, desc, eyebrow, headingTag = 'h1', keepDesc }) => {
   const { isEn } = useLanguage();
   const Tag = headingTag;
   return (
     <div className="min-w-0">
       {isEn && eyebrow && <div className="text-xs text-sanctuary-200 mb-1 [text-shadow:0_1px_2px_#000,0_0_8px_#000]">{eyebrow}</div>}
-      <Tag className="d2-h1 flex items-center gap-3 min-w-0 text-balance">
-        <span className="shrink-0">{icon}</span>
-        <span className="min-w-0 flex-1"><HeadingText text={title} /></span>
-      </Tag>
+      <Tag className="d2-h1 min-w-0 text-balance"><HeadingText text={title} /></Tag>
       {desc && (isEn || keepDesc) && <p className="text-sm text-sanctuary-200 mt-1 max-w-3xl [text-shadow:0_1px_2px_#000,0_0_6px_#000,0_0_12px_#000]">{desc}</p>}
     </div>
   );

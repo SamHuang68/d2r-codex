@@ -20,11 +20,11 @@ export const getAboutSections = (lang: Lang): AboutSectionData[] => {
       paragraphs: isEn
         ? [
             'Diablo, Diablo II: Resurrected and their characters, items, names, artwork and music are trademarks and copyrights of Blizzard Entertainment, Inc. This site is not affiliated with, authorized by or endorsed by Blizzard Entertainment.',
-            'This is a non-commercial fan project: no sales and no ads. Your progress and settings stay in your own browser; the site only uses Cloudflare\'s anonymous traffic analytics, and fonts are served by Google Fonts.',
+            'This is a non-commercial fan project: no sales and no ads. Your progress and settings stay in your own browser; the site only uses Cloudflare\'s anonymous traffic analytics, the Chinese title font (Noto Serif TC, SIL Open Font License) is hosted here and the English title font is served by Google Fonts.',
           ]
         : [
             '暗黑破壞神（Diablo）、暗黑破壞神 II：獄火重生（Diablo II: Resurrected）及其角色、物品、名稱、圖像與音樂，其商標與著作權屬於暴雪娛樂（Blizzard Entertainment, Inc.）。本站與暴雪娛樂沒有任何隸屬、授權或背書關係，不是官方網站。',
-            '本站為非營利的玩家整理，不販售任何商品、不放廣告。你的進度與設定只存在自己的瀏覽器；網站只使用 Cloudflare 的匿名流量統計，字型來自 Google Fonts。',
+            '本站為非營利的玩家整理，不販售任何商品、不放廣告。你的進度與設定只存在自己的瀏覽器；網站只使用 Cloudflare 的匿名流量統計，中文標題字型（思源宋體，SIL 開放字型授權）存放在本站，英文標題字型來自 Google Fonts。',
           ],
     },
     {

@@ -9,7 +9,6 @@ import { TreeIndex, Crumbs, SectionHead, MoreButton, crumbsOf, useDetailBudget }
 import { TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } from '../../utils/equipTaxonomy';
 import { ITEM_TREE_DEFS, CHARM_LABEL, CHARM_LABEL_EN, U_ENTRIES, S_ENTRIES } from '../../utils/itemIndex';
 import { CheckCircle2, Circle, Download, Upload, Search } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageTitle } from '../common/PageHeader';
 
 const TC87_IDENTIFIERS = [
@@ -460,7 +459,6 @@ export const HolyGrailTracker: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageTitle
-          icon={<GameIcon name="grail" className="w-8 h-8" />}
           eyebrow="Diablo II: Resurrected Holy Grail Checklist"
           title={isEn ? "Diablo II: Resurrected Holy Grail Checklist" : "暗黑聖杯挑戰進度追蹤"}
           desc={isEn 

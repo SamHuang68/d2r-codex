@@ -3,7 +3,6 @@ import { CHARACTER_CLASSES_DATA } from '../../data/classes';
 import { CLASS_TRANSLATIONS } from '../../data/classTranslations';
 import { useLanguage } from '../../context/LanguageContext';
 import { classImageProps } from '../../utils/classImages';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { ClassStrip } from '../common/ClassStrip';
 import { zhName } from '../../utils/zhName';
@@ -83,7 +82,6 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="helm" className="w-8 h-8" />}
         eyebrow="Character Classes & Mechanics Compendium"
         title={t('八大英雄角色寶典', 'Character Classes & Mechanics Compendium')}
         desc={t('收錄全職業屬性成長曲線、加點黃金律、專屬底材與裝備分析、幀數斷點基底，以及終局主流流派圖解。', 'Stat progression curves, stat allocation rules, class-specific gear mechanics, and frame breakpoints.')}

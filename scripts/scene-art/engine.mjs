@@ -122,9 +122,10 @@ const cv=document.createElement('canvas');const gl=cv.getContext('webgl2',{prese
 const prog=(fs)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h)+'\\n'+s.split('\\n').map((l,i)=>(i+1)+': '+l.slice(0,160)).filter((l,i)=>(gl.getShaderInfoLog(h).match(/0:(\\d+)/)||[])[1]==i+1).join('\\n'));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link '+gl.getProgramInfoLog(p));return p};
 const tex=(w,h,mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,mip?9:1,gl.RGBA32F,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f}};
 const set=(p,u)=>{gl.useProgram(p);for(const k in u){const l=gl.getUniformLocation(p,k);if(!l)continue;const v=u[k];if(typeof v==='number')(k==='S'||k==='T')?gl.uniform1i(l,v):gl.uniform1f(l,v);else gl['uniform'+v.length+'fv'](l,v)}};
-window.render=async(o)=>{const {w,h,fs,spp,p1,p2,tile=480}=o;cv.width=w;cv.height=h;const t0=performance.now();
+const load=async(u)=>{const i=new Image();i.src=u;await i.decode();const t=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);return t};let texOf='';
+window.render=async(o)=>{const {w,h,fs,spp,p1,p2,tile=480}=o;if(o.tex&&texOf!==o.tex){await load(o.tex);texOf=o.tex}cv.width=w;cv.height=h;const t0=performance.now();
  const P=prog(fs);const compile=performance.now()-t0;const A=tex(w,h,true);gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enable(gl.SCISSOR_TEST);set(P,{R:[w,h]});const uS=gl.getUniformLocation(P,'S');const px=new Float32Array(4);
- for(let s=0;s<spp;s++){for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){gl.scissor(x,y,tile,tile);gl.uniform1i(uS,s);gl.drawArrays(gl.TRIANGLES,0,3);}gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,px);if(s%8==7)await new Promise(r=>setTimeout(r));}
+ {const l=gl.getUniformLocation(P,'G');if(l)gl.uniform1i(l,1);const v=gl.getUniformLocation(P,'V');if(v)gl.uniform1f(v,o.v??0);}for(let s=0;s<spp;s++){for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){gl.scissor(x,y,tile,tile);gl.uniform1i(uS,s);gl.drawArrays(gl.TRIANGLES,0,3);}gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,px);if(s%8==7)await new Promise(r=>setTimeout(r));}
  gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.generateMipmap(gl.TEXTURE_2D);
  const B=tex(w,h);const Q1=prog(o.post1);set(Q1,{T:0,R:[w,h],N:spp,...p1});gl.bindTexture(gl.TEXTURE_2D,A.t);gl.bindFramebuffer(gl.FRAMEBUFFER,B.f);gl.drawArrays(gl.TRIANGLES,0,3);
  const Q2=prog(o.post2);set(Q2,{T:0,R:[w,h],...p2});gl.bindTexture(gl.TEXTURE_2D,B.t);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();
@@ -139,7 +140,7 @@ export async function openRenderer() {
   return { page, close: () => browser.close() };
 }
 
-/** 渲染一個場景；outs：[[寬, 品質, MIME], …]，回傳各尺寸的 Buffer */
+/** 渲染一個場景；scene.tex（data URL）以取樣器 G、scene.v 以 uniform V 提供給場景的 GLSL。outs：[[寬, 品質, MIME], …]，回傳各尺寸的 Buffer */
 export async function renderScene(page, scene, { width = 1920, spp = 96, outs = [[1920, 0.8, 'image/webp']] } = {}) {
   const w = Math.round(width / 2) * 2; const h = Math.round((w * (scene.ratio ?? 5 / 12)) / 2) * 2; const k = w / 1920;
   const d = { STEP: '.8', TMAX: '120.', FOGA: '.012', FOGT: '60.', FOGC: 'vec3(0)', SKYT: '1.', SKYB: '.6', NL: '0', ...scene.def };
@@ -148,7 +149,7 @@ export async function renderScene(page, scene, { width = 1920, spp = 96, outs = 
     + (/float dens\(/.test(scene.glsl) ? '' : 'float dens(vec3 p){return .02;}\n') + TRACE;
   const sp = scene.spark ?? {};
   const r = await page.evaluate((o) => window.render(o), {
-    w, h, fs, spp: Math.round(spp * (scene.spp ?? 1)), outs, post1: POST1, post2: POST2,
+    w, h, fs, spp: Math.round(spp * (scene.spp ?? 1)), outs, post1: POST1, post2: POST2, tex: scene.tex, v: scene.v,
     p1: { EXPO: scene.expo ?? 1, BLOOM: scene.bloom ?? 0.5, SPK: [sp.n ?? 0, (sp.cell ?? 60) * k, (sp.size ?? 1.4) * k, sp.len ?? 2.5], SPC: sp.col ?? [6, 2.4, 0.6], SPD: sp.dir ?? [0.4, 1] },
     p2: { RAD: (scene.brush ?? 4) * k, SAT: scene.sat ?? 1.05, TINT: scene.tint ?? [1.04, 1, 0.94] },
   });

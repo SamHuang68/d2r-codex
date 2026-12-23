@@ -175,6 +175,12 @@ async function runOnce(base, browser) {
       failures.push('[桌面] 首頁閒下來之後沒有預先抓取百科資料 chunk（vite.config.ts 的 chunk 名單可能和建置產物對不上）');
     }
 
+    // 清單頁畫面外的列先不排版（.d2-lazy-row），innerText 讀不到；量字數前先讓它們照常排版
+    await page.evaluate(() => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('.d2-lazy-row { content-visibility: visible !important; }');
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    });
     for (const r of ROUTES) {
       await page.evaluate((h) => { location.hash = h; }, r.hash);
       // 等待上限放寬到 30 秒：慢速環境（CI 的 WebKit）載入第一批大型資料 chunk 實測可達 10 秒；真的卡死仍會在這裡失敗，且訊息會帶網址與頁面內容

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { GameIcon } from '../common/GameIcons';
 import { PageHeader } from '../common/PageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import affixLinesEnJson from '../../data/codex/affixLinesEn.json';
@@ -111,7 +110,6 @@ export const AffixCompendium: React.FC<{ initialQuery?: string }> = ({ initialQu
   return (
     <div className="d2-page">
       <PageHeader
-        icon={<GameIcon name="tag" className="w-8 h-8" />}
         title={isEn ? "Magic Affix Compendium" : "詞綴寶典"}
         desc={isEn ? "Complete catalog of prefixes, suffixes, and auto-affixes for magic and rare items: modifier ranges, eligible base types, required item levels (alvl), and spawn weights. Select an item type and item level to see what affixes can actually spawn on that item." : "魔法與稀有物品的前綴、後綴與自動詞綴全表：每個詞綴的屬性範圍、可以出現在哪些物品、要多高的物品等級、抽選權重。選一種物品類型和物品等級，就能看到那件物品實際可能長出哪些詞綴。"}
       />

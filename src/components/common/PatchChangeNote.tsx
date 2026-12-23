@@ -30,17 +30,17 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
   return (
     <div
       className={`border-l-2 border-purple-500 py-1 pl-4 text-sm ${className}`}
-      aria-label={t('天梯第16季調整預覽', 'Ladder Season 16 Adjustment Preview')}
+      aria-label={t('天梯第 16 季調整', 'Ladder Season 16 changes')}
     >
-      <p className="mb-2 text-sanctuary-200">{isEn ? `Base stats: ${meta.gameVersion} · comparison only; not applied to calculations` : `基本數值：${meta.gameVersion} · 此處僅為改動對照，未套用計算`}</p>
+      <p className="mb-2 text-sanctuary-200">{isEn ? `Stats on this page are from ${meta.gameVersion}. The changes below are not included in them or in build calculations.` : `本頁數值是 ${meta.gameVersion} 版，下列改動還沒算進本頁數值與配裝計算`}</p>
       {/* 標題與適用模式提示列 */}
       <div className="flex flex-col gap-1 ">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 font-diablo text-base font-black text-purple-300">
             <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-            <span>{isEn ? 'Ladder Season 16 Preview' : '天梯第 16 季調整預覽'}</span>
+            <span>{isEn ? 'Ladder Season 16 changes' : '天梯第 16 季調整'}</span>
             <span className="font-sans text-sm font-normal text-purple-200">
-              Patch 3.4
+              {isEn ? 'Patch 3.4, live' : 'Patch 3.4 已上線'}
             </span>
           </div>
 
@@ -82,8 +82,8 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
           className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold rounded"
         >
           {isEn
-            ? 'Adjusted in 3.4 — stats on this page are not yet updated, see Patch Changes →'
-            : '此物品於 3.4 有調整，本頁數值尚未套用，以版本改動頁為準 →'}
+            ? 'Playing Ladder or Offline? Use the new values above. See all patch changes'
+            : '玩天梯或離線模式請看上面的新值；查看全部版本改動'}
         </a>
       </div>
     </div>

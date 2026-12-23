@@ -3,11 +3,11 @@ import React, { useState, useMemo } from 'react';
 import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNormalizer';
 import { ItemTooltip } from '../common/ItemTooltip';
 import { ItemIcon } from '../common/ItemIcon';
-import { GameIcon } from '../common/GameIcons';
 import { Search, X, ArrowUpDown, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { CategoryTiles, CategoryTile } from '../common/CategoryTiles';
 import { ListDetail, ListRow, useWide } from '../common/ListDetail';
 import { PageHeader } from '../common/PageHeader';
+import { MoreFilters } from '../common/MoreFilters';
 import { TreeIndex, Crumbs, SectionHead, ViewToggle, MoreButton, crumbsOf, useDirectory, useDetailBudget } from '../common/TreeIndex';
 import type { SetItemCollection, UniqueItemData, GearSlot } from '../../types';
 import { CLASS_ZH_TO_EN } from '../../engine/slots';
@@ -361,7 +361,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             ...(item.classOnly ? [isEn ? `${CLASS_ZH_TO_EN[item.classOnly] || item.classOnly} Only` : `${item.classOnly}專用`] : []),
             ...(item.ladderOnly ? [isEn ? 'Ladder Only' : '天梯限定'] : []),
             ...(item.isNewDLC ? ['RotW DLC'] : []),
-            ...(patch34 ? [isEn ? 'S16 Preview' : 'S16 改動預覽'] : []),
+            ...(patch34 ? [isEn ? 'S16 changes' : 'S16 改動'] : []),
           ]}
           rightAddon={patch34 ? <PatchChangeNote entry={patch34} onOpenPatches={onNavigatePatches} /> : undefined}
           className={panel ? '' : 'h-full'}
@@ -384,7 +384,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
       className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:grid-cols-[2.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.5rem] items-center gap-x-3"
       detail={detail}
     >
-      <span className="row-span-2 sm:row-span-1">{icon}</span>
+      <span className="d2-inlay row-span-2 sm:row-span-1">{icon}</span>
       <span className="min-w-0">
         <span className={`font-diablo text-lg font-bold leading-snug ${tone}`}>{isEn ? nameEn : name}</span>
         {!isEn && <span className="ml-2 text-xs text-sanctuary-400">{nameEn}</span>}
@@ -441,7 +441,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               <h3 className="font-diablo text-[1.625rem] font-bold leading-tight text-d2-set">{itemLink(set.id, isEn && set.nameEn ? set.nameEn : set.name)}</h3>
               {setPatch34 && (
                 <span className="d2-tag font-mono text-purple-200 font-semibold">
-                  {isEn ? 'S16 Preview' : 'S16 改動預覽'}
+                  {isEn ? 'S16 changes' : 'S16 改動'}
                 </span>
               )}
             </div>
@@ -815,7 +815,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                   imageUrl={piece.imageUrl}
                   badges={[
                     isEn ? sEntry.set.nameEn : sEntry.set.name,
-                    ...(piecePatch34 ? [isEn ? 'S16 Preview' : 'S16 改動預覽'] : []),
+                    ...(piecePatch34 ? [isEn ? 'S16 changes' : 'S16 改動'] : []),
                   ]}
                   rightAddon={piecePatch34 ? <PatchChangeNote entry={piecePatch34} onOpenPatches={onNavigatePatches} /> : undefined}
                 />
@@ -841,7 +841,6 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
 
       <PageHeader
         headingTag={detailHit ? 'h2' : 'h1'}
-        icon={<GameIcon name="sword" className="w-8 h-8" />}
         title={t('裝備寶典', 'Equipment Codex (Uniques · Sets · Runewords)')}
         desc={t('收錄暗黑破壞神二代各部位指標性暗金裝備、全套套裝與經典符文之語，支援跨裝備特殊屬性（永不毀損、+全技能、全抗、MF 等）一鍵篩選。未選取特殊屬性時保留階層式分類樹。', 'Comprehensive codex of iconic Unique gear, complete Sets, and Runewords. Supports one-click cross-equipment filtering by key special properties (Indestructible, +All Skills, All Res, MF, etc.).')}
         right={
@@ -856,7 +855,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
       <DataVersionNote />
 
       <div className="d2-bar lg:sticky lg:top-14 z-30">
-        <div className="relative grow basis-full sm:basis-64">
+        <div className="relative grow basis-40 sm:basis-64">
           <Search aria-hidden="true" className="w-4 h-4 text-sanctuary-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -872,6 +871,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
             </button>
           )}
         </div>
+        <MoreFilters active={selectedPropertyIds.length + [selectedRarity, selectedSlot].filter((v) => v !== 'all').length + (onlyS16 ? 1 : 0)}>
         <label className="d2-check" title={t('僅顯示天梯第 16 季（Patch 3.4）有數值調整的暗金與套裝', 'Show only Unique & Set items adjusted in Ladder Season 16 (Patch 3.4)')}>
           <input
             type="checkbox"
@@ -885,6 +885,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
           {t('特殊屬性篩選', 'Special properties')}
           {(selectedPropertyIds.length > 0 || selectedRarity !== 'all' || selectedSlot !== 'all') && <span className="text-d2-gold">{t('已套用', 'active')}</span>}
         </button>
+        </MoreFilters>
       </div>
       <p className="!mt-2 text-xs text-sanctuary-400">
         {t('範例：軍帽、獅鷲、塔拉夏、精神、謎團、SOJ；索引數量會即時對應。特殊屬性篩選可跨暗金、套裝與符文之語找永不毀損、全技能、全抗、MF 等。', 'Examples: Shako, Griffon, Tal Rasha, Spirit, Enigma, SOJ; tree counts update live.')}

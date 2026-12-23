@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import './fonts.css';
 import './index.css';
 
 // 網站改版後，開著舊頁面的人點到「尚未載入」的分頁時，舊的 chunk（檔名帶雜湊）已不在伺服器上，載入失敗會整頁空白。
