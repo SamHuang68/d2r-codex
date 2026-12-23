@@ -243,16 +243,16 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
 
   return (
     <div className="d2-panel" aria-label={isEn ? 'Builds & Profiles' : '流派與 Profile'}>
-      <div className="d2-title">{isEn ? 'BUILDS & PROFILES' : '流 派 與 配 裝 Profile'}</div>
+      <div className="d2-title">{isEn ? 'BUILDS & PROFILES' : '流派與配裝 Profile'}</div>
       <div className="d2-panel-body space-y-4">
         <ProfileCompare classCode={classCode} capture={capture} profiles={profiles} />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="d2-sub" style={{ letterSpacing: '.2em' }}>{isEn ? 'SCOPE' : '套用範圍'}</span>
           {PARTS.map((p) => (
-            <label key={p.key} className="d2-field" title={isEn ? p.hintEn : p.hint}>
+            <label key={p.key} className="d2-lbl" title={isEn ? p.hintEn : p.hint}>
               <input
                 type="checkbox"
-                className="d2-check"
+                className="d2-tick"
                 checked={parts[p.key]}
                 onChange={(e) => setParts((o) => ({ ...o, [p.key]: e.target.checked }))}
               />
@@ -277,7 +277,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
         )}
 
         <section aria-label={isEn ? 'Recommended Builds' : '職業流派建議'}>
-          <div className="t-gold text-sm tracking-[.2em] mb-2" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>
+          <div className="d2-h3 mb-2">
             {isEn ? `Popular ${classNameDisplay} Builds` : `${classNameDisplay}的主流流派`}
           </div>
           {builds.length === 0 ? (
@@ -406,7 +406,7 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
         </section>
 
         <section aria-label={isEn ? 'My Saved Profiles' : '我的 Profile'} style={{ borderTop: '1px solid #2e271c', paddingTop: 12 }}>
-          <div className="t-gold text-sm tracking-[.2em] mb-2" style={{ fontFamily: '"Noto Serif TC", "PMingLiU", serif', fontWeight: 700 }}>
+          <div className="d2-h3 mb-2">
             {isEn ? 'My Saved Profiles' : '我的 Profile'}
           </div>
           <div className="flex flex-wrap items-center gap-2">

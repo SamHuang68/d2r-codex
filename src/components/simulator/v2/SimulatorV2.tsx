@@ -48,7 +48,7 @@ export interface SimulatorV2Props {
 }
 
 const NumSelect: React.FC<{ label: string; value: number; max: number; onChange: (n: number) => void; title?: string }> = ({ label, value, max, onChange, title }) => (
-  <label className="d2-field" title={title}>
+  <label className="d2-lbl" title={title}>
     {label}
     <select aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))} className="d2-select">
       {Array.from({ length: max + 1 }, (_, i) => <option key={i} value={i}>{i}</option>)}
@@ -321,24 +321,23 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
     <section className="d2sim space-y-4" aria-label={isEn ? 'Armory Planner' : '配裝模擬器'}>
       {/* 頂部列 */}
       <div className="d2-panel">
+        <div className="d2-classes" role="tablist" aria-label={isEn ? 'Class' : '職業'}>
+          {CLASSES.map((c) => (
+            <button key={c.code} type="button" role="tab" aria-selected={c.code === cls.code} onClick={() => selectClass(c)} className="d2-class"><img {...classImageProps(c.code, '420px')} alt="" /><b>{isEn ? c.en : c.zh}</b></button>
+          ))}
+        </div>
         <div className="d2-panel-body space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={isEn ? 'Class' : '職業'}>
-              {CLASSES.map((c) => (
-                <button key={c.code} type="button" role="tab" aria-selected={c.code === cls.code} onClick={() => selectClass(c)} className="d2-class flex items-center gap-1.5"><img {...classImageProps(c.code, '16px')} alt="" className="w-4 h-4 rounded-full object-cover object-[75%_15%] border border-sanctuary-700/60 inline-block" /><span>{isEn ? c.en : c.zh}</span></button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setProfileOpen((v) => !v)} aria-expanded={profileOpen} className="d2-btn" title={isEn ? "Load meta build profiles or manage your custom profiles" : "套用職業主流流派（入門／頂裝），或儲存、套用自己的配裝 Profile"}>{isEn ? "Profiles" : "流派與 Profile"} {profileOpen ? '▲' : '▼'}</button>
-              <button type="button" onClick={share} className="d2-btn is-quiet">{isEn ? "Copy Build Summary" : "複製配裝摘要"}</button>
-              <button type="button" onClick={clearAll} className="d2-btn is-danger">{isEn ? "Clear" : "清空"}</button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setProfileOpen((v) => !v)} aria-expanded={profileOpen} className="d2-btn" title={isEn ? "Load meta build profiles or manage your custom profiles" : "套用職業主流流派（入門／頂裝），或儲存、套用自己的配裝 Profile"}>{isEn ? "Profiles" : "流派與 Profile"} {profileOpen ? '▲' : '▼'}</button>
+            <button type="button" onClick={share} className="d2-btn is-quiet">{isEn ? "Copy Build Summary" : "複製配裝摘要"}</button>
+            <button type="button" onClick={clearAll} className="d2-btn is-danger">{isEn ? "Clear" : "清空"}</button>
+            <span className="d2-lbl ml-auto">{isEn ? "Remaining Stats " : "剩餘屬性點 "}<b style={{ color: remaining ? 'var(--bad)' : 'var(--gold-bright)', fontSize: 18 }}>{remaining}</b></span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2" style={{ borderTop: '1px solid #2e271c', paddingTop: 10 }}>
-            <label className="d2-field">{isEn ? "Level" : "等級"}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2" style={{ borderTop: '1px solid var(--iron-dark)', paddingTop: 12 }}>
+            <label className="d2-lbl">{isEn ? "Level" : "等級"}
               <input type="number" aria-label={isEn ? "Character Level" : "角色等級"} min={1} max={99} value={level} onChange={(e) => setLevel(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} className="d2-input" style={{ width: 62 }} />
             </label>
-            <label className="d2-field">{isEn ? "Difficulty" : "難度"}
+            <label className="d2-lbl">{isEn ? "Difficulty" : "難度"}
               <select aria-label={isEn ? "Difficulty" : "遊戲難度"} value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)} className="d2-select">
                 {(Object.keys(DIFF_ZH) as Difficulty[]).map((d) => <option key={d} value={d}>{isEn ? DIFF_EN[d] : DIFF_ZH[d]}</option>)}
               </select>
@@ -348,13 +347,11 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
             <NumSelect label={isEn ? "Anya" : "安亞卷軸"} value={quests.anya} max={3} onChange={(n) => setQuests((q) => ({ ...q, anya: n }))} title={isEn ? 'Act V: +10 all resistances per difficulty' : '第五章，每難度 +10 全抗'} />
             <NumSelect label={isEn ? "Lam Esen" : "拉姆艾森之書"} value={quests.lamEsen} max={3} onChange={(n) => setQuests((q) => ({ ...q, lamEsen: n }))} title={isEn ? 'Act III: +5 attribute points per difficulty' : '第三章，每難度 +5 屬性點'} />
             <NumSelect label={isEn ? "Skill Quests" : "技能點任務"} value={quests.skillPts} max={3} onChange={(n) => setQuests((q) => ({ ...q, skillPts: n }))} title={isEn ? 'Den of Evil 1, Radament 1, Izual 2: +4 skill points per difficulty (community reference; not verified in game)' : '魔物巢穴 1、拉瑪達 1、伊卒爾 2，每難度共 +4 技能點（社群共識，未於遊戲內核對）'} />
-            <label className="d2-field" title={isEn ? "Affix rolls min/max values" : "裝備詞綴範圍值取上限或下限"}>{isEn ? "Rolls" : "屬性取值"}
+            <label className="d2-lbl" title={isEn ? "Affix rolls min/max values" : "裝備詞綴範圍值取上限或下限"}>{isEn ? "Rolls" : "屬性取值"}
               <select aria-label={isEn ? "Affix roll range" : "裝備詞綴屬性取值"} value={rollMax ? 'max' : 'min'} onChange={(e) => setRollMax(e.target.value === 'max')} className="d2-select">
                 <option value="max">{isEn ? "Max" : "上限"}</option><option value="min">{isEn ? "Min" : "下限"}</option>
               </select>
             </label>
-            <span className="flex-1" />
-            <span className="d2-field">{isEn ? "Remaining Stats " : "剩餘屬性點 "}<b style={{ color: remaining ? 'var(--bad)' : 'var(--gold-bright)', fontSize: 16 }}>{remaining}</b></span>
           </div>
         </div>
       </div>
@@ -363,12 +360,12 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
       <p className="d2-sub px-2" role="status">{draftSaved === false ? (isEn ? 'Unable to save in this browser. Export a backup from Profiles.' : '此瀏覽器無法儲存，請從 Profile 匯出備份。') : draftSaved ? (isEn ? `Saved in this browser at ${new Date(draftSaved).toLocaleTimeString('en-US')}. Export a backup before switching devices or clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(draftSaved).toLocaleTimeString('zh-TW')}。換裝置或清除瀏覽資料前請匯出備份。`) : (isEn ? 'Saving in this browser…' : '正在儲存至此瀏覽器…')}</p>
       {profileOpen && <ProfilePanel classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
 
-      {toast && <div role="status" className="d2-toast">{messageText(toast, isEn)}</div>}
+      {toast && <div role="status" className="d2-toast is-note">{messageText(toast, isEn)}</div>}
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div className="d2-cols">
         {/* 左半：物品欄 */}
-        <div className="d2-panel min-w-0">
-          <h2 className="d2-title">{isEn ? "INVENTORY" : "物 品 欄"}</h2>
+        <div className="d2-panel is-doll min-w-0">
+          <h2 className="d2-title">{isEn ? "INVENTORY" : "物品欄"}</h2>
           <div className="d2-panel-body">
             <PaperDollV2 engineClass={cls.en} equipped={equipped} charms={charms} swap={swap} onSwap={setSwap} dragging={dragging}
               canDrop={canDrop} onDropItem={place} onRemoveCharm={(i) => setCharms((c) => c.filter((_, j) => j !== i))}
@@ -378,7 +375,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
                 <div className="d2-tip"><ItemTooltipBody eq={selEq} level={level} rollMax={rollMax} attrs={tipAttrs} equippedSetNames={setNamesOf(equipped, selEq.entry.setId)} /></div>
                 <div className="flex flex-wrap items-center justify-center gap-4 mt-2">
                   {(selEq.entry.group === 'armor' || selEq.entry.group === 'weapon') && (
-                    <label className="d2-field"><input type="checkbox" aria-label={isEn ? "Ethereal" : "無形"} className="d2-check" checked={!!selEq.ethereal} onChange={(e) => setEquipped((m) => ({ ...m, [selected]: { ...m[selected]!, ethereal: e.target.checked } }))} />{isEn ? "Eth" : "無形"}</label>
+                    <label className="d2-lbl"><input type="checkbox" aria-label={isEn ? "Ethereal" : "無形"} className="d2-tick" checked={!!selEq.ethereal} onChange={(e) => setEquipped((m) => ({ ...m, [selected]: { ...m[selected]!, ethereal: e.target.checked } }))} />{isEn ? "Eth" : "無形"}</label>
                   )}
                   {onNavigateItem && selEq.entry.kind !== 'base' && <button type="button" onClick={() => onNavigateItem(selEq.entry.name)} className="d2-btn is-quiet" title={isEn ? 'View this item in the Codex; your build is autosaved and restored when you return' : '到百科頁查看這件物品（配裝會自動暫存，回來時還原）'}>{isEn ? "View Codex" : "在百科中查看"}</button>}
                   <button type="button" onClick={() => unequip(selected)} className="d2-btn is-danger">{isEn ? "Unequip" : "卸下"}</button>
@@ -388,7 +385,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
                   if (!rs) return null;
                   const pool = GAME_SKILLS.filter((x) => x.gameId >= (rs.min ?? 0) && x.gameId <= (rs.max ?? 0)).sort((a, b) => a.gameId - b.gameId);
                   return (
-                    <label className="d2-field mt-2 w-full">{isEn ? 'Random Skill' : '隨機技能'}
+                    <label className="d2-lbl mt-2 w-full">{isEn ? 'Random Skill' : '隨機技能'}
                       <select value={selEq.randomSkill ?? ''} onChange={(e) => patchEquipped(selected, { randomSkill: e.target.value || undefined })} className="d2-select flex-1 min-w-0" aria-label={isEn ? 'Random Skill' : '隨機技能'}>
                         <option value="">{isEn ? `(Not selected; +${String(rs.par ?? 0)} not included)` : `（尚未選擇，+${String(rs.par ?? 0)} 未計入）`}</option>
                         {pool.map((x) => <option key={x.id} value={x.nameEn}>{isEn ? x.nameEn : x.name ?? x.nameEn}</option>)}
@@ -403,7 +400,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
         </div>
 
         {/* 右半：三個 tab */}
-        <div className="d2-panel min-w-0">
+        <div className="d2-panel is-tabs min-w-0">
           <h2 className="sr-only">{isEn ? 'Attributes & Build Tabs' : '屬性與角色配置'}</h2>
           <div className="d2-tabs" role="tablist">
             {([['stats', isEn ? 'Attributes' : '屬性頁'], ['gear', isEn ? 'Gear Library' : '樹狀裝備庫'], ['skills', isEn ? 'Skill Trees' : '技能樹'], ['merc', isEn ? 'Mercenary' : '傭兵']] as [TabKey, string][]).map(([k, label]) => (
@@ -433,25 +430,24 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
             )}
           </div>
         </div>
-      </div>
-
-      {/* 底部：生命球／摘要／法力球 */}
-      <div className="d2-panel" aria-live="polite">
-        <h2 className="sr-only">{isEn ? 'Character Summary' : '生命與角色摘要'}</h2>
-        <div className="d2-panel-body flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <div className="d2-orb is-life" title={isEn ? "Life" : "生命"}><b>{result.life.toLocaleString()}</b><span>{isEn ? "Life" : "生命"}</span></div>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 flex-1 min-w-[220px]">
-            <div className="d2-stat"><span className="k">{isEn ? "Defense" : "防禦"}</span><span className="v">{result.defense.toLocaleString()}</span></div>
-            <div className="d2-stat"><span className="k">{isEn ? "Block" : "格擋"}</span><span className="v">{result.blockChance}%</span></div>
-            <div className="d2-stat"><span className="k">{isEn ? "Resists" : "抗性"}</span>
-              <span className="v" style={{ fontSize: 15 }}>
-                <span className="t-fire">{result.resist.fire}</span> / <span className="t-cold">{result.resist.cold}</span> / <span className="t-lightning">{result.resist.lightning}</span> / <span className="t-poison">{result.resist.poison}</span>
-              </span>
+        {/* 生命球／摘要／法力球：寬畫面排在物品欄下方，窄畫面在最後 */}
+        <div className="d2-panel is-sum" aria-live="polite">
+          <h2 className="sr-only">{isEn ? 'Character Summary' : '生命與角色摘要'}</h2>
+          <div className="d2-panel-body flex items-center justify-center gap-x-3 sm:gap-x-6">
+            <div className="d2-orb is-life" title={isEn ? "Life" : "生命"}><b>{result.life.toLocaleString()}</b><span>{isEn ? "Life" : "生命"}</span></div>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 flex-1 min-w-0">
+              <div className="d2-stat"><span className="k">{isEn ? "Defense" : "防禦"}</span><span className="v">{result.defense.toLocaleString()}</span></div>
+              <div className="d2-stat"><span className="k">{isEn ? "Block" : "格擋"}</span><span className="v">{result.blockChance}%</span></div>
+              <div className="d2-stat"><span className="k">{isEn ? "Resists" : "抗性"}</span>
+                <span className="v" style={{ fontSize: 15 }}>
+                  <span className="t-fire">{result.resist.fire}</span> / <span className="t-cold">{result.resist.cold}</span> / <span className="t-lightning">{result.resist.lightning}</span> / <span className="t-poison">{result.resist.poison}</span>
+                </span>
+              </div>
+              {result.weaponDamage && <div className="d2-stat"><span className="k">{isEn ? "Weapon Dmg" : "武器傷害"}</span><span className="v">{result.weaponDamage.min}–{result.weaponDamage.max}</span></div>}
+              <div className="d2-sub w-full text-center">{isEn ? "Auras & Warcries calculate lnXY/dmXY formulas; shapeshifting skills not factored" : "光環與戰吼計入 lnXY／dmXY 公式；變身類技能未計入"}</div>
             </div>
-            {result.weaponDamage && <div className="d2-stat"><span className="k">{isEn ? "Weapon Dmg" : "武器傷害"}</span><span className="v">{result.weaponDamage.min}–{result.weaponDamage.max}</span></div>}
-            <div className="d2-sub w-full text-center">{isEn ? "Auras & Warcries calculate lnXY/dmXY formulas; shapeshifting skills not factored" : "光環與戰吼計入 lnXY／dmXY 公式；變身類技能未計入"}</div>
+            <div className="d2-orb is-mana" title={isEn ? "Mana" : "法力"}><b>{result.mana.toLocaleString()}</b><span>{isEn ? "Mana" : "法力"}</span></div>
           </div>
-          <div className="d2-orb is-mana" title={isEn ? "Mana" : "法力"}><b>{result.mana.toLocaleString()}</b><span>{isEn ? "Mana" : "法力"}</span></div>
         </div>
       </div>
 

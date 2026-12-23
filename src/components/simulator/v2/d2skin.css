@@ -1,20 +1,22 @@
 /*
- * 配裝模擬器視覺語彙：仿暗黑破壞神 II 獄火重生的石材面板、舊金邊框、古銅按鈕與黑底提示框。
- * 只作用在 .d2sim 底下，不影響站上其他頁面。
+ * 配裝模擬器視覺語彙：與站上其他頁同一套鑿面石材、雕花金屬框、古銅按鈕與提示框，再加遊戲裡的物品欄、技能盤與生命球。
+ * 只作用在 .d2sim 底下，不影響站上其他頁面。按鈕（.d2-btn）、提示框（.d2-tip）與職業立像列（.d2-classes）直接沿用 index.css，
+ * 這裡只寫差異；其他 class 不可與 index.css 同名（npm run check:css 會擋）。
  */
 .d2sim {
   --bg: #0a0806;
   --stone-1: #16120e;
   --stone-2: #1f1a14;
   --stone-3: #2c251c;
-  --iron: #4d4435;
-  --iron-dark: #2a241a;
-  --gold: #c9b277;
+  --slab: linear-gradient(rgba(42, 34, 23, .86), rgba(18, 14, 10, .92) 22rem), url("../../../assets/ornaments/stone.webp") 0 0 / 256px;
+  --iron: #5f4f31;
+  --iron-dark: #352b1c;
+  --gold: #d2b877;
   --gold-dim: #8c7948;
   --gold-bright: #f1da8c;
-  --text: #e4dbc4;
-  --dim: #9a8f77;
-  --faint: #6b6350;
+  --text: #e0d6bd;
+  --dim: #b0a487;
+  --faint: #a09272;
   --unique: #c7b377;
   --set: #46e046;
   --magic: #8585ff;
@@ -33,105 +35,72 @@
 
 .d2sim *, .d2sim *::before, .d2sim *::after { box-sizing: border-box; }
 
-/* ── 面板：石材底＋雙層舊金邊框＋四角裝飾 ── */
-.d2sim .d2-panel {
-  position: relative;
-  background:
-    var(--noise),
-    radial-gradient(120% 80% at 50% 0%, #2a231a 0%, transparent 60%),
-    linear-gradient(180deg, var(--stone-2), var(--stone-1));
-  border: 1px solid #000;
-  box-shadow:
-    inset 0 0 0 1px var(--iron),
-    inset 0 0 0 3px #0b0907,
-    inset 0 0 0 4px #5a4c2f,
-    0 14px 34px -12px rgba(0, 0, 0, .85);
+/* ── 版面：寬畫面左欄是物品欄與摘要，右欄是分頁；窄畫面依序往下排 ── */
+.d2sim { padding-bottom: 3rem; }
+@media (min-width: 1024px) {
+  .d2sim { padding-inline: 2rem; max-width: 1700px; margin-inline: auto; }
+  .d2sim .d2-panel.is-doll::after { inset: -3px; }
 }
+.d2sim .d2-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 1280px) {
+  .d2sim .d2-cols { grid-template: "doll tabs" auto "sum tabs" 1fr / 32.125rem minmax(0, 1fr); }
+  .d2sim .is-doll { grid-area: doll; }
+  .d2sim .is-tabs { grid-area: tabs; }
+  .d2sim .is-sum { grid-area: sum; align-self: start; }
+}
+
+/* ── 面板：鑿面石材＋細金屬框；物品欄用雕花框 ── */
+.d2sim .d2-panel { position: relative; background: var(--slab); box-shadow: 0 0 0 1px #000, 0 14px 34px -12px rgba(0, 0, 0, .85); }
 .d2sim .d2-panel::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  pointer-events: none;
-  --c: var(--gold);
-  background:
-    linear-gradient(var(--c), var(--c)) top left / 16px 2px no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / 2px 16px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 16px 2px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 2px 16px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 16px 2px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 2px 16px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 16px 2px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 2px 16px no-repeat;
-  opacity: .75;
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border: 1px solid transparent; border-image: url("../../../assets/ornaments/frame-slim.webp") 40 / 20px;
 }
-.d2sim .d2-panel-body { padding: 14px 16px 16px; }
+.d2sim .d2-panel.is-doll::after { border-image: url("../../../assets/ornaments/frame.webp") 80 / 40px; }
+.d2sim .d2-panel-body { padding: 16px; }
+
+/* 職業立像列：沿用站上的樣式，這裡矮一些；手機排成兩列，八位都看得到 */
+.d2sim .d2-classes button { height: 6.5rem; }
+.d2sim .d2-classes img { height: 12.5rem; }
+@media (max-width: 900px) {
+  .d2sim .d2-classes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .d2sim .d2-classes button { height: 5.5rem; }
+  .d2sim .d2-classes img { height: 10.5rem; }
+  .d2sim .d2-classes b { font-size: .875rem; }
+}
 
 /* ── 標題列 ── */
 .d2sim .d2-title {
-  position: relative;
   text-align: center;
-  padding: 11px 16px 10px;
-  font-family: "Cinzel", "Noto Serif TC", "PMingLiU", serif;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: .32em;
-  color: var(--gold);
-  text-shadow: 0 1px 0 #000, 0 0 12px rgba(201, 178, 119, .25);
+  padding: 20px 48px 26px;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: .12em;
+  color: #ebe2cd;
+  text-shadow: 0 1px 3px #000;
+  background: url("../../../assets/ornaments/divider.webp") 50% calc(100% - 4px) / 200px 25px no-repeat;
 }
-.d2sim .d2-title::after {
-  content: "";
-  position: absolute;
-  left: 8%; right: 8%; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-dim) 20%, var(--gold) 50%, var(--gold-dim) 80%, transparent);
-}
+.d2sim .d2-h3 { font-family: var(--font-title); font-weight: 900; font-size: 1.0625rem; line-height: 1.4; letter-spacing: .06em; color: var(--gold); }
 .d2sim .d2-sub { font-size: 12px; color: var(--dim); }
 
-/* ── 分頁（仿技能頁） ── */
-.d2sim .d2-tabs { display: flex; gap: 4px; padding: 8px 12px 0; }
-.d2sim .d2-tab {
-  flex: 1;
-  padding: 9px 6px;
-  font: inherit;
-  font-size: 14px;
-  letter-spacing: .12em;
-  color: var(--dim);
-  background: linear-gradient(180deg, #17130e, #0f0c09);
-  border: 1px solid #000;
-  box-shadow: inset 0 0 0 1px var(--iron-dark);
-  cursor: pointer;
-  transition: color .15s, box-shadow .15s;
-}
-.d2sim .d2-tab:hover { color: var(--text); }
-.d2sim .d2-tab[aria-selected="true"], .d2sim .d2-tab[aria-pressed="true"] {
-  color: var(--gold-bright);
-  background: linear-gradient(180deg, #2f271b, #1b1610);
-  box-shadow: inset 0 0 0 1px var(--gold-dim), inset 0 -2px 0 var(--gold), 0 0 14px -4px rgba(201, 178, 119, .5);
-  text-shadow: 0 1px 0 #000;
-}
+/* ── 分頁：與站上的分段切換一致，凹槽裡嵌一塊金牌 ── */
+.d2sim .d2-tabs { display: flex; margin: 16px 16px 0; border: 1px solid #423623; background: #080604; box-shadow: inset 0 2px 5px #000; }
+.d2sim .d2-panel-body .d2-tabs { margin: 0 0 14px; }
+.d2sim .d2-tab { flex: 1; min-height: 2.75rem; padding: 4px 6px; font-size: 14px; line-height: 1.3; color: var(--dim); cursor: pointer; }
+.d2sim .d2-tab + .d2-tab { border-left: 1px solid #292117; }
+.d2sim .d2-tab:hover { color: #ebe2cd; }
+.d2sim .d2-tab:focus-visible { outline-offset: -3px; }
+.d2sim .d2-tab[aria-selected="true"], .d2sim .d2-tab[aria-pressed="true"] { color: #0c0906; font-weight: 700; background: linear-gradient(#e2cd94, #c3a763); box-shadow: inset 0 1px 0 #f6e8bd, inset 0 -1px 0 #93794250; }
 
-/* ── 按鈕（古銅斜面） ── */
-.d2sim .d2-btn {
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: .06em;
-  color: var(--gold-bright);
-  padding: 5px 13px;
-  background: linear-gradient(180deg, #5d4824 0%, #3a2b14 55%, #2c200f 100%);
-  border: 1px solid #000;
-  box-shadow: inset 0 1px 0 rgba(255, 232, 160, .35), inset 0 -1px 0 rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 255, 255, .04);
-  text-shadow: 0 1px 0 #000;
-  cursor: pointer;
-  transition: filter .12s, transform .05s;
-}
-.d2sim .d2-btn:hover:not(:disabled) { filter: brightness(1.2); }
+/* ── 按鈕：底樣沿用站上的 .d2-btn ── */
+.d2sim .d2-btn { padding-inline: .875rem; gap: .25rem; }
 .d2sim .d2-btn:active:not(:disabled) { transform: translateY(1px); }
-.d2sim .d2-btn:disabled { opacity: .35; cursor: not-allowed; }
-.d2sim .d2-btn.is-quiet {
-  color: var(--text);
-  background: linear-gradient(180deg, #2e2619, #1a150e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .6);
-}
-.d2sim .d2-btn.is-danger { color: #ffb4a8; background: linear-gradient(180deg, #5a2218, #331009); }
+.d2sim .d2-btn:disabled { opacity: .4; cursor: not-allowed; }
+.d2sim .d2-btn.is-quiet { color: var(--text); background: linear-gradient(#2e2619, #1a150e); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #423623; }
+.d2sim .d2-btn.is-quiet:hover:not(:disabled) { background: linear-gradient(#3d3322, #241d13); }
+.d2sim .d2-btn.is-danger { color: #ffb4a8; background: linear-gradient(#5a2218, #331009); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #7b3a2a; }
+.d2sim .d2-btn.is-danger:hover:not(:disabled) { background: linear-gradient(#70301f, #46180e); }
 .d2sim .d2-plus {
   width: 40px;
   font-size: 22px;
@@ -144,6 +113,10 @@
 }
 .d2sim .d2-plus:hover:not(:disabled) { filter: brightness(1.25); }
 .d2sim .d2-plus:disabled { opacity: .3; cursor: not-allowed; }
+
+/* 物品欄底板：石板，中央微亮，槽位像嵌在上面 */
+.d2sim .d2-dollbed { background: radial-gradient(75% 55% at 50% 36%, rgba(64, 50, 30, .55), transparent), linear-gradient(rgba(22, 17, 12, .8), rgba(10, 8, 6, .88)), url("../../../assets/ornaments/stone.webp") 0 0 / 256px; box-shadow: inset 0 0 26px #000, inset 0 0 0 1px #423623, 0 0 0 1px #000; }
+.d2sim .d2-cell { box-shadow: inset 0 0 0 1px #2b2217; }
 
 /* ── 凹槽（槽位、數值欄） ── */
 .d2sim .d2-well {
@@ -158,7 +131,7 @@
   background:
     var(--noise),
     radial-gradient(100% 100% at 50% 40%, #181410 0%, #0a0806 100%);
-  box-shadow: inset 0 0 16px #000, inset 0 0 0 1px #2e271c, 0 0 0 1px #000;
+  box-shadow: inset 0 0 16px #000, inset 0 0 0 1px var(--iron), 0 0 0 1px #000;
   cursor: pointer;
   transition: box-shadow .15s;
 }
@@ -169,7 +142,9 @@
 .d2sim .d2-slot.is-over-ok { box-shadow: inset 0 0 16px #000, inset 0 0 0 2px #6fe06f, 0 0 16px rgba(111, 224, 111, .5); }
 .d2sim .d2-slot.is-over-bad { box-shadow: inset 0 0 16px #000, inset 0 0 0 2px #ff5e50, 0 0 16px rgba(255, 94, 80, .5); }
 .d2sim .d2-slot-name { font-size: 11px; line-height: 1.15; text-align: center; padding: 2px 3px; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
-.d2sim .d2-slot-empty { font-size: 11px; color: var(--faint); letter-spacing: .1em; }
+.d2sim .d2-slot-empty { position: relative; font-size: 13px; line-height: 1.2; text-align: center; color: #d9cba6; text-shadow: 0 0 3px #000, 0 0 6px #000; }
+/* 空欄位的裝備剪影：灰階、壓淡，不會和已穿上的裝備混淆 */
+.d2sim .d2-slot-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; mix-blend-mode: lighten; filter: grayscale(1) contrast(1.1); opacity: .3; pointer-events: none; }
 
 /* ── 資料列（角色頁風格） ── */
 .d2sim .d2-row {
@@ -179,7 +154,7 @@
   gap: 10px;
   padding: 7px 12px;
   background: linear-gradient(180deg, #120f0b, #0d0a07);
-  box-shadow: inset 0 0 0 1px #2a241a, inset 0 0 10px rgba(0, 0, 0, .7);
+  box-shadow: inset 0 0 0 1px var(--iron-dark), inset 0 0 10px rgba(0, 0, 0, .7);
 }
 .d2sim .d2-row .k { color: var(--dim); font-size: 13px; }
 .d2sim .d2-row .v { font-weight: 600; font-size: 15px; }
@@ -187,42 +162,22 @@
 .d2sim .d2-row.is-attr .v { font-size: 20px; color: var(--magic); }
 .d2sim .d2-row.is-attr .v.is-bad { color: var(--bad); }
 
-/* ── 表單 ── */
+/* ── 表單：與站上的輸入框同樣外觀 ── */
 .d2sim .d2-input, .d2sim .d2-select {
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  padding: 4px 8px;
-  background: #0c0a07;
-  border: 1px solid #000;
-  box-shadow: inset 0 0 8px #000, inset 0 0 0 1px #3a3022;
+  font: inherit; font-size: 14px; color: #ebe2cd;
+  min-height: 2.5rem; padding: 4px 10px;
+  background-color: #080604; border: 1px solid #6b5a37; box-shadow: inset 0 2px 5px #000;
 }
-.d2sim .d2-input:focus, .d2sim .d2-select:focus { outline: none; box-shadow: inset 0 0 8px #000, inset 0 0 0 1px var(--gold); }
-.d2sim .d2-select { padding-right: 4px; }
+.d2sim .d2-input:hover, .d2sim .d2-select:hover { border-color: #8a713c; }
 /* 下拉選單選項文字很長時，WebKit（Safari）不會自己縮小，會把整頁撐寬；讓欄位與選單可以縮到容器寬度內 */
-.d2sim .d2-field { max-width: 100%; min-width: 0; }
-.d2sim .d2-select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
-.d2sim .d2-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); letter-spacing: .06em; }
-
-.d2sim .d2-check {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px; height: 18px;
-  margin: 0;
-  background: #0c0a07;
-  border: 1px solid #000;
-  box-shadow: inset 0 0 6px #000, inset 0 0 0 1px var(--gold-dim);
-  cursor: pointer;
-  position: relative;
-  flex: none;
+.d2sim .d2-select {
+  min-width: 0; max-width: 100%; text-overflow: ellipsis; appearance: none; padding-right: 1.75rem; cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d2b877' stroke-width='1.6'><path d='M1.5 1.5 6 6l4.5-4.5'/></svg>"); background-repeat: no-repeat; background-position: right .625rem center;
 }
-.d2sim .d2-check:checked { background: linear-gradient(180deg, #5d4824, #33260f); }
-.d2sim .d2-check:checked::after {
-  content: "";
-  position: absolute; left: 5px; top: 1px; width: 5px; height: 10px;
-  border: solid var(--gold-bright); border-width: 0 2px 2px 0; transform: rotate(40deg);
-}
-.d2sim .d2-check:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.d2sim .d2-lbl { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; font-size: 13px; color: var(--dim); }
+.d2sim .d2-tick { appearance: none; flex: none; width: 1.125rem; height: 1.125rem; margin: 0; cursor: pointer; border: 1px solid #6b5a37; background: #080604 center / .75rem no-repeat; box-shadow: inset 0 1px 3px #000; }
+.d2sim .d2-tick:checked { border-color: #d2b877; background-color: #d2b877; box-shadow: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230c0906' stroke-width='2'><path d='m2 6.2 2.8 2.8L10 3.4'/></svg>"); }
+@media (forced-colors: active) { .d2sim .d2-select, .d2sim .d2-tick { appearance: auto; } }
 
 /* ── 篩選樹節點（仿拾取篩選器） ── */
 .d2sim .d2-node {
@@ -254,10 +209,7 @@
 
 /* ── 提示框（黑底置中、顏色分行，仿遊戲） ── */
 .d2sim .d2-tip {
-  background: rgba(0, 0, 0, .94);
-  border: 1px solid #3a3224;
-  box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0, 0, 0, .7);
-  padding: 10px 14px;
+  padding: 18px 20px;
   text-align: center;
   font-size: 14px;
   line-height: 1.55;
@@ -280,32 +232,20 @@
 .d2sim .t-fire { color: var(--fire); } .d2sim .t-cold { color: var(--cold); }
 .d2sim .t-lightning { color: var(--lightning); } .d2sim .t-poison { color: var(--poison); }
 
-/* ── 頂部列 ── */
-.d2sim .d2-class {
-  padding: 6px 14px; font: inherit; font-size: 14px; letter-spacing: .14em; color: var(--dim);
-  background: linear-gradient(180deg, #17130e, #0f0c09);
-  border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--iron-dark); cursor: pointer;
-}
-.d2sim .d2-class:hover { color: var(--text); }
-.d2sim .d2-class[aria-selected="true"] {
-  color: var(--gold-bright);
-  background: linear-gradient(180deg, #3a2f1c, #1d1710);
-  box-shadow: inset 0 0 0 1px var(--gold), 0 0 12px -3px rgba(201, 178, 119, .55);
-}
-
-/* ── 底部：生命／法力球＋摘要 ── */
+/* ── 生命／法力球＋摘要 ── */
 .d2sim .d2-orb {
-  position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%;
+  position: relative; flex: none; width: 84px; height: 84px; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #6b5833, inset 0 -14px 22px rgba(0, 0, 0, .55), 0 0 22px -4px var(--glow);
+  border: 5px solid transparent; background: var(--orb) padding-box, conic-gradient(from 30deg, #8d7340, #e6cf93, #6b5430, #c9ac68, #4f3d20, #d8bd7c, #8d7340) border-box;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 -14px 22px rgba(0, 0, 0, .55), inset 0 6px 10px rgba(255, 255, 255, .12), 0 0 0 1px #000, 0 0 24px -4px var(--glow);
   text-shadow: 0 1px 2px #000;
 }
 .d2sim .d2-orb b { font-size: 19px; line-height: 1; color: #fff; }
-.d2sim .d2-orb span { font-size: 10px; letter-spacing: .2em; color: rgba(255, 255, 255, .75); margin-top: 3px; }
-.d2sim .d2-orb.is-life { --glow: rgba(220, 40, 30, .6); background: radial-gradient(circle at 35% 30%, #ff6a58 0%, #b3180f 45%, #4a0905 100%); }
-.d2sim .d2-orb.is-mana { --glow: rgba(60, 90, 255, .6); background: radial-gradient(circle at 35% 30%, #7d95ff 0%, #2437b8 45%, #0a1046 100%); }
+.d2sim .d2-orb span { font-size: 12px; letter-spacing: .1em; color: rgba(255, 255, 255, .75); margin-top: 3px; }
+.d2sim .d2-orb.is-life { --glow: rgba(220, 40, 30, .6); --orb: radial-gradient(circle at 35% 30%, #ff6a58 0%, #b3180f 45%, #4a0905 100%); }
+.d2sim .d2-orb.is-mana { --glow: rgba(60, 90, 255, .6); --orb: radial-gradient(circle at 35% 30%, #7d95ff 0%, #2437b8 45%, #0a1046 100%); }
 .d2sim .d2-stat { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-.d2sim .d2-stat .k { font-size: 11px; letter-spacing: .18em; color: var(--dim); }
+.d2sim .d2-stat .k { font-size: 13px; color: var(--dim); }
 .d2sim .d2-stat .v { font-size: 18px; font-weight: 700; color: var(--gold-bright); }
 
 /* 提示 */
@@ -317,6 +257,7 @@
   padding: 8px 14px;
   font-size: 14px;
 }
+.d2sim .d2-toast.is-note { color: #f1da8c; background: linear-gradient(#362b1a, #211a11); box-shadow: inset 2px 0 0 #d2b877, inset 0 0 0 1px #5f4f31; }
 
 /* ── 技能樹 ── */
 .d2sim .d2-skillboard {
@@ -362,17 +303,17 @@
 .d2sim .d2-skill.is-max .cnt { color: #1a1306; background: linear-gradient(180deg, #f1da8c, #c9b277); border-color: #000; }
 .d2sim .d2-skill .syn { position: absolute; left: -3px; top: -3px; width: 16px; height: 16px; font-size: 10px; line-height: 14px; text-align: center; color: #7fe9f7; background: #06141a; border: 1px solid #2d8c99; }
 .d2sim .d2-skill .star { position: absolute; right: 2px; top: 0; font-size: 12px; color: var(--gold-bright); text-shadow: 0 1px 0 #000; }
-.d2sim .d2-bar { height: 8px; background: #0a0806; box-shadow: inset 0 0 0 1px #2e271c; }
-.d2sim .d2-bar > i { display: block; height: 100%; background: linear-gradient(180deg, #45d6ea, #1f8d9f); }
+.d2sim .d2-meter { height: 8px; background: #0a0806; box-shadow: inset 0 0 0 1px #2e271c; }
+.d2sim .d2-meter > i { display: block; height: 100%; background: linear-gradient(180deg, #45d6ea, #1f8d9f); }
 
 /* ── 裝備庫浮動視窗（只顯示當前層）── */
 .d2sim .d2-float {
   position: fixed; z-index: 45;
   display: flex; flex-direction: column;
   width: 440px; max-width: calc(100vw - 16px);
-  background: var(--noise), linear-gradient(180deg, var(--stone-2), var(--stone-1));
-  border: 1px solid #000;
-  box-shadow: inset 0 0 0 1px var(--iron), inset 0 0 0 3px #0b0907, inset 0 0 0 4px #5a4c2f, 0 18px 44px -8px rgba(0, 0, 0, .9);
+  background: var(--slab);
+  border: 1px solid #5a4c2f; border-image: url("../../../assets/ornaments/frame-slim.webp") 40 / 20px;
+  box-shadow: 0 0 0 1px #000, 0 18px 44px -8px #000;
   transition: opacity .15s;
 }
 .d2sim .d2-float.is-dragging { opacity: .4; }
@@ -383,7 +324,7 @@
   cursor: grab; user-select: none; touch-action: none;
 }
 .d2sim .d2-float-title:active { cursor: grabbing; }
-.d2sim .d2-float-name { font-family: "Noto Serif TC", "PMingLiU", serif; font-weight: 700; letter-spacing: .3em; color: var(--gold-bright); }
+.d2sim .d2-float-name { font-family: var(--font-title); font-weight: 900; font-size: 1.0625rem; letter-spacing: .06em; color: #ebe2cd; }
 .d2sim .d2-icon-btn {
   display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 8px;
   font: inherit; font-size: 14px; color: var(--gold-bright); cursor: pointer;

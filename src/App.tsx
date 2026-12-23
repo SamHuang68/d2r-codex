@@ -389,7 +389,7 @@ const AppContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPlannerSubMode(plannerSubMode === 'armory' ? 'notes' : 'armory')}
-                className="px-3 py-1 rounded-lg text-xs font-mono text-sanctuary-400 hover:text-d2-unique bg-sanctuary-950/70 border border-sanctuary-800 hover:border-sanctuary-600 transition-colors cursor-pointer"
+                className="d2-btn font-normal text-sanctuary-200"
                 title={plannerSubMode === 'armory'
                   ? t('查看舊版純文字流派筆記清單（保留原存檔）', 'Open legacy text-only build notes (preserves old notes)')
                   : t('返回 1:1 全息配裝模擬器', 'Back to 1:1 Armory Simulator')}

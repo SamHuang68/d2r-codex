@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 
 const names = (file) => new Set(fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/\.d2-[a-z0-9-]+/g));
-const known = new Set(['.d2-bar', '.d2-btn', '.d2-check', '.d2-field', '.d2-tip']); // 兩邊都有，模擬器已就此調整過
+const known = new Set(['.d2-btn', '.d2-tip', '.d2-classes']); // 模擬器刻意沿用站上的樣式，d2skin.css 只寫差異
 const site = names('src/index.css');
 const clash = [...names('src/components/simulator/v2/d2skin.css')].filter((n) => site.has(n) && !known.has(n));
 if (clash.length) {

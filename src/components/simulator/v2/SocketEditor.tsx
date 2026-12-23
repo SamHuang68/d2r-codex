@@ -152,7 +152,7 @@ export const SocketEditor: React.FC<Props> = ({ eq, level, onChange, onChangeBas
   return (
     <div className="mt-3 space-y-2 text-xs">
       {entry.kind === 'runeword' && bases.length > 1 && (
-        <label className="d2-field w-full">{isEn ? "Base Item" : "底材"}
+        <label className="d2-lbl w-full">{isEn ? "Base Item" : "底材"}
           <select aria-label={isEn ? "Runeword Base Item" : "符文之語底材"} value={entry.baseCode} onChange={(e) => onChangeBase(e.target.value)} className="d2-select flex-1 min-w-0">
             {bases.map((b) => <option key={b.code} value={b.code}>{isEn ? `${b.nameEn} · ${b.tier ?? 'normal'}${b.class ? ' · Class Specific' : ''} · Req Str ${b.reqStr ?? 0}` : `${b.name}（${b.nameEn}） ${TIER_ZH[b.tier ?? 'normal']}${b.class ? ' · 職業專屬' : ''} · 需求力量 ${b.reqStr ?? 0}`}</option>)}
           </select>
@@ -162,7 +162,7 @@ export const SocketEditor: React.FC<Props> = ({ eq, level, onChange, onChangeBas
         <div className="t-dim">{isEn ? "Runes: " : "符文："}{(entry.sockets ?? []).map(code => runeName(code, isEn)).join(' + ')}<span style={{ color: 'var(--faint)' }}>{isEn ? " (Socketing bonuses from runes/gems already included)" : "（符文本身的鑲嵌效果已計入）"}</span></div>
       )}
       {!cap.fixed && cap.max > cap.count && (
-        <label className="d2-field">{isEn ? "Sockets" : "孔數"}
+        <label className="d2-lbl">{isEn ? "Sockets" : "孔數"}
           <select aria-label={isEn ? "Socket Count" : "裝備孔數"} value={count} onChange={(e) => { const n = Number(e.target.value); onChange({ socketCount: n, sockets: socks.slice(0, n) }); }} className="d2-select">
             {Array.from({ length: cap.max - cap.count + 1 }, (_, i) => <option key={i} value={cap.count + i}>{cap.count + i}</option>)}
           </select>

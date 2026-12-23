@@ -46,6 +46,10 @@ interface Props {
   attrs: { str: number; dex: number };
 }
 
+/** 空欄位的淡色剪影：借用站上既有的底材圖 */
+const GHOST: Record<string, string> = { head: 'cap', neck: 'amu1', body: 'breastplate', weapon: 'longsword', shield: 'largeshield', gloves: 'gauntlets', ring: 'ring1', belt: 'belt', boots: 'chainboots' };
+const ghostOf = (key: DollSlot) => `${import.meta.env.BASE_URL}images/items/bases/${GHOST[key.replace(/(I+|\d)$/, '')]}.gif`;
+
 const GRID_COLS = 10;
 const GRID_ROWS = 4;
 
@@ -72,7 +76,7 @@ const SwapTabs: React.FC<{ swap: 'I' | 'II'; onSwap: (s: 'I' | 'II') => void; st
   <div className="absolute flex gap-1 z-10" style={style} role="group" aria-label={isEn ? 'Weapon switch' : '武器切換'}>
     {(['I', 'II'] as const).map((s) => (
       <button key={s} type="button" aria-pressed={swap === s} onClick={() => onSwap(s)}
-        className="d2-tab" style={{ flex: 'none', width: 40, padding: '3px 0', fontFamily: 'Cinzel, serif', fontSize: 13 }}>{s}</button>
+        className="d2-tab" style={{ flex: 'none', width: 40, minHeight: 28, padding: 0, border: '1px solid #423623', fontFamily: 'Cinzel, serif', fontSize: 13 }}>{s}</button>
     ))}
   </div>
 );
@@ -130,7 +134,7 @@ export const PaperDollV2: React.FC<Props> = ({ engineClass, equipped, charms, sw
     <div ref={wrapRef} className="w-full min-w-0 mx-auto overflow-hidden" style={{ maxWidth: DOLL_W, height: DOLL_H * scale }}>
       <div className="relative select-none origin-top-left" style={{ width: DOLL_W, height: DOLL_H, transform: `scale(${scale})` }} aria-label={isEn ? 'Equipment slots' : '裝備欄'}>
         {/* 面板底：石材＋暈影，讓槽位像嵌在石板上 */}
-        <div className="absolute inset-0 d2-well" style={{ background: 'var(--noise), radial-gradient(70% 55% at 50% 38%, #251e15 0%, #0e0b08 100%)' }} />
+        <div className="absolute inset-0 d2-dollbed" />
         <SwapTabs swap={swap} onSwap={onSwap} style={{ left: 30, top: 34 }} />
         <SwapTabs swap={swap} onSwap={onSwap} style={{ left: 376, top: 34 }} />
 
@@ -162,7 +166,7 @@ export const PaperDollV2: React.FC<Props> = ({ engineClass, equipped, charms, sw
                   {b.h > 60 && <span className={`d2-slot-name ${toneOf(eq.entry)}`}>{isEn ? eq.entry.nameEn : eq.entry.name}{eq.ethereal ? (isEn ? ' (Eth)' : '（無形）') : ''}</span>}
                 </div>
               ) : (
-                <span className="d2-slot-empty">{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span>
+                <><img src={ghostOf(key)} alt="" draggable={false} className="d2-slot-ghost" /><span className="d2-slot-empty" style={b.w < 45 ? { fontSize: 11, whiteSpace: 'nowrap' } : undefined}>{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span></>
               )}
             </div>
           );
@@ -177,7 +181,7 @@ export const PaperDollV2: React.FC<Props> = ({ engineClass, equipped, charms, sw
           role="group"
           aria-label={isEn ? "Inventory (Charms)" : "背包（咒符）"}
         >
-          {Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => <i key={i} style={{ boxShadow: 'inset 0 0 0 1px #1f1a12' }} />)}
+          {Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => <i key={i} className="d2-cell" />)}
         </div>
         {packed.map((p, i) => p.ok && (
           <div key={`${p.entry.id}-${i}`} className="absolute flex items-center justify-center cursor-pointer"
