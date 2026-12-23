@@ -384,7 +384,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
       className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:grid-cols-[2.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.5rem] items-center gap-x-3"
       detail={detail}
     >
-      <span className="d2-well row-span-2 sm:row-span-1">{icon}</span>
+      <span className="d2-inlay row-span-2 sm:row-span-1">{icon}</span>
       <span className="min-w-0">
         <span className={`font-diablo text-lg font-bold leading-snug ${tone}`}>{isEn ? nameEn : name}</span>
         {!isEn && <span className="ml-2 text-xs text-sanctuary-400">{nameEn}</span>}

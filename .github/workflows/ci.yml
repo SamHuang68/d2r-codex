@@ -42,6 +42,9 @@ jobs:
       - name: Title font coverage
         run: npm run check:font
 
+      - name: Planner CSS name clashes
+        run: npm run check:css
+
       - name: Item images
         run: node scripts/check_item_images.mjs
 
