@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2eng-')), 'engine.mjs');
 await build({
-  stdin: { contents: "export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats, expandItem } from './src/engine/character'; export * from './src/engine/armorBase'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export { isPieceSetBonus } from './src/utils/setBonusLine'; export { patchRows, countByLeaf, PATCH_TREE_DEFS } from './src/utils/patchTree'; export { PATCH_NOTES, NON_LADDER_NOW } from './src/data/patchNotes'; export { U_ENTRIES } from './src/utils/itemIndex'; export { buildTree } from './src/utils/equipTaxonomy'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge'; export * from './src/data/mercAdvisor';", resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: "export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats, expandItem } from './src/engine/character'; export * from './src/engine/armorBase'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export { isPieceSetBonus } from './src/utils/setBonusLine'; export { patchRows, countByLeaf, PATCH_TREE_DEFS } from './src/utils/patchTree'; export { PATCH_NOTES, NON_LADDER_NOW } from './src/data/patchNotes'; export { U_ENTRIES } from './src/utils/itemIndex'; export { buildTree } from './src/utils/equipTaxonomy'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge'; export * from './src/data/mercAdvisor'; export { createDropCalculator, dropSources } from './src/engine/drops'; export * from './src/data/codex/runeFarming'; export { AREAS, monsterById } from './src/data/codex/monsters';", resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' },
 });
 const E = await import(pathToFileURL(out).href);
@@ -2416,5 +2416,57 @@ console.log('【傭兵與職業／流派搭配矩陣 (Mercenary Matrix & Preset 
     for (const r of rows.filter((x) => x.entry?.kind === 'setItem')) assert.ok(r.tier && r.type, `${r.nameEn} 沒有分級或類型`);
     const leafOf = (n) => rows.find((r) => r.nameEn === n).leaf;
     assert.equal(leafOf('Mania'), 'r/melee/3'); assert.equal(leafOf('Hysteria'), 'r/armor/3'); assert.equal(leafOf('Eternity'), 'r/melee/5'); assert.equal(leafOf('Metamorphosis'), 'r/helm/3');
+  });
+}
+
+console.log('【掉落機率：drops.json 與 engine/drops】');
+{
+  const { createDropCalculator, dropSources, AREAS, monsterById, BOSS_RUNE_DROP_CAPS, RUNES_DATA, UNIQUE_ITEMS_DATA, ALL_SET_PIECES } = E;
+  const D = rd('drops');
+  const rune = (n) => ({ kind: 'rune', code: `r${String(n).padStart(2, '0')}` });
+  const named = (en) => D.named.find((x) => x.nameEn === en);
+  const isBoss = (n) => !!monsterById(n.id)?.boss;
+  const kill = (target, en, opts, quest) => { const n = named(en); return createDropCalculator(D, target, { players: 1, mf: 0, ...opts })((quest ? n.quest : n.tc)[opts.diff], n.lvl[opts.diff], isBoss(n)); };
+  const near = (p, oneIn) => assert.ok(Math.abs(p * oneIn - 1) < 0.01, `1：${(1 / p).toFixed(1)}，應為 1：${oneIn}`);
+  const shako = { kind: 'unique', ...(({ baseCode, gameId }) => ({ code: baseCode, gameId }))(UNIQUE_ITEMS_DATA.find((u) => u.nameEn === 'Harlequin Crest')) };
+  const all = (target, diff) => { const r = dropSources(D, target, { diff, players: 1, mf: 0 }, AREAS, monsterById); return r.named.length + r.areas.length; };
+
+  t('軍帽在地獄墨菲斯托的機率（已和公開計算器與獨立模擬核對過的值），尋寶率越高越容易掉', () => {
+    near(kill(shako, 'Mephisto', { diff: 2 }, true), 1147);
+    near(kill(shako, 'Mephisto', { diff: 2 }), 1780);
+    assert.ok(kill(shako, 'Mephisto', { diff: 2, mf: 300 }) > 2 * kill(shako, 'Mephisto', { diff: 2 }));
+  });
+  t('一隻怪最多掉 6 件：女伯爵先掉裝備再掉符文，8 人時藍姆反而比 1 人少', () => {
+    near(kill(rune(20), 'The Countess', { diff: 2 }), 99.1);
+    near(kill(rune(20), 'The Countess', { diff: 2, players: 8 }), 178.8);
+  });
+  t('掉落表依怪物等級升級只發生在惡夢與地獄，首領不升級', () => {
+    const i = D.monsters.zombie1[0][0]; // 第一章最低的一張，等級 99 時同組有更高的可升
+    const at = (diff, boss) => Array.from({ length: 33 }, (_, n) => createDropCalculator(D, rune(n + 1), { diff, players: 1, mf: 0 })(i, 99, boss));
+    assert.deepEqual(at(0), at(1, true)); assert.notDeepEqual(at(0), at(1));
+  });
+  t('每件暗金、套裝都對得到掉落資料，只有不靠怪物掉的 17 件例外；活動才有的滅絕與地獄火炬沒有怪物來源', () => {
+    const missing = (list, table) => list.filter((x) => !(table[x.baseCode] ?? []).some((r) => r[0] === x.gameId)).map((x) => x.nameEn).sort();
+    assert.deepEqual(missing(UNIQUE_ITEMS_DATA, D.uniques), ["Defender's Bile", "Defender's Fire", "Guardian's Light", "Guardian's Thunder", "Protector's Frost", "Protector's Stone", 'Renewed Black Cleft', 'Renewed Bone Break', 'Renewed Cold Rupture', 'Renewed Crack of the Heavens', 'Renewed Flame Rift', 'Renewed Rotting Fissure']);
+    assert.deepEqual(missing(ALL_SET_PIECES, D.sets), ["Warlord's Authority", "Warlord's Conquest", "Warlord's Crushers", "Warlord's Lust", "Warlord's Mantle"]);
+    for (const en of ['Annihilus', 'Hellfire Torch']) { const u = UNIQUE_ITEMS_DATA.find((x) => x.nameEn === en); assert.equal(all({ kind: 'unique', code: u.baseCode, gameId: u.gameId }, 2), 0, en); }
+  });
+  t('只在地獄掉落的破免疫護符，普通與惡夢都沒有來源', () => {
+    const rows = Object.entries(D.uniques).flatMap(([code, l]) => l.filter((x) => x[3]).map((x) => ({ kind: 'unique', code, gameId: x[0] })));
+    assert.equal(rows.length, 6);
+    for (const r of rows) { assert.equal(all(r, 0) + all(r, 1), 0); assert.ok(all(r, 2) > 0); }
+  });
+  t('符文產地頁的首領符文上限與掉落表算出的一致，等級與符文名稱也是', () => {
+    const who = { pindleskin: ['Pindleskin'], shenk_eldritch: ['Shenk the Overseer', 'Eldritch the Rectifier'], nihlathak: ['Nihlathak'], mephisto: ['Mephisto'], andariel: ['Andariel'], duriel: ['Duriel'], summoner: ['The Summoner'] };
+    assert.deepEqual(BOSS_RUNE_DROP_CAPS.map((b) => b.id).sort(), Object.keys(who).sort());
+    for (const b of BOSS_RUNE_DROP_CAPS) {
+      ['normal', 'nightmare', 'hell'].forEach((d, diff) => {
+        let cap = 33; while (cap && !who[b.id].some((en) => kill(rune(cap), en, { diff }) || (named(en).quest && kill(rune(cap), en, { diff }, true)))) cap--;
+        const r = RUNES_DATA.find((x) => x.nameEn === b[`${d}MaxRuneEn`].split(' ')[1]);
+        assert.equal(b[`${d}MaxRune`], cap, `${b.nameZh} ${d}`);
+        assert.equal(b[`${d}MaxRuneZh`], `${cap}# ${r.name} (${r.nameEn})`); assert.equal(b[`${d}MaxRuneEn`], `${cap}# ${r.nameEn}`);
+      });
+      assert.equal(b.mlvlHell, Math.max(...who[b.id].map((en) => named(en).lvl[2])), b.nameZh);
+    }
   });
 }

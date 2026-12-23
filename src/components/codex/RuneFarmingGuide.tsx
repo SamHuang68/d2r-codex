@@ -526,8 +526,8 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
               </div>
               <p className="text-xs text-sanctuary-300 leading-relaxed max-w-3xl">
                 {t(
-                  '首領與定點暗金怪的優勢在於固定刷新位置、擊殺速度快、並兼產特定精華或鑰匙。雖然其符文掉落權重略低於專屬掉落怪，但在地獄難度下「暴皮」與「尼拉塞克」皆能掉落 33# 薩德，「墨菲斯托」出到 31# 查姆，「都瑞爾」出到 30# 貝！',
-                  'Bosses feature fixed spawn locations and fast run times while dropping quest keys and essences. In Hell, Pindleskin and Nihlathak drop up to 33# Zod, Mephisto drops up to 31# Cham, and Duriel drops up to 30# Ber!'
+                  '首領與定點暗金怪的優勢在於固定刷新位置、擊殺速度快、並兼產特定精華或鑰匙。雖然其符文掉落權重略低於專屬掉落怪，但在地獄難度下「暴皮」與「尼拉塞克」皆能掉落 33# 薩德，「墨菲斯托」出到 32# 查姆，「都瑞爾」出到 30# 貝！',
+                  'Bosses feature fixed spawn locations and fast run times while dropping quest keys and essences. In Hell, Pindleskin and Nihlathak drop up to 33# Zod, Mephisto drops up to 32# Cham, and Duriel drops up to 30# Ber!'
                 )}
               </p>
             </div>

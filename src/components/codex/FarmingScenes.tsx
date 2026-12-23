@@ -95,8 +95,8 @@ export const FarmingScenes: React.FC = () => {
 
       <section aria-label={t('說明與限制', 'Notes and limits')} className="text-xs text-sanctuary-500 space-y-1">
         <p>{t(
-          '這是「避開免疫」的推薦，不是掉寶機率排名：還沒有抽掉落表，所以不能說哪個場景比較容易出某個符文或裝備。',
-          'This ranks areas by how little immunity they have, not by drop chance: drop tables have not been extracted, so it cannot say which area drops a given rune or item more easily.',
+          '這是「避開免疫」的推薦，不是掉寶機率排名。想知道某件裝備或某顆符文在哪裡掉、機率多少，看該裝備的單品頁或符文頁的「掉落地點與機率」。',
+          'This ranks areas by how little immunity they have, not by drop chance. To see where an item or rune drops and how likely it is, open "Drop sources and odds" on that item\'s page or on the Runes page.',
         )}</p>
         <p>{t(
           '免疫比例以怪物「種類」計（該場景地獄難度的怪物清單裡有幾種免疫），不是實際出現的比例；也不含精英與獨特怪的額外抗性。免疫來自遊戲資料表，與「怪物圖鑑」同一份。',

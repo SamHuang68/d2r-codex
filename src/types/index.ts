@@ -89,6 +89,9 @@ export interface UniqueItemData {
   classOnly?: string | null;
   tc?: number | string;
   qlvl?: number | string;
+  /** 遊戲資料表的編號與底材代碼（查掉落用） */
+  gameId?: number;
+  baseCode?: string;
 }
 
 export interface SetPiece {
@@ -111,6 +114,9 @@ export interface SetPiece {
   classOnly?: string | null;
   tc?: number | string;
   qlvl?: number | string;
+  /** 遊戲資料表的編號與底材代碼（查掉落用） */
+  gameId?: number;
+  baseCode?: string;
 }
 
 export interface SetItemCollection {
