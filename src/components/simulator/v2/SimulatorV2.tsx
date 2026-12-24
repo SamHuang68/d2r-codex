@@ -56,9 +56,9 @@ const NumSelect: React.FC<{ label: string; value: number; max: number; onChange:
   </label>
 );
 
-export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法使', initialTab, onNavigateItem, onClassChange }) => {
+export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialTab, onNavigateItem, onClassChange }) => {
   const { isEn } = useLanguage();
-  // 啟動還原：網址帶 ?build=... 時優先載入分享配裝；否則若暫存職業與目前一致則還原上次配裝
+  // 啟動還原：網址帶 ?build=... 時優先載入分享配裝；否則還原上次配裝。使用者另外選了職業（從首頁等處帶進來）而暫存是別的職業時不還原
   const boot = useMemo<{ snap: SimSnapshot | null; toast: LocalizedMessage | null; fromShare: boolean }>(() => {
     if (typeof window !== 'undefined') {
       const raw = new URLSearchParams(window.location.search).get(SHARE_QUERY_KEY);
@@ -74,8 +74,8 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
         return { snap: r.snap, toast: msg, fromShare: true };
       }
     }
-    const want = CLASSES.find((c) => c.zh === initialClass) ?? CLASSES[1];
-    const d = loadDraft(); if (!d || d.classCode !== want.code) return { snap: null, toast: null, fromShare: false };
+    const want = CLASSES.find((c) => c.zh === initialClass);
+    const d = loadDraft(); if (!d || (want && d.classCode !== want.code)) return { snap: null, toast: null, fromShare: false };
     const r = fromSavedData(d); return r.errors.length ? { snap: null, toast: null, fromShare: false } : { snap: r.snap, toast: localizedMessage(isEn => isEn ? 'Restored your previous build' : '已還原離開前的配裝'), fromShare: false };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const restored = boot.snap;
@@ -113,6 +113,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
     return () => window.clearTimeout(timer);
   }, [cls, level, difficulty, quests, alloc, equipped, charms, swap, skillPoints, activeSkillId, buffsOn, targetRes, rollMax, merc]);
   useEffect(() => {
+    if (restored) onClassChange?.(cls.zh); // 還原的職業回報給外層，離開再回來才認得這份暫存
     if (boot.fromShare && typeof window !== 'undefined') {
       const u = new URL(window.location.href);
       if (u.searchParams.has(SHARE_QUERY_KEY)) {
@@ -356,7 +357,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass = '魔法
         </div>
       </div>
 
-      <DataVersionNote calculation />
+      <DataVersionNote calculation beforeSwitch={() => saveDraft(capture())} />
       <p className="d2-sub px-2" role="status">{draftSaved === false ? (isEn ? 'Unable to save in this browser. Export a backup from Profiles.' : '此瀏覽器無法儲存，請從 Profile 匯出備份。') : draftSaved ? (isEn ? `Saved in this browser at ${new Date(draftSaved).toLocaleTimeString('en-US')}. Export a backup before switching devices or clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(draftSaved).toLocaleTimeString('zh-TW')}。換裝置或清除瀏覽資料前請匯出備份。`) : (isEn ? 'Saving in this browser…' : '正在儲存至此瀏覽器…')}</p>
       {profileOpen && <ProfilePanel classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
 

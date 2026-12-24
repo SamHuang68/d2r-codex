@@ -13,9 +13,10 @@ import type { Modifier } from '../engine/types';
 import { overlay, slug, uniqueId } from './codex/common';
 import { modLines } from './codex/itemLines';
 import { lazyFields } from './codex/lazy';
+import { withValueSet } from './valueSet';
 
 interface Row { id: string; nameEn: string; nameEnUS?: string; name: string; patch?: string; itypes: string[]; etypes: string[]; runes: string[]; runeNamesEn: string[]; sockets: number; mods: Modifier[] }
-const rows = runewordsJson as unknown as Row[];
+const rows = withValueSet(runewordsJson as unknown as Row[], 'runewords');
 
 /** 遊戲物品類型代碼 → 百科頁的「可用底材」中文名 */
 const ITYPE_ZH: Record<string, string> = {

@@ -1,12 +1,17 @@
-import uniques from '../data/game/uniques.json';
-import setItems from '../data/game/setItems.json';
-import runewords from '../data/game/runewords.json';
+import uniquesJson from '../data/game/uniques.json';
+import setItemsJson from '../data/game/setItems.json';
+import runewordsJson from '../data/game/runewords.json';
+import { withValueSet } from '../data/valueSet';
 import { gameData } from './data';
 import { parseCustomJewel } from './customJewel';
 import { slotOfBase, type SlotKind, type Rarity, type Tier, type Group } from './slots';
 // 部位、職業名稱等輕量對照表在 slots.ts（百科頁只要這些，不該為此載入暗金與符文之語的整份資料）；這裡原樣轉出，既有的匯入不用改
 export * from './slots';
 import type { BaseItem, EquippedItem, Modifier } from './types';
+
+const uniques = withValueSet(uniquesJson, 'uniques');
+const setItems = withValueSet(setItemsJson, 'setItems');
+const runewords = withValueSet(runewordsJson, 'runewords');
 
 
 export interface CatalogEntry {

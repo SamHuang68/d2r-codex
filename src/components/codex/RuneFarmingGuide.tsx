@@ -84,7 +84,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
     <div className="border-t border-sanctuary-600 pt-4 space-y-6 scroll-mt-20">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 className="d2-h2">{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')} <span className="ml-2 font-sans text-sm font-normal text-sanctuary-400">Patch 3.3</span></h2>
+          <h2 className="d2-h2">{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')} <span className="ml-2 font-sans text-sm font-normal text-sanctuary-400">Patch 3.4</span></h2>
           <p className="text-sm text-sanctuary-300 mt-1 max-w-3xl leading-relaxed">
             {t(
               '詳解高塔女伯爵專屬掉落表、第四章敲石頭 (地獄熔爐) 1/11 等機率產出、下庫拉斯特 30# 貝上限、崔凡克瘸子 3 倍掉落、混沌魔殿開封印秒殺機制、世界之石五波怪與 85 級場景速查。',

@@ -126,8 +126,8 @@ export const ShrineCompendium: React.FC<{ initialQuery?: string }> = ({ initialQ
       <div className="text-xs text-sanctuary-500 space-y-1">
         <p>
           {isEn
-            ? "Data sourced from shrines.txt and shrines.json (3.3.93847). The game runs at 25 fps; buff duration in seconds = frames / 25. Effects, defense, resistance, skill levels, and experience values are extracted directly from game data tables."
-            : "資料來自遊戲 shrines.txt 與 shrines.json（3.3.93847）。遊戲每秒 25 影格，增益的持續秒數＝資料表持續影格 ÷ 25。效果說明是依資料表的英文效果與參數整理；防禦、抗性、技能、經驗等數值取自資料表參數，沒有在遊戲內逐項核對。"}
+            ? "Data sourced from shrines.txt and shrines.json (3.4.95032). The game runs at 25 fps; buff duration in seconds = frames / 25. Effects, defense, resistance, skill levels, and experience values are extracted directly from game data tables."
+            : "資料來自遊戲 shrines.txt 與 shrines.json（3.4.95032）。遊戲每秒 25 影格，增益的持續秒數＝資料表持續影格 ÷ 25。效果說明是依資料表的英文效果與參數整理；防禦、抗性、技能、經驗等數值取自資料表參數，沒有在遊戲內逐項核對。"}
         </p>
         <p>
           {isEn

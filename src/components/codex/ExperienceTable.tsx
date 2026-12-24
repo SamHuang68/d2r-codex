@@ -129,8 +129,8 @@ export const ExperienceTable: React.FC = () => {
       <div className="text-xs text-sanctuary-500 space-y-1">
         <p>
           {isEn
-            ? 'Data extracted from game experience.txt (3.3.93847). "Total XP" represents the cumulative XP required to reach that level; "XP Needed" is the XP required from the preceding level.'
-            : '資料來自遊戲 experience.txt（3.3.93847）。「累計經驗」是升到該等級需要的總經驗，「本級所需」是從上一級升到該級要再累積的經驗。'}
+            ? 'Data extracted from game experience.txt (3.4.95032). "Total XP" represents the cumulative XP required to reach that level; "XP Needed" is the XP required from the preceding level.'
+            : '資料來自遊戲 experience.txt（3.4.95032）。「累計經驗」是升到該等級需要的總經驗，「本級所需」是從上一級升到該級要再累積的經驗。'}
         </p>
         <p>
           {isEn

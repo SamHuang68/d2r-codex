@@ -11,11 +11,12 @@ import { itemAttributes, scaledRequirements } from './codex/itemLines';
 import { describeRanges } from '../engine/describe';
 import type { Modifier } from '../engine/types';
 import { lazyFields } from './codex/lazy';
+import { withValueSet } from './valueSet';
 
 interface ItemRow { id: string; gameId: number; nameEn: string; nameEnUS?: string; name: string; set: string; code: string; levelReq?: number; level?: number; mods: Modifier[]; setBonusByCount: (Modifier & { slot: number })[] }
 interface SetRow { id: string; nameEn: string; nameEnUS?: string; name: string; partial: (Modifier & { pieces: number })[]; full: Modifier[] }
-const itemRows = setItemsJson as unknown as ItemRow[];
-const setRows = setsJson as unknown as SetRow[];
+const itemRows = withValueSet(setItemsJson as unknown as ItemRow[], 'setItems');
+const setRows = withValueSet(setsJson as unknown as SetRow[], 'sets');
 
 const usedPieceIds = new Set<string>(Object.values(overlay.setItems).map((o) => o.id as string));
 const usedSetIds = new Set<string>(Object.values(overlay.sets).map((o) => o.id as string));

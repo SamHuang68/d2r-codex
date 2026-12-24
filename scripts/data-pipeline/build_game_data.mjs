@@ -41,12 +41,24 @@ const en = (key) => { for (const m of S) { const v = m.get(key); if (v) return v
 const missingZh = new Set();
 const needZh = (key, label) => { const v = zh(key); if (!v) missingZh.add(`${label}:${key}`); return v; };
 
+// 屬性組（propertygroups.txt）：一個代碼代表好幾條屬性。PickMode 0＝全部生效，直接展開成個別屬性（3.4 永恆的 eternity-update）；
+// 其餘 PickMode 是掉落時從幾條裡抽，不能展開，維持原代碼由描述層處理
+const propertyGroups = new Map(tsv('propertygroups.txt').filter((r) => r.PickMode === '0').map((r) => [r.code, [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => r[`Prop${i}`]).map((i) => {
+  if (r[`ParMin${i}`] !== r[`ParMax${i}`]) throw new Error(`屬性組 ${r.code} 的參數是範圍，目前不支援`);
+  const m = { code: r[`Prop${i}`] };
+  if (r[`ParMin${i}`] !== undefined) m.par = num(r[`ParMin${i}`]);
+  if (r[`ModMin${i}`] !== undefined) m.min = num(r[`ModMin${i}`]);
+  if (r[`ModMax${i}`] !== undefined) m.max = num(r[`ModMax${i}`]);
+  return m;
+})]));
+
 // 屬性（modifier）：prop / par / min / max
 function mods(row, n, pre = 'prop', parK = 'par', minK = 'min', maxK = 'max', suffix = '') {
   const out = [];
   for (let i = 1; i <= n; i++) {
     const code = row[`${pre}${i}${suffix}`];
     if (!code || code.startsWith('*')) continue; // 以 * 開頭＝遊戲資料中被註解停用的屬性
+    if (propertyGroups.has(code)) { out.push(...propertyGroups.get(code).map((m) => ({ ...m }))); continue; }
     const m = { code };
     const par = row[`${parK}${i}${suffix}`]; if (par !== undefined) m.par = num(par);
     const mn = row[`${minK}${i}${suffix}`]; if (mn !== undefined) m.min = num(mn);
@@ -282,6 +294,15 @@ for (const s of tsv('itemstatcost.txt')) {
   if (!usedStats.has(s.Stat) && !(s.op)) continue; // 保留被引用者與有 op（衍生屬性）者
   const o = {}; for (const c of statCols) if (s[c] !== undefined) o[c.replace(/\s+/g, '_').replace('*', '')] = num(s[c]);
   stats[s.Stat] = o;
+}
+// 依等級增加的屬性（func 17）存檔位元有限（itemstatcost 的 Save Bits），資料表寫超過上限時遊戲只存得下上限。
+// 3.4 的劍衛寫 64（每級 +8）、上限 63，官方公告的 +7–779 就是 63 算出來的，所以這裡照上限收斂並印出來
+for (const it of [...uniques, ...setItems, ...runewords]) for (const m of [...it.mods, ...(it.setBonusByCount ?? [])]) {
+  for (const p of properties[m.code]?.parts ?? []) {
+    const bits = p.func === 17 ? stats[p.stat]?.Save_Bits : undefined;
+    const max = bits ? 2 ** bits - 1 - (stats[p.stat].Save_Add ?? 0) : Infinity;
+    if (typeof m.par === 'number' && m.par > max) { console.log(`超過存檔上限：${it.nameEn} ${m.code} ${m.par} → ${max}`); m.par = max; }
+  }
 }
 // descstr 對應的 zhTW 模板
 const strKeys = new Set(); Object.values(stats).forEach((s) => ['descstrpos', 'descstrneg', 'descstr2', 'dgrpstrpos', 'dgrpstrneg', 'dgrpstr2'].forEach((k) => s[k] && strKeys.add(s[k])));

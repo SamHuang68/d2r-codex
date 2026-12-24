@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 
-const baseDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const baseDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const compDir = path.join(baseDir, 'src/components');
 
 function findFiles(dir, exts) {

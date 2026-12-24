@@ -10,9 +10,10 @@ import { baseByCode, classOnlyOf, gearSlotOf, overlay, slug, uniqueId } from './
 import { itemAttributes, scaledRequirements } from './codex/itemLines';
 import type { Modifier } from '../engine/types';
 import { lazyFields } from './codex/lazy';
+import { withValueSet } from './valueSet';
 
 interface Row { id: string; gameId: number; nameEn: string; nameEnUS?: string; name: string; code: string; baseName: string; levelReq?: number; level?: number; spawnable?: boolean; crafted?: boolean; mods: Modifier[] }
-const rows = uniquesJson as unknown as Row[];
+const rows = withValueSet(uniquesJson as unknown as Row[], 'uniques');
 
 /** 任務物品：不是掉落裝備，不收進暗金列表 */
 const QUEST_ITEMS = new Set(['Amulet of the Viper', 'Staff of Kings', 'Horadric Staff', 'Hell Forge Hammer', 'KhalimFlail', 'SuperKhalimFlail']);

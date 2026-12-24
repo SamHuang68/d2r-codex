@@ -21,7 +21,7 @@ const pick = (m: Modifier, roll: number, which: 'min' | 'max' | 'roll'): number 
 
 /**
  * 依 properties.txt 的 func 將 modifier 展開成 stat 條目。
- * 規則（來源：遊戲 properties.txt／itemstatcost.txt，3.3.93847）：
+ * 規則（來源：遊戲 properties.txt／itemstatcost.txt，3.4.95032）：
  *  func 1/2/3/8=直接加值；5/6/7=一般傷害最小／最大／%；10=技能樹；11=觸發技能；12/22=單一技能；
  *  14=插槽；15/16=傷害下限／上限；17=依等級（值＝par）；21/36=職業或元素技能；其餘見 NON_STAT_FUNCS。
  */
