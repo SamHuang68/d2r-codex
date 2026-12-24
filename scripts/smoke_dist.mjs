@@ -104,6 +104,21 @@ const jsBytes = (page) => page.evaluate(() => {
   return performance.getEntriesByType('resource').filter((r) => /\.js(\?|$)/.test(r.name) && r.startTime < cutoff && !(r.initiatorType === 'link' && pf.has(r.name))).reduce((a, r) => a + r.decodedBodySize, 0);
 });
 
+// 畫面上用標題字型的文字裡，哪些字只在 title-b（不含空白字元的那一份）。各分頁打開時應該只需要 title-a
+const rareTitleChars = (page) => page.evaluate(() => {
+  const inFace = (f, c) => f.unicodeRange.split(',').some((x) => { const [a, z = a] = x.trim().slice(2).split('-').map((h) => parseInt(h, 16)); return c >= a && c <= z; });
+  const b = [...document.fonts].find((f) => f.family.includes('Noto Serif TC') && !inFace(f, 0x20));
+  if (!b) return '（找不到 title-b 字型宣告）';
+  const out = new Set();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const e = n.parentElement;
+    if (!e.getClientRects().length || !getComputedStyle(e).fontFamily.includes('Noto Serif TC')) continue;
+    for (const ch of n.textContent) if (inFace(b, ch.codePointAt(0))) out.add(ch);
+  }
+  return [...out].join('');
+});
+
 async function runOnce(base, browser) {
   const failures = [];
   const origin = new URL(base).origin;
@@ -186,6 +201,8 @@ async function runOnce(base, browser) {
       // 等待上限放寬到 30 秒：慢速環境（CI 的 WebKit）載入第一批大型資料 chunk 實測可達 10 秒；真的卡死仍會在這裡失敗，且訊息會帶網址與頁面內容
       try { await page.waitForFunction((min) => (document.body?.innerText ?? "").length > min, r.min, { timeout: 30000 }); } catch { /* 下面會回報 */ }
       const n = await textLen(page);
+      const rare = await rareTitleChars(page);
+      if (rare) failures.push(`[桌面] ${r.label}（${r.hash}）的標題字「${rare}」不在常用字型檔，會多下載約 290 KB 的 title-b.woff2；請加進 scripts/fonts/title-chars.txt 後執行 python scripts/fonts/build_title_font.py`);
       if (n <= r.min) failures.push(`[桌面] ${r.label}（${r.hash}）內容不足：${n} 字，要求超過 ${r.min}（${inflightText(page)}，頁面開頭：${JSON.stringify((await page.evaluate(() => document.body?.innerText ?? '')).slice(0, 200))}）`);
     }
 
@@ -644,7 +661,7 @@ async function runOnce(base, browser) {
           for (const v of found) if (!AXE_KNOWN_DEBT.has(v.id)) failures.push(`[無障礙·手機] ${label} ${v.id}（${v.n} 處）例：${v.sample}`);
         } catch (e) { failures.push(`[無障礙·手機] ${label} axe 執行失敗：${String(e.message).split('\n')[0]}`); }
       };
-      for (const route of ['', 'items/', 'runewords/', 'planner/', 'patches/', 'en/', 'en/items/', 'en/planner/']) {
+      for (const route of ['', 'items/', 'runewords/', 'planner/', 'patches/', 'upgrades/', 'en/', 'en/items/', 'en/planner/']) {
         try {
           await page.goto(new URL(route, base).href, { waitUntil: 'load', timeout: 45000 });
           await page.waitForFunction(() => (document.body?.innerText ?? '').length > 800 && !(document.body?.innerText ?? '').includes('載入中') && !(document.body?.innerText ?? '').includes('Loading…'), null, { timeout: 20000 });
