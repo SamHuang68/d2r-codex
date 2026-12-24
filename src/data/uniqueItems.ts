@@ -26,7 +26,7 @@ export const UNIQUE_ITEMS_DATA: UniqueItemData[] = rows.filter(included).map((r)
   const o = overlay.uniques[r.id];
   const base = baseByCode.get(r.code);
   const id = o?.id ?? uniqueId(slug(r.nameEn), used, r.gameId);
-  return lazyFields({
+  return lazyFields<UniqueItemData>({
     id,
     name: r.name,
     nameEn: o?.nameEn ?? r.nameEnUS ?? r.nameEn,
@@ -36,8 +36,8 @@ export const UNIQUE_ITEMS_DATA: UniqueItemData[] = rows.filter(included).map((r)
     baseItemId: base ? slug(base.nameEnUS ?? base.nameEn) : undefined,
     slot: base ? gearSlotOf(base) : 'weapon',
     requiredLevel: Math.max(r.levelReq ?? 0, base?.levelReq ?? 0),
-    requiredStr: scaledRequirements(base, r.mods).str || undefined,
-    requiredDex: scaledRequirements(base, r.mods).dex || undefined,
+    requiredStr: undefined,
+    requiredDex: undefined,
     ladderOnly: false,
     attributes: [] as string[],
     attributesEn: [] as string[],
@@ -48,6 +48,8 @@ export const UNIQUE_ITEMS_DATA: UniqueItemData[] = rows.filter(included).map((r)
     gameId: r.gameId,
     baseCode: r.code,
   }, {
+    requiredStr: () => scaledRequirements(base, r.mods).str || undefined,
+    requiredDex: () => scaledRequirements(base, r.mods).dex || undefined,
     attributes: () => itemAttributes(base, r.mods, { levelReq: r.levelReq, staticLines: o?.staticLines, extraLines: o?.extraLines, dropMods: o?.dropMods }),
     attributesEn: () => itemAttributes(base, r.mods, { lang: 'en', levelReq: r.levelReq, staticLines: o?.staticLines?.map(l => (extraLinesEn as Record<string, string>)[l] ?? l), extraLines: o?.extraLines?.map(l => (extraLinesEn as Record<string, string>)[l] ?? l), dropMods: o?.dropMods }),
   });

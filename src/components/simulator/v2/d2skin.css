@@ -48,6 +48,11 @@
   .d2sim .is-tabs { grid-area: tabs; }
   .d2sim .is-sum { grid-area: sum; align-self: start; }
 }
+/* 單欄排列時，分頁面板與摘要一開始都在畫面外：捲近之前先不排版 */
+@media (max-width: 1279px) {
+  .d2sim .is-tabs { content-visibility: auto; contain-intrinsic-block-size: auto 60rem; }
+  .d2sim .is-sum { content-visibility: auto; contain-intrinsic-block-size: auto 20rem; }
+}
 
 /* ── 面板：鑿面石材＋細金屬框；物品欄用雕花框 ── */
 .d2sim .d2-panel { position: relative; background: var(--slab); box-shadow: 0 0 0 1px #000, 0 14px 34px -12px rgba(0, 0, 0, .85); }

@@ -34,8 +34,8 @@ const pieceOf = (r: ItemRow, setSize: number): SetPiece => {
     baseItemId: base ? slug(base.nameEnUS ?? base.nameEn) : undefined,
     slot: base ? gearSlotOf(base) : 'weapon',
     requiredLevel: Math.max(r.levelReq ?? 0, base?.levelReq ?? 0),
-    requiredStr: scaledRequirements(base, r.mods).str || undefined,
-    requiredDex: scaledRequirements(base, r.mods).dex || undefined,
+    requiredStr: undefined,
+    requiredDex: undefined,
     attributes: [],
     attributesEn: [],
     imageUrl: o?.imageUrl ?? (imageForEntry({ id: `set:${r.id}`, kind: 'set', baseCode: r.code }) || undefined),
@@ -45,6 +45,8 @@ const pieceOf = (r: ItemRow, setSize: number): SetPiece => {
     gameId: r.gameId,
     baseCode: r.code,
   }, {
+    requiredStr: () => scaledRequirements(base, r.mods).str || undefined,
+    requiredDex: () => scaledRequirements(base, r.mods).dex || undefined,
     // 這件單品自己的成套加成（湊齊件數才生效）：以「(件數)」標在行尾，沿用舊百科的寫法
     attributes: () => [...itemAttributes(base, r.mods, { levelReq: r.levelReq }), ...r.setBonusByCount.flatMap((m) => describeRanges([m]).map((l) => `${l.text} (${m.slot + 1 >= setSize ? '全套' : m.slot + 1})`))],
     attributesEn: () => [...itemAttributes(base, r.mods, { levelReq: r.levelReq, lang: 'en' }), ...r.setBonusByCount.flatMap(m => describeRanges([m], { lang: 'en' }).map(l => `${l.text} (${m.slot + 1 >= setSize ? 'Full Set' : m.slot + 1})`))],
