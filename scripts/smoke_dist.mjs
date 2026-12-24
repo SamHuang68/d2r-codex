@@ -10,7 +10,7 @@
 //
 // 檢查內容：
 //  - 桌面視窗：首頁載入的 JS 不超過預算（百科資料不能綁在首頁）；百科各分頁都有足夠內容；按 Q 能打開搜尋面板；配裝模擬載入後能套用一套流派、物品欄出現裝備
-//  - 手機視窗（390 寬）：首頁與配裝模擬沒有橫向捲動
+//  - 手機視窗（390 寬）：首頁、配裝模擬與聖杯沒有橫向捲動；配裝設定先收成一行、點開能調整；聖杯算得出「下一個刷哪裡」
 //  - 全程不得有頁面例外（pageerror）與頁面自己的 console 錯誤；第三方資源（字型、遠端圖片）載入失敗不算
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -631,7 +631,7 @@ async function runOnce(base, browser) {
     // Firefox 不支援 isMobile 選項，只用 390 寬的視窗與觸控
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, ...(browserName === 'firefox' ? {} : { isMobile: true }) });
     const page = await ctx.newPage(); track(page, '手機');
-    for (const hash of ['', '#planner']) {
+    for (const hash of ['', '#planner', '#grail']) {
       await page.goto(withBust(hash), { waitUntil: 'load', timeout: 45000 });
       try { await page.waitForFunction(() => (document.body?.innerText ?? "").length > 800, null, { timeout: 15000 }); } catch { /* 下面會回報 */ }
       await sleep(500);
@@ -641,7 +641,22 @@ async function runOnce(base, browser) {
       // 上面用 innerWidth 的檢查就看不出來；要和使用者實際看到的視覺視窗（visualViewport，390）比
       const clipped = await page.evaluate(() => [...document.querySelectorAll('header button, header a')].filter((el) => { const r = el.getBoundingClientRect(); const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth; return r.width > 0 && (r.right > vw + 0.5 || r.left < -0.5); }).map((el) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 20)));
       if (clipped.length) failures.push(`[手機] ${hash || '首頁'} 頂部列有按鈕被擠出畫面：${clipped.join('、')}`);
+      if (hash === '#grail') {
+        try {
+          // 排名要等掉落表算完才出現；首領清單預設顯示 3 名，每名至少列出一件可點的物品
+          const rows = page.locator('section[aria-label="下一個刷哪裡"] ol:visible > li');
+          await rows.nth(2).waitFor({ state: 'visible', timeout: 20000 });
+          if (await rows.count() !== 3 || !(await rows.first().locator('a[href*="/items/"]').count())) failures.push('[手機] 聖杯「下一個刷哪裡」沒有列出 3 個地點與可點的物品');
+        } catch (e) { failures.push(`[手機] 聖杯「下一個刷哪裡」沒有算出結果：${String(e.message).split('\n')[0]}`); }
+      }
       if (hash === '#planner') {
+        try {
+          const level = page.getByLabel('角色等級');
+          if (await level.isVisible()) failures.push('[手機] 配裝設定沒有先收成一行');
+          await page.getByRole('button', { name: /^等級/, expanded: false }).click();
+          await level.fill('85'); await page.getByRole('button', { name: /^等級 85/, expanded: true }).click();
+          if (await level.isVisible()) failures.push('[手機] 配裝設定點第二次沒有收起');
+        } catch (e) { failures.push(`[手機] 配裝設定無法展開或調整：${String(e.message).split('\n')[0]}`); }
         try {
           await page.getByRole('tab', { name: '傭兵' }).click(); await sleep(500);
           const m2 = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
@@ -714,4 +729,4 @@ try {
   local?.server.close();
 }
 if (failures.length) { console.error(`\n冒煙測試失敗（${base}）`); process.exit(1); }
-console.log(`冒煙測試通過（${base}）：首頁與個別分頁 JS 在預算內、首頁閒下來後預先抓取百科資料、瀏覽器上一頁／下一頁可在分頁間切換、${ROUTES.length} 個分頁有內容、跨頁物品連結可跳轉、chunk 載入失敗會自動重整、搜尋面板可開啟、配裝模擬可套用流派、傭兵分頁可開啟並計入光環、召喚技能顯示召喚物、手機版無橫向捲動、無頁面錯誤`);
+console.log(`冒煙測試通過（${base}）：首頁與個別分頁 JS 在預算內、首頁閒下來後預先抓取百科資料、瀏覽器上一頁／下一頁可在分頁間切換、${ROUTES.length} 個分頁有內容、跨頁物品連結可跳轉、chunk 載入失敗會自動重整、搜尋面板可開啟、配裝模擬可套用流派、傭兵分頁可開啟並計入光環、召喚技能顯示召喚物、手機版無橫向捲動、配裝設定可收合、聖杯列出下一個刷哪裡、無頁面錯誤`);

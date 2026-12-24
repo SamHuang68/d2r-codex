@@ -50,6 +50,7 @@
   - 動態收錄遊戲內全部 113 款暗金裝備與 16 套綠裝（共 190+ 項）。
   - 單擊即時標記已收集 / 未獲得，支援獨立標記無形 (ETH) 版本。
   - 即時動態統計總完成率百分比與剩餘件數，純本地無痕保存，支援 JSON 備份匯出匯入。
+  - 「下一個刷哪裡」依還沒收集的暗金與套裝，排出最值得刷的首領與場景，可換難度、人數與尋寶率；機率與單品頁「掉落地點與機率」同一套（`src/engine/drops.ts`）。
 
 ---
 
@@ -82,6 +83,7 @@
 - **背景預先抓取**：首頁載完、閒下來 2 秒後，`vite.config.ts` 的 `prefetchDataChunks` 外掛注入的小腳本會用 `<link rel=prefetch>` 把百科共用的大資料 chunk（遊戲資料、暗金、符文之語、技能、描述等，約 250 kB gzip）抓進快取，只抓不執行、最低優先權；使用者開了省流量模式或連線不是 4g 就不抓。點進百科或配裝模擬時就不用等下載。chunk 名單在外掛的 `PREFETCH_CHUNKS`，改了模組名稱時冒煙測試會因為找不到預先抓取連結而失敗。
 - **各資料頁只載入自己需要的資料**：物品描述（`engine/describe.ts`）不再匯入整份技能表（136 kB），它需要的「技能→職業」放在 `skillNames.json`（資料管線產生），職業與技能樹名稱在 `engine/classes.ts`；部位、稀有度、職業對照表與 `slotOfBase` 在 `engine/slots.ts`，不依賴暗金／符文之語資料。`skills.ts` 與 `catalog.ts` 原樣轉出這些名稱，既有的匯入不用改。新增的百科頁若只用部位或職業名稱，請從 `slots.ts`／`classes.ts` 匯入，不要從 `catalog.ts`／`skills.ts`（會連帶載入大資料表）；冒煙測試對底材、技能、區域三頁有各自的 JS 預算。
 - 本機跑冒煙測試：`npm run build && npm run smoke`（用 Playwright 內建的 Chromium；CI 與部署後檢查用系統的 Chrome，由 `SMOKE_CHANNEL=chrome` 指定）。對線上網址檢查：`node scripts/smoke_dist.mjs --url https://d2r.samhuang68.org/`。
+- **長清單只畫看得到的列**：`.d2-lazy-row` 用 `content-visibility: auto`，列裡的物品圖要放在 `.d2-inlay`（深色圖槽）裡，否則去背用的混色會失效。
 - 作品入口（https://blog.samhuang68.org/ ）的 NODE-10 卡片連到 https://d2r.samhuang68.org/ 。
 
 ---
