@@ -594,6 +594,18 @@ async function runOnce(base, browser) {
     } catch (e) {
       failures.push(`[桌面] 自訂飾品的遊戲內檢查沒有出現：${String(e.message).split('\n')[0]}`);
     }
+    // 物品數值的模式切換會重新載入頁面：配裝（此時是死靈法師，不是預設職業）要保住，數值與頁尾標示要跟著換，再切得回來
+    try {
+      const switchTo = async (name) => { const loaded = page.waitForEvent('load', { timeout: 30000 }); await page.getByRole('button', { name, exact: true }).first().click(); await loaded; await page.waitForSelector('.d2sim', { timeout: 15000 }); };
+      const state = () => page.evaluate(() => `${document.querySelector('.d2sim .d2-class[aria-selected=true]')?.textContent}／${document.querySelector('footer')?.textContent.includes('線上非天梯') ? '非天梯' : '天梯'}`);
+      await sleep(600); // 等自動暫存寫入
+      await switchTo('線上非天梯');
+      const a = await state(); if (a !== '死靈法師／非天梯') failures.push(`[桌面] 切換到線上非天梯後狀態不對（應為 死靈法師／非天梯）：${a}`);
+      await switchTo('天梯・離線');
+      const b = await state(); if (b !== '死靈法師／天梯') failures.push(`[桌面] 切回天梯・離線後狀態不對（應為 死靈法師／天梯）：${b}`);
+    } catch (e) {
+      failures.push(`[桌面] 物品數值的模式切換沒有完成：${String(e.message).split('\n')[0]}`);
+    }
     await page.close(); await ctx.close();
   }
 

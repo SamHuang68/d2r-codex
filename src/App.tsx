@@ -86,7 +86,8 @@ const AppContent: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchLoaded, setSearchLoaded] = useState<boolean>(false);
   useEffect(() => { if (isSearchOpen) setSearchLoaded(true); }, [isSearchOpen]);
-  const [selectedInitialClass, setSelectedInitialClassState] = useState<string>('魔法使');
+  /** 使用者選過的職業；還沒選過就是 undefined（各頁自己用預設職業，配裝模擬器則還原上次的配裝，不論職業） */
+  const [selectedInitialClass, setSelectedInitialClassState] = useState<string | undefined>();
   const [targetQuery, setTargetQuery] = useState<string>('');
   /** 裝備寶典要停在的樹節點（首頁「成套裝備」磚傳 's'、「暗金裝備」磚傳 'u'）；沒有就用預設的暗金·菁英 */
   // 首頁營火選角目前選取的職業
@@ -99,8 +100,13 @@ const AppContent: React.FC = () => {
   const [simInitialTab, setSimInitialTab] = useState<'stats' | 'gear' | 'skills' | 'merc' | undefined>();
 
   // 目前這一筆導覽的狀態（用 ref 記，pushState 時才拿得到「剛剛才設定」的職業）
-  const navRef = useRef<NavState>({ tab: activeTab, query: '', cls: '魔法使', item: itemFromLocation() });
-  const setSelectedInitialClass = (cls: string) => { navRef.current = { ...navRef.current, cls }; setSelectedInitialClassState(cls); };
+  const navRef = useRef<NavState>({ tab: activeTab, query: '', item: itemFromLocation() });
+  const setSelectedInitialClass = (cls: string) => {
+    navRef.current = { ...navRef.current, cls };
+    // 同步寫回這一筆歷史紀錄：否則按上一頁再回來會拿到舊職業，配裝模擬器會把職業不符的暫存當成別的配裝而丟掉
+    window.history.replaceState({ ...(window.history.state ?? {}), [NAV_KEY]: navRef.current }, '');
+    setSelectedInitialClassState(cls);
+  };
   const applyNav = (n: NavState) => {
     navRef.current = n;
     setActiveTab(n.tab); setTargetQuery(n.query); setItemsNode(n.node); setTargetRuneNumber(n.runeNumber); setItemId(n.item);

@@ -4,7 +4,7 @@ import { pageName, tabId } from './classes';
 // 職業與技能樹名稱在 classes.ts（物品描述也要用，不該為此載入整份技能表）；這裡原樣轉出，既有的匯入不用改
 export { SKILL_TABS, CLASS_CODE_ZH, CLASS_CODE_EN, CLASS_CODES, pageName, tabId, tabName } from './classes';
 
-/** 遊戲技能表（skills.txt＋skilldesc.txt，3.3.93847）。 */
+/** 遊戲技能表（skills.txt＋skilldesc.txt，3.4.95032）。 */
 export interface Bracket { b: number; lv: number[] }
 export interface GameSkill {
   id: string; gameId: number; nameEn: string; /** 遊戲內的英文顯示名（nameEn 是 skills.txt 的內部名） */ nameEnUS?: string; name?: string; charClass: string;

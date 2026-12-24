@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'd2eng-')), 'engine.mjs');
 await build({
-  stdin: { contents: "export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats, expandItem } from './src/engine/character'; export * from './src/engine/armorBase'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export { isPieceSetBonus } from './src/utils/setBonusLine'; export { patchRows, countByLeaf, PATCH_TREE_DEFS } from './src/utils/patchTree'; export { PATCH_NOTES, NON_LADDER_NOW } from './src/data/patchNotes'; export { U_ENTRIES } from './src/utils/itemIndex'; export { buildTree } from './src/utils/equipTaxonomy'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge'; export * from './src/data/mercAdvisor'; export { createDropCalculator, dropSources } from './src/engine/drops'; export * from './src/data/codex/runeFarming'; export { AREAS, monsterById } from './src/data/codex/monsters';", resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: "export { VALUE_SET } from './src/data/valueSet'; export * from './src/engine/index'; export * from './src/engine/data'; export * from './src/engine/catalog'; export * from './src/engine/describe'; export * from './src/engine/build'; export * from './src/engine/alloc'; export * from './src/data/presetResolver'; export * from './src/data/simulatorPresets'; export * from './src/engine/skills'; export * from './src/engine/calc'; export * from './src/engine/buffs'; export * from './src/engine/skillPlan'; export { itemOwnStats, expandItem } from './src/engine/character'; export * from './src/engine/armorBase'; export * from './src/engine/magicFind'; export * from './src/engine/survival'; export * from './src/engine/breakpoints'; export * from './src/engine/attackSpeed'; export * from './src/engine/attackSpeedSkills'; export * from './src/engine/leveling'; export * from './src/data/codex/farming'; export * from './src/data/codex/uniqueUpgrades'; export { AREA_LEVELS_DATA } from './src/data/areaLevels'; export * from './src/engine/customItem'; export { itemSkillSeconds } from './src/engine/describe'; export * from './src/components/simulator/v2/equipRules'; export * from './src/components/simulator/v2/engineItems'; export * from './src/data/profileStore'; export * from './src/data/presetState'; export { UNIQUE_ITEMS_DATA } from './src/data/uniqueItems'; export { SET_ITEMS_DATA, ALL_SET_PIECES } from './src/data/setItems'; export { RUNEWORDS_DATA } from './src/data/runewords'; export { BASE_ITEMS_DATA } from './src/data/bases'; export { RUNES_DATA } from './src/data/runes'; export { SKILLS_DATA } from './src/data/skills'; export { SYNERGY_RELATIONS, calculateSkillSynergies } from './src/data/skills/synergies'; export { SKILL_GRID_LAYOUT } from './src/data/skills/layout'; export { overlay as CODEX_OVERLAY } from './src/data/codex/common'; export { normalizeItemQuery } from './src/utils/itemQueryNormalizer'; export { headerLines } from './src/data/codex/itemLines'; export { buildGearTiles, buildSkillSummary } from './src/data/codex/portalTiles'; export * from './src/engine/skillEffects'; export * from './src/engine/mercenary'; export * from './src/engine/summons'; export * from './src/data/codex/monsters'; export * from './src/data/codex/magicAffixes'; export * from './src/data/codex/customItemCheck'; export * from './src/data/codex/shrines'; export * from './src/data/codex/experience'; export { MERCENARIES_DATA } from './src/data/mercenaries'; export { TIER_LABEL, TIER_META } from './src/utils/equipTaxonomy'; export { TIER_QUALITY_ZH } from './src/data/codex/common'; export { searchCodex } from './src/utils/searchCodex'; export { searchOmni } from './src/utils/search'; export { LEGACY_TERM_ALIASES, OLD_TRANSLATION_ALIASES, expandLegacyQuery } from './src/utils/termAliases'; export { actZh } from './src/utils/actLabel'; export { AMBIENT_THEMES, noteFreq, themeOfAct } from './src/utils/ambientThemes'; export { GAME_ICON_SHAPES } from './src/components/common/gameIconPaths'; export { CUBE_RECIPES_DATA } from './src/data/cubeRecipes'; export { GEMS_DATA as PROPS_GEMS_DATA, UBER_KEYS_ORGANS_DATA } from './src/data/props'; export * from './src/utils/propertyFilter'; export { isPieceSetBonus } from './src/utils/setBonusLine'; export { patchRows, countByLeaf, PATCH_TREE_DEFS } from './src/utils/patchTree'; export { PATCH_NOTES, NON_LADDER_NOW } from './src/data/patchNotes'; export { U_ENTRIES } from './src/utils/itemIndex'; export { buildTree } from './src/utils/equipTaxonomy'; export * from './src/data/mercenaryMatrix'; export * from './src/utils/mercPresetBridge'; export * from './src/data/mercAdvisor'; export { createDropCalculator, dropSources } from './src/engine/drops'; export * from './src/data/codex/runeFarming'; export { AREAS, monsterById } from './src/data/codex/monsters';", resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error', loader: { '.json': 'json' },
 });
 const E = await import(pathToFileURL(out).href);
@@ -1008,7 +1008,8 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
   });
   t('最小／最大傷害成對合併；相同時寫成「+N」；四抗、四圍相同時合併', () => {
     assert.ok(txt(by('Stormspike')).includes('附加 1 - 120 電擊傷害'));
-    assert.ok(txt(by('Coldkill')).includes('+40 冰寒傷害'));
+    assert.ok(txt(by('Coldkill')).includes('附加 80 - 100 冰寒傷害'));
+    assert.deepEqual(describeModifiers([{ code: 'dmg-cold', par: 50, min: 40, max: 40 }]).map((l) => l.text), ['+40 冰寒傷害']); // 冷殺 3.4 以前的寫法
     assert.ok(txt(by('Veil of Steel')).includes('所有抗性 +50'));
     assert.ok(txt(by('Harlequin Crest')).includes('+2 所有屬性'));
   });
@@ -1178,6 +1179,46 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.ok(all.filter((s) => s.details).length >= 200, '戰術解析');
     const legacy = SYNERGY_RELATIONS.filter((r) => /舊版資料/.test(r.displayText)); assert.equal(legacy.length, CODEX_OVERLAY.legacySynergies.length);
     assert.equal(GAME_SKILLS.length, 240);
+  });
+}
+
+// ── 物品數值兩套：天梯與離線用 3.4 新值，線上非天梯用舊值（src/data/valueSet.ts）──
+{
+  console.log('【物品數值兩套】');
+  // 模式在模組載入時決定，所以把同一份打包檔在「已選線上非天梯」的環境再載入一次
+  globalThis.window = { localStorage: { getItem: (k) => (k === 'd2r_value_set' ? 'nonladder' : null) }, location: { pathname: '/' } };
+  const O = await import(`${pathToFileURL(out).href}?nonladder`);
+  delete globalThis.window;
+  const nl = rd('nonLadder');
+  const text = (M) => new Map([
+    ...M.UNIQUE_ITEMS_DATA.map((u) => [`unique:${u.nameEn}`, [...u.attributes, u.requiredLevel].join('\n')]),
+    ...M.RUNEWORDS_DATA.map((r) => [`runeword:${r.nameEn}`, [...r.attributes, ...r.allowedBases].join('\n')]),
+    ...M.SET_ITEMS_DATA.flatMap((x) => [[`set:${x.nameEn}`, [...x.partialBonuses.map((b) => b.bonus), ...x.fullBonuses].join('\n')], ...x.pieces.map((p) => [`setItem:${p.nameEn}`, p.attributes.join('\n')])]),
+  ]);
+  const now = text(E); const old = text(O);
+  t('預設是天梯與離線；兩套只差版本改動頁列的 24 筆 3.4 改動', () => {
+    assert.equal(E.VALUE_SET, 'ladder'); assert.equal(O.VALUE_SET, 'nonladder');
+    const diff = [...now.keys()].filter((k) => now.get(k) !== old.get(k)).sort();
+    assert.deepEqual(diff, E.PATCH_NOTES.filter((p) => p.version === '3.4').map((p) => `${p.kind}:${p.nameEn}`).sort());
+    assert.equal(diff.length, 24);
+  });
+  t('舊值檔的項目都存在，換回後與舊欄位相同；配裝目錄的項目與 id 兩套一致（存檔與分享連結通用）', () => {
+    for (const kind of ['uniques', 'runewords', 'sets', 'setItems']) for (const id of Object.keys(nl[kind])) assert.ok(rd(kind).some((r) => r.id === id), id);
+    assert.deepEqual(O.getCatalog().map((e) => e.id), E.getCatalog().map((e) => e.id));
+    const veil = (M) => M.getCatalog().find((e) => e.nameEn === 'Veil of Steel').mods;
+    assert.deepEqual(veil(O), nl.uniques.veil_of_steel_249.mods); assert.ok(veil(E).some((m) => m.code === 'allskills') && !veil(O).some((m) => m.code === 'allskills'));
+    const full = (M) => M.gameData.sets.find((x) => x.nameEn === "Isenhart's Armory").full;
+    assert.ok(full(E).some((m) => m.code === 'balance1') && !full(O).some((m) => m.code === 'balance1'));
+  });
+  t('永恆：屬性組展開成攻速、每級最大傷害與永不毀損；新值可用在弓弩，舊值只有近戰', () => {
+    assert.match(now.get('runeword:Eternity'), /攻擊速度 \+30%/); assert.match(now.get('runeword:Eternity'), /\(3-297\) 最大傷害/); assert.match(now.get('runeword:Eternity'), /永不毀損/);
+    const bases = (M) => M.eligibleBases(M.getCatalog().find((e) => e.nameEn === 'Eternity')).some((b) => b.ancestors.includes('miss'));
+    assert.ok(bases(E) && !bases(O));
+  });
+  t('和官方公告一致：劍衛防禦 7–779（存檔上限 63）、刺穿者 4 秒修復 1 點；盜賊之弓列出冷霜箭或火焰箭', () => {
+    assert.match(now.get('unique:Swordguard'), /\(7-779\) 防禦/); assert.match(old.get('unique:Swordguard'), /\(5-495\) 防禦/);
+    assert.match(now.get('unique:The Impaler'), /每 4 秒修復 1 點耐久度/);
+    assert.match(now.get("unique:Rogue's Bow"), /\+1-3 冷霜箭或火焰箭（只限亞馬遜）/);
   });
 }
 

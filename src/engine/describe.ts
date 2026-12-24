@@ -85,9 +85,10 @@ export function describeEntry(e: StatEntry, level = 90, formula = false, lang: D
   if (e.stat === 'item_explosivearrow' || e.stat === 'item_magicarrow') return `${tpl} ${isEn ? 'Level' : '等級'} ${e.value}`;
   if (e.stat === 'item_freeze' || e.stat === 'item_stupidity') return `${tpl} +${e.value}`;
   if (e.stat === 'item_extra_stack') return `${tpl} ${e.value}`; // 範本沒有數值欄位，遊戲提示框是「凍結目標 +N」
-  // 每 N 幀的速率換算成秒：遊戲以 100／值 秒表示一次
-  if (e.stat === 'item_replenish_durability') return isEn ? `Repairs 1 Durability in ${Math.floor(100 / e.value)} Seconds` : `每 ${Math.floor(100 / e.value)} 秒修復 1 點耐久度`;
-  if (e.stat === 'item_replenish_quantity') return isEn ? `${tpl}: 1 in ${Math.floor(100 / e.value)} Seconds` : `${tpl}：每 ${Math.floor(100 / e.value)} 秒 1 個`;
+  // 補充速率換算成秒：2500／值＝影格數，遊戲以 25 影格為 1 秒四捨五入（刺穿者的 28＝89 影格，官方公告寫 4 秒）
+  const everySecs = (rate: number) => Math.floor((Math.floor(2500 / rate) + 12) / 25);
+  if (e.stat === 'item_replenish_durability') return isEn ? `Repairs 1 Durability in ${everySecs(e.value)} Seconds` : `每 ${everySecs(e.value)} 秒修復 1 點耐久度`;
+  if (e.stat === 'item_replenish_quantity') return isEn ? `${tpl}: 1 in ${everySecs(e.value)} Seconds` : `${tpl}：每 ${everySecs(e.value)} 秒 1 個`;
   const mark = String(e.param).toLowerCase() === 'mark of the bear' ? (isEn ? 'Werebear' : '熊人變化') : String(e.param).toLowerCase() === 'mark of the wolf' ? (isEn ? 'Werewolf' : '狼人變化') : undefined;
   if (mark && d.descfunc === 15) { const secs = itemSkillSeconds(String(e.param)); return isEn ? `${mark} Strikes Grant a Mark${secs !== undefined ? ` for ${secs} Seconds` : ''}` : secs !== undefined ? `${mark}的攻擊會賦予印記，持續 ${secs} 秒` : `${mark}的攻擊會賦予印記`; }
   if (d.descfunc === 15 && e.level !== undefined) return sprintf(tpl, [e.value, e.level, skillName(e.param, lang)]); // 觸發技能：機率、等級、技能
@@ -101,9 +102,9 @@ export interface DescribedLine { text: string; known: boolean }
 interface Line extends DescribedLine { pri: number }
 
 /** 只影響外觀、不該顯示的屬性：血跡、冰凍持續時間（附屬於冰寒傷害） */
-const HIDDEN_CODES = new Set(['bloody', 'cold-len', 'roguesbow-affix1']);
+const HIDDEN_CODES = new Set(['bloody', 'cold-len']);
 const HIDDEN_STATS = new Set(['coldlength']);
-const MONSTER_ZH: Record<string, string> = { '1': '返世亡靈' };
+const MONSTERS: Record<string, { zh: string; en: string }> = { '1': { zh: '返世亡靈', en: 'Returned' }, '575': { zh: '烈焰骷髏弓箭手', en: 'Burning Dead Archer' } };
 
 const pickRoll = (m: Modifier, roll: number): number => { const mn = m.min ?? 0; const mx = m.max ?? mn; return Math.floor(mn + (mx - mn) * roll); };
 const prio = (stat: string) => statDefs[stat]?.descpriority ?? 0;
@@ -124,13 +125,15 @@ function specialLines(m: Modifier, roll: number, lang: DescriptionLanguage): Lin
     case 'dur': return [{ text: `${sign(pickRoll(m, roll))} ${isEn ? 'Durability' : '耐久度'}`, known: true, pri: 1 }];
     // 充能：par＝技能、min＝次數、max＝等級（地獄火炬：等級 30 多頭蛇，10 次）
     case 'charged': { const lv = m.max ?? 1; const n = m.min ?? 1; return [{ text: isEn ? `Level ${lv} ${skillName(m.par, lang)} (${n} Charges)` : `等級 ${lv} ${skillName(m.par)}（${n} 次）`, known: true, pri: 1 + lv / 1000 }]; }
-    case 'reanimate': return [{ text: sprintf(strs.Moditemreanimas, [pickRoll(m, roll), isEn ? (String(m.par) === '1' ? 'Returned' : `Monster #${m.par}`) : MONSTER_ZH[String(m.par)] ?? `怪物 #${m.par}`]), known: true, pri: prio('item_reanimate') }];
+    case 'reanimate': return [{ text: sprintf(strs.Moditemreanimas, [pickRoll(m, roll), MONSTERS[String(m.par)]?.[lang] ?? `${isEn ? 'Monster' : '怪物'} #${m.par}`]), known: true, pri: prio('item_reanimate') }];
     // 隨機職業技能：par＝加成值，min～max＝技能編號範圍（決定職業）
     case 'skill-rand': { const c = skillClassZh(m.min); const v = Number(m.par ?? 0); return [{ text: isEn ? `${sign(v)} to a Random ${skillOf(m.min)?.charClass ? CLASS_CODE_EN[skillOf(m.min)!.charClass] : ''} Skill` : `${sign(v)} ${c ?? ''}隨機技能等級${c ? ` （只限${c}）` : ''}`, known: true, pri: prio('item_singleskill') }]; }
     // 隨機職業技能（所有職業）：加成值在屬性定義的 val
     case 'randclassskill': { const v = props.randclassskill?.parts[0]?.val ?? 0; return [{ text: isEn ? `${sign(v)} to Class Skills (Hellfire Torch: Uses the Current Class)` : `${sign(v)} 職業技能等級（地獄火炬：模擬器依目前職業計算）`, known: true, pri: prio('item_addclassskills') }]; }
     // 術士三棵技能樹全加（properties 沒定義，屬性表有的是 skilltab 編號 21～23）
     case 'skilltab-war': return [0, 1, 2].map((i) => ({ text: describeEntry({ stat: 'item_addskill_tab', value: pickRoll(m, roll), param: 21 + i }, 90, false, lang) as string, known: true, pri: prio('item_addskill_tab') - i * 0.001 }));
+    // 俠盜之弓：propertygroups.txt 的 roguesbow-affix1 是「火焰箭或寒冰箭抽一條，+1～3」；抽到哪一條要看掉落，配裝計算不計入
+    case 'roguesbow-affix1': { const v = `+${1 + Math.round(2 * roll)}`; const [a, b] = ['Cold Arrow', 'Fire Arrow'].map((s) => skillName(s, lang)); return [{ text: isEn ? `${v} to ${a} or ${b} (Amazon Only)` : `${v} ${a}或${b}（只限亞馬遜）`, known: true, pri: prio('item_singleskill') }]; }
     default: return undefined;
   }
 }

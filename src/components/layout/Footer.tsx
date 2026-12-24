@@ -1,5 +1,6 @@
 import React from 'react';
 import meta from '../../data/game/meta.json';
+import { VALUE_SET } from '../../data/valueSet';
 import { useLanguage } from '../../context/LanguageContext';
 
 export const Footer: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNavigate }) => {
@@ -20,6 +21,7 @@ export const Footer: React.FC<{ onNavigate?: (tab: string) => void }> = ({ onNav
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 lg:justify-end">
           <span title={isEn ? 'Simulator and codex values are generated from this game data version' : '模擬器與百科的數值由此版本的遊戲資料表產生'}>
             {isEn ? `Game Data Version ${meta.gameVersion} (Built ${meta.generatedAt})` : `遊戲資料版本 ${meta.gameVersion}（${meta.generatedAt} 產生）`}
+            {VALUE_SET === 'nonladder' && (isEn ? ' · Item stats: Online Non-Ladder' : '・物品數值：線上非天梯')}
           </span>
           <span>{isEn ? 'Client-side Storage (LocalStorage)' : '純本地無痕存儲 (LocalStorage)'}</span>
           <span>{isEn ? 'Full Game Database (Offline Ready)' : '完整典藏資料庫 (離線支援)'}</span>

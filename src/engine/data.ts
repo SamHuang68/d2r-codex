@@ -2,12 +2,18 @@ import charstats from '../data/game/charstats.json';
 import properties from '../data/game/properties.json';
 import stats from '../data/game/stats.json';
 import bases from '../data/game/bases.json';
-import uniques from '../data/game/uniques.json';
-import setItems from '../data/game/setItems.json';
-import runewords from '../data/game/runewords.json';
+import uniquesJson from '../data/game/uniques.json';
+import setItemsJson from '../data/game/setItems.json';
+import runewordsJson from '../data/game/runewords.json';
 import gems from '../data/game/gems.json';
-import sets from '../data/game/sets.json';
+import setsJson from '../data/game/sets.json';
+import { withValueSet } from '../data/valueSet';
 import type { BaseItem, CharStats, EquippedItem, GameData, Gem, Modifier, PropertyDef, SetDef, StatDef } from './types';
+
+const uniques = withValueSet(uniquesJson, 'uniques');
+const setItems = withValueSet(setItemsJson, 'setItems');
+const runewords = withValueSet(runewordsJson, 'runewords');
+const sets = withValueSet(setsJson, 'sets');
 
 interface SetRow { id: string; nameEn: string; name?: string; partial: (Modifier & { pieces: number })[]; full: Modifier[] }
 const setSizes = new Map<string, number>();

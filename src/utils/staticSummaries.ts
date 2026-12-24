@@ -55,7 +55,7 @@ function patches(lang: Lang): string {
   const pf = en ? 'en/' : '';
   const entries = resolvedPatchNotes();
   const sec = (v: '3.4' | '3.3') => {
-    const rows = entries.filter((e) => e.entry.version === v).map((e) => `${link(pf, e.tab, e.id, en ? e.nameEn : `${e.name}（${e.nameEn}）`)}${e.entry.ladderOnly ? (en ? ' (ladder only)' : '（僅限天梯）') : ''}: ${e.entry.changes.map((c) => esc(en ? c.en : c.zh)).join(en ? '; ' : '；')}`);
+    const rows = entries.filter((e) => e.entry.version === v).map((e) => `${link(pf, e.tab, e.id, en ? e.nameEn : `${e.name}（${e.nameEn}）`)}: ${[...e.entry.changes.map((c) => (en ? c.en : c.zh)), ...(e.entry.scopeZh ? [(en ? e.entry.scopeEn : e.entry.scopeZh) as string] : [])].map(esc).join(en ? '; ' : '；')}`);
     const title = en ? `Patch ${v} item changes` : `Patch ${v} 物品改動`;
     return en ? sectionEn(title, rows) : section(title, rows);
   };

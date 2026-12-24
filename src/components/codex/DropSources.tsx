@@ -13,7 +13,7 @@ const TOP = 8;
 /** 一般怪物完全不會掉的東西，各自從哪裡來 */
 const originOf = (t: (zh: string, en: string) => string, { kind, code }: DropTarget): string => {
   // 督軍的榮耀：物品表裡有這幾件，但掉落表、任務與方塊配方都沒有用到
-  if (kind === 'set') return t('3.3 版的遊戲資料裡有這件，但沒有任何怪物、任務或方塊配方會給它，目前沒有已知的取得方式。', 'The patch 3.3 data contains this item, but no monster, quest or cube recipe gives it. There is no known way to obtain it.');
+  if (kind === 'set') return t('3.4 版的遊戲資料裡有這件，但沒有任何怪物、任務或方塊配方會給它，目前沒有已知的取得方式。', 'The patch 3.4 data contains this item, but no monster, quest or cube recipe gives it. There is no known way to obtain it.');
   if (code === 'cjw') return t('一般怪物不會掉這件：只有地獄難度「宏偉山巔」的塔力克、馬道克與科力克會掉。', 'Ordinary monsters never drop this. It comes only from Talic, Madawc and Korlic at the Colossal Summit in Hell.');
   if (code === 'cs2') return t('怪物不會掉這件：要用赫拉迪克方塊合成。', 'Monsters never drop this. It is made in the Horadric Cube.');
   return t('一般怪物不會掉這件：它來自特別活動的首領。', 'Ordinary monsters never drop this. It comes from a special event boss.');
@@ -129,8 +129,8 @@ export const DropSources: React.FC<{ target: DropTarget; inPanel?: boolean }> = 
         </div>
       )}
       <p className="text-xs leading-relaxed text-sanctuary-400">{t(
-        `「1：N」是平均打倒 N 隻會掉一次。依 3.3 版《術士軍臨》的掉落表算出，《毀滅之王》與經典版的機率不同；人數以各自單打、沒有組隊計算；場景取最容易掉的那種怪。${kind === 'rune' ? '尋寶率不影響符文。' : ''}不含恐怖地帶、先驅怪、活動首領、精英的手下、寶箱與任務獎勵。`,
-        `"1 in N" means one drop per N kills on average. Computed from the patch 3.3 drop tables for Reign of the Warlock; odds in Lord of Destruction and Classic differ. Assumes the other players are not in your party. Each area uses its best monster type. ${kind === 'rune' ? 'Magic Find does not affect runes. ' : ''}Terror Zones, Heralds, event bosses, unique minions, chests and quest rewards are not included.`,
+        `「1：N」是平均打倒 N 隻會掉一次。依 3.4 版《術士軍臨》的掉落表算出，《毀滅之王》與經典版的機率不同；人數以各自單打、沒有組隊計算；場景取最容易掉的那種怪。${kind === 'rune' ? '尋寶率不影響符文。' : ''}不含恐怖地帶、先驅怪、活動首領、精英的手下、寶箱與任務獎勵。`,
+        `"1 in N" means one drop per N kills on average. Computed from the patch 3.4 drop tables for Reign of the Warlock; odds in Lord of Destruction and Classic differ. Assumes the other players are not in your party. Each area uses its best monster type. ${kind === 'rune' ? 'Magic Find does not affect runes. ' : ''}Terror Zones, Heralds, event bosses, unique minions, chests and quest rewards are not included.`,
       )}</p>
     </section>
   );

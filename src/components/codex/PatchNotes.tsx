@@ -26,13 +26,13 @@ const KIND_LABEL: Record<PatchKind, { zh: string; en: string }> = {
 const GROUPS: { v: PatchGroup; short: string; shortEn: string; zh: string; en: string; noteZh: string; noteEn: string }[] = [
   {
     v: '3.4', short: '3.4', shortEn: '3.4', zh: 'Patch 3.4・天梯第 16 季', en: 'Patch 3.4 · Ladder Season 16',
-    noteZh: '3.4 版（天梯第 16 季）已上線，以下是物品改動（舊值 → 新值），只適用於《術士軍臨》的線上天梯與離線模式；線上非天梯、經典版與《毀滅之王》沿用舊值。本站物品頁的基本數值目前是 3.3.93847 版（取自遊戲檔案），有改動的物品會在單品頁另列 S16 改動。',
-    noteEn: 'Patch 3.4 (Ladder Season 16) is live. These item changes (old → new) apply only to Online Ladder and Offline in "Reign of the Warlock"; online non-ladder, Classic and Lord of Destruction keep the old values. Base stats on this site are from 3.3.93847 (game files); changed items list their S16 changes on the item page.',
+    noteZh: '3.4 版（天梯第 16 季）已上線，以下是物品改動（舊值 → 新值），只適用於《術士軍臨》的線上天梯與離線模式；線上非天梯、經典版與《毀滅之王》沿用舊值。物品頁與配裝模擬器預設用新值，玩線上非天梯可以在頁首切換成舊值。',
+    noteEn: 'Patch 3.4 (Ladder Season 16) is live. These item changes (old → new) apply only to Online Ladder and Offline in "Reign of the Warlock"; online non-ladder, Classic and Lord of Destruction keep the old values. Item pages and the build planner use the new values by default; Online Non-Ladder players can switch to the old values at the top of those pages.',
   },
   {
     v: '3.3', short: '3.3', shortEn: '3.3', zh: 'Patch 3.3・天梯第 15 季', en: 'Patch 3.3 · Ladder Season 15',
-    noteZh: '3.3 版的物品改動；這些在本站目前的資料（3.3.93847）裡大多已經是新值。',
-    noteEn: 'Item changes in patch 3.3; most of these are already reflected in the data on this site (3.3.93847).',
+    noteZh: '3.3 版的物品改動，本站物品頁都已是新值。',
+    noteEn: 'Item changes in patch 3.3; item pages on this site already use the new values.',
   },
   {
     v: 'nonladder', short: '非天梯新增', shortEn: 'Non-ladder', zh: '非天梯新增', en: 'Now available in non-ladder',
@@ -95,7 +95,6 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
             {!isEn && <span className="text-xs text-sanctuary-400 font-mono italic">{r.nameEn}</span>}
             <span className={tag}>{isEn ? KIND_LABEL[r.entry.kind].en : KIND_LABEL[r.entry.kind].zh}</span>
             {gearText(r) && <span className={tag}>{gearText(r)}</span>}
-            {r.entry.ladderOnly && <span className="d2-tag text-amber-300">{t('僅限天梯', 'Ladder only')}</span>}
           </div>
           {r.entry.parentSet && <div className="text-xs text-sanctuary-400 mt-0.5">{t('所屬套裝：', 'Set: ')}{r.entry.parentSet}</div>}
           <ul className="mt-2 space-y-1 text-sm text-sanctuary-200">
@@ -106,6 +105,12 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
               </li>
             ))}
           </ul>
+          {r.entry.scopeZh && (
+            <p className="mt-2 text-xs text-amber-300 leading-snug">
+              {isEn ? r.entry.scopeEn : r.entry.scopeZh}{' '}
+              {r.entry.scopeUrl && <a href={r.entry.scopeUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t('論壇討論串', 'Forum thread')}</a>}
+            </p>
+          )}
         </li>
       ))}
     </ul>
@@ -160,7 +165,7 @@ export const PatchNotes: React.FC<PatchNotesProps> = ({ onOpenItem }) => {
         <a href={PATCH_SOURCE.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sanctuary-200 hover:underline">
           {PATCH_SOURCE.name}〈{PATCH_SOURCE.titleEn}〉<ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>
-        {t('，數值以原文為準。本站物品資料版本：', '; values follow the original article. Item data version on this site: ')}{meta.gameVersion}
+        {t('，3.4 版的數值已和遊戲檔案核對。本站物品資料版本：', '; patch 3.4 values were checked against the game files. Item data version on this site: ')}{meta.gameVersion}
         {t('。本站為粉絲網站，一切權利歸暴雪娛樂所有。', '. This is a fan page. All rights belong to Blizzard Entertainment.')}
       </p>
     </div>

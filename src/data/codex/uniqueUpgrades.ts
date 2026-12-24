@@ -2,6 +2,7 @@ import uniquesJson from '../game/uniques.json';
 import basesJson from '../game/bases.json';
 import cubeJson from '../game/cube.json';
 import { BUILDS } from '../simulatorPresets';
+import { withValueSet } from '../valueSet';
 import { armorBaseDefense } from '../../engine/armorBase';
 import type { BaseItem } from '../../engine/types';
 
@@ -19,7 +20,7 @@ interface RawUnique { id: string; nameEn: string; nameEnUS?: string; name?: stri
 
 /** 底材的升級對照：normcode／ubercode／ultracode 是同一系列的普通／擴充／傳奇底材代碼 */
 type UpBase = BaseItem & { ubercode?: string; ultracode?: string };
-const UNIQUES = uniquesJson as unknown as RawUnique[];
+const UNIQUES = withValueSet(uniquesJson as unknown as RawUnique[], 'uniques');
 const BASES = basesJson as unknown as UpBase[];
 const baseByCode = new Map(BASES.map((b) => [b.code, b]));
 

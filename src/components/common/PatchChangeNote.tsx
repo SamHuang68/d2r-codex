@@ -1,4 +1,4 @@
-import meta from '../../data/game/meta.json';
+import { NON_LADDER_VERSION, VALUE_SET } from '../../data/valueSet';
 import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -32,7 +32,9 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
       className={`border-l-2 border-purple-500 py-1 pl-4 text-sm ${className}`}
       aria-label={t('天梯第 16 季調整', 'Ladder Season 16 changes')}
     >
-      <p className="mb-2 text-sanctuary-200">{isEn ? `Stats on this page are from ${meta.gameVersion}. The changes below are not included in them or in build calculations.` : `本頁數值是 ${meta.gameVersion} 版，下列改動還沒算進本頁數值與配裝計算`}</p>
+      <p className="mb-2 text-sanctuary-200">{VALUE_SET === 'nonladder'
+        ? (isEn ? `You are viewing the old ${NON_LADDER_VERSION} values for Online Non-Ladder. The changes below are not included in them or in build calculations.` : `目前顯示線上非天梯的舊值（${NON_LADDER_VERSION}），下列改動沒有算進本頁數值與配裝計算`)
+        : (isEn ? 'Stats on this page and build calculations already use the new values below (old → new).' : '本頁數值與配裝計算已是下列新值（舊值 → 新值）')}</p>
       {/* 標題與適用模式提示列 */}
       <div className="flex flex-col gap-1 ">
         <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -70,7 +72,14 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
         ))}
       </ul>
 
-      {/* 醒目未套用提示與前往版本改動頁連結 */}
+      {entry.scopeZh && (
+        <p className="mt-2.5 text-xs text-amber-300 leading-snug">
+          {isEn ? entry.scopeEn : entry.scopeZh}{' '}
+          {entry.scopeUrl && <a href={entry.scopeUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{t('論壇討論串', 'Forum thread')}</a>}
+        </p>
+      )}
+
+      {/* 前往版本改動頁的連結 */}
       <div className="mt-2.5">
         <a
           href={pathForTab('patches')}
@@ -81,9 +90,7 @@ export const PatchChangeNote: React.FC<PatchChangeNoteProps> = ({
           }}
           className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-d2-gold rounded"
         >
-          {isEn
-            ? 'Playing Ladder or Offline? Use the new values above. See all patch changes'
-            : '玩天梯或離線模式請看上面的新值；查看全部版本改動'}
+          {isEn ? 'See all patch changes' : '查看全部版本改動'}
         </a>
       </div>
     </div>

@@ -1,8 +1,8 @@
 /**
  * 版本改動（Patch 3.3／天梯第 15 季、Patch 3.4／天梯第 16 季）的物品改動清單。
  * 來源：d2db.net 的整理文章〈Ladder Season 15 & 16 Item Changes〉（資料來源頁有註明）；數值以文章為準，用本站的詞彙重新整理。
- * 本站物品資料版本是 3.3.93847（取自遊戲檔案）：3.3 的改動大多已在資料裡，3.4 已上線但改動尚未套用，所以另開一頁列出「舊值 → 新值」，
- * 不直接改單品頁的數值；等本機遊戲更新到 3.4，再由資料管線更新基本資料（天梯／離線與線上非天梯的數值不同，需要兩套）。
+ * 兩版的改動都已在基本資料裡（取自遊戲檔案）。3.4 的新值只適用於線上天梯與離線模式，線上非天梯沿用舊值，兩套數值的切換見 data/valueSet.ts；
+ * 這份清單保留作「舊值 → 新值」的對照與歷史紀錄。官方公告（news.blizzard.com 文章 24316567）對 3.4 全部項目的適用範圍寫法相同。
  * 名稱與單品網址的對應由 nameEn 在建置／執行時查現有資料（對不上會讓建置失敗，見 scripts/check_patch_notes 與 staticPatchNotes）。
  */
 export type PatchVersion = '3.4' | '3.3';
@@ -14,13 +14,10 @@ export interface PatchEntry {
   kind: PatchKind;
   /** 與資料表裡的 nameEn 一致（用來查中文名與單品網址） */
   nameEn: string;
-  /** 文章標示僅限天梯 */
-  ladderOnly?: boolean;
-  /** 僅適用於線上天梯與離線模式（3.4 術士軍臨） */
-  ladderAndOfflineOnly?: boolean;
-  /** 適用模式範圍備註 */
+  /** 適用模式範圍備註與出處 */
   scopeZh?: string;
   scopeEn?: string;
+  scopeUrl?: string;
   /** 套裝部件所屬的套裝（nameEn） */
   parentSet?: string;
   /**
@@ -46,12 +43,16 @@ const chg = (zh: string, en: string): PatchChange => ({ type: 'change', zh, en }
 
 export const PATCH_NOTES: PatchEntry[] = [
   // ───────── 3.4（天梯第 16 季）─────────
-  { version: '3.4', kind: 'unique', nameEn: 'Veil of Steel', expect: ['+2 所有技能'], ladderOnly: true, changes: [
+  { version: '3.4', kind: 'unique', nameEn: 'Veil of Steel', expect: ['+2 所有技能'], changes: [
     add('所有技能 +2', '+2 to All Skills'),
     add('物理傷害降低 15–25%', 'Physical Damage Reduced by 15–25%'),
     add('魔法抗性 +20–40%', 'Magic Resist +20–40%'),
   ] },
-  { version: '3.4', kind: 'runeword', nameEn: 'Eternity', expect: ['300-390'], ladderOnly: true, changes: [
+  { version: '3.4', kind: 'runeword', nameEn: 'Eternity', expect: ['300-390'],
+    scopeZh: '有玩家在官方論壇回報：3.4 上線後，在《術士軍臨》線上非天梯插滿符文仍做不出永恆。暴雪尚未說明，玩非天梯請先不要投入高階符文。',
+    scopeEn: 'Players on the official forum report that Eternity can no longer be made in Online Non-Ladder (Reign of the Warlock) since patch 3.4. Blizzard has not commented yet, so hold on to your high runes there for now.',
+    scopeUrl: 'https://us.forums.blizzard.com/en/d2r/t/i-cant-make-eternity-in-non-ladder/178528',
+    changes: [
     chg('可用底材：5 孔近戰武器 → 5 孔近戰與遠程武器', 'Allowed bases: 5-socket melee weapons → 5-socket melee and missile weapons'),
     add('攻擊速度 +30%', '+30% Increased Attack Speed'),
     chg('傷害強化 +260–310% → +300–390%', 'Enhanced Damage +260–310% → +300–390%'),
@@ -95,7 +96,7 @@ export const PATCH_NOTES: PatchEntry[] = [
     chg('傷害強化 +140–170% → +170–240%', 'Enhanced Damage +140–170% → +170–240%'),
     add('每 4 秒修復 1 點耐久', 'Repairs 1 durability in 4 seconds'),
   ] },
-  { version: '3.4', kind: 'unique', nameEn: 'Coldkill', expect: ['80-100'], changes: [
+  { version: '3.4', kind: 'unique', nameEn: 'Coldkill', expect: ['80 - 100'], changes: [
     chg('冰寒傷害 +40 → +80–100', 'Cold Damage +40 → +80–100'),
     chg('傷害強化 +150–190% → +160–200%', 'Enhanced Damage +150–190% → +160–200%'),
   ] },
@@ -166,7 +167,7 @@ export const PATCH_NOTES: PatchEntry[] = [
     chg('底材物品等級 34 → 30', 'Item level 34 → 30'),
     chg('需求等級 25 → 17', 'Required level 25 → 17'),
   ] },
-  { version: '3.3', kind: 'unique', nameEn: "Rogue's Bow", expect: ['寒冰箭'], changes: [add('寒冰箭或火焰箭 +1–3（只限亞馬遜）', '+1–3 to Ice Arrow or Fire Arrow (Amazon only)')] },
+  { version: '3.3', kind: 'unique', nameEn: "Rogue's Bow", expect: ['冷霜箭'], changes: [add('冷霜箭或火焰箭 +1–3（只限亞馬遜）', '+1–3 to Cold Arrow or Fire Arrow (Amazon only)')] },
   { version: '3.3', kind: 'unique', nameEn: 'Pluckeye', expect: ['攻擊速度 +25%'], changes: [add('攻擊速度 +25%', '+25% Increased Attack Speed')] },
   { version: '3.3', kind: 'unique', nameEn: 'Bane Ash', expect: ['+20% 施法速度'], changes: [
     del('攻擊速度 +20%、傷害強化 +50–60%', '+20% Increased Attack Speed and +50–60% Enhanced Damage'),
