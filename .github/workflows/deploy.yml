@@ -18,7 +18,7 @@ jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,13 +51,25 @@ jobs:
         with:
           path: './dist'
 
+      # 上一步剛上傳完檔案包，GitHub 偶爾還查不到就回報「No artifacts named github-pages」（2026 年 11 月底到 12 月底遇過 4 次）。
+      # 第一次失敗就等 30 秒再試一次；第二次還失敗，工作流程照樣標為失敗。
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Retry the deployment
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       # 部署後對「線上網址」再跑一次冒煙測試：上線後壞掉（整頁空白、載入錯誤）會讓這個工作流程失敗，GitHub 會通知，不必等人發現。
       # 重試是因為 Pages 發布後需要一點時間傳播。
       - name: Smoke test the live site
-        run: node scripts/smoke_dist.mjs --url "${{ steps.deployment.outputs.page_url }}" --retries 4 --delay 30
+        run: node scripts/smoke_dist.mjs --url "${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}" --retries 4 --delay 30
         env:
           SMOKE_CHANNEL: chrome
