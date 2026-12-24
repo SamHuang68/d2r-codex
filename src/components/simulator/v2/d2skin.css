@@ -48,8 +48,8 @@
   .d2sim .is-tabs { grid-area: tabs; }
   .d2sim .is-sum { grid-area: sum; align-self: start; }
 }
-/* 單欄排列時，分頁面板與摘要一開始都在畫面外：捲近之前先不排版 */
-@media (max-width: 1279px) {
+/* 手機（與 MobileFold 同一條界線）：分頁面板與摘要一開始都在畫面外，捲近之前先不排版 */
+@media (max-width: 639px) {
   .d2sim .is-tabs { content-visibility: auto; contain-intrinsic-block-size: auto 60rem; }
   .d2sim .is-sum { content-visibility: auto; contain-intrinsic-block-size: auto 20rem; }
 }
