@@ -1,5 +1,6 @@
 import { localizedMessage, messageText, type LocalizedMessage } from '../../../utils/動態訊息';
 import { DataVersionNote } from '../../common/DataVersionNote';
+import { MobileFold } from '../../common/MobileFold';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeCharacter } from '../../../engine/character';
 import { gameData } from '../../../engine/data';
@@ -312,6 +313,8 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
   }, [activeSkillId, skillPoints, skillBonuses, mods, result, applied, targetRes, isEn]);
 
   const skillBudget = skillPointBudget(level, quests.skillPts);
+  /** 任務獎勵：0＝都沒拿，1＝拿了一部分，2＝三個難度全拿 */
+  const questState = Object.values(quests).every((n) => n === 3) ? 2 : Object.values(quests).some(Boolean) ? 1 : 0;
   const skillUsed = Object.values(skillPoints).reduce((a2, b2) => a2 + b2, 0);
 
   const buffPanel = candidates.map((c) => ({
@@ -337,6 +340,9 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
             <span className="d2-lbl ml-auto">{isEn ? "Remaining Stats " : "剩餘屬性點 "}<b style={{ color: remaining ? 'var(--bad)' : 'var(--gold-bright)', fontSize: 18 }}>{remaining}</b></span>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2" style={{ borderTop: '1px solid var(--iron-dark)', paddingTop: 12 }}>
+            <MobileFold summary={isEn
+              ? <>Level <b className="text-sanctuary-100">{level}</b>, <b className="text-sanctuary-100">{DIFF_EN[difficulty]}</b>, {['no', 'some', 'all'][questState]} quests, {rollMax ? 'max' : 'min'} rolls</>
+              : <>等級 <b className="text-sanctuary-100">{level}</b>・<b className="text-sanctuary-100">{DIFF_ZH[difficulty]}</b>・任務{['未完成', '部分完成', '全完成'][questState]}・取值{rollMax ? '上限' : '下限'}</>}>
             <label className="d2-lbl">{isEn ? "Level" : "等級"}
               <input type="number" aria-label={isEn ? "Character Level" : "角色等級"} min={1} max={99} value={level} onChange={(e) => setLevel(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} className="d2-input" style={{ width: 62 }} />
             </label>
@@ -355,6 +361,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
                 <option value="max">{isEn ? "Max" : "上限"}</option><option value="min">{isEn ? "Min" : "下限"}</option>
               </select>
             </label>
+            </MobileFold>
           </div>
         </div>
       </div>
