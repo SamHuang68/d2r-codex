@@ -12,6 +12,8 @@ export interface Equipped {
   socketCount?: number;
   /** 「隨機單一技能」類屬性（奧姆斯長袍）由使用者選的技能英文名稱 */
   randomSkill?: string;
+  /** 「掉落時抽一條」的屬性（怨靈步伐、蛋白石脈、俠盜之弓）由使用者選的結果（engine/modifiers 的 rollKey） */
+  randomRoll?: string;
 }
 
 export type EquippedMap = Partial<Record<DollSlot, Equipped>>;

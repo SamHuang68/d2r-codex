@@ -5,7 +5,7 @@ import statStringsEn from '../data/game/statStrings.en.json';
 import skillTabsEn from '../data/game/skillTabsEn.json';
 import skillNamesJson from '../data/game/skillNames.json';
 import itemSkillRows from '../data/game/itemSkills.json';
-import { resolveModifier } from './modifiers';
+import { resolveModifier, rollOptions } from './modifiers';
 import type { Modifier, PropertyDef, StatDef, StatEntry } from './types';
 import { CLASS_INDEX } from './character';
 import { CLASS_CODE_ZH, CLASS_CODE_EN, CLASS_CODES, tabName } from './classes';
@@ -16,7 +16,7 @@ export const itemSkillSeconds = (name: string): number | undefined => itemSkillS
 
 const CLASS_ZH_BY_INDEX = ['亞馬遜', '魔法使', '死靈法師', '聖騎士', '野蠻人', '德魯伊', '刺客', '術士'];
 const props = properties as unknown as Record<string, PropertyDef>;
-type StatRow = StatDef & { descstrpos?: string; descfunc?: number; descpriority?: number };
+type StatRow = StatDef & { descstrpos?: string; descstrneg?: string; descfunc?: number; descpriority?: number };
 const statDefs = stats as unknown as Record<string, StatRow>;
 export type DescriptionLanguage = 'zh' | 'en';
 const stringsFor = (lang: DescriptionLanguage): Record<string, string> => lang === 'en' ? statStringsEn : statStrings;
@@ -80,6 +80,8 @@ export function describeEntry(e: StatEntry, level = 90, formula = false, lang: D
   const d = statDefs[e.stat];
   const tpl = d?.descstrpos ? strs[d.descstrpos] : undefined;
   if (!tpl) return undefined;
+  // 負值另有字串、數字寫成正的（分筋裂骨的 -10 是「受到的物理傷害提高 10%」）
+  if (d.descfunc === 29 && e.value < 0 && d.descstrneg && strs[d.descstrneg]) return sprintf(strs[d.descstrneg], [-e.value]);
   if (e.stat === 'item_singleskill') { const c = isEn ? skillOf(e.param)?.charClass : skillClassZh(e.param); const enClass = c ? CLASS_CODE_EN[c] : ''; return sprintf(tpl, [e.value, skillName(e.param, lang), c ? (isEn ? `(${enClass || c} Only)` : `（只限${c}）`) : '']).trim(); }
   if (e.stat === 'item_nonclassskill') return sprintf(tpl, [e.value, skillName(e.param, lang)]);
   if (e.stat === 'item_explosivearrow' || e.stat === 'item_magicarrow') return `${tpl} ${isEn ? 'Level' : '等級'} ${e.value}`;
@@ -99,7 +101,7 @@ export function describeEntry(e: StatEntry, level = 90, formula = false, lang: D
 }
 
 export interface DescribedLine { text: string; known: boolean }
-interface Line extends DescribedLine { pri: number }
+interface Line extends DescribedLine { pri: number; /** 掉落時抽一條的屬性：每一種結果的文字（區間要逐條合併） */ options?: string[] }
 
 /** 只影響外觀、不該顯示的屬性：血跡、冰凍持續時間（附屬於冰寒傷害） */
 const HIDDEN_CODES = new Set(['bloody', 'cold-len']);
@@ -130,13 +132,14 @@ function specialLines(m: Modifier, roll: number, lang: DescriptionLanguage): Lin
     case 'skill-rand': { const c = skillClassZh(m.min); const v = Number(m.par ?? 0); return [{ text: isEn ? `${sign(v)} to a Random ${skillOf(m.min)?.charClass ? CLASS_CODE_EN[skillOf(m.min)!.charClass] : ''} Skill` : `${sign(v)} ${c ?? ''}隨機技能等級${c ? ` （只限${c}）` : ''}`, known: true, pri: prio('item_singleskill') }]; }
     // 隨機職業技能（所有職業）：加成值在屬性定義的 val
     case 'randclassskill': { const v = props.randclassskill?.parts[0]?.val ?? 0; return [{ text: isEn ? `${sign(v)} to Class Skills (Hellfire Torch: Uses the Current Class)` : `${sign(v)} 職業技能等級（地獄火炬：模擬器依目前職業計算）`, known: true, pri: prio('item_addclassskills') }]; }
-    // 術士三棵技能樹全加（properties 沒定義，屬性表有的是 skilltab 編號 21～23）
-    case 'skilltab-war': return [0, 1, 2].map((i) => ({ text: describeEntry({ stat: 'item_addskill_tab', value: pickRoll(m, roll), param: 21 + i }, 90, false, lang) as string, known: true, pri: prio('item_addskill_tab') - i * 0.001 }));
-    // 俠盜之弓：propertygroups.txt 的 roguesbow-affix1 是「火焰箭或寒冰箭抽一條，+1～3」；抽到哪一條要看掉落，配裝計算不計入
+    // 俠盜之弓：兩種結果只差技能名稱，合併寫成「冷霜箭或火焰箭」
     case 'roguesbow-affix1': { const v = `+${1 + Math.round(2 * roll)}`; const [a, b] = ['Cold Arrow', 'Fire Arrow'].map((s) => skillName(s, lang)); return [{ text: isEn ? `${v} to ${a} or ${b} (Amazon Only)` : `${v} ${a}或${b}（只限亞馬遜）`, known: true, pri: prio('item_singleskill') }]; }
     default: return undefined;
   }
 }
+
+/** 用「或」連接：網頁摘要會用頓號、分號串接各屬性行，選項若也用它們就看不出擇一到哪裡為止 */
+const oneOf = (options: string[], lang: DescriptionLanguage) => (lang === 'en' ? `One at random: ${options.join(' or ')}` : `隨機擇一：${options.join(' 或 ').replace(/） /g, '）')}`);
 
 const DAMAGE_GROUPS: { min: string; max: string; label: string; en: string }[] = [
   { min: 'firemindam', max: 'firemaxdam', label: '火焰傷害', en: 'Fire Damage' },
@@ -162,6 +165,8 @@ function buildLines(mods: Modifier[], roll: number, level: number, formula: bool
     if (HIDDEN_CODES.has(m.code)) continue;
     const sp = specialLines(m, roll, lang);
     if (sp) { lines.push(...sp); continue; }
+    const rolls = rollOptions(m.code)?.flatMap((o) => buildLines([o], roll, level, formula, opts));
+    if (rolls) { const options = rolls.map((l) => l.text); lines.push({ text: oneOf(options, lang), options, known: rolls.every((l) => l.known), pri: Math.max(...rolls.map((l) => l.pri)) }); continue; }
     const r = resolveModifier(m, props, roll);
     if (r.unresolved) { lines.push(unknownLine(m)); continue; }
     if (r.entries.length === 0) { lines.push({ text: r.note ?? m.code, known: true, pri: -1 }); continue; }
@@ -235,7 +240,8 @@ function mergeRange(lo: string, hi: string): string {
 export function describeRanges(mods: Modifier[], opts: DescribeRangeOptions = {}): DescribedLine[] {
   const lo = buildLines(mods, 0, 99, true, opts); const hi = buildLines(mods, 1, 99, true, opts);
   if (lo.length !== hi.length) return ordered(hi);
-  return ordered(hi.map((h, i) => ({ ...h, text: mergePerLevel(lo[i].text, h.text) ?? mergeRange(lo[i].text, h.text) })));
+  const merge = (a: string, b: string) => mergePerLevel(a, b) ?? mergeRange(a, b);
+  return ordered(hi.map((h, i) => ({ ...h, text: h.options ? oneOf(h.options.map((o, j) => merge(lo[i].options![j], o)), opts.lang ?? 'zh') : merge(lo[i].text, h.text) })));
 }
 
 /** 依等級的算式行（「+(1-99) 生命 （依角色等級而定） [1 * clvl]」）：下限取低 roll 的 1 級值、上限取高 roll 的 99 級值，係數寫成範圍 */
