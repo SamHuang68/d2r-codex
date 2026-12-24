@@ -58,12 +58,12 @@ export const BreakpointGauge: React.FC<BreakpointGaugeProps> = ({
       {/* 檔位標題與即時達成狀態 */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-x-6 gap-y-2">
         <div>
-          <h3 className="d2-h2">
+          <h2 className="d2-h2">
             {isEn ? (CLASS_ZH_TO_EN[characterClass] || characterClass) : characterClass} {type}{displayVariant ? ` (${displayVariant})` : ''}
             <span className="ml-3 font-sans text-sm font-normal text-sanctuary-400">
               {sortedBps.length} {isEn ? 'Breakpoints' : '個幀數階層'}
             </span>
-          </h3>
+          </h2>
           {displayNotes && <p className="text-sm text-sanctuary-300 mt-1">{displayNotes}</p>}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 shrink-0 text-sm">

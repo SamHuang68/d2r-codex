@@ -18,12 +18,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -34,3 +34,20 @@ jobs:
         run: node scripts/smoke_dist.mjs --url "https://d2r.samhuang68.org/" --retries 4 --delay 30
         env:
           SMOKE_CHANNEL: chrome
+
+  # 官方遊戲版本和網站資料的版本不同時，開一則 issue 提醒（同一個版本只開一次）。和上面的網站檢查各自獨立
+  game-version:
+    name: 遊戲版本提醒
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compare game version
+        run: node scripts/check_game_version.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -38,7 +38,7 @@ const UpgradeTable: React.FC<{ rows: UpgradeRow[]; who: 'player' | 'merc'; note?
   const baseName = (b: UpgradeRow['from']) => (isEn ? (b.nameEnUS ?? b.nameEn) : (b.name ?? b.nameEn));
   if (rows.length === 0) return <p className="text-xs text-sanctuary-400">{t('沒有符合的暗金。', 'No matching uniques.')}</p>;
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('可升級暗金表（可左右捲動）', 'Upgradable uniques table (scrollable)')}>
       <table className="w-full text-sm min-w-[56rem]">
         <thead><tr className="text-sanctuary-500 text-xs font-mono text-left">
           <th className="font-normal pb-1 pr-3">{t('暗金', 'Unique')}</th>
@@ -124,7 +124,7 @@ export const UniqueUpgrades: React.FC = () => {
 
       <section aria-label={t('升級規則', 'How upgrading works')} className="d2-sec">
         <h2 className="d2-h2">{t('升級規則', 'How upgrading works')}</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('升級步驟表（可左右捲動）', 'Upgrade steps table (scrollable)')}>
           <table className="w-full text-sm min-w-[32rem]">
             <thead><tr className="text-sanctuary-500 text-xs font-mono text-left">
               <th className="font-normal pb-1 pr-3">{t('步驟', 'Step')}</th><th className="font-normal pb-1 pr-3">{t('武器', 'Weapon')}</th><th className="font-normal pb-1 pr-3">{t('防具', 'Armor')}</th><th className="font-normal pb-1">{t('需求等級', 'Required level')}</th>
