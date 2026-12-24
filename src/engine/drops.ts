@@ -28,8 +28,7 @@ export interface DropData {
   named: { id: string; name: string; nameEn: string; area: number; lvl: number[]; tc: (number | null)[]; quest?: (number | null)[] }[];
   /** 場景裡的隨機怪物：[一般, 勇士, 精英] 各三個難度 */
   monsters: Record<string, (number | null)[][]>;
-  /** 場景清單的例外，依難度分三份：noRandom＝沒有隨機怪或這個難度進不去；noElite＝不會隨機出現勇士與精英 */
-  noRandom: number[][];
+  /** 不會隨機出現勇士與精英的場景，依難度分三份 */
   noElite: number[][];
   /** 普通難度的勇士與精英清單（和一般怪不同的場景才有） */
   normalElite: Record<string, string[]>;
@@ -174,7 +173,6 @@ export function dropSources(data: DropData, target: DropTarget, opts: DropOption
   }
   const rows: AreaSource[] = []; const same = new Map<string, AreaSource>();
   for (const a of areas) {
-    if (data.noRandom[diff].includes(a.id)) continue;
     /** 清單裡最容易掉的那一種；kind＝一般、勇士、精英 */
     const best = (ids: string[], kind: 0 | 1 | 2) => Math.max(0, ...ids.map((id) => {
       const m = monster(id);
