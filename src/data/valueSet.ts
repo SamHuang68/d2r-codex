@@ -17,7 +17,11 @@ const readSet = (): ValueSet => {
 export const VALUE_SET: ValueSet = readSet();
 export const NON_LADDER_VERSION: string = nonLadder.gameVersion;
 
-/** 依目前模式取得資料列：天梯與離線原樣回傳；線上非天梯把有改動的物品換回舊欄位 */
+/**
+ * 依目前模式取得資料列：天梯與離線原樣回傳；線上非天梯把有改動的物品換回舊欄位。
+ * 標明沒有副作用：各模組在最上層呼叫它，沒標的話打包工具會把用不到的物品資料也留下來（底材頁、技能頁會多載 290 kB）。
+ */
+/* @__NO_SIDE_EFFECTS__ */
 export function withValueSet<T>(rows: T, kind: Kind): T {
   if (VALUE_SET === 'ladder') return rows;
   const old = nonLadder[kind] as Record<string, object>;
