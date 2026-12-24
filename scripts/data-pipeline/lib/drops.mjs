@@ -16,6 +16,10 @@ const SUPER_AREA = {
 };
 /** 固定等級的首領（monstats 的 boss）：出沒場景 */
 const BOSS_AREA = { bloodraven: 17, andariel: 37, duriel: 73, mephisto: 102, izual: 105, diablo: 108, baalcrab: 132 };
+/** 魔母巢穴、遺忘沙漠、苦痛熔爐：只有地獄難度能用鑰匙開門進去，普通與惡夢雖然也有怪物清單 */
+const KEY_AREAS = [133, 134, 135];
+/** 沃特之廳：隨機精英的上限是空的，但地圖檔（ds1）放了四組勇士（place_champion） */
+const PLACED_ELITES = 124;
 
 export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas }) {
   const tcRows = tsv('treasureclassex.txt').filter((r) => r['Treasure Class']);
@@ -25,7 +29,8 @@ export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterA
   const itemtypes = new Map(tsv('itemtypes.txt').filter((r) => r.Code).map((r) => [r.Code, r]));
 
   // 自動分組：weap3＝等級 1~3 的武器、armo87＝等級 85~87 的防具…，權重是物品類型的 Rarity
-  const equips = bases.filter((b) => b.kind !== 'misc' && b.spawnable && b.level > 0);
+  // 投擲藥水（tpot）算武器，但遊戲建立分組時會跳過它們（D2MOO 的 DATATBLS_CreateItemTypeTreasureClasses）；公開的掉落計算器有算進去，兩邊會差一成左右
+  const equips = bases.filter((b) => b.kind !== 'misc' && b.spawnable && b.level > 0 && !b.ancestors.includes('tpot'));
   const auto = {}; const baseInfo = {};
   const ratioIdx = (b) => (b.tier === 'exceptional' || b.tier === 'elite' ? 1 : 0) + (b.class ? 2 : 0);
   const noteBase = (b) => { baseInfo[b.code] = [b.level, ratioIdx(b)]; };
@@ -80,20 +85,37 @@ export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterA
     if (!(r.Superunique in SUPER_AREA)) throw new Error(`superuniques.txt 有新的精英 ${r.Superunique}，請補上出沒場景`);
     const area = SUPER_AREA[r.Superunique]; if (area === null) continue;
     const m = ms.get(r.Class); const a = areaRows.get(area);
-    // 惡夢與地獄用場景等級，monstats 標成 boss 的用自己的等級；有名字的精英一律再加 3
-    const lvl = (m.boss === '1' ? lvl3(m) : [m.Level, a['MonLvlEx(N)'], a['MonLvlEx(H)']].map(num)).map((v) => v + 3);
+    // 惡夢與地獄用場景等級，monstats 標成 boss 的用自己的等級；有名字的精英再加 3。
+    // 召喚者例外：地圖上放的是一般怪物 summoner（monpreset.txt），沒有精英的等級加成
+    const bonus = r.Superunique === 'The Summoner' ? 0 : 3;
+    const lvl = (m.boss === '1' ? lvl3(m) : [m.Level, a['MonLvlEx(N)'], a['MonLvlEx(H)']].map(num)).map((v) => v + bonus);
     // 尼拉塞克在怪物字串表裡沒有名字
     const str = monStrings.get(r.Name) ?? (r.Superunique === 'Nihlathak Boss' ? { zhTW: '尼拉塞克', enUS: 'Nihlathak' } : {});
     named.push({ id: `su${r.hcIdx}`, name: str.zhTW, nameEn: str.enUS, area, lvl, tc: [r.TC, r['TC(N)'], r['TC(H)']].map((v) => use(v)) });
   }
+  // --- 隨機怪的例外：場景清單（areas.json）之外的規則，每個難度各一份 ---
+  const empty = new Set(tsv('lvlprest.txt').filter((r) => r.LevelId !== '0' && r.Populate === '0').map((r) => num(r.LevelId)));
+  const noRandom = [[], [], []]; const noElite = [[], [], []]; const normalElite = {};
+  for (const a of monsterAreas) {
+    const r = areaRows.get(a.id);
+    ['', '(N)', '(H)'].forEach((d, k) => {
+      const dense = num(r[`MonDen${d}`]) > 0;
+      // 杜瑞爾的房間不放怪；亞瑞特山巔只有三位古代野蠻人
+      if (empty.has(a.id) || (!dense && a.id === 120) || (k < 2 && KEY_AREAS.includes(a.id))) noRandom[k].push(a.id);
+      // 勇士與精英只在隨機生怪時出現，數量上限是 MonUMax；密度 0 的場景只有地圖上放好的怪
+      else if (a.id !== PLACED_ELITES && !(dense && num(r[`MonUMax${d}`]) > 0 && (k || a.elite.length))) noElite[k].push(a.id);
+    });
+    // 普通難度的勇士與精英另有一份清單（umon）；惡夢與地獄和一般怪同一份
+    if (a.elite.join() !== a.mon[0].join() && !noElite[0].includes(a.id)) normalElite[a.id] = a.elite;
+  }
   const monsters = {};
-  for (const id of new Set(monsterAreas.flatMap((a) => a.mon.flat()))) {
+  for (const id of new Set([...monsterAreas.flatMap((a) => a.mon.flat()), ...Object.values(normalElite).flat()])) {
     const r = ms.get(id); if (!r.TreasureClass) continue;
     monsters[id] = [three(r, 'TreasureClass'), three(r, 'TreasureClassChamp'), three(r, 'TreasureClassUnique')];
   }
-  // 沒列在場景清單（areas.json，只收有隨機怪物的場景）裡的地點名稱
+  // 沒列在場景清單（areas.json，只收有隨機怪物的場景）裡的地點：中文名、英文名、第幾章
   const extraAreas = {};
-  for (const n of named) if (!monsterAreas.some((a) => a.id === n.area)) { const k = areaRows.get(n.area).LevelName; extraAreas[n.area] = [levelStrings.get(k)?.zhTW, levelStrings.get(k)?.enUS]; }
+  for (const n of named) if (!monsterAreas.some((a) => a.id === n.area)) { const r = areaRows.get(n.area); const k = r.LevelName; extraAreas[n.area] = [levelStrings.get(k)?.zhTW, levelStrings.get(k)?.enUS, num(r.Act) + 1]; }
 
   // --- 品質與挑選 ---
   const ratioRows = tsv('itemratio.txt').filter((r) => r.Version === '1');
@@ -103,5 +125,5 @@ export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterA
     for (const r of tsv(file)) if (r[codeCol] && r.spawnable === '1' && r.rarity) (out[r[codeCol]] ??= []).push([num(r['*ID']), num(r.lvl) ?? 0, num(r.rarity), ...(/hell/.test(r.DropConditionCalc ?? '') ? [1] : [])]);
     return out;
   };
-  return { ratio: { unique: ratio('Unique'), set: ratio('Set') }, tc, auto, base: baseInfo, uniques: pick('uniqueitems.txt', 'code'), sets: pick('setitems.txt', 'item'), named, monsters, extraAreas };
+  return { ratio: { unique: ratio('Unique'), set: ratio('Set') }, tc, auto, base: baseInfo, uniques: pick('uniqueitems.txt', 'code'), sets: pick('setitems.txt', 'item'), named, monsters, noRandom, noElite, normalElite, keyAreas: KEY_AREAS, extraAreas };
 }

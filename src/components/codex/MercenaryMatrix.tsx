@@ -173,10 +173,10 @@ export const MercenaryMatrix: React.FC<MercenaryMatrixProps> = ({
 
         <div className="mt-3 flex items-center gap-2.5 border-y border-sanctuary-700 py-2 text-sm">
           <img
+            loading="lazy"
             src={getMercenaryVisual(`act${tier.mercAct === 1 ? '1_rogue' : tier.mercAct === 2 ? '2_desert' : tier.mercAct === 3 ? '3_ironwolf' : '5_barbarian'}`).image}
             alt=""
             className="d2-art w-9 h-9 object-cover object-top shrink-0"
-            loading="lazy"
           />
           <span className="font-bold text-sanctuary-100 min-w-0">{isEn ? (MERC_TYPE_EN[tier.mercTypeZh] || tier.mercTypeZh) : tier.mercTypeZh}</span>
           <span className="ml-auto text-sanctuary-400 shrink-0">{t(`第 ${tier.mercAct} 章`, `Act ${tier.mercAct}`)}</span>

@@ -2,6 +2,7 @@
 // 並且全站不得再引用 d2r.world 的圖片或網址。
 // 來源：src 內出現的 images/items/… 路徑、src/data/catalogImageMap.json 的對照值；
 // 對照表本身須與 scripts/image-assets/build_catalog_image_map.mjs 的產生結果一致。
+// 另外檢查全站的 <img> 都依序設定 loading="lazy"、srcSet、src（原因見 src/utils/classImages.ts 的 classImageProps）。
 // 用法：node scripts/check_item_images.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,6 +51,15 @@ const banned = /d2r\.world|d2rw|d2r_world|d2rworld/i;
 const textFiles = [...walk(path.join(root, 'src'), /\.(ts|tsx|json|css|html)$/), ...walk(path.join(root, 'public'), /\.(html|json|js|txt|xml|webmanifest|svg|css)$/), path.join(root, 'index.html')];
 for (const f of textFiles) if (banned.test(fs.readFileSync(f, 'utf8'))) errors.push(`仍引用 d2r.world：${path.relative(root, f)}`);
 if (fs.existsSync(path.join(root, 'public/mirror'))) errors.push('public/mirror 不應存在（外部網站圖片的鏡像已移除）');
+
+// 4. 每個 <img> 都要依序設定 loading="lazy"、srcSet、src：順序反了，Firefox 會偶發中止重抓，冒煙測試時好時壞
+for (const f of walk(path.join(root, 'src'), /\.tsx$/)) {
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/<img\b([\s\S]*?)\/>/g)) {
+    const lazy = m[1].search(/\bloading="lazy"|\{\.\.\.classImageProps\(/);
+    const [src, srcSet] = [m[1].search(/\bsrc=/), m[1].search(/\bsrcSet=/)];
+    if (lazy < 0 || (src >= 0 && src < Math.max(lazy, srcSet)) || (srcSet >= 0 && srcSet < lazy)) errors.push(`<img> 沒有依序設定 loading="lazy"、srcSet、src：${path.relative(root, f)}　${m[0].replace(/\s+/g, ' ').slice(0, 80)}`);
+  }
+}
 
 if (errors.length) { console.error(`物品圖檢查失敗 ${errors.length} 項：\n  ${errors.join('\n  ')}`); process.exit(1); }
 console.log(`物品圖檢查通過（${paths.size} 張本站圖檔，無外部網站引用）`);

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   RUNE_FARMING_SOURCES,
   RUNE_MECHANICS_GUIDE,
-  BOSS_RUNE_DROP_CAPS
+  BOSS_RUNE_DROP_CAPS,
+  coversRune
 } from '../../data/codex/runeFarming';
 import { RUNES_DATA, RUNE_BY_NUMBER } from '../../data/runes';
 import { ItemIcon } from '../common/ItemIcon';
@@ -50,14 +51,13 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
       if (!hasDiff) return false;
     }
     if (selectedRuneFilter !== null) {
-      const coversRune = s.drops.some((d) => {
+      const covered = s.drops.some((d) => {
         if (selectedDifficulty !== 'all' && d.difficulty !== selectedDifficulty && s.id !== 'qual_kehk') {
           return false;
         }
-        const max = d.specialMaxRuneNumber ?? d.maxRuneNumber;
-        return max >= selectedRuneFilter;
+        return coversRune(d, selectedRuneFilter);
       });
-      if (!coversRune) return false;
+      if (!covered) return false;
     }
     return true;
   });
@@ -84,7 +84,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
     <div className="border-t border-sanctuary-600 pt-4 space-y-6 scroll-mt-20">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 className="d2-h2">{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')} <span className="ml-2 font-sans text-sm font-normal text-sanctuary-400">Patch 2.4 ~ 2.7</span></h2>
+          <h2 className="d2-h2">{t('符文產地與最高掉落上限指引', 'Rune Sources & Max Drop Caps Guide')} <span className="ml-2 font-sans text-sm font-normal text-sanctuary-400">Patch 3.3</span></h2>
           <p className="text-sm text-sanctuary-300 mt-1 max-w-3xl leading-relaxed">
             {t(
               '詳解高塔女伯爵專屬掉落表、第四章敲石頭 (地獄熔爐) 1/11 等機率產出、下庫拉斯特 30# 貝上限、崔凡克瘸子 3 倍掉落、混沌魔殿開封印秒殺機制、世界之石五波怪與 85 級場景速查。',
@@ -344,7 +344,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                   <div className="grid content-start divide-y divide-sanctuary-750 sm:grid-cols-3 sm:divide-x sm:divide-y-0" role="group" aria-label={t('各難度最高符文上限與產出範圍', 'Max Rune Caps by Difficulty')}>
                     {source.drops.map((drop) => {
                       const cap = drop.specialMaxRuneNumber ?? drop.maxRuneNumber;
-                      const isTargetMatched = selectedRuneFilter !== null && cap >= selectedRuneFilter;
+                      const isTargetMatched = selectedRuneFilter !== null && coversRune(drop, selectedRuneFilter);
                       return (
                         <div key={drop.difficulty} className={`px-4 py-3 ${isTargetMatched ? 'bg-[#2c2418] shadow-[inset_0_-3px_0_#d2b877]' : ''} ${source.drops.length === 1 ? 'sm:col-span-3' : ''} ${source.drops.length === 2 ? 'sm:last:col-span-2' : ''}`}>
                           <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -434,7 +434,7 @@ export const RuneFarmingGuide: React.FC<RuneFarmingGuideProps> = ({
                 const isHellMatched =
                   selectedRuneFilter !== null &&
                   hellDrop &&
-                  (hellDrop.specialMaxRuneNumber ?? hellDrop.maxRuneNumber) >= selectedRuneFilter;
+                  coversRune(hellDrop, selectedRuneFilter);
 
                 return (
                   <tr

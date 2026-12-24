@@ -10,6 +10,8 @@ export interface RuneDropDifficultyInfo {
   maxRuneNumber: number;
   maxRuneNameZh: string;
   maxRuneNameEn: string;
+  /** 最低會出到幾號（任務獎勵才有）；沒填＝從 1# 起 */
+  minRuneNumber?: number;
   specialMaxRuneNumber?: number;
   specialMaxRuneNameZh?: string;
   specialMaxRuneNameEn?: string;
@@ -18,6 +20,10 @@ export interface RuneDropDifficultyInfo {
   noteZh: string;
   noteEn: string;
 }
+
+/** 這個來源在這個難度會不會出這一號符文。女伯爵有兩份表（專屬符文表與一般怪物表），取高的那個上限 */
+export const coversRune = (d: RuneDropDifficultyInfo, rune: number): boolean =>
+  rune >= (d.minRuneNumber ?? 1) && rune <= Math.max(d.specialMaxRuneNumber ?? 0, d.maxRuneNumber);
 
 export interface RuneFarmingSource {
   id: string;
@@ -162,6 +168,7 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         difficulty: 'nightmare',
         labelZh: '惡夢難度',
         labelEn: 'Nightmare',
+        minRuneNumber: 12,
         maxRuneNumber: 22,
         maxRuneNameZh: '22# 烏姆 (Um)',
         maxRuneNameEn: '22# Um',
@@ -174,6 +181,7 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         difficulty: 'hell',
         labelZh: '地獄難度',
         labelEn: 'Hell',
+        minRuneNumber: 15,
         maxRuneNumber: 25,
         maxRuneNameZh: '25# 古爾 (Gul)',
         maxRuneNameEn: '25# Gul',
@@ -221,25 +229,25 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         difficulty: 'normal',
         labelZh: '普通難度',
         labelEn: 'Normal',
-        maxRuneNumber: 10,
-        maxRuneNameZh: '10# 書爾 (Thul)',
-        maxRuneNameEn: '10# Thul',
-        runeRangeZh: '最高至 10# Thul',
-        runeRangeEn: 'Caps at 10# Thul',
-        noteZh: '箱子最高可出 10# Thul，兼產大量早期寶石與中低階符文。',
-        noteEn: 'Chests cap at 10# Thul; yields early gems and low runes.'
+        maxRuneNumber: 8,
+        maxRuneNameZh: '8# 拉爾 (Ral)',
+        maxRuneNameEn: '8# Ral',
+        runeRangeZh: '最高至 8# Ral',
+        runeRangeEn: 'Caps at 8# Ral',
+        noteZh: '箱子最高可出 8# Ral，兼產大量早期寶石與中低階符文。',
+        noteEn: 'Chests cap at 8# Ral; yields early gems and low runes.'
       },
       {
         difficulty: 'nightmare',
         labelZh: '惡夢難度',
         labelEn: 'Nightmare',
-        maxRuneNumber: 22,
-        maxRuneNameZh: '22# 烏姆 (Um)',
-        maxRuneNameEn: '22# Um',
-        runeRangeZh: '最高至 22# Um',
-        runeRangeEn: 'Caps at 22# Um',
-        noteZh: '惡夢箱子最高可出 22# Um，兼產大量中階護身符與寶石。',
-        noteEn: 'Nightmare super chests cap at 22# Um; also yields plentiful charms and gems.'
+        maxRuneNumber: 20,
+        maxRuneNameZh: '20# 藍姆 (Lem)',
+        maxRuneNameEn: '20# Lem',
+        runeRangeZh: '最高至 20# Lem',
+        runeRangeEn: 'Caps at 20# Lem',
+        noteZh: '惡夢箱子最高可出 20# Lem，兼產大量中階護身符與寶石。',
+        noteEn: 'Nightmare super chests cap at 20# Lem; also yields plentiful charms and gems.'
       },
       {
         difficulty: 'hell',
@@ -276,14 +284,14 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
     recommendedPlayerCountZh: '1~3 人均可，野蠻人翻屍體效果翻倍！',
     recommendedPlayerCountEn: '1-3 players; Barbarian Find Item doubles yields!',
     summaryZh: '線上天梯打錢、刷珠寶暗金與高階神符的第一聖地。最高議會瘸子議員 (Council Members) 掉落倍數極高，且能直接掉落 32# 以下的所有符文。',
-    summaryEn: 'The supreme spot on ladder for Gold, Jewels, Uniques, and High Runes. Council members drop 3x items and can drop every rune up to 32# Cham.',
+    summaryEn: 'The supreme spot on ladder for Gold, Jewels, Uniques, and High Runes. Council members roll 3 drops each and can drop every rune up to 32# Cham.',
     mechanicsZh: [
-      '【3 倍掉落乘數】：每名議會成員被擊殺時固定掉落 3 件物品（遠超普通精英怪），整隊瘸子一趟下來相當於擊殺幾十隻怪物。',
+      '【3 倍掉落乘數】：每名議會成員被擊殺時判定 3 次、最多掉 3 件物品（遠超普通精英怪，人少時會有幾次落空），整隊瘸子一趟下來相當於擊殺幾十隻怪物。',
       '【最高掉落 32# 查姆 (Cham)】：議會成員可產出包括 30# Ber、31# Jah 在內的符文，只有 33# Zod 不會掉。',
       '【打錢野蠻人 (Horker) 主場】：野蠻人「尋找物品 (Find Item)」點滿可達 70%+ 翻屍率，相當於把崔凡克重刷一次，且不受遊戲人數 No-drop 稀釋影響。'
     ],
     mechanicsEn: [
-      '[3x Drop Multiplier]: Each Council Member drops 3 items upon defeat (triple standard champions), yielding massive drops per run.',
+      '[3x Drop Multiplier]: Each Council Member rolls 3 drops upon defeat, up to 3 items (some rolls come up empty in small games), yielding massive drops per run.',
       '[Caps at 32# Cham]: Council members can drop every rune including Ber (30#) and Jah (31#); only 33# Zod is out of reach.',
       '[Horker Barbarian Capital]: Barbarian\'s Find Item gives a 70%+ chance to loot corpses a second time, unaffected by party size.'
     ],
@@ -309,8 +317,8 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         maxRuneNameEn: '22# Um',
         runeRangeZh: '最高至 22# Um',
         runeRangeEn: 'Caps at 22# Um',
-        noteZh: '惡夢瘸子 (mlvl 58) 具備極佳的符文與暗金飾品產率，最高可出 22# Um。',
-        noteEn: 'Nightmare Council (mlvl 58) boasts great rune/ring rates up to 22# Um.'
+        noteZh: '惡夢瘸子 (mlvl 57) 具備極佳的符文與暗金飾品產率，最高可出 22# Um。',
+        noteEn: 'Nightmare Council (mlvl 57) boasts great rune/ring rates up to 22# Um.'
       },
       {
         difficulty: 'hell',
@@ -501,6 +509,7 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         difficulty: 'normal',
         labelZh: '全難度通用 (任務獎勵)',
         labelEn: 'All Difficulties (Quest Reward)',
+        minRuneNumber: 7,
         maxRuneNumber: 9,
         maxRuneNameZh: '9# 歐特 (Ort)',
         maxRuneNameEn: '9# Ort',
@@ -533,24 +542,24 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
     summaryEn: 'Revolutionary endgame mechanic introduced in Patch 2.5. Monster level scales dynamically with the game creator up to level 99, unlocking max-tier Rune TCs universally.',
     mechanicsZh: [
       '【怪物等級動態升級】：地獄難度下，恐怖區域怪物等級為房主等級 +2（小怪）、+4（精英）、+5（關底首領），最高上限達 99 級。',
-      '【全場景解鎖 33# 薩德】：只要房主達到 71+ 級，任何被選為恐區的場景（哪怕原本是第一章血腥荒地）小怪均能掉落 33# 薩德 (Zod)！',
+      '【低等場景也有 33# 薩德】：房主約 80 級起，任何被選為恐區的場景（哪怕原本是第一章鮮血荒地），一般小怪都有機會掉落 33# 薩德 (Zod)；勇士約 77 級起，精英約 76 級起。',
       '【破免板子加持】：恐區精英怪同時掉落對應屬性的「破免護身符 (Sunder Charms)」，進一步強化各流派在此無差別收割高符的能力。'
     ],
     mechanicsEn: [
       '[Dynamic Scaling]: Hell TZ monsters scale to Creator Level +2 (Regular), +4 (Champions), +5 (Bosses), capped at mlvl 99.',
-      '[Universal 33# Zod]: Once the creator is level 71+, every monster in a TZ can drop up to 33# Zod, even in Act 1 areas like Blood Moor.',
+      '[33# Zod Anywhere]: From about creator level 80, regular monsters in any TZ can drop 33# Zod, even in Act 1 areas like Blood Moor. Champions reach it at about 77 and uniques at about 76.',
       '[Sunder Charms]: Champions also drop Sundering Charms, breaking monster immunities and accelerating high rune farming.'
     ],
     drops: [
       {
         difficulty: 'hell',
-        labelZh: '地獄難度 (71+ 級)',
-        labelEn: 'Hell (Level 71+)',
+        labelZh: '地獄難度 (80+ 級)',
+        labelEn: 'Hell (Level 80+)',
         maxRuneNumber: 33,
         maxRuneNameZh: '33# 薩德 (Zod)',
         maxRuneNameEn: '33# Zod',
-        runeRangeZh: '全區怪物全面解鎖 1# ~ 33# 薩德 (Zod)',
-        runeRangeEn: 'All monsters unlocked for 1# ~ 33# Zod',
+        runeRangeZh: '一般小怪也能出到 33# 薩德 (Zod)',
+        runeRangeEn: 'Even regular monsters reach 33# Zod',
         noteZh: '結合 99 級經驗衝刺、破免護身符與全符文掉落，是現代 D2R 最受歡迎的終局農場。',
         noteEn: 'Combines level 99 progression, Sunder Charms, and universal max-tier rune drops for modern D2R endgame.'
       }
@@ -574,15 +583,15 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
     locationEn: 'Act 4 • Chaos Sanctuary (5 Seals & Star)',
     recommendedPlayerCountZh: '1~8 人，開封印全圖秒殺時人數越多收益越狂暴！',
     recommendedPlayerCountEn: '1-8 players; higher player count scales seal popping dramatically!',
-    summaryZh: '地獄 85 級殿堂級場景。擁有 3 組固定暗金首領群，全區怪物與迪亞布羅皆能掉落 33# 薩德，並可活用「開封印秒殺判定機制 (Seal Glitch)」瞬間收割全圖符文！',
-    summaryEn: 'Premier Level 85 area. Features 3 fixed superunique packs, drops up to 33# Zod across all monsters, and enables the legendary "Seal Popping" trick to instantly loot the entire map!',
+    summaryZh: '地獄 85 級殿堂級場景。擁有 3 組固定暗金首領群，一般怪物與迪亞布羅皆能掉落 33# 薩德，並可活用「開封印秒殺判定機制 (Seal Glitch)」瞬間收割全圖符文！',
+    summaryEn: 'Premier Level 85 area. Features 3 fixed superunique packs, drops up to 33# Zod from its random monsters and Diablo, and enables the legendary "Seal Popping" trick to instantly loot the entire map!',
     mechanicsZh: [
-      '【全區最高 33# 薩德】：混沌魔殿為 85 級場景，全區所有小怪、精英怪與迪亞布羅皆解鎖頂級 Runes 17 掉落池（最高出 33# Zod），盛產 30# Ber 與 31# Jah。',
+      '【全區最高 33# 薩德】：混沌魔殿為 85 級場景，全區所有小怪、精英怪與迪亞布羅皆解鎖頂級 Runes 17 掉落池（最高出 33# Zod；三個封印首領最高 32# Cham），盛產 30# Ber 與 31# Jah。',
       '【暴風施法者 (Storm Casters)】：此處飛行的暴風施法者與秘法聖殿幽靈同屬 Wraith 族群，永遠不掉落武器與防具，符文與寶石掉落率提升約 3~4 倍！',
       '【開封印秒殺機制 (Seal Popping)】：啟動 5 個封印並召喚迪亞布羅時，全場景剩餘未擊殺的怪物會被瞬間全滅。只要角色在開最後一個封印前的 6 秒內曾傳送飛過怪物身邊（引發怪物 Active 狀態），這些怪物死亡時會判定為角色擊殺，並完整噴出所有符文與物品！完全不受 MF 稀釋，堪稱全遊戲產出符文最快的密技。'
     ],
     mechanicsEn: [
-      '[alvl 85 Universal 33# Zod]: All regular monsters, champions, and Diablo drop from the top Runes 17 TC (up to 33# Zod), making Ber and Jah drops frequent.',
+      '[alvl 85 Universal 33# Zod]: All regular monsters, champions, and Diablo drop from the top Runes 17 TC (up to 33# Zod; the three seal bosses cap at 32# Cham), making Ber and Jah drops frequent.',
       '[Storm Casters (Ghost TC)]: Flying Storm Casters share the specter drop table (no weapons/armor), increasing rune and gem drop rates by ~3-4x!',
       '[Seal Popping Mechanic]: Breaking the 5th seal triggers a global kill wave that obliterates all remaining monsters. If the player teleported within vision of those packs within 6 seconds prior to seal activation, all monsters roll full drop tables credited to the player! Unaffected by MF, this is the fastest raw rune generator in the game.'
     ],
@@ -608,8 +617,8 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         maxRuneNameEn: '24# Ist',
         runeRangeZh: '迪亞布羅與小怪皆至 24# Ist',
         runeRangeEn: 'Diablo and regular monsters cap at 24# Ist',
-        noteZh: '惡夢迪亞布羅與場上的怪最高都是 24# Ist。',
-        noteEn: 'Nightmare Diablo and the monsters around him all cap at 24# Ist.'
+        noteZh: '惡夢迪亞布羅與場上的怪最高都是 24# Ist；三個封印首領最高 22# Um。',
+        noteEn: 'Nightmare Diablo and the random monsters cap at 24# Ist; the three seal bosses cap at 22# Um.'
       },
       {
         difficulty: 'hell',
@@ -618,10 +627,10 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         maxRuneNumber: 33,
         maxRuneNameZh: '33# 薩德 (Zod)',
         maxRuneNameEn: '33# Zod',
-        runeRangeZh: '全場景解鎖 1# ~ 33# 薩德 (Zod)',
-        runeRangeEn: 'All monsters drop up to 33# Zod',
-        noteZh: '全場景小怪與首領皆解鎖至 33# 薩德！出 Jah 與 Ber 的世界級打寶殿堂。',
-        noteEn: 'Universal drop cap up to 33# Zod across all monsters; world-class Jah & Ber farm.'
+        runeRangeZh: '迪亞布羅與小怪皆至 33# Zod，封印首領至 32# Cham',
+        runeRangeEn: 'Diablo and regular monsters cap at 33# Zod; seal bosses at 32# Cham',
+        noteZh: '小怪與迪亞布羅皆解鎖至 33# 薩德，三個封印首領最高 32# 查姆。出 Jah 與 Ber 的世界級打寶殿堂。',
+        noteEn: 'Random monsters and Diablo cap at 33# Zod, the three seal bosses at 32# Cham; world-class Jah & Ber farm.'
       }
     ],
     proTipsZh: [
@@ -798,6 +807,15 @@ export const RUNE_MILESTONE_BADGES: Record<number, RuneMilestoneBadge[]> = {
       sourceId: 'qual_kehk',
       detailZh: '第五章夸爾凱克救援固定獎勵，可直接做「古代人的誓約」。',
       detailEn: 'Act 5 Q2 reward; combines into Ancient\'s Pledge immediately.'
+    },
+    {
+      runeNumber: 8,
+      badgeType: 'special_cap',
+      badgeZh: 'LK箱(普通)上限',
+      badgeEn: 'LK Chests (Norm) Cap',
+      sourceId: 'lower_kurast',
+      detailZh: '普通難度下庫拉斯特超級寶箱最高可開出之符文。',
+      detailEn: 'Maximum drop cap for Normal Lower Kurast super chests.'
     }
   ],
   9: [
@@ -809,17 +827,6 @@ export const RUNE_MILESTONE_BADGES: Record<number, RuneMilestoneBadge[]> = {
       sourceId: 'qual_kehk',
       detailZh: '第五章夸爾凱克救援固定獎勵（7#+8#+9#）。',
       detailEn: 'Act 5 Q2 reward (Tal + Ral + Ort).'
-    }
-  ],
-  10: [
-    {
-      runeNumber: 10,
-      badgeType: 'special_cap',
-      badgeZh: 'LK箱(普通)上限',
-      badgeEn: 'LK Chests (Norm) Cap',
-      sourceId: 'lower_kurast',
-      detailZh: '普通難度下庫拉斯特超級寶箱最高可開出之符文。',
-      detailEn: 'Maximum drop cap for Normal Lower Kurast super chests.'
     }
   ],
   11: [
@@ -866,6 +873,17 @@ export const RUNE_MILESTONE_BADGES: Record<number, RuneMilestoneBadge[]> = {
       detailEn: 'Absolute ceiling of Nightmare Countess via regular monster drop table.'
     }
   ],
+  20: [
+    {
+      runeNumber: 20,
+      badgeType: 'special_cap',
+      badgeZh: 'LK箱(惡夢)上限',
+      badgeEn: 'LK Chests (NM) Cap',
+      sourceId: 'lower_kurast',
+      detailZh: '惡夢下庫拉斯特超級寶箱最高可開出之符文。',
+      detailEn: 'Maximum drop cap for Nightmare Lower Kurast super chests.'
+    }
+  ],
   22: [
     {
       runeNumber: 22,
@@ -875,15 +893,6 @@ export const RUNE_MILESTONE_BADGES: Record<number, RuneMilestoneBadge[]> = {
       sourceId: 'hellforge',
       detailZh: '惡夢地獄熔爐最高可敲出之符文（12# Sol ~ 22# Um 各 1/11 均等機率）。',
       detailEn: 'Maximum drop cap for Nightmare Hellforge quest (12# Sol ~ 22# Um, 1/11 each).'
-    },
-    {
-      runeNumber: 22,
-      badgeType: 'special_cap',
-      badgeZh: 'LK箱(惡夢)上限',
-      badgeEn: 'LK Chests (NM) Cap',
-      sourceId: 'lower_kurast',
-      detailZh: '惡夢下庫拉斯特超級寶箱最高可開出之符文。',
-      detailEn: 'Maximum drop cap for Nightmare Lower Kurast super chests.'
     }
   ],
   24: [
@@ -1374,7 +1383,7 @@ export const BOSS_RUNE_DROP_CAPS: BossRuneDropCap[] = [
     hellMaxRuneEn: '28# Lo',
     farmRoleZh: '暗金飾品來源・天生弱火',
     farmRoleEn: 'Unique Rings & Amulets • Fire Weakness',
-    proTipZh: '天生火抗為 -50%，火法、火德與火陷阱刺客可在數秒內熔化。惡夢與地獄為全遊戲掉落喬丹之石 (SOJ) 期望值最高之首領。',
+    proTipZh: '天生火抗為 -50%，火法、火德與火陷阱刺客可在數秒內熔化。惡夢與地獄為全遊戲掉落喬丹之石 (SOJ) 期望值最高、可重複擊殺之首領。',
     proTipEn: 'Natural -50% Fire Resistance melts to fire damage. Prime source for Stone of Jordan (SOJ) rings.'
   },
   {
@@ -1406,7 +1415,7 @@ export const BOSS_RUNE_DROP_CAPS: BossRuneDropCap[] = [
     act: 2,
     locationZh: '第二章・秘法聖殿 四向路徑終點之一',
     locationEn: 'Act 2 • Arcane Sanctuary, End of 1 of 4 paths',
-    mlvlHell: 83,
+    mlvlHell: 80,
     normalMaxRune: 4,
     normalMaxRuneZh: '4# 那夫 (Nef)',
     normalMaxRuneEn: '4# Nef',

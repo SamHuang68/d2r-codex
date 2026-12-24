@@ -71,7 +71,7 @@ for (const file of pages) {
 }
 // 每頁都有 <base>，程式裡的 <a href="#區塊"> 會連到網站首頁而不是頁內區塊；頁內跳轉要用按鈕加 scrollIntoView
 for (const f of fs.readdirSync('src', { recursive: true })) {
-  if (/\.tsx$/.test(f) && /<a\s[^>]*href=[{"'`]+#/.test(fs.readFileSync(path.join('src', f), 'utf8'))) bad.push(`src/${f}：<a href="#…"> 會跳到首頁`);
+  if (/\.tsx$/.test(f) && /\shref=(?:\{[^}\n]*?)?["'`]#/.test(fs.readFileSync(path.join('src', f), 'utf8'))) bad.push(`src/${f}：<a href="#…"> 會跳到首頁`);
 }
 if (bad.length) { console.error(`靜態頁連結檢查失敗（${bad.length} 處）：\n- ${bad.slice(0, 20).join('\n- ')}`); process.exit(1); }
 console.log(`靜態頁連結檢查通過：${pages.length} 個頁面、${links} 個連結都指到存在的頁面，都在 sitemap.xml 裡，且都有可解析的結構化資料與存在的分享預覽圖`);
