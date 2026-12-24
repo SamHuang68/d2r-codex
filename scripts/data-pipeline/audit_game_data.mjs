@@ -7,16 +7,16 @@ const dir = process.argv[2] || 'src/data/game';
 const d2dir = process.argv[3];
 const load = (n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
 const uniques = load('uniques.json'), setItems = load('setItems.json'), sets = load('sets.json'), runewords = load('runewords.json');
-const bases = load('bases.json'), props = load('properties.json');
+const bases = load('bases.json'), props = load('properties.json'), rollGroups = load('rollGroups.json');
 
 let failures = 0;
 const fail = (m) => { failures++; console.log('✗', m); };
 const ok = (m) => console.log('✓', m);
 
 // 1. 屬性可解析：除已知的「資料表本身未定義」之外，必須全部能對映到 properties.txt
-const KNOWN_UNDEFINED = new Set(['skilltab-war', 'roguesbow-affix1', 'magdam-rand', 'Gethit-skill']);
+const KNOWN_UNDEFINED = new Set(['Gethit-skill']);
 const unresolved = new Map();
-const scan = (label, it, list) => list.forEach((m) => { if (!props[m.code]) { const k = m.code; (unresolved.get(k) || unresolved.set(k, []).get(k)).push(`${label}:${it.nameEn}`); } });
+const scan = (label, it, list) => list.forEach((m) => { if (!props[m.code] && !rollGroups[m.code]) { const k = m.code; (unresolved.get(k) || unresolved.set(k, []).get(k)).push(`${label}:${it.nameEn}`); } });
 uniques.forEach((u) => scan('unique', u, u.mods));
 setItems.forEach((u) => { scan('setitem', u, u.mods); scan('setitem', u, u.setBonusByCount); });
 sets.forEach((s) => { scan('set', s, s.partial); scan('set', s, s.full); });

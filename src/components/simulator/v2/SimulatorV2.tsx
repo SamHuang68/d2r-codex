@@ -9,6 +9,8 @@ import { parseSharePayload, SHARE_QUERY_KEY } from '../../../data/profileShare';
 import type { EquippedItem } from '../../../engine/types';
 import { SkillTreeV2 } from './SkillTreeV2';
 import { GAME_SKILLS } from '../../../engine/skills';
+import { rollKey, rollOptions } from '../../../engine/modifiers';
+import { describeModifiers } from '../../../engine/describe';
 import { auraEffects, damageText, effectiveLevel, passiveMods, skillById, skillDamage, skillLevelsFrom, skillPointBudget, targetDamageText, type DamageOptions, type GameSkill, type SkillBonuses } from '../../../engine/skills';
 import { applyBuffs, buffCandidates } from '../../../engine/buffs';
 import { passiveSummary, skillEffectText } from '../../../engine/skillEffects';
@@ -381,6 +383,18 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
                   {onNavigateItem && selEq.entry.kind !== 'base' && <button type="button" onClick={() => onNavigateItem(selEq.entry.name)} className="d2-btn is-quiet" title={isEn ? 'View this item in the Codex; your build is autosaved and restored when you return' : '到百科頁查看這件物品（配裝會自動暫存，回來時還原）'}>{isEn ? "View Codex" : "在百科中查看"}</button>}
                   <button type="button" onClick={() => unequip(selected)} className="d2-btn is-danger">{isEn ? "Unequip" : "卸下"}</button>
                 </div>
+                {(() => {
+                  const rolls = selEq.entry.mods.map((m) => rollOptions(m.code)).find(Boolean);
+                  if (!rolls) return null;
+                  return (
+                    <label className="d2-lbl mt-2 w-full">{isEn ? 'Random Stat' : '隨機屬性'}
+                      <select value={selEq.randomRoll ?? ''} onChange={(e) => patchEquipped(selected, { randomRoll: e.target.value || undefined })} className="d2-select flex-1 min-w-0" aria-label={isEn ? 'Random Stat' : '隨機屬性'}>
+                        <option value="">{isEn ? '(Not selected; not included)' : '（尚未選擇，未計入）'}</option>
+                        {rolls.map((o) => <option key={rollKey(o)} value={rollKey(o)}>{describeModifiers([o], rollMax ? 1 : 0, level, isEn ? 'en' : 'zh').map((l) => l.text).join('')}</option>)}
+                      </select>
+                    </label>
+                  );
+                })()}
                 {(() => {
                   const rs = selEq.entry.mods.find((m) => m.code.toLowerCase() === 'skill-rand');
                   if (!rs) return null;

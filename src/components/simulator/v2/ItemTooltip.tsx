@@ -5,6 +5,7 @@ import { itemOwnStats } from '../../../engine/character';
 import { buildEngineItem } from '../../../engine/build';
 import { gameData } from '../../../engine/data';
 import { describeModifiers } from '../../../engine/describe';
+import { applyRoll, rollOptions } from '../../../engine/modifiers';
 import { skillByName } from '../../../engine/skills';
 import { useLanguage } from '../../../context/LanguageContext';
 import type { Equipped } from './types';
@@ -29,7 +30,8 @@ export const ItemTooltipBody: React.FC<BodyProps> = ({ eq, level, rollMax, attrs
   const e = eq.entry;
   const base = baseByCode.get(e.baseCode);
   const own = useMemo(() => itemOwnStats(gameData, buildEngineItem(eq, 'tip', rollMax), level, attrs), [eq, level, rollMax, attrs]);
-  const mods = describeModifiers(e.mods, rollMax ? 1 : 0, level, isEn ? 'en' : 'zh');
+  const rolled = applyRoll(e.mods, eq.randomRoll);
+  const mods = describeModifiers(rolled, rollMax ? 1 : 0, level, isEn ? 'en' : 'zh');
   const setDef = e.setId ? gameData.sets?.find((d) => d.id === e.setId) : undefined;
   const setMembers = useMemo(() => (e.setId ? getCatalog().filter((x) => x.kind === 'set' && x.setId === e.setId) : []), [e.setId]);
   const have = new Set(equippedSetNames ?? []); const setCount = have.size;
@@ -57,6 +59,7 @@ export const ItemTooltipBody: React.FC<BodyProps> = ({ eq, level, rollMax, attrs
       {mods.map((l, i) => <div key={i} className={`mod ${l.known ? '' : 'is-unknown'}`}>{l.text}</div>)}
       {e.kind === 'runeword' && e.sockets && <div className="hint">{isEn ? "Runeword: " : "符文之語："}{e.sockets.map(code => runeName(code, isEn)).join(' + ')}</div>}
       {e.mods.some((m) => m.code.toLowerCase() === 'skill-rand') && <div className="hint">{eq.randomSkill ? (isEn ? `Random Skill: ${(skillByName(eq.randomSkill) as any)?.nameEn ?? skillByName(eq.randomSkill)?.name ?? eq.randomSkill}` : `隨機技能：${skillByName(eq.randomSkill)?.name ?? eq.randomSkill}`) : (isEn ? 'Random skill not chosen yet; bonus not included' : '尚未選擇隨機技能，該項加成未計入')}</div>}
+      {rolled.some((m) => rollOptions(m.code)) && <div className="hint">{isEn ? 'Random stat not chosen yet; bonus not included' : '尚未選擇抽到哪一條隨機屬性，該項加成未計入'}</div>}
       {setDef && (
         <div className="set-block">
           <div className="t-set">{isEn ? (setDef.nameEn ?? setDef.name ?? e.setName) : (setDef.name ?? e.setName)} ({setCount}/{setDef.size})</div>

@@ -1,5 +1,6 @@
 import { CLASS_ZH, findEntry, findSocketable, withBase, type CatalogEntry } from '../engine/catalog';
 import { skillById, skillByName } from '../engine/skills';
+import { rollKey, rollOptions } from '../engine/modifiers';
 import { customEntry, validateCustomDef, type CustomItemDef } from '../engine/customItem';
 import { DEFAULT_MERC, MERC_SLOTS, type Alloc, type Difficulty, type DollSlot, type Equipped, type EquippedMap, type MercState, type Quests } from '../components/simulator/v2/types';
 
@@ -26,7 +27,7 @@ export interface SimSnapshot {
 export interface ApplyParts { gear: boolean; skills: boolean; character: boolean }
 export const ALL_PARTS: ApplyParts = { gear: true, skills: true, character: true };
 
-interface SavedItem { id: string; baseCode?: string; ethereal?: boolean; sockets?: string[]; socketCount?: number; randomSkill?: string; /** 自訂飾品：整份定義存進去（目錄裡找不到它） */ custom?: CustomItemDef }
+interface SavedItem { id: string; baseCode?: string; ethereal?: boolean; sockets?: string[]; socketCount?: number; randomSkill?: string; randomRoll?: string; /** 自訂飾品：整份定義存進去（目錄裡找不到它） */ custom?: CustomItemDef }
 type SavedMerc = { on: boolean; id: number; level: number; equipped: Partial<Record<DollSlot, SavedItem>> };
 type SavedData = Omit<SimSnapshot, 'equipped' | 'charms' | 'merc'> & { equipped: Partial<Record<DollSlot, SavedItem>>; charms: SavedItem[]; merc?: SavedMerc };
 
@@ -34,7 +35,7 @@ export interface SavedProfile { v: 1; id: string; name: string; savedAt: number;
 
 const KEY = 'd2sim.profiles.v1';
 
-const saveItem = (eq: Equipped): SavedItem => ({ id: eq.entry.id, baseCode: eq.entry.baseCode, ethereal: eq.ethereal || undefined, sockets: eq.sockets?.length ? eq.sockets : undefined, socketCount: eq.socketCount, randomSkill: eq.randomSkill, custom: eq.entry.custom });
+const saveItem = (eq: Equipped): SavedItem => ({ id: eq.entry.id, baseCode: eq.entry.baseCode, ethereal: eq.ethereal || undefined, sockets: eq.sockets?.length ? eq.sockets : undefined, socketCount: eq.socketCount, randomSkill: eq.randomSkill, randomRoll: eq.randomRoll, custom: eq.entry.custom });
 
 /** 畫面狀態 → 存檔：只存物品 id 與玩家的選擇，不存整份資料 */
 export function toSavedData(s: SimSnapshot): SavedData {
@@ -60,7 +61,7 @@ function restoreItem(it: SavedItem, errors: string[], isEn = false): Equipped | 
   if (!entry) { errors.push((isEn ? `Item "${it.id}" was not found (the game data version may differ)` : `找不到物品「${it.id}」（遊戲資料版本可能不同）`)); return undefined; }
   if (it.baseCode && it.baseCode !== entry.baseCode) entry = withBase(entry, it.baseCode);
   const sockets = it.sockets?.filter((id) => { const ok = Boolean(findSocketable(id)); if (!ok) errors.push((isEn ? `Socketable "${id}" was not found` : `找不到鑲嵌物「${id}」`)); return ok; });
-  return { entry, ethereal: it.ethereal, sockets: sockets?.length ? sockets : undefined, socketCount: it.socketCount, randomSkill: it.randomSkill && skillByName(it.randomSkill) ? it.randomSkill : undefined };
+  return { entry, ethereal: it.ethereal, sockets: sockets?.length ? sockets : undefined, socketCount: it.socketCount, randomSkill: it.randomSkill && skillByName(it.randomSkill) ? it.randomSkill : undefined, randomRoll: entry.mods.some((m) => rollOptions(m.code)?.some((o) => rollKey(o) === it.randomRoll)) ? it.randomRoll : undefined };
 }
 
 /** 存檔 → 畫面狀態；任何找不到的項目都會列入 errors，不會悄悄丟掉 */
@@ -94,7 +95,8 @@ function cleanItem(v: unknown, where: string, isEn = false): SavedItem | string 
   let custom: CustomItemDef | undefined;
   if (v.custom !== undefined) { const c = validateCustomDef(v.custom, isEn); if (typeof c === 'string') return `${where}：${c}`; custom = c; }
   if (v.randomSkill !== undefined && typeof v.randomSkill !== 'string') return (isEn ? `${where}: random skill must be text` : `${where}的隨機技能不是文字`);
-  return { custom, randomSkill: v.randomSkill as string | undefined, id: v.id, baseCode: v.baseCode as string | undefined, ethereal: v.ethereal === true || undefined, sockets: v.sockets as string[] | undefined, socketCount: v.socketCount === undefined ? undefined : int(v.socketCount, 0, 6, 0) };
+  if (v.randomRoll !== undefined && typeof v.randomRoll !== 'string') return (isEn ? `${where}: random stat must be text` : `${where}的隨機屬性不是文字`);
+  return { custom, randomSkill: v.randomSkill as string | undefined, randomRoll: v.randomRoll as string | undefined, id: v.id, baseCode: v.baseCode as string | undefined, ethereal: v.ethereal === true || undefined, sockets: v.sockets as string[] | undefined, socketCount: v.socketCount === undefined ? undefined : int(v.socketCount, 0, 6, 0) };
 }
 
 /** 檢查存檔／匯入內容的結構，不信任外部文字。結構不合就回傳原因（不會丟例外，也不會讓壞資料流進畫面） */

@@ -1,3 +1,4 @@
+import rollGroupsJson from '../data/game/rollGroups.json';
 import type { Modifier, PropertyDef, StatEntry } from './types';
 
 /** 不產生角色數值的 modifier func（充能、不可破壞、無形、召喚、狀態）。僅記錄，不算「未處理」 */
@@ -34,6 +35,14 @@ function propertyOf(props: Record<string, PropertyDef>, code: string): PropertyD
   return m.get(code.toLowerCase());
 }
 
+/** 掉落時抽一條的屬性組（propertygroups.txt）：物品上只寫一個代碼，實際是其中一條。例如怨靈步伐的 skilltab-war 是術士三系技能抽一系 */
+const ROLL_GROUPS = rollGroupsJson as unknown as Record<string, Modifier[]>;
+export const rollOptions = (code: string): Modifier[] | undefined => ROLL_GROUPS[code];
+/** 一種抽選結果的識別字（存檔用），例如 skilltab:21、extra-fire */
+export const rollKey = (m: Modifier): string => (m.par === undefined ? m.code : `${m.code}:${m.par}`);
+/** 把抽選的屬性換成使用者選的那一條；沒選或識別字不符就維持原代碼（不計入） */
+export const applyRoll = (mods: Modifier[], key?: string): Modifier[] => (key ? mods.map((m) => rollOptions(m.code)?.find((o) => rollKey(o) === key) ?? m) : mods);
+
 /** 隨機屬性的決定者：遊戲裡是掉落時骰出來的，模擬器改由使用者／角色決定 */
 export interface ResolveContext {
   /** 目前角色的職業編號（CLASS_INDEX）。隨機職業技能（地獄火炬）依此計算 */
@@ -43,6 +52,7 @@ export interface ResolveContext {
 }
 
 export function resolveModifier(m: Modifier, props: Record<string, PropertyDef>, roll = 1, ctx: ResolveContext = {}): ResolveResult {
+  if (rollOptions(m.code)) return { entries: [], note: '隨機擇一的屬性：尚未選擇抽到哪一條，未計入' };
   const def = propertyOf(props, m.code);
   if (!def) return { entries: [], unresolved: `未定義屬性 ${m.code}` };
   const code = m.code.toLowerCase();

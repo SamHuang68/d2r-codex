@@ -42,15 +42,18 @@ const missingZh = new Set();
 const needZh = (key, label) => { const v = zh(key); if (!v) missingZh.add(`${label}:${key}`); return v; };
 
 // 屬性組（propertygroups.txt）：一個代碼代表好幾條屬性。PickMode 0＝全部生效，直接展開成個別屬性（3.4 永恆的 eternity-update）；
-// 其餘 PickMode 是掉落時從幾條裡抽，不能展開，維持原代碼由描述層處理
-const propertyGroups = new Map(tsv('propertygroups.txt').filter((r) => r.PickMode === '0').map((r) => [r.code, [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => r[`Prop${i}`]).map((i) => {
-  if (r[`ParMin${i}`] !== r[`ParMax${i}`]) throw new Error(`屬性組 ${r.code} 的參數是範圍，目前不支援`);
-  const m = { code: r[`Prop${i}`] };
-  if (r[`ParMin${i}`] !== undefined) m.par = num(r[`ParMin${i}`]);
-  if (r[`ModMin${i}`] !== undefined) m.min = num(r[`ModMin${i}`]);
-  if (r[`ModMax${i}`] !== undefined) m.max = num(r[`ModMax${i}`]);
-  return m;
-})]));
+// 其餘 PickMode 是掉落時抽一條，不能展開：維持原代碼，可能的結果寫進 rollGroups.json（引擎 modifiers.ts 與描述層讀它）。
+// 參數是範圍時（怨靈步伐的 skilltab 21～23），範圍內每個值各是一種結果
+const groupRows = tsv('propertygroups.txt').filter((r) => r.code);
+const groupMods = (r) => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => r[`Prop${i}`]).flatMap((i) => {
+  const lo = num(r[`ParMin${i}`]); const hi = num(r[`ParMax${i}`]);
+  const m = { min: num(r[`ModMin${i}`]), max: num(r[`ModMax${i}`]) };
+  if (lo === hi) return [{ code: r[`Prop${i}`], par: lo, ...m }];
+  if (r.PickMode === '0' || typeof lo !== 'number' || typeof hi !== 'number') throw new Error(`屬性組 ${r.code} 的參數是範圍，目前不支援`);
+  return Array.from({ length: hi - lo + 1 }, (_, k) => ({ code: r[`Prop${i}`], par: lo + k, ...m }));
+});
+const propertyGroups = new Map(groupRows.filter((r) => r.PickMode === '0').map((r) => [r.code, groupMods(r)]));
+const rollGroups = Object.fromEntries(groupRows.filter((r) => r.PickMode !== '0').map((r) => [r.code, groupMods(r)]));
 
 // 屬性（modifier）：prop / par / min / max
 function mods(row, n, pre = 'prop', parK = 'par', minK = 'min', maxK = 'max', suffix = '') {
@@ -68,7 +71,7 @@ function mods(row, n, pre = 'prop', parK = 'par', minK = 'min', maxK = 'max', su
   return out;
 }
 const usedProps = new Set();
-const track = (list) => { list.forEach((m) => usedProps.add(m.code)); return list; };
+const track = (list) => { list.forEach((m) => { usedProps.add(m.code); (rollGroups[m.code] ?? []).forEach((o) => usedProps.add(o.code)); }); return list; };
 
 // --- itemtypes（含祖先與職業限定）---
 const itemtypesRaw = tsv('itemtypes.txt').filter((r) => r.Code);
@@ -280,7 +283,7 @@ for (const p of propRows) {
   for (let i = 1; i <= 7; i++) if (p[`func${i}`] !== undefined || p[`stat${i}`]) parts.push({ func: num(p[`func${i}`]), stat: p[`stat${i}`], set: num(p[`set${i}`]), val: num(p[`val${i}`]) });
   properties[p.code] = { id: num(p['*Id']), parts, tooltip: p['*Tooltip'] };
 }
-const missingProps = [...usedProps].filter((c) => !properties[c]);
+const missingProps = [...usedProps].filter((c) => !properties[c] && !rollGroups[c]);
 const statCols = ['Stat', '*ID', 'Signed', 'Send Bits', 'Save Bits', 'Save Add', 'Save Param Bits', 'op', 'op param', 'op base', 'op stat1', 'op stat2', 'op stat3', 'direct', 'maxstat',
   'descpriority', 'descfunc', 'descval', 'descstrpos', 'descstrneg', 'descstr2', 'dgrp', 'dgrpfunc', 'dgrpval', 'dgrpstrpos', 'dgrpstrneg', 'dgrpstr2'];
 const stats = {};
@@ -499,7 +502,7 @@ const meta = { generator: 'scripts/data-pipeline/build_game_data.mjs', gameVersi
 const write = (n, d) => fs.writeFileSync(path.join(outDir, n), JSON.stringify(d));
 write('meta.json', meta); write('itemtypes.json', itemtypes); write('bases.json', bases); write('uniques.json', uniques);
 write('gems.json', gems); write('sets.json', sets); write('setItems.json', setItems); write('runewords.json', runewords);
-write('properties.json', properties); write('stats.json', stats); write('statStrings.zhTW.json', statStrings);
+write('properties.json', properties); write('rollGroups.json', rollGroups); write('stats.json', stats); write('statStrings.zhTW.json', statStrings);
 write('charstats.json', charstats); write('skills.json', skills); write('skillNames.json', skillNames); write('skillTabs.json', skillTabs); write('skillTabsEn.json', skillTabsEn); write('inventory.json', inventory); write('uiCategories.json', uiCategories); write('itemSkills.json', itemSkills); write('skillCalc.json', skillCalcFns); write('hireling.json', hireling); write('summons.json', summonMonsters); write('monsters.json', monsters); write('areas.json', areas); write('drops.json', drops); write('affixes.json', affixes); write('shrines.json', shrines); write('experience.json', experience); write('cube.json', cube); if (animations) write('animations.json', animations);
 
 console.log(JSON.stringify(meta.counts));
