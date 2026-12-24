@@ -6,6 +6,7 @@ import { RuneData } from '../types';
 import { gameData } from '../engine/data';
 import { overlay } from './codex/common';
 import { modLines } from './codex/itemLines';
+import { lazyFields } from './codex/lazy';
 
 const gemByCode = new Map(gameData.gems.map((g) => [g.code, g]));
 
@@ -53,20 +54,24 @@ export const RUNES_DATA: RuneData[] = gameData.bases
     const gem = gemByCode.get(b.code);
     const text = (mods: NonNullable<typeof gem>['weapon'] | undefined) => (mods ?? []).length ? modLines(mods ?? [], undefined, { coldLength: true }).join(', ') : '';
     const enInfo = RUNE_EFFECTS_EN[number];
-    return {
+    return lazyFields<RuneData>({
       number,
       name: b.name.replace(/^符文[：:]/, ''),
       nameEn: (b.nameEnUS ?? b.nameEn).replace(/ Rune$/, ''),
-      weaponEffect: text(gem?.weapon),
+      weaponEffect: '',
       weaponEffectEn: enInfo?.w,
-      armorHelmEffect: text(gem?.armor),
+      armorHelmEffect: '',
       armorHelmEffectEn: enInfo?.a,
-      shieldEffect: text(gem?.shield),
+      shieldEffect: '',
       shieldEffectEn: enInfo?.s,
       requiredLevel: b.levelReq ?? 0,
       cubeRecipe: overlay.runes[number]?.cubeRecipe,
       cubeRecipeEn: enInfo?.cube,
-    };
+    }, {
+      weaponEffect: () => text(gem?.weapon),
+      armorHelmEffect: () => text(gem?.armor),
+      shieldEffect: () => text(gem?.shield),
+    });
   });
 
 /** 依符文編號（1–33）查找單一來源的遊戲官方符文名稱與資料 */

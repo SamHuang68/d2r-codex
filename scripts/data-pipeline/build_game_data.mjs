@@ -385,10 +385,12 @@ const monsterIds = new Set(monsters.map((m) => m.id));
 // 亞瑞特山巔只有地圖上放好的三位古代野蠻人，沒有隨機怪：標成 fixed，只當怪物的「出現場景」，不列進場景清單與掉落表
 const ARREAT_SUMMIT = 120;
 const unpopulated = new Set(tsv('lvlprest.txt').filter((r) => r.LevelId !== '0' && r.Populate === '0').map((r) => num(r.LevelId)));
+// packs：每一場隨機產生的精英與勇士隊伍數，三個難度各 [最少, 最多]
+const packs = (r) => { const lo = triple(r, 'MonUMin', 0); const hi = triple(r, 'MonUMax', 0); return lo.map((x, d) => [x, hi[d]]); };
 const areas = tsv('levels.txt').filter((r) => r.LevelName && !unpopulated.has(num(r.Id))).map((r) => {
   const hellOnly = KEY_AREAS.includes(num(r.Id));
   const list = (pre) => { const out = []; for (let i = 1; i <= 25; i++) { const id = r[`${pre}${i}`]; if (id && monsterIds.has(id) && !out.includes(id)) out.push(id); } return out; };
-  return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [hellOnly ? [] : list('mon'), hellOnly ? [] : list('nmon'), list('nmon')], elite: hellOnly ? [] : list('umon'), fixed: num(r.Id) === ARREAT_SUMMIT || undefined };
+  return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [hellOnly ? [] : list('mon'), hellOnly ? [] : list('nmon'), list('nmon')], elite: hellOnly ? [] : list('umon'), ...(num(r.Id) === ARREAT_SUMMIT ? { fixed: true } : { packs: packs(r) }) };
 }).filter((a) => a.mon.some((l) => l.length));
 // --- 掉落表（見 lib/drops.mjs）---
 const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas.filter((a) => !a.fixed) });

@@ -1,13 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import dropsJson from '../../data/game/drops.json';
-import { AREAS, areaNameEn, monsterById, type Diff } from '../../data/codex/monsters';
-import { dropSources, type DropData, type DropTarget } from '../../engine/drops';
+import { AREAS, monsterById, type Diff } from '../../data/codex/monsters';
+import { dropSources, type DropOptions, type DropTarget } from '../../engine/drops';
 import { useLanguage } from '../../context/LanguageContext';
 import { actZh } from '../../utils/actLabel';
+import { AREA, DROP_DATA as DATA, DropOptionsBar, NAMED, useDropLabels } from './dropDisplay';
 
-const DATA = dropsJson as unknown as DropData;
-const NAMED = new Map(DATA.named.map((n) => [n.id, n]));
-const AREA = new Map(AREAS.map((a) => [a.id, a]));
 const TOP = 8;
 
 /** 一般怪物完全不會掉的東西，各自從哪裡來 */
@@ -22,9 +19,9 @@ const originOf = (t: (zh: string, en: string) => string, { kind, code }: DropTar
 /** 掉落地點與機率：首領與有名字的精英一份、各場景的隨機怪一份，都由機率高排到低。資料與規則見 engine/drops.ts。inPanel＝放在符文提示框裡，標題降為小標 */
 export const DropSources: React.FC<{ target: DropTarget; inPanel?: boolean }> = ({ target, inPanel }) => {
   const { t, isEn } = useLanguage();
-  const [diff, setDiff] = useState<Diff>(2);
-  const [players, setPlayers] = useState(1);
-  const [mf, setMf] = useState(0);
+  const { odds, areaLabel, place } = useDropLabels();
+  const [opts, setOpts] = useState<DropOptions>({ diff: 2, players: 1, mf: 0 });
+  const { diff, players, mf } = opts;
   const [all, setAll] = useState({ named: false, areas: false });
   const { kind, code } = target; const gameId = target.kind === 'rune' ? 0 : target.gameId;
   // 換一件東西時清單收回來；難度、人數與尋寶率沿用
@@ -35,16 +32,6 @@ export const DropSources: React.FC<{ target: DropTarget; inPanel?: boolean }> = 
     const now = at(diff);
     return { ...now, never: empty(now) && ([0, 1, 2] as Diff[]).every((d) => d === diff || empty(at(d))) };
   }, [kind, code, gameId, diff, players, mf]);
-  /** 平均幾隻掉一件；不會掉的顯示破折號 */
-  const odds = (p: number) => (p ? t('1：', '1 in ') + (1 / p < 10 ? +(1 / p).toFixed(1) : Math.round(1 / p).toLocaleString('en-US')) : '—');
-  const areaLabel = (id: number) => {
-    const a = AREA.get(id); const [zh, en] = DATA.extraAreas[id] ?? [];
-    return isEn ? (a ? areaNameEn(a) : en) : (a?.name ?? zh ?? (a && areaNameEn(a)));
-  };
-  const place = (id: number, level: number) => {
-    const act = AREA.get(id)?.act ?? DATA.extraAreas[id]?.[2];
-    return [areaLabel(id), act && (isEn ? `Act ${act}` : actZh(act)), isEn ? `Lv ${level}` : `怪物等級 ${level}`].filter(Boolean).join(isEn ? ', ' : '・');
-  };
   // 收合後按鈕會往上移一大段，把它帶回畫面中間
   const toggle = (k: 'named' | 'areas', btn: HTMLElement) => { setAll({ ...all, [k]: !all[k] }); if (all[k]) requestAnimationFrame(() => btn.scrollIntoView({ block: 'center' })); };
   const more = (k: 'named' | 'areas', n: number) => n > TOP && (
@@ -67,21 +54,7 @@ export const DropSources: React.FC<{ target: DropTarget; inPanel?: boolean }> = 
   return (
     <section aria-label={title} className={inPanel ? 'border-t border-sanctuary-700 pt-3 space-y-3' : 'd2-sec'}>
       {inPanel ? <h4 className="text-sanctuary-400">{title}</h4> : <h2 className="d2-h2">{title}</h2>}
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 text-sm text-sanctuary-400">
-        <div className="d2-seg" role="group" aria-label={t('難度', 'Difficulty')}>
-          {([0, 1, 2] as Diff[]).map((d) => <button key={d} type="button" aria-pressed={diff === d} onClick={() => setDiff(d)}>{t(['普通', '惡夢', '地獄'][d], ['Normal', 'Nightmare', 'Hell'][d])}</button>)}
-        </div>
-        <label className="flex items-center gap-2">
-          {t('遊戲人數', 'Players')}
-          <select value={players} onChange={(e) => setPlayers(+e.target.value)} className="d2-field">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n}>{n}</option>)}</select>
-        </label>
-        {kind !== 'rune' && (
-          <label className="flex items-center gap-2">
-            {t('尋寶率', 'Magic Find')}
-            <input type="number" inputMode="numeric" min={0} max={2000} step={1} value={mf || ''} placeholder="0" onChange={(e) => setMf(Math.min(2000, Math.max(0, Math.trunc(+e.target.value) || 0)))} className="d2-field w-24" />%
-          </label>
-        )}
-      </div>
+      <DropOptionsBar value={opts} onChange={setOpts} noMf={kind === 'rune'} />
 
       {!named.length && !areas.length ? (
         <p className="text-sm text-sanctuary-200">{t('這個難度不會掉，請換別的難度。', 'Nothing drops this on this difficulty. Try another one.')}</p>

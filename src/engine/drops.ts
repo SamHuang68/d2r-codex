@@ -39,10 +39,12 @@ export interface DropData {
 }
 export type DropTarget = { kind: 'unique' | 'set'; code: string; gameId: number } | { kind: 'rune'; code: string };
 export interface DropOptions { diff: Diff; players: number; mf: number }
+/** 計算時用的掉落表、怪物等級、是不是首領 */
+export type DropFrom = [tc: number | null | undefined, mlvl: number, boss: boolean];
 /** 首領與有名字的精英；quest＝任務還沒完成時的掉落表 */
-export interface NamedSource { id: string; quest: boolean; area: number; level: number; p: number }
-/** 一個場景裡的隨機怪：每一類取最容易掉的那一種，0＝不會掉。count＝同名、同等級、機率也相同的場景有幾個（七座塔拉夏的古墓） */
-export interface AreaSource { area: number; count: number; level: number; normal: number; champion: number; unique: number }
+export interface NamedSource { id: string; quest: boolean; area: number; level: number; p: number; from: DropFrom }
+/** 一個場景裡的隨機怪：每一類取最容易掉的那一種，0＝不會掉。count＝同名、同等級、機率也相同的場景有幾個（七座塔拉夏的古墓）；from＝最容易掉的那種精英 */
+export interface AreaSource { area: number; count: number; level: number; normal: number; champion: number; unique: number; from: DropFrom }
 
 const MAX_DROPS = 6;
 /** state[k]＝「已經掉了 k 件、其中沒有要找的」的機率 */
@@ -78,6 +80,22 @@ function noDropOf(noDrop: number, sum: number, players: number): number {
   return noDrop && n > 1 ? Math.floor(sum / (((noDrop + sum) / noDrop) ** n - 1)) : noDrop;
 }
 
+/** 一張掉落表抽一次：[落空的機率, 抽中各項目的機率…]，後者和 items 的順序相同 */
+function weights(noDrop: number, items: (number | string | null)[], players: number): number[] {
+  let sum = 0;
+  for (let k = 1; k < items.length; k += 2) sum += items[k] as number;
+  const empty = noDropOf(noDrop, sum, players);
+  return [empty / (sum + empty), ...items.filter((_, k) => k % 2).map((w) => (w as number) / (sum + empty))];
+}
+
+/** 依怪物等級升到同組裡等級夠的最高一張 */
+function upgrade(data: DropData, i: number, mlvl: number): number {
+  const [group, level] = data.tc[i];
+  let best = i;
+  if (group && level < mlvl) data.tc.forEach((r, j) => { if (r[0] === group && r[1] <= mlvl && r[1] > data.tc[best][1]) best = j; });
+  return best;
+}
+
 /** 同一件目標、同一組設定共用一個計算器（中間結果會重複使用） */
 export function createDropCalculator(data: DropData, target: DropTarget, opts: DropOptions) {
   // 只有這些項目可能掉出目標；其餘當成「掉了別的東西」
@@ -87,14 +105,6 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
     if (me) share.set(group, me[1] / list.reduce((a, x) => a + x[1], 0));
   }
   share.set(target.code, 1);
-
-  /** 一張掉落表抽一次：[落空的機率, 抽中各項目的機率…]，後者和 items 的順序相同 */
-  const weights = (noDrop: number, items: (number | string | null)[]): number[] => {
-    let sum = 0;
-    for (let k = 1; k < items.length; k += 2) sum += items[k] as number;
-    const empty = noDropOf(noDrop, sum, opts.players);
-    return [empty / (sum + empty), ...items.filter((_, k) => k % 2).map((w) => (w as number) / (sum + empty))];
-  };
 
   // 絕大多數項目只會「什麼都沒掉」或「掉一件」，用 [沒掉, 掉了別的] 兩個數字就夠，剩下的機率就是掉出目標。
   // 會抽好幾次的掉落表（首領、勇士、精英、女伯爵）沒有這個值，傳回 null
@@ -108,7 +118,7 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
     const key = `${item},${mlvl},${bU},${bS}`;
     let out = memo.get(key);
     if (out === undefined) {
-      const [empty, ...w] = weights(noDrop, items);
+      const [empty, ...w] = weights(noDrop, items, opts.players);
       out = w.reduce<[number, number] | null>((acc, x, k) => {
         const one = acc && single(items[k * 2], mlvl, bU, bS);
         return acc && one && [acc[0] + x * one[0], acc[1] + x * one[1]];
@@ -129,7 +139,7 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
       for (let k = 0; k * 2 < items.length; k++) for (let n = items[k * 2 + 1] as number; n > 0 && left > 0; n--, left--) v = next(v, k);
       return v;
     }
-    const [empty, ...w] = weights(noDrop, items);
+    const [empty, ...w] = weights(noDrop, items, opts.players);
     for (let n = 0; n < picks; n++) {
       const parts = w.map((_, k) => next(v, k));
       v = v.map((x, j) => x * empty + w.reduce((a, y, k) => a + y * parts[k][j], 0));
@@ -137,13 +147,6 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
     return v;
   };
 
-  /** 依怪物等級升到同組裡等級夠的最高一張 */
-  const upgrade = (i: number, mlvl: number): number => {
-    const [group, level] = data.tc[i];
-    let best = i;
-    if (group && level < mlvl) data.tc.forEach((r, j) => { if (r[0] === group && r[1] <= mlvl && r[1] > data.tc[best][1]) best = j; });
-    return best;
-  };
   /** boss＝monstats 標成首領的怪物，掉落表不升級。同一種怪會在很多場景出現，算過的直接沿用 */
   const done = new Map<string, number>();
   return (tc: number | null | undefined, mlvl: number, boss = false): number => {
@@ -152,7 +155,7 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
     let p = done.get(key);
     if (p === undefined) {
       const start: State = [1, ...Array<number>(MAX_DROPS).fill(0)];
-      p = 1 - drop(start, opts.diff > 0 && !boss ? upgrade(tc, mlvl) : tc, mlvl, 0, 0).reduce((a, x) => a + x, 0);
+      p = 1 - drop(start, opts.diff > 0 && !boss ? upgrade(data, tc, mlvl) : tc, mlvl, 0, 0).reduce((a, x) => a + x, 0);
       if (p < 1e-12) p = 0;
       done.set(key, p);
     }
@@ -160,34 +163,160 @@ export function createDropCalculator(data: DropData, target: DropTarget, opts: D
   };
 }
 
+export type ItemTarget = Extract<DropTarget, { gameId: number }>;
+/**
+ * 一次看整份清單：打倒一隻，平均會掉出幾件清單裡的東西（各件機率的總和）。
+ * 規則與 createDropCalculator 相同；差別是只走一次掉落表，記下每種底材平均掉幾件，再乘上清單裡各件的機率，幾百件一起算也不必逐件重算。
+ * 費時的部分只和 opts 有關，清單裡勾掉幾件之後用 pick 重新加總即可。
+ * 同一件掉兩次會算兩次，所以比「至少掉一件」的機率略高；暗金與套裝的機率都很低，差距可以忽略。
+ */
+export function createListCalculator(data: DropData, targets: ItemTarget[], opts: DropOptions) {
+  const byBase = new Map<string, ItemTarget[]>();
+  for (const t of targets) { const l = byBase.get(t.code); if (l) l.push(t); else byBase.set(t.code, [t]); }
+  /** 分組或單一底材裡，清單有的底材與它佔的比例 */
+  const basesOf = new Map<string, [string, number][]>([...byBase.keys()].map((c) => [c, [[c, 1]]]));
+  for (const [group, list] of Object.entries(data.auto)) {
+    const sum = list.reduce((a, x) => a + x[1], 0);
+    const mine = list.filter(([c]) => byBase.has(c)).map(([c, w]): [string, number] => [c, w / sum]);
+    if (mine.length) basesOf.set(group, mine);
+  }
+
+  /** 項目,暗金加成,套裝加成 → 平均掉幾件 */
+  type Leaves = Map<string, number>;
+  const into = (to: Leaves, from: Leaves, x: number) => { for (const [k, v] of from) to.set(k, (to.get(k) ?? 0) + v * x); };
+  // 只抽一次的掉落表：[落空的機率, 各底材的機率]；會抽好幾次的傳回 null
+  const memo = new Map<string, [number, Leaves] | null>();
+  const single = (item: number | string | null, bonusU: number, bonusS: number): [number, Leaves] | null => {
+    if (item === null) return [1, new Map()];
+    if (typeof item === 'string') return [0, new Map(basesOf.has(item) ? [[`${item},${bonusU},${bonusS}`, 1]] : [])];
+    const [, , picks, u, s, noDrop, items] = data.tc[item];
+    if (picks !== 1) return null;
+    const bU = Math.max(bonusU, u); const bS = Math.max(bonusS, s);
+    const key = `${item},${bU},${bS}`;
+    let out = memo.get(key);
+    if (out === undefined) {
+      const [empty, ...w] = weights(noDrop, items, opts.players);
+      out = [empty, new Map()];
+      for (let k = 0; k < w.length && out; k++) {
+        const one = single(items[k * 2], bU, bS);
+        if (one) { out[0] += w[k] * one[0]; into(out[1], one[1], w[k]); } else out = null;
+      }
+      memo.set(key, out);
+    }
+    return out;
+  };
+  /** v[k]＝「已經掉了 k 件」的機率；滿 6 件之後就不再掉。x＝走到這裡的機率，傳回掉完之後的 v */
+  const drop = (v: State, item: number | string | null, bonusU: number, bonusS: number, got: Leaves, x: number): State => {
+    const one = single(item, bonusU, bonusS);
+    if (one) {
+      into(got, one[1], x * v.slice(0, MAX_DROPS).reduce((a, y) => a + y, 0));
+      return v.map((y, k) => (k < MAX_DROPS ? y * one[0] : y) + (k ? v[k - 1] * (1 - one[0]) : 0));
+    }
+    const [, , picks, u, s, noDrop, items] = data.tc[item as number];
+    const next = (y: State, k: number, p: number) => drop(y, items[k * 2], Math.max(bonusU, u), Math.max(bonusS, s), got, p);
+    if (picks < 0) {
+      let left = -picks;
+      for (let k = 0; k * 2 < items.length; k++) for (let n = items[k * 2 + 1] as number; n > 0 && left > 0; n--, left--) v = next(v, k, x);
+      return v;
+    }
+    const [empty, ...w] = weights(noDrop, items, opts.players);
+    for (let n = 0; n < picks; n++) {
+      const parts = w.map((p, k) => next(v, k, x * p));
+      v = v.map((y, j) => y * empty + w.reduce((a, p, k) => a + p * parts[k][j], 0));
+    }
+    return v;
+  };
+
+  const leaves = new Map<number, Leaves>();
+  /** 這張掉落表平均掉出哪些底材、各幾件（和怪物等級無關，所以只算一次） */
+  const leavesOf = (tc: number, mlvl: number, boss: boolean): Leaves => {
+    const top = opts.diff > 0 && !boss ? upgrade(data, tc, mlvl) : tc;
+    let got = leaves.get(top);
+    if (!got) { got = new Map(); drop([1, ...Array<number>(MAX_DROPS).fill(0)], top, 0, 0, got, 1); leaves.set(top, got); }
+    return got;
+  };
+  /** 算過的來源裡，至少有一個會掉的 */
+  const reachable = new Set<ItemTarget>();
+  /** 掉出這種底材時，清單裡各件的機率 */
+  const chances = new Map<string, [ItemTarget, number][]>();
+  const chanceOf = (leaf: string, mlvl: number): [ItemTarget, number][] => {
+    const key = `${leaf},${mlvl}`;
+    let out = chances.get(key);
+    if (!out) {
+      const [item, bU, bS] = leaf.split(',');
+      out = basesOf.get(item)!.flatMap(([code, share]) => byBase.get(code)!.map((t): [ItemTarget, number] => [t, share * itemChance(data, t, mlvl, opts, +bU, +bS)])).filter(([, p]) => p > 0);
+      for (const [t] of out) reachable.add(t);
+      chances.set(key, out);
+    }
+    return out;
+  };
+
+  /** 先把一個來源要用的表算好（結果會留著），讓呼叫端可以分段執行 */
+  const prime = (...[tc, mlvl, boss]: DropFrom) => { if (tc !== null && tc !== undefined) for (const leaf of leavesOf(tc, mlvl, boss).keys()) chanceOf(leaf, mlvl); };
+  /** 只看清單裡的一部分（例如還沒收集到的） */
+  const pick = (wanted: ReadonlySet<ItemTarget>) => {
+    const sums = new Map<string, number>(); const totals = new Map<string, number>();
+    /** 打倒一隻，平均掉幾件 */
+    const total = (tc: number | null | undefined, mlvl: number, boss = false): number => {
+      if (tc === null || tc === undefined) return 0;
+      const id = `${tc},${mlvl},${boss}`;
+      let p = totals.get(id);
+      if (p !== undefined) return p;
+      p = 0;
+      for (const [leaf, n] of leavesOf(tc, mlvl, boss)) {
+        const key = `${leaf},${mlvl}`;
+        let sum = sums.get(key);
+        if (sum === undefined) { sum = chanceOf(leaf, mlvl).reduce((a, [t, x]) => (wanted.has(t) ? a + x : a), 0); sums.set(key, sum); }
+        p += n * sum;
+      }
+      totals.set(id, p);
+      return p;
+    };
+    /** 打倒一隻，每一件平均掉幾件，多的在前（掉不出來的不列） */
+    const each = (...[tc, mlvl, boss]: DropFrom): [ItemTarget, number][] => {
+      const out = new Map<ItemTarget, number>();
+      if (tc !== null && tc !== undefined) for (const [leaf, n] of leavesOf(tc, mlvl, boss)) for (const [t, p] of chanceOf(leaf, mlvl)) if (wanted.has(t)) out.set(t, (out.get(t) ?? 0) + n * p);
+      return [...out].sort((a, b) => b[1] - a[1]);
+    };
+    return { total, each };
+  };
+  return { prime, pick, reachable };
+}
+
 /** 某個難度下，會掉這件東西的所有來源，機率高的在前 */
 export function dropSources(data: DropData, target: DropTarget, opts: DropOptions, areas: Area[], monster: (id: string) => Monster | undefined): { named: NamedSource[]; areas: AreaSource[] } {
-  const { diff } = opts;
-  const chance = createDropCalculator(data, target, opts);
+  return rankSources(data, createDropCalculator(data, target, opts), opts.diff, areas, monster);
+}
+
+/** 用同一個計算方式把首領與場景都算過一遍，高的在前 */
+export function rankSources(data: DropData, chance: (tc: number | null | undefined, mlvl: number, boss?: boolean) => number, diff: Diff, areas: Area[], monster: (id: string) => Monster | undefined): { named: NamedSource[]; areas: AreaSource[] } {
   const named: NamedSource[] = [];
   for (const n of data.named) {
     const level = n.lvl[diff]; const boss = !!monster(n.id)?.boss;
-    const add = (tc: number | null, quest: boolean) => { const p = chance(tc, level, boss); if (p) named.push({ id: n.id, quest, area: n.area, level, p }); };
+    const add = (tc: number | null, quest: boolean) => { const p = chance(tc, level, boss); if (p) named.push({ id: n.id, quest, area: n.area, level, p, from: [tc, level, boss] }); };
     add(n.tc[diff], false);
     if (n.quest && n.quest[diff] !== n.tc[diff]) add(n.quest[diff], true);
   }
   const rows: AreaSource[] = []; const same = new Map<string, AreaSource>();
   for (const a of areas) {
     /** 清單裡最容易掉的那一種；kind＝一般、勇士、精英 */
-    const best = (ids: string[], kind: 0 | 1 | 2) => Math.max(0, ...ids.map((id) => {
+    const best = (ids: string[], kind: 0 | 1 | 2) => ids.reduce<{ p: number; from: DropFrom }>((top, id) => {
       const m = monster(id);
       // 普通難度與首領用怪物自己的等級，惡夢與地獄用場景等級；勇士加 2 級、精英加 3 級
       const level = diff === 0 || m?.boss ? m?.levels[diff] : a.mlvl[diff];
-      return level ? chance(data.monsters[id]?.[kind][diff], level + [0, 2, 3][kind], m?.boss) : 0;
-    }));
+      if (!level) return top;
+      const from: DropFrom = [data.monsters[id]?.[kind][diff], level + [0, 2, 3][kind], !!m?.boss];
+      const p = chance(...from);
+      return p > top.p ? { p, from } : top;
+    }, { p: 0, from: [null, 0, false] });
     const elites = data.noElite[diff].includes(a.id) ? [] : (diff === 0 && data.normalElite[a.id]) || a.mon[diff];
-    const normal = best(a.mon[diff], 0); const champion = best(elites, 1); const unique = best(elites, 2);
+    const normal = best(a.mon[diff], 0).p; const champion = best(elites, 1).p; const { p: unique, from } = best(elites, 2);
     if (!normal && !champion && !unique) continue;
     const level = a.mlvl[diff] ?? 0;
     const key = [a.nameEn, a.act, level, normal, champion, unique].join('|');
     const row = same.get(key);
     if (row) row.count++;
-    else { const r = { area: a.id, count: 1, level, normal, champion, unique }; same.set(key, r); rows.push(r); }
+    else { const r = { area: a.id, count: 1, level, normal, champion, unique, from }; same.set(key, r); rows.push(r); }
   }
   return { named: named.sort((x, y) => y.p - x.p), areas: rows.sort((x, y) => y.unique - x.unique || y.champion - x.champion || y.normal - x.normal) };
 }

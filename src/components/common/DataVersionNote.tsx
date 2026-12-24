@@ -3,12 +3,14 @@ import meta from '../../data/game/meta.json';
 import { useLanguage } from '../../context/LanguageContext';
 import { NON_LADDER_VERSION, VALUE_SET } from '../../data/valueSet';
 import { pathForTab } from '../../utils/routes';
-import { ValueSetSwitch } from './ValueSetSwitch';
+import { MobileFold } from './MobileFold';
+import { VALUE_SET_LABEL, ValueSetSwitch } from './ValueSetSwitch';
 
 export const DataVersionNote: React.FC<{ calculation?: boolean; beforeSwitch?: () => void }> = ({ calculation = false, beforeSwitch }) => {
-  const { t } = useLanguage();
+  const { t, isEn } = useLanguage();
   const old = VALUE_SET === 'nonladder';
   return <aside className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-sanctuary-400 ${calculation ? 'mb-4 px-4' : ''}`} aria-label={t('資料版本依據', 'Data version reference')}>
+    <MobileFold summary={<>{calculation ? t('計算採用', 'Calculations use') : t('物品數值', 'Item stats')} {meta.gameVersion}<span aria-hidden="true"> · </span><b className="text-sanctuary-100">{VALUE_SET_LABEL[VALUE_SET][isEn ? 'en' : 'zh']}</b></>}>
     <ValueSetSwitch beforeSwitch={beforeSwitch} />
     <p className="min-w-0 flex-1 basis-72">
       <strong className="text-sanctuary-200">{calculation ? t('計算採用', 'Calculations use') : t('物品數值採用', 'Item stats use')} {meta.gameVersion}</strong>
@@ -20,5 +22,6 @@ export const DataVersionNote: React.FC<{ calculation?: boolean; beforeSwitch?: (
       <span aria-hidden="true"> · </span>
       <a className="text-d2-gold underline underline-offset-2" href={pathForTab('about')}>{t('資料來源與適用範圍', 'Sources and scope')}</a>
     </p>
+    </MobileFold>
   </aside>;
 };

@@ -27,8 +27,9 @@ export interface Monster {
   drain: (number | null)[];
 }
 /** nameEn 是 levels.txt 的內部名稱（例如 Hell1、Cellar of Pity）；nameEnUS 是遊戲內的英文顯示名（Abaddon、Frozen River），顯示用 areaNameEn。
- *  mon 是空的＝這個難度沒有隨機怪或進不去；fixed＝只有地圖上放好的怪（亞瑞特山巔的三位古代野蠻人） */
-export interface Area { id: number; nameEn: string; nameEnUS?: string; name?: string; act: number; mlvl: (number | null)[]; mon: string[][]; fixed?: boolean }
+ *  mon 是空的＝這個難度沒有隨機怪或進不去；fixed＝只有地圖上放好的怪（亞瑞特山巔的三位古代野蠻人），沒有 packs；
+ *  packs＝每一場隨機產生的精英與勇士隊伍數，三個難度各 [最少, 最多] */
+export interface Area { id: number; nameEn: string; nameEnUS?: string; name?: string; act: number; mlvl: (number | null)[]; mon: string[][]; fixed?: boolean; packs?: [number, number][] }
 
 export const MONSTERS = monstersJson as unknown as Monster[];
 /** AREAS 是有隨機怪的場景（場景清單、打寶、練等、掉落都用這份）；固定出沒的只在怪物的「出現場景」列出 */

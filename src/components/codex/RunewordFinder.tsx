@@ -375,7 +375,8 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     );
   };
 
-  const runewordCard = (rw: RW) => {
+  /** Head：單品頁的卡片直接接在 h1 後面用 h2；清單裡的在孔數（h2）底下用 h3 */
+  const runewordCard = (rw: RW, Head: 'h2' | 'h3' = 'h3') => {
     const patch34 = PATCH_34_ENTRIES_BY_NAME[rw.nameEn];
     return (
       <div
@@ -385,7 +386,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
       >
         <div className="text-center">
           <ItemIcon {...repFor(rw)} rarity="runeword" size="md" showBorder={false} imageUrl={rw.imageUrl || repFor(rw).imageUrl} className="mx-auto" />
-          <h3 className="mt-1 font-diablo text-[1.625rem] font-bold leading-tight text-d2-unique">
+          <Head className="mt-1 font-diablo text-[1.625rem] font-bold leading-tight text-d2-unique">
             <a
               href={pathForTab('runewords', rw.id)}
               onClick={(e) => { if (!onOpenItem || !isPlainLeftClick(e)) return; e.preventDefault(); onOpenItem(rw.id); }}
@@ -393,7 +394,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
             >
               {isEn ? rw.nameEn : rw.name}
             </a>
-          </h3>
+          </Head>
           {!isEn && <div className="text-xs text-sanctuary-400">{rw.nameEn}</div>}
           {(patch34 || rw.isNewDLC || rw.ladderOnly) && (
             <div className="mt-1 flex flex-wrap justify-center gap-x-3 text-xs font-bold">
@@ -572,7 +573,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           />
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] items-start">
-          {runewordCard(detailRw)}
+          {runewordCard(detailRw, 'h2')}
 
           <div className="space-y-4">
             {(() => {
@@ -757,7 +758,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
                 {dirMode ? (
                   <div>{rows.map(rwRow)}</div>
                 ) : (
-                  <div className="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">{rows.map(runewordCard)}</div>
+                  <div className="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">{rows.map((rw) => runewordCard(rw))}</div>
                 )}
               </section>
               );
