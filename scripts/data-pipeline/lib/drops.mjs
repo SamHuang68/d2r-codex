@@ -17,7 +17,7 @@ const SUPER_AREA = {
 /** 固定等級的首領（monstats 的 boss）：出沒場景 */
 const BOSS_AREA = { bloodraven: 17, andariel: 37, duriel: 73, mephisto: 102, izual: 105, diablo: 108, baalcrab: 132 };
 /** 魔母巢穴、遺忘沙漠、苦痛熔爐：只有地獄難度能用鑰匙開門進去，普通與惡夢雖然也有怪物清單 */
-const KEY_AREAS = [133, 134, 135];
+export const KEY_AREAS = [133, 134, 135];
 /** 沃特之廳：隨機精英的上限是空的，但地圖檔（ds1）放了四組勇士（place_champion） */
 const PLACED_ELITES = 124;
 
@@ -93,17 +93,14 @@ export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterA
     const str = monStrings.get(r.Name) ?? (r.Superunique === 'Nihlathak Boss' ? { zhTW: '尼拉塞克', enUS: 'Nihlathak' } : {});
     named.push({ id: `su${r.hcIdx}`, name: str.zhTW, nameEn: str.enUS, area, lvl, tc: [r.TC, r['TC(N)'], r['TC(H)']].map((v) => use(v)) });
   }
-  // --- 隨機怪的例外：場景清單（areas.json）之外的規則，每個難度各一份 ---
-  const empty = new Set(tsv('lvlprest.txt').filter((r) => r.LevelId !== '0' && r.Populate === '0').map((r) => num(r.LevelId)));
-  const noRandom = [[], [], []]; const noElite = [[], [], []]; const normalElite = {};
+  // --- 勇士與精英的例外：場景清單（areas.json）之外的規則，每個難度各一份 ---
+  const noElite = [[], [], []]; const normalElite = {};
   for (const a of monsterAreas) {
     const r = areaRows.get(a.id);
     ['', '(N)', '(H)'].forEach((d, k) => {
       const dense = num(r[`MonDen${d}`]) > 0;
-      // 杜瑞爾的房間不放怪；亞瑞特山巔只有三位古代野蠻人
-      if (empty.has(a.id) || (!dense && a.id === 120) || (k < 2 && KEY_AREAS.includes(a.id))) noRandom[k].push(a.id);
       // 勇士與精英只在隨機生怪時出現，數量上限是 MonUMax；密度 0 的場景只有地圖上放好的怪
-      else if (a.id !== PLACED_ELITES && !(dense && num(r[`MonUMax${d}`]) > 0 && (k || a.elite.length))) noElite[k].push(a.id);
+      if (a.mon[k].length && a.id !== PLACED_ELITES && !(dense && num(r[`MonUMax${d}`]) > 0 && (k || a.elite.length))) noElite[k].push(a.id);
     });
     // 普通難度的勇士與精英另有一份清單（umon）；惡夢與地獄和一般怪同一份
     if (a.elite.join() !== a.mon[0].join() && !noElite[0].includes(a.id)) normalElite[a.id] = a.elite;
@@ -125,5 +122,5 @@ export function buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterA
     for (const r of tsv(file)) if (r[codeCol] && r.spawnable === '1' && r.rarity) (out[r[codeCol]] ??= []).push([num(r['*ID']), num(r.lvl) ?? 0, num(r.rarity), ...(/hell/.test(r.DropConditionCalc ?? '') ? [1] : [])]);
     return out;
   };
-  return { ratio: { unique: ratio('Unique'), set: ratio('Set') }, tc, auto, base: baseInfo, uniques: pick('uniqueitems.txt', 'code'), sets: pick('setitems.txt', 'item'), named, monsters, noRandom, noElite, normalElite, keyAreas: KEY_AREAS, extraAreas };
+  return { ratio: { unique: ratio('Unique'), set: ratio('Set') }, tc, auto, base: baseInfo, uniques: pick('uniqueitems.txt', 'code'), sets: pick('setitems.txt', 'item'), named, monsters, noElite, normalElite, keyAreas: KEY_AREAS, extraAreas };
 }

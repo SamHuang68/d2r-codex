@@ -4,7 +4,7 @@
 // 只輸出模擬器需要的子集，不複製原始資料表。
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildDrops } from './lib/drops.mjs';
+import { buildDrops, KEY_AREAS } from './lib/drops.mjs';
 
 const root = process.argv[2];
 const outDir = process.argv[3] || 'src/data/game';
@@ -354,13 +354,20 @@ const monsters = tsv('monstats.txt')
   }));
 const monsterIds = new Set(monsters.map((m) => m.id));
 // 場景：每個難度的怪物清單與怪物等級（擴充版 MonLvlEx）。levels.txt 的 mon＝普通、nmon＝惡夢與地獄共用；
-// umon 是普通難度的勇士與精英清單（不是地獄），只給掉落表用（elite），不寫進 areas.json
-const areas = tsv('levels.txt').filter((r) => r.LevelName).map((r) => {
+// umon 是普通難度的勇士與精英清單（不是地獄），只給掉落表用（elite），不寫進 areas.json。
+// 資料表有填、但實際遇不到的清單不收：
+//  - 不放怪的地圖（lvlprest.txt 的 Populate 是 0，例如都瑞爾的房間「塔拉夏的密室」）
+//  - 魔母巢穴、遺忘沙漠、苦痛熔爐的普通與惡夢（只有地獄能用鑰匙開門進去）
+// 亞瑞特山巔只有地圖上放好的三位古代野蠻人，沒有隨機怪：標成 fixed，只當怪物的「出現場景」，不列進場景清單與掉落表
+const ARREAT_SUMMIT = 120;
+const unpopulated = new Set(tsv('lvlprest.txt').filter((r) => r.LevelId !== '0' && r.Populate === '0').map((r) => num(r.LevelId)));
+const areas = tsv('levels.txt').filter((r) => r.LevelName && !unpopulated.has(num(r.Id))).map((r) => {
+  const hellOnly = KEY_AREAS.includes(num(r.Id));
   const list = (pre) => { const out = []; for (let i = 1; i <= 25; i++) { const id = r[`${pre}${i}`]; if (id && monsterIds.has(id) && !out.includes(id)) out.push(id); } return out; };
-  return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [list('mon'), list('nmon'), list('nmon')], elite: list('umon') };
+  return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [hellOnly ? [] : list('mon'), hellOnly ? [] : list('nmon'), list('nmon')], elite: hellOnly ? [] : list('umon'), fixed: num(r.Id) === ARREAT_SUMMIT || undefined };
 }).filter((a) => a.mon.some((l) => l.length));
 // --- 掉落表（見 lib/drops.mjs）---
-const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas });
+const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas.filter((a) => !a.fixed) });
 for (const a of areas) delete a.elite;
 // --- 召喚物的怪物基礎數值（monstats.txt；普通／惡夢／地獄三組）---
 // 召喚技能（skills.json 的 summonId）召喚的怪物。生命沒有難度區分（遊戲再依等級換算），其餘三組依序是 普通、惡夢、地獄。

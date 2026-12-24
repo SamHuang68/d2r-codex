@@ -26,11 +26,14 @@ export interface Monster {
   res: Record<ElemKey, number[]>;
   drain: (number | null)[];
 }
-/** nameEn 是 levels.txt 的內部名稱（例如 Hell1、Cellar of Pity）；nameEnUS 是遊戲內的英文顯示名（Abaddon、Frozen River），顯示用 areaNameEn */
-export interface Area { id: number; nameEn: string; nameEnUS?: string; name?: string; act: number; mlvl: (number | null)[]; mon: string[][] }
+/** nameEn 是 levels.txt 的內部名稱（例如 Hell1、Cellar of Pity）；nameEnUS 是遊戲內的英文顯示名（Abaddon、Frozen River），顯示用 areaNameEn。
+ *  mon 是空的＝這個難度沒有隨機怪或進不去；fixed＝只有地圖上放好的怪（亞瑞特山巔的三位古代野蠻人） */
+export interface Area { id: number; nameEn: string; nameEnUS?: string; name?: string; act: number; mlvl: (number | null)[]; mon: string[][]; fixed?: boolean }
 
 export const MONSTERS = monstersJson as unknown as Monster[];
-export const AREAS = areasJson as unknown as Area[];
+/** AREAS 是有隨機怪的場景（場景清單、打寶、練等、掉落都用這份）；固定出沒的只在怪物的「出現場景」列出 */
+const ALL_AREAS = areasJson as unknown as Area[];
+export const AREAS = ALL_AREAS.filter((a) => !a.fixed);
 const byId = new Map(MONSTERS.map((m) => [m.id, m]));
 export const monsterById = (id: string): Monster | undefined => byId.get(id);
 export const monsterNameEn = (m: Monster): string => m.nameEnUS || m.nameEn || m.name;
@@ -39,9 +42,9 @@ export const isImmune = (v: number): boolean => v >= 100;
 export const resistOf = (m: Monster, e: ElemKey, d: Diff): number => m.res[e][d] ?? 0;
 export const immunitiesOf = (m: Monster, d: Diff): ElemKey[] => ELEMS.filter((e) => isImmune(resistOf(m, e, d)));
 
-/** 怪物出現在哪些場景（以及哪些難度） */
+/** 怪物出現在哪些場景（以及哪些難度），包含固定出沒的場景 */
 const areasByMonster = new Map<string, { area: Area; diffs: Diff[] }[]>();
-for (const a of AREAS) {
+for (const a of ALL_AREAS) {
   const seen = new Map<string, Diff[]>();
   a.mon.forEach((ids, d) => ids.forEach((id) => { const l = seen.get(id) ?? seen.set(id, []).get(id)!; l.push(d as Diff); }));
   for (const [id, diffs] of seen) { const l = areasByMonster.get(id) ?? areasByMonster.set(id, []).get(id)!; l.push({ area: a, diffs }); }

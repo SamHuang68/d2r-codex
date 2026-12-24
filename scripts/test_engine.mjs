@@ -1642,7 +1642,7 @@ console.log('【怪物圖鑑與場景免疫（monstats／levels）】');
   t('場景英文顯示名：每個場景都有遊戲內的英文名；內部名稱（Hell1、Cellar of Pity）顯示成遊戲內名稱，沒有內部名稱的殘留', () => {
     const { areaNameEn } = E;
     for (const a of AREAS) assert.ok(a.nameEnUS && a.nameEnUS.trim(), `${a.nameEn} 沒有英文顯示名`);
-    const by = (en) => AREAS.find((a) => a.nameEn === en);
+    const by = (en) => [...AREAS, areasOfMonster('ancientbarb1')[0].area].find((a) => a.nameEn === en);
     for (const [en, shown] of [['Hell1', 'Abaddon'], ['Hell2', 'Pit of Acheron'], ['Hell3', 'Infernal Pit'], ['Cellar of Pity', 'Frozen River'], ['Rocky Summit', 'Arreat Summit'], ['Chaos Sanctum', 'The Chaos Sanctuary'], ['Pit Level 1', 'Pit Level 1']]) assert.equal(areaNameEn(by(en)), shown, en);
     assert.equal(areaNameEn({ nameEn: 'X' }), 'X', '沒有顯示名時退回內部名稱');
     for (const a of AREAS) assert.ok(!/^Hell\d$|^Pandemonium Run \d$/.test(areaNameEn(a)), `${a.id} 仍是內部名稱 ${areaNameEn(a)}`);
@@ -1657,6 +1657,18 @@ console.log('【怪物圖鑑與場景免疫（monstats／levels）】');
     // 遊戲自己的字串（RatMan Shaman）有中間大寫，是原文不是殘留；其餘不該有「小寫接大寫」的內部名稱寫法
     const camel = MONSTERS.filter((m) => /[a-z][A-Z]/.test(monsterNameEn(m)) && m.nameEnUS !== 'RatMan Shaman');
     assert.deepEqual(camel.map((m) => `${m.id}:${monsterNameEn(m)}`), []);
+  });
+  t('場景清單只列進得去、會隨機生怪的：沒有塔拉夏的密室與亞瑞特山巔；鑰匙開門的三處只在地獄；打寶與練等用同一份', () => {
+    const { levelingRows, farmingRows } = E;
+    const lists = [0, 1, 2].map((d) => [AREAS.filter((a) => a.mon[d].length).map((a) => a.id), levelingRows(AREAS, 60, d).map((x) => x.area.id)]);
+    lists[2].push(farmingRows(75, null).map((x) => x.area.id));
+    lists.forEach((l, d) => l.forEach((ids) => {
+      for (const id of [73, 120]) assert.ok(!ids.includes(id), `難度 ${d} 不該有 ${id}`);
+      for (const id of [133, 134, 135]) assert.equal(ids.includes(id), d === 2, `難度 ${d} 場景 ${id}`);
+    }));
+    assert.deepEqual(lists.map((l) => l[0].length), [121, 121, 124]);
+    // 三位古代野蠻人的怪物卡仍要寫出沒在亞瑞特山巔
+    for (const id of ['ancientbarb1', 'ancientbarb2', 'ancientbarb3']) assert.deepEqual(areasOfMonster(id).map((x) => [x.area.id, x.diffs.join()]), [[120, '0,1,2']]);
   });
   t('出現場景與場景清單互為反向：怪物的出現場景一定包含列出它的場景與難度', () => {
     let n = 0;
@@ -2459,12 +2471,12 @@ console.log('【掉落機率：drops.json 與 engine/drops】');
   /** 某個場景的隨機怪機率（場景用編號；七座古墓合併成一列，用第一座） */
   const area = (target, diff, id) => dropSources(D, target, { diff, players: 1, mf: 0 }, AREAS, monsterById).areas.find((x) => x.area === id);
   t('場景怪物：地獄和惡夢是同一份清單（levels.txt 的 nmon），用審查時獨立算出的機率核對', () => {
-    for (const a of AREAS) assert.deepEqual(a.mon[2], a.mon[1], a.nameEn);
+    for (const a of AREAS) if (!D.keyAreas.includes(a.id)) assert.deepEqual(a.mon[2], a.mon[1], a.nameEn);
     near(area(rune(30), 2, 113).normal, 356143); // 水晶通道
     const foothills = area(rune(24), 2, 110); near(foothills.unique, 69390); near(foothills.champion, 133430); near(foothills.normal, 276051);
   });
   t('沒有隨機怪、進不去、或沒有隨機精英的場景，不會列出打不到的機率', () => {
-    // 杜瑞爾的房間 73、亞瑞特山巔 120 沒有隨機怪；133～135 要在地獄用鑰匙開門
+    // 都瑞爾的房間 73、亞瑞特山巔 120 沒有隨機怪；133～135 要在地獄用鑰匙開門
     for (let n = 1; n <= 33; n++) for (const d of [0, 1, 2]) for (const id of d === 2 ? [73, 120] : [73, 120, ...D.keyAreas]) assert.equal(area(rune(n), d, id), undefined, `${n}# 難度 ${d} 場景 ${id}`);
     for (const id of D.keyAreas) assert.ok(area(rune(24), 2, id));
     // 邪惡洞窟、埋骨之地、後宮第二層
