@@ -383,7 +383,7 @@ const AppContent: React.FC = () => {
         )}
         {activeTab === 'valuation' && <ValuationGuide />}
         {activeTab === 'uber' && <UberBossGuide />}
-        {activeTab === 'grail' && <HolyGrailTracker />}
+        {activeTab === 'grail' && <HolyGrailTracker onOpenItem={(id) => handleNavigate('items', undefined, undefined, undefined, id)} />}
         {activeTab === 'planner' && (
           <div className="space-y-4">
             <div className="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-end justify-between gap-3">

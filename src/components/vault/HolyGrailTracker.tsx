@@ -1,6 +1,6 @@
 import { localizedMessage, type LocalizedMessage } from '../../utils/動態訊息';
 import { DynamicNotice } from '../common/動態提示';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useMemo, useCallback } from 'react';
 import { HolyGrailState } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { loadHolyGrailState, saveHolyGrailState, exportAllUserData, importUserData } from '../../utils/storage';
@@ -10,6 +10,10 @@ import { TreeNode, buildTree, recount, findNode, leavesOf, inNode, relPath } fro
 import { ITEM_TREE_DEFS, CHARM_LABEL, CHARM_LABEL_EN, U_ENTRIES, S_ENTRIES } from '../../utils/itemIndex';
 import { CheckCircle2, Circle, Download, Upload, Search } from 'lucide-react';
 import { PageTitle } from '../common/PageHeader';
+import type { GrailTarget } from './GrailNextTargets';
+
+// 掉落表約 97 kB，等清單畫出來之後再載入
+const GrailNextTargets = lazy(() => import('./GrailNextTargets').then((m) => ({ default: m.GrailNextTargets })));
 
 const TC87_IDENTIFIERS = [
   "tyraels_might",
@@ -130,7 +134,7 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
 }) {
   return (
     <div
-      className={`py-1.5 px-2 border-b border-sanctuary-800 flex items-center justify-between gap-3 hover:bg-sanctuary-850 ${
+      className={`d2-lazy-row py-1.5 px-2 border-b border-sanctuary-800 flex items-center justify-between gap-3 hover:bg-sanctuary-850 ${
         isObtained ? 'bg-[#1a2614]' : '[&_img]:opacity-60 [&_img]:grayscale hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0'
       }`}
     >
@@ -148,16 +152,18 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
           )}
         </span>
 
-        <ItemIcon
-          as="span"
-          name={item.name}
-          nameEn={item.nameEn}
-          slot={item.slot}
-          rarity={item.isSet ? 'set' : 'unique'}
-          imageUrl={item.imageUrl}
-          size="sm"
-          showBorder={false}
-        />
+        <span className="d2-inlay shrink-0">
+          <ItemIcon
+            as="span"
+            name={item.name}
+            nameEn={item.nameEn}
+            slot={item.slot}
+            rarity={item.isSet ? 'set' : 'unique'}
+            imageUrl={item.imageUrl}
+            size="sm"
+            showBorder={false}
+          />
+        </span>
 
         <span className="block min-w-0">
           <span className="flex items-center gap-1.5 flex-wrap">
@@ -203,7 +209,7 @@ const GrailRow = React.memo(function GrailRow({ item, isObtained, isEth, isEn, o
   );
 });
 
-export const HolyGrailTracker: React.FC = () => {
+export const HolyGrailTracker: React.FC<{ onOpenItem?: (id: string) => void }> = ({ onOpenItem }) => {
   const { isEn } = useLanguage();
   const [notice, setNotice] = useState<LocalizedMessage | null>(null);
   const [grailState, setGrailState] = useState<HolyGrailState>(loadHolyGrailState());
@@ -279,6 +285,10 @@ export const HolyGrailTracker: React.FC = () => {
 
     return list;
   }, []);
+
+  /** 給「下一個刷哪裡」對照掉落表用 */
+  const dropTargets = useMemo(() => [...U_ENTRIES.map(({ item }) => ({ kind: 'unique' as const, item })), ...S_ENTRIES.flatMap(({ set }) => set.pieces.map((item) => ({ kind: 'set' as const, item })))]
+    .flatMap(({ kind, item }): GrailTarget[] => (item.baseCode && item.gameId !== undefined ? [{ id: item.id, name: item.name, nameEn: item.nameEn, target: { kind, code: item.baseCode, gameId: item.gameId } }] : [])), []);
 
   // Save changes
   const toggleObtained = useCallback((id: string) => {
@@ -512,6 +522,10 @@ export const HolyGrailTracker: React.FC = () => {
           ))}
         </div>
       </section>
+
+      <Suspense fallback={<div className="min-h-[48rem] md:min-h-[42.5rem] lg:min-h-[39.5rem]" role="status"><span className="sr-only">{isEn ? 'Loading…' : '載入中…'}</span></div>}>
+        <GrailNextTargets items={dropTargets} obtained={grailState.obtainedItemIds} onOpenItem={onOpenItem} />
+      </Suspense>
 
       {/* 掉落率最低的四件，點選即可標記收集 */}
       <section>
