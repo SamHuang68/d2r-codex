@@ -3,16 +3,16 @@ import { isPlainLeftClick } from '../layout/navConfig';
 
 const WIDE = '(min-width: 1360px)';
 
-/** 畫面夠寬時提示框固定在清單右側；不夠寬時改在點選的那一列下方展開 */
-export const useWide = (): boolean => {
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches);
+/** 畫面夠寬時提示框固定在清單右側；不夠寬時改在點選的那一列下方展開。query 可換成別的寬度條件 */
+export const useWide = (query = WIDE): boolean => {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
   useEffect(() => {
-    const mq = window.matchMedia(WIDE);
+    const mq = window.matchMedia(query);
     const on = () => setWide(mq.matches);
     on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
-  }, []);
+  }, [query]);
   return wide;
 };
 

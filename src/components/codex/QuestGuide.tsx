@@ -410,18 +410,18 @@ export const QuestGuide: React.FC = () => {
                             <strong className="text-sanctuary-100 text-xs">{isEn ? "Host Lv + 2" : "房主 Lv + 2"}</strong>
                           </div>
                           <div className="border-t-2 border-sanctuary-700 pt-1.5">
-                            <span className="text-sanctuary-400">{isEn ? "Champions" : "精英怪"}</span><br/>
+                            <span className="text-sanctuary-400">{isEn ? "Champions" : "勇士"}</span><br/>
                             <strong className="text-d2-magic text-xs">{isEn ? "Host Lv + 4" : "房主 Lv + 4"}</strong>
                           </div>
                           <div className="border-t-2 border-sanctuary-700 pt-1.5">
-                            <span className="text-sanctuary-400">{isEn ? "Uniques / Bosses" : "暗金怪/首領"}</span><br/>
+                            <span className="text-sanctuary-400">{isEn ? "Uniques / Bosses" : "精英與首領"}</span><br/>
                             <strong className="text-d2-gold text-xs">{isEn ? "Host Lv + 5 (Max 99)" : "房主 Lv + 5 (上限99)"}</strong>
                           </div>
                         </div>
                         <p className="text-xs text-sanctuary-300 font-sans leading-snug">
                           {isEn
                             ? <><strong>Sunder Charms</strong>: any Hell monster of level 75 or higher can drop the six Sunder Charms, inside or outside Terror Zones. They bring monster immunities down to 95%.</>
-                            : <><strong>破免咒符</strong>：地獄難度等級 75 以上的怪物都有機率掉落六大「破免咒符 (Sunder Charms)」，恐怖區域內外都會掉。它將怪物免疫直接壓至 95%，是法系流派終局通關的關鍵。</>}
+                            : <><strong>破免咒符</strong>：地獄難度等級 75 以上的怪物都有機率掉落六大「破免咒符 (Sunder Charms)」，邪惡威脅區域內外都會掉。它將怪物免疫直接壓至 95%，是法系流派終局通關的關鍵。</>}
                         </p>
                       </div>
                     )}

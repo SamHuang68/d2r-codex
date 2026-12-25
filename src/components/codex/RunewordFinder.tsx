@@ -490,6 +490,24 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
     onOpenItem?.(undefined);
   };
 
+  // 四大終極信仰神裝名人堂與四大平民拓荒神器展廳。手機上排在清單後面，讓清單早點出現
+  const phone = !useWide('(min-width: 640px)');
+  const showcase = (
+    <RunewordShowcase
+      key="showcase"
+      onSelectRuneword={(rwId, sockets) => {
+        const targetRw = RUNEWORDS_DATA.find((r) => r.id === rwId);
+        if (!targetRw) return;
+        resetFilters();
+        const g = groupsOf(targetRw)[0];
+        setPicked(targetRw.id);
+        dir.jump(`rw-${targetRw.id}`, `${g?.id ?? 'melee'}/${sockets}`, go);
+      }}
+      onNavigateToRune={onNavigateToRune}
+      onNavigateToBase={onNavigateToBase}
+    />
+  );
+
   return (
     <div className="d2-page">
       {detailRw && (
@@ -626,19 +644,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
       <DataVersionNote />
 
-      {/* 四大終極信仰神裝名人堂 & 四大平民拓荒神器展廳 */}
-      <RunewordShowcase
-        onSelectRuneword={(rwId, sockets) => {
-          const targetRw = RUNEWORDS_DATA.find((r) => r.id === rwId);
-          if (!targetRw) return;
-          resetFilters();
-          const g = groupsOf(targetRw)[0];
-          setPicked(targetRw.id);
-          dir.jump(`rw-${targetRw.id}`, `${g?.id ?? 'melee'}/${sockets}`, go);
-        }}
-        onNavigateToRune={onNavigateToRune}
-        onNavigateToBase={onNavigateToBase}
-      />
+      {!phone && showcase}
 
       <OwnedRunes open={ownedOpen} onToggle={() => { setOwnedOpen(!ownedOpen); setSel('all'); }} owned={owned} onChange={changeOwned} mode={ownedMode} onMode={setOwnedMode} counts={ownedCounts} />
 
@@ -773,6 +779,8 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
           )}
         </div>
       </TreeIndex>
+
+      {phone && showcase}
     </div>
   );
 };

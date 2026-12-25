@@ -7,14 +7,14 @@ export const VALUE_SET_LABEL: Record<ValueSet, { zh: string; en: string }> = {
   nonladder: { zh: '線上非天梯', en: 'Online Non-Ladder' },
 };
 
-/** 切換物品數值的適用模式（全站共用一個設定）。切換會重新載入頁面；beforeSwitch 給需要先存檔的頁面（配裝模擬器） */
-export const ValueSetSwitch: React.FC<{ beforeSwitch?: () => void }> = ({ beforeSwitch }) => {
+/** 切換物品數值的適用模式（全站共用一個設定）。切換會重新載入頁面；beforeSwitch 給需要先存檔的頁面（配裝模擬器），回傳 false＝沒存成，就不切換 */
+export const ValueSetSwitch: React.FC<{ beforeSwitch?: () => boolean }> = ({ beforeSwitch }) => {
   const { t, isEn } = useLanguage();
-  const [failed, setFailed] = React.useState(false);
+  const [failed, setFailed] = React.useState('');
   const pick = (v: ValueSet) => {
     if (v === VALUE_SET) return;
-    beforeSwitch?.();
-    if (!switchValueSet(v)) setFailed(true);
+    if (beforeSwitch && !beforeSwitch()) setFailed(t('這個瀏覽器無法暫存目前的配裝，切換會弄丟它，所以沒有切換。請先從 Profile 匯出備份。', 'This browser cannot save the current build, and switching would lose it, so the mode was not changed. Export a backup from Profile first.'));
+    else if (!switchValueSet(v)) setFailed(t('這個瀏覽器不允許儲存設定，無法切換。', 'This browser does not allow saving settings, so the mode cannot be switched.'));
   };
   return (
     <>
@@ -23,7 +23,7 @@ export const ValueSetSwitch: React.FC<{ beforeSwitch?: () => void }> = ({ before
           <button key={v} type="button" aria-pressed={v === VALUE_SET} onClick={() => pick(v)}>{VALUE_SET_LABEL[v][isEn ? 'en' : 'zh']}</button>
         ))}
       </div>
-      {failed && <span role="status" className="text-amber-300">{t('這個瀏覽器不允許儲存設定，無法切換。', 'This browser does not allow saving settings, so the mode cannot be switched.')}</span>}
+      {failed && <span role="status" className="text-amber-300">{failed}</span>}
     </>
   );
 };

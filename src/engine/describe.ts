@@ -165,7 +165,8 @@ function buildLines(mods: Modifier[], roll: number, level: number, formula: bool
     if (HIDDEN_CODES.has(m.code)) continue;
     const sp = specialLines(m, roll, lang);
     if (sp) { lines.push(...sp); continue; }
-    const rolls = rollOptions(m.code)?.flatMap((o) => buildLines([o], roll, level, formula, opts));
+    const group = rollOptions(m.code); const weight = group?.reduce((a, o) => a + (o.chance ?? 0), 0);
+    const rolls = group?.flatMap((o) => buildLines([o], roll, level, formula, opts).map((l) => (o.chance ? { ...l, text: `${l.text}${isEn ? ` (${Math.round((o.chance / weight!) * 100)}% chance)` : `（機率 ${Math.round((o.chance / weight!) * 100)}%）`}` } : l)));
     if (rolls) { const options = rolls.map((l) => l.text); lines.push({ text: oneOf(options, lang), options, known: rolls.every((l) => l.known), pri: Math.max(...rolls.map((l) => l.pri)) }); continue; }
     const r = resolveModifier(m, props, roll);
     if (r.unresolved) { lines.push(unknownLine(m)); continue; }

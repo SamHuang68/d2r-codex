@@ -1263,8 +1263,12 @@ console.log(`\n通過 ${pass} 項${process.exitCode ? '，有失敗' : ''}`);
     assert.deepEqual(picks('Wraithstep', 'en'), ['One at random: +1 to Demon (Warlock Only) or +1 to Eldritch (Warlock Only) or +1 to Chaos (Warlock Only)']);
     assert.deepEqual(picks('Opalvein'), ['隨機擇一：+3-5% 魔法技能傷害 或 +20-40% 傷害強化 或 +3-5% 火焰技能傷害 或 +3-5% 冰寒技能傷害 或 +3-5% 閃電技能傷害 或 +3-5% 毒素技能傷害']);
     const charms = E.UNIQUE_ITEMS_DATA.filter((u) => u.nameEn.startsWith('Renewed ')); assert.equal(charms.length, 6);
-    for (const c of charms) for (const l of ['zh', 'en']) assert.deepEqual(picks(c.nameEn, l).map((x) => x.split(l === 'en' ? ' or ' : ' 或 ').length), [3, 2, 2, 2, 2], c.nameEn);
+    for (const c of charms) for (const l of ['zh', 'en']) assert.deepEqual(picks(c.nameEn, l).map((x) => x.split(l === 'en' ? ' or ' : / ?或 /).length), [3, 2, 2, 2, 2], c.nameEn);
     assert.ok(of('Renewed Bone Break').attributes.includes('受到的物理傷害提高 10%'), '負的物理減傷寫成「提高」');
+    // 機會不均等的只有破免的第四組（1：3：1），標出各條的機率；其餘各組不寫
+    const weighted = Object.entries(groups).filter(([, l]) => l.some((o) => 'chance' in o)); assert.equal(weighted.length, 6);
+    for (const [code, l] of weighted) { assert.match(code, /-Affix4$/); assert.deepEqual(l.map((o) => o.chance), [1, 3, 1], code); }
+    for (const c of charms) for (const l of ['zh', 'en']) assert.deepEqual(picks(c.nameEn, l).map((x) => (x.match(/\d+(?=%）|% chance\))/g) ?? []).join()).filter(Boolean), ['20,60,20'], c.nameEn);
     for (const u of E.UNIQUE_ITEMS_DATA) for (const x of [...u.attributes, ...u.attributesEn]) assert.ok(!/-Affix|magdam-rand|skilltab-war/.test(x), `${u.nameEn}：${x}`);
   });
   t('掉落時抽一條的屬性：模擬器選了才計入，沒選不計入，提示框只顯示選中的那一條', () => {
@@ -2543,12 +2547,39 @@ console.log('【掉落機率：drops.json 與 engine/drops】');
     assert.equal(rows.length, 6);
     for (const r of rows) { assert.equal(all(r, 0) + all(r, 1), 0); assert.ok(all(r, 2) > 0); }
   });
+  t('有條件的附屬掉落表：條件不成立的項目不佔次數，列在後面的低階裝備仍然會掉', () => {
+    // Act 1 Worldstone Shard Parent Uitem A：抽 2 次、列 3 項，前兩項（世界之石碎片）一個只在邪惡威脅區域掉、一個只在外面掉
+    const i = D.tc.findIndex((r) => r[2] === -2 && r[6][0] === '_' && r[6][2] === '+'); const last = D.tc[i][6][4];
+    for (const tz of [undefined, 94]) { const c = createDropCalculator(D, { kind: 'rune', code: 'xrn' }, { diff: 2, players: 1, mf: 0, tz }); assert.ok(c(last, 0) > 0); near(c(i, 0), 1 / c(last, 0)); }
+  });
+  t('邪惡威脅區域（地獄）：首領與有名字的精英，和公開掉落計算器的數字相符', () => {
+    const uq = (en) => { const u = UNIQUE_ITEMS_DATA.find((x) => x.nameEn === en); return { kind: 'unique', code: u.baseCode, gameId: u.gameId }; };
+    const at = (item, tz) => { const r = dropSources(D, uq(item), { diff: 2, players: 1, mf: 0, tz }, AREAS, monsterById).named; return (en) => r.find((x) => x.id === named(en).id); };
+    // [物品, 開房者等級, 怪物, 1：N]
+    for (const [item, tz, en, n] of [
+      ['Alma Negra', 80, 'The Summoner', 36514], ['Alma Negra', 80, 'Pindleskin', 52373], ['Alma Negra', 88, 'The Countess', 41341], ['Alma Negra', 90, 'Griswold', 68619], ['Alma Negra', 91, 'The Cow King', 15478], ['Alma Negra', 95, 'Geleb Flamefinger', 189875],
+      ["Griffon's Eye", 88, 'Rakanishu', 569664], ["Griffon's Eye", 91, 'Rakanishu', 62932], ["Griffon's Eye", 95, 'Blood Raven', 71277], ["Griffon's Eye", 95, 'Lister the Tormentor', 366093], ['The Stone of Jordan', 95, 'Radament', 53973],
+    ]) near(at(item, tz)(en).p, n);
+    // 首領也會升級：墨菲斯托在開房者 91 級（怪物 96 級）時換成最高的一張
+    assert.ok(at("Griffon's Eye", 91)('Mephisto').p > 9 * at("Griffon's Eye", 90)('Mephisto').p);
+  });
+  t('邪惡威脅區域的怪物等級：開房者加 5 最高 99，不低於原本；94 級以上結果相同；只列會受到威脅的場景', () => {
+    const run = (tz) => dropSources(D, shako, { diff: 2, players: 1, mf: 0, tz }, AREAS, monsterById); const zones = new Set(D.terrorZones.flat());
+    assert.deepEqual(run(94), run(99)); assert.notDeepEqual(run(94), run(93));
+    for (const tz of [1, 80, 94]) {
+      const r = run(tz); const lv = (en) => r.named.find((x) => x.id === named(en).id).level;
+      assert.equal(lv('Baal'), 99); assert.equal(lv('Andariel'), Math.max(75, Math.min(99, tz + 5)));
+      assert.ok(r.areas.every((x) => zones.has(x.area) && x.level >= AREAS.find((a) => a.id === x.area).mlvl[2] && x.level <= 96)); assert.ok(r.named.every((x) => zones.has(x.area) && !x.quest));
+    }
+    assert.equal(D.terrorZones.length, 34);
+  });
   /** 某個場景的隨機怪機率（場景用編號；七座古墓合併成一列，用第一座） */
   const area = (target, diff, id) => dropSources(D, target, { diff, players: 1, mf: 0 }, AREAS, monsterById).areas.find((x) => x.area === id);
   t('場景怪物：地獄和惡夢是同一份清單（levels.txt 的 nmon），用審查時獨立算出的機率核對', () => {
     for (const a of AREAS) if (!D.keyAreas.includes(a.id)) assert.deepEqual(a.mon[2], a.mon[1], a.nameEn);
     near(area(rune(30), 2, 113).normal, 356143); // 水晶通道
-    const foothills = area(rune(24), 2, 110); near(foothills.unique, 69390); near(foothills.champion, 133430); near(foothills.normal, 276051);
+    // 精英與勇士的值含附屬掉落表的最後一項（條件不成立的項目不佔次數；算它佔一次會是 69390、133430）
+    const foothills = area(rune(24), 2, 110); near(foothills.unique, 67922); near(foothills.champion, 131058); near(foothills.normal, 276051);
   });
   t('沒有隨機怪、進不去、或沒有隨機精英的場景，不會列出打不到的機率', () => {
     // 都瑞爾的房間 73、亞瑞特山巔 120 沒有隨機怪；133～135 要在地獄用鑰匙開門
@@ -2570,12 +2601,12 @@ console.log('【掉落機率：drops.json 與 engine/drops】');
   });
   const listed = [...UNIQUE_ITEMS_DATA.map((x) => ({ kind: 'unique', code: x.baseCode, gameId: x.gameId, nameEn: x.nameEn })), ...ALL_SET_PIECES.map((x) => ({ kind: 'set', code: x.baseCode, gameId: x.gameId, nameEn: x.nameEn }))];
   t('聖杯的整份清單計算：各件機率與逐件計算相差不到 1%，總和等於各件相加', () => {
-    for (const opts of [{ diff: 2, players: 1, mf: 0 }, { diff: 2, players: 8, mf: 300 }, { diff: 0, players: 3, mf: 100 }]) {
+    for (const opts of [{ diff: 2, players: 1, mf: 0 }, { diff: 2, players: 8, mf: 300 }, { diff: 0, players: 3, mf: 100 }, { diff: 2, players: 1, mf: 0, tz: 94 }]) {
       const run = createListCalculator(D, listed, opts).pick(new Set(listed)); const d = opts.diff;
       const from = [...['Mephisto', 'The Countess', 'Pindleskin'].map((en) => { const n = named(en); return [n.tc[d], n.lvl[d], isBoss(n)]; }), [D.monsters.zombie1[2][d], 88, false]];
       let seen = 0;
       for (const [k, f] of from.entries()) {
-        const each = new Map(run.each(...f));
+        const each = new Map(run.each([[f, 1]]));
         assert.ok(Math.abs([...each.values()].reduce((a, x) => a + x, 0) / run.total(...f) - 1) < 1e-9);
         for (const target of listed.filter((_, i) => i % 23 === k)) {
           const p = createDropCalculator(D, target, opts)(...f); const q = each.get(target) ?? 0;
@@ -2587,13 +2618,27 @@ console.log('【掉落機率：drops.json 與 engine/drops】');
   });
   t('聖杯的整份清單計算：勾掉的件不再計入，全部收集後是 0；地獄打怪掉不到的只有那 17 件加滅絕與地獄火炬', () => {
     const calc = createListCalculator(D, listed, { diff: 2, players: 1, mf: 0 });
-    const rank = (list) => rankSources(D, calc.pick(new Set(list)).total, 2, AREAS, monsterById);
-    const top = rank(listed).named[0]; const got = calc.pick(new Set(listed)).each(...top.from);
+    const rank = (list) => rankSources(D, calc.pick(new Set(list)).total, { diff: 2 }, AREAS, monsterById);
+    const top = rank(listed).named[0]; const got = calc.pick(new Set(listed)).each([[top.from, 1]]);
     const less = calc.pick(new Set(listed.filter((x) => x !== got[0][0])));
-    assert.ok(Math.abs(less.total(...top.from) - (top.p - got[0][1])) < 1e-12); assert.equal(less.each(...top.from).length, got.length - 1);
+    assert.ok(Math.abs(less.total(...top.from) - (top.p - got[0][1])) < 1e-12); assert.equal(less.each([[top.from, 1]]).length, got.length - 1);
     assert.deepEqual(rank([]), { named: [], areas: [] });
     assert.equal(listed.length - calc.reachable.size, 19);
     assert.ok(['Annihilus', 'Hellfire Torch'].every((en) => !calc.reachable.has(listed.find((x) => x.nameEn === en))));
+  });
+  t('場景裡隨便一隻精英的機率：依各種怪的出現比例平均，不是取最容易掉的那一種', () => {
+    // 亞瑞特高原 10 種怪每場抽 3 種，第一種一定是遠程怪（4 種之一），再依稀有度加權：overseer5 只能在第二、三種抽到
+    assert.deepEqual(D.eliteShare[1][112], [0.0718, 0.1111, 0.0718, 0.0718, 0.1325, 0.1325, 0.1325, 0.1325, 0.0718, 0.0718]);
+    for (const [k, shares] of D.eliteShare.entries()) for (const [id, w] of Object.entries(shares)) {
+      const a = AREAS.find((x) => x.id === +id); assert.equal(w.length, (k ? a.mon[2] : D.normalElite[id] ?? a.mon[0]).length, a.nameEn);
+      assert.ok(Math.abs(w.reduce((x, y) => x + y, 0) - 1) < 1e-3, a.nameEn);
+    }
+    const wind = listed.find((x) => x.nameEn === 'Windforce'); const opts = { diff: 2, players: 1, mf: 0 };
+    const run = createListCalculator(D, listed, opts).pick(new Set([wind])); const rows = rankSources(D, run.total, opts, AREAS, monsterById).areas;
+    for (const x of rows) { assert.ok(x.avg <= x.unique); if (x.from.every(([f]) => run.total(...f) === x.unique)) assert.equal(x.avg, x.unique); assert.ok(Math.abs((run.each(x.from)[0]?.[1] ?? 0) - x.avg) < 1e-12); }
+    // 風之力：高原只有 overseer5 容易掉，用最容易掉的那一種來比會誤排第一
+    const packs = (x) => AREAS.find((a) => a.id === x.area).packs[2].reduce((a, b) => a + b); const by = (f) => rows.filter(packs).sort((x, y) => f(y) * packs(y) - f(x) * packs(x))[0].area;
+    assert.equal(by((x) => x.unique), 112); assert.notEqual(by((x) => x.avg), 112);
   });
   t('每個場景都有三個難度的每場精英隊伍數（levels.txt）；是 0 的只有本來就沒有隨機精英的場景，與隊伍由地圖放好的沃特大廳', () => {
     for (const a of AREAS) { assert.equal(a.packs?.length, 3, a.nameEn); for (const [lo, hi] of a.packs) assert.ok(lo >= 0 && lo <= hi, a.nameEn); }

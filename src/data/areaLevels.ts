@@ -295,8 +295,8 @@ export const TERROR_ZONE_GUIDE = {
     {
       title: "等級動態縮放公式",
       titleEn: "Dynamic Level Scaling Formula",
-      content: "邪惡威脅區域中的怪物等級 (Monster Level) 取決於房主 (或建立遊戲者) 當前角色等級 (clvl)：普通怪 = clvl + 2 (地獄上限 96)；精英怪 (Champion) = clvl + 4 (地獄上限 98)；暗金頭目與僕從 (Unique/Minion) = clvl + 5 (地獄上限 99)。",
-      contentEn: "Monster Level in Terror Zones scales with game creator clvl: Regular = clvl + 2 (Hell cap 96); Champion = clvl + 4 (Hell cap 98); Unique/Minion = clvl + 5 (Hell cap 99)."
+      content: "邪惡威脅區域中的怪物等級 (Monster Level) 取決於房主 (或建立遊戲者) 當前角色等級 (clvl)：普通怪 = clvl + 2 (地獄上限 96)；勇士 (Champion) = clvl + 4 (地獄上限 98)；精英、手下與首領 (Unique/Minion/Boss) = clvl + 5 (地獄上限 99)。",
+      contentEn: "Monster Level in Terror Zones scales with game creator clvl: Regular = clvl + 2 (Hell cap 96); Champion = clvl + 4 (Hell cap 98); Unique/Minion/Boss = clvl + 5 (Hell cap 99)."
     },
     {
       title: "破除 TC87 裝備掉落天花板",

@@ -395,11 +395,11 @@ export const WORLD_EVENTS_EN: Record<string, { trigger: string; location: string
     guide: "Sanctuary's highest monster density! D2R removed the ancient penalty for killing the Cow King—feel free to slay the Cow King every run. Legendary for Javazons and CE Necros."
   },
   terror_zones: {
-    trigger: "Unlocks permanently across all difficulty modes after defeating Baal. Rotates every hour.",
-    location: "Rotates hourly across Sanctuary (e.g. Terrorized Chaos Sanctuary, Cow Level, Tal Rasha's Tombs, The Pit)",
+    trigger: "Unlocks permanently across all difficulty modes after defeating Baal. Rotates every 30 minutes.",
+    location: "Rotates every 30 minutes across Sanctuary (e.g. Terrorized Chaos Sanctuary, Cow Level, Tal Rasha's Tombs, The Pit)",
     rewards: [
       "Sundering Charms (Sunder Charms breaking elemental/magic immunities down to 95%)",
-      "Monster level scales up to Character Level + 2 (Champions +4, Bosses +5, capped at Level 99)",
+      "Monster level scales up to Character Level + 2 (Champions +4, Uniques and Bosses +5, capped at Level 99)",
       "TC87 top-tier loot dropped by any standard monster in high-level zones!"
     ],
     guide: "2.5's revolution for the Level 99 grind! No longer restricted to Chaos Sanctuary or Baal runs. Equip Sunder Charms to bypass monster immunities and level up anywhere."

@@ -1,14 +1,14 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { AREAS, monsterById } from '../../data/codex/monsters';
-import { createListCalculator, rankSources, type DropFrom, type DropOptions, type ItemTarget } from '../../engine/drops';
+import { createListCalculator, rankSources, type DropFrom, type DropMix, type DropOptions, type ItemTarget } from '../../engine/drops';
 import { useLanguage } from '../../context/LanguageContext';
 import { actZh } from '../../utils/actLabel';
 import { pathForTab } from '../../utils/routes';
 import { isPlainLeftClick } from '../layout/navConfig';
-import { AREA, DROP_DATA, DropOptionsBar, NAMED, useDropLabels } from '../codex/dropDisplay';
+import { AREA, DROP_DATA, DropOptionsBar, NAMED, terrorNote, useDropLabels } from '../codex/dropDisplay';
 
 export interface GrailTarget { id: string; name: string; nameEn: string; target: ItemTarget }
-interface Row { key: string; label: string; place: string; tag?: string; p: number; from: DropFrom }
+interface Row { key: string; label: string; place: string; tag?: string; p: number; from: DropMix }
 
 const TOP = 3;
 const MORE = 10;
@@ -19,7 +19,7 @@ function useListCalculator(items: GrailTarget[], opts: DropOptions) {
   useEffect(() => {
     const run = createListCalculator(DROP_DATA, items.map((i) => i.target), opts);
     const todo = new Map<string, DropFrom>();
-    rankSources(DROP_DATA, (tc, mlvl, boss = false) => { todo.set(`${tc},${mlvl},${boss}`, [tc, mlvl, boss]); return 0; }, opts.diff, AREAS, monsterById);
+    rankSources(DROP_DATA, (tc, mlvl, boss = false) => { todo.set(`${tc},${mlvl},${boss}`, [tc, mlvl, boss]); return 0; }, opts, AREAS, monsterById);
     const queue = [...todo.values()];
     let timer = 0;
     const step = () => {
@@ -36,7 +36,7 @@ function useListCalculator(items: GrailTarget[], opts: DropOptions) {
 /** 依還沒收集的暗金與套裝，排出最值得刷的首領與場景。機率與單品頁「掉落地點與機率」同一套（engine/drops.ts） */
 export const GrailNextTargets: React.FC<{ items: GrailTarget[]; obtained: Record<string, boolean>; onOpenItem?: (id: string) => void }> = ({ items, obtained, onOpenItem }) => {
   const { t, isEn } = useLanguage();
-  const { odds, areaLabel, place } = useDropLabels();
+  const { odds, areaLabel, place, zoneLabel, levels } = useDropLabels();
   const [opts, setOpts] = useState<DropOptions>({ diff: 2, players: 1, mf: 0 });
   const [all, setAll] = useState({ bosses: false, areas: false });
   // 手機一次只看一份清單；md 以上兩份並排
@@ -49,14 +49,22 @@ export const GrailNextTargets: React.FC<{ items: GrailTarget[]; obtained: Record
 
   const result = useMemo(() => {
     if (!calc) return null;
-    const { diff } = calc.opts;
+    const { diff, tz } = calc.opts;
     const { total, each } = calc.run.pick(new Set(missing.map((i) => i.target)));
-    const found = rankSources(DROP_DATA, total, diff, AREAS, monsterById);
+    const found = rankSources(DROP_DATA, total, calc.opts, AREAS, monsterById);
+    const areas = found.areas.filter((x) => x.unique).map((x) => ({ ...x, packs: AREA.get(x.area)!.packs![diff] })).filter((x) => x.packs[1]);
+    // 平常一列一個場景；邪惡威脅區域一列是一起受到威脅的整組場景，用整組的隊伍數來比
+    const groups = tz ? DROP_DATA.terrorZones.map((ids) => ({ ids, rows: areas.filter((x) => ids.includes(x.area)) })).filter((g) => g.rows.length) : areas.map((x) => ({ ids: [x.area], rows: [x] }));
     return {
       each,
       // 任務掉落表每個角色只有第一次，不適合反覆刷
       bosses: found.named.filter((x) => !x.quest),
-      areas: found.areas.filter((x) => x.unique).map((x) => ({ ...x, packs: AREA.get(x.area)!.packs![diff] })).filter((x) => x.packs[1]).sort((a, b) => b.unique * (b.packs[0] + b.packs[1]) - a.unique * (a.packs[0] + a.packs[1])),
+      areas: groups.map(({ ids, rows }) => {
+        const packs = [0, 1].map((k) => rows.reduce((a, x) => a + x.packs[k] * (tz ? x.count : 1), 0));
+        /** 一隊來自這個場景的比例 */
+        const share = (x: (typeof rows)[0]) => ((x.packs[0] + x.packs[1]) * (tz ? x.count : 1)) / (packs[0] + packs[1]);
+        return { ids, rows, tz, packs, p: rows.reduce((a, x) => a + x.avg * share(x), 0), from: rows.flatMap((x) => x.from.map(([f, w]): DropMix[0] => [f, w * share(x)])) };
+      }).sort((a, b) => b.p * (b.packs[0] + b.packs[1]) - a.p * (a.packs[0] + a.packs[1])),
       never: missing.filter((i) => !calc.run.reachable.has(i.target)),
     };
   }, [calc, missing]);
@@ -72,7 +80,7 @@ export const GrailNextTargets: React.FC<{ items: GrailTarget[]; obtained: Record
       {!rows.length && <p className="px-2 py-2.5 text-sanctuary-300">{t('這個難度都不會掉，請換別的難度。', 'Nothing here drops them on this difficulty. Try another one.')}</p>}
       <ol>
         {rows.slice(0, all[kind] ? MORE : TOP).map((x) => {
-          const drops = result!.each(...x.from);
+          const drops = result!.each(x.from);
           return (
             <li key={x.key} className="border-b border-sanctuary-750 px-2 py-2">
               <div className="flex items-baseline justify-between gap-3">
@@ -123,12 +131,12 @@ export const GrailNextTargets: React.FC<{ items: GrailTarget[]; obtained: Record
           <div aria-busy={calc?.opts !== opts} className="min-h-[27rem] md:min-h-[31.5rem] lg:min-h-[28.75rem] space-y-3 text-sm">
             {!result ? <p role="status" className="py-2.5 text-sanctuary-300">{t('計算中…', 'Calculating…')}</p> : (
               <div className="grid gap-x-8 md:grid-cols-2">
-                {list('bosses', result.bosses.map((x) => ({ key: x.id, label: isEn ? NAMED.get(x.id)!.nameEn : NAMED.get(x.id)!.name, place: place(x.area, x.level), p: x.p, from: x.from })))}
-                {list('areas', result.areas.map((x) => ({
-                  key: String(x.area), p: x.unique, from: x.from,
-                  label: `${areaLabel(x.area)}${x.count > 1 ? ` ×${x.count}` : ''}`,
+                {list('bosses', result.bosses.map((x) => ({ key: x.id, label: isEn ? NAMED.get(x.id)!.nameEn : NAMED.get(x.id)!.name, place: place(x.area, x.level), p: x.p, from: [[x.from, 1]] })))}
+                {list('areas', result.areas.map(({ ids, rows, rows: [x], packs, tz, p, from }) => ({
+                  key: String(x.area), p, from,
+                  label: tz ? zoneLabel(ids) : `${areaLabel(x.area)}${x.count > 1 ? ` ×${x.count}` : ''}`,
                   tag: DROP_DATA.keyAreas.includes(x.area) ? t('要用鑰匙開門', 'Needs keys') : undefined,
-                  place: isEn ? `Act ${AREA.get(x.area)!.act}, Lv ${x.level}, ${x.packs.join('–')} elite packs per game` : `${actZh(AREA.get(x.area)!.act)}・${x.level} 級・每場 ${x.packs.join('–')} 隊精英或勇士`,
+                  place: isEn ? `Act ${AREA.get(x.area)!.act}, ${levels(rows)}, ${packs.join('–')} elite packs per game${tz ? ' in the whole zone' : ''}` : `${actZh(AREA.get(x.area)!.act)}・${levels(rows)}・${tz ? '整組每場共' : '每場'} ${packs.join('–')} 隊精英或勇士`,
                 })))}
               </div>
             )}
@@ -140,8 +148,8 @@ export const GrailNextTargets: React.FC<{ items: GrailTarget[]; obtained: Record
             )}
           </div>
           <p className="text-xs leading-relaxed text-sanctuary-400">{t(
-            '「平均 N 隻 1 件」指掉出任何一件缺件，依 3.4 版《術士軍臨》掉落表計算，不計路程與戰鬥時間。場景依每隻精英的機率乘上每場的隊伍數排序，手下、勇士與一般怪物的掉落另計；不含恐怖地帶與寶箱。',
-            '"1 per N kills" counts any item you still need, computed from the patch 3.4 drop tables for Reign of the Warlock without travel or fight time. Areas are ranked by odds per unique monster times packs per game; drops from minions, champions and regular monsters come on top. Terror zones and chests are not covered.',
+            `「平均 N 隻 1 件」指掉出任何一件缺件，依 3.4 版《術士軍臨》掉落表計算，不計路程與戰鬥時間。場景依每隻精英的機率（依場景裡各種怪的出現比例平均）乘上每場的隊伍數排序，手下、勇士與一般怪物的掉落另計。${terrorNote(t, !!opts.tz)}不含先驅怪與寶箱。`,
+            `"1 per N kills" counts any item you still need, computed from the patch 3.4 drop tables for Reign of the Warlock without travel or fight time. Areas are ranked by odds per unique monster (averaged by how often each monster type appears there) times packs per game; drops from minions, champions and regular monsters come on top. ${terrorNote(t, !!opts.tz)} Heralds and chests are not covered.`,
           )}</p>
         </>
       )}

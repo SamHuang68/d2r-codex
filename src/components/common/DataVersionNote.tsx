@@ -6,7 +6,7 @@ import { pathForTab } from '../../utils/routes';
 import { MobileFold } from './MobileFold';
 import { VALUE_SET_LABEL, ValueSetSwitch } from './ValueSetSwitch';
 
-export const DataVersionNote: React.FC<{ calculation?: boolean; beforeSwitch?: () => void }> = ({ calculation = false, beforeSwitch }) => {
+export const DataVersionNote: React.FC<{ calculation?: boolean; beforeSwitch?: () => boolean }> = ({ calculation = false, beforeSwitch }) => {
   const { t, isEn } = useLanguage();
   const old = VALUE_SET === 'nonladder';
   return <aside className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-sanctuary-400 ${calculation ? 'mb-4 px-4' : ''}`} aria-label={t('資料版本依據', 'Data version reference')}>

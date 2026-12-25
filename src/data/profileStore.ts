@@ -64,7 +64,7 @@ function restoreItem(it: SavedItem, errors: string[], isEn = false): Equipped | 
   return { entry, ethereal: it.ethereal, sockets: sockets?.length ? sockets : undefined, socketCount: it.socketCount, randomSkill: it.randomSkill && skillByName(it.randomSkill) ? it.randomSkill : undefined, randomRoll: entry.mods.some((m) => rollOptions(m.code)?.some((o) => rollKey(o) === it.randomRoll)) ? it.randomRoll : undefined };
 }
 
-/** 存檔 → 畫面狀態；任何找不到的項目都會列入 errors，不會悄悄丟掉 */
+/** 存檔 → 畫面狀態；找不到的物品與鑲嵌物都會列入 errors，不會悄悄丟掉。不認得的隨機屬性、隨機技能改回「尚未選擇」，由物品提示框標示，不列入 errors（有 errors 的暫存配裝整份不還原） */
 export function fromSavedData(d: SavedData, isEn = false): { snap: SimSnapshot; errors: string[] } {
   const errors: string[] = []; const equipped: EquippedMap = {};
   (Object.keys(d.equipped ?? {}) as DollSlot[]).forEach((k) => { const r = restoreItem(d.equipped[k]!, errors, isEn); if (r) equipped[k] = r; });
