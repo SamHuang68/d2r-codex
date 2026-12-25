@@ -5,6 +5,8 @@ export interface Modifier {
   par?: number | string;
   min?: number;
   max?: number;
+  /** 掉落時抽一條的屬性組：抽到這條的權重。各條機會均等時不寫 */
+  chance?: number;
 }
 
 export interface PropertyPart {

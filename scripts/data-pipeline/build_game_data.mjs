@@ -45,9 +45,11 @@ const needZh = (key, label) => { const v = zh(key); if (!v) missingZh.add(`${lab
 // 其餘 PickMode 是掉落時抽一條，不能展開：維持原代碼，可能的結果寫進 rollGroups.json（引擎 modifiers.ts 與描述層讀它）。
 // 參數是範圍時（怨靈步伐的 skilltab 21～23），範圍內每個值各是一種結果
 const groupRows = tsv('propertygroups.txt').filter((r) => r.code);
-const groupMods = (r) => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => r[`Prop${i}`]).flatMap((i) => {
+const groupMods = (r) => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => r[`Prop${i}`]).flatMap((i, _, used) => {
   const lo = num(r[`ParMin${i}`]); const hi = num(r[`ParMax${i}`]);
   const m = { min: num(r[`ModMin${i}`]), max: num(r[`ModMax${i}`]) };
+  // 各條機會不均等時才記權重（新生破免的打擊恢復是另外兩條的 3 倍）
+  if (r.PickMode !== '0' && used.some((k) => r[`Chance${k}`] !== r[`Chance${used[0]}`])) m.chance = num(r[`Chance${i}`]);
   if (lo === hi) return [{ code: r[`Prop${i}`], par: lo, ...m }];
   if (r.PickMode === '0' || typeof lo !== 'number' || typeof hi !== 'number') throw new Error(`屬性組 ${r.code} 的參數是範圍，目前不支援`);
   return Array.from({ length: hi - lo + 1 }, (_, k) => ({ code: r[`Prop${i}`], par: lo + k, ...m }));
@@ -393,7 +395,11 @@ const areas = tsv('levels.txt').filter((r) => r.LevelName && !unpopulated.has(nu
   return { id: num(r.Id), nameEn: r.LevelName, nameEnUS: levelStrings.get(r.LevelName)?.enUS, name: levelStrings.get(r.LevelName)?.zhTW, act: (num(r.Act) ?? 0) + 1, mlvl: triple(r, 'MonLvlEx'), mon: [hellOnly ? [] : list('mon'), hellOnly ? [] : list('nmon'), list('nmon')], elite: hellOnly ? [] : list('umon'), ...(num(r.Id) === ARREAT_SUMMIT ? { fixed: true } : { packs: packs(r) }) };
 }).filter((a) => a.mon.some((l) => l.length));
 // --- 掉落表（見 lib/drops.mjs）---
-const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas.filter((a) => !a.fixed) });
+// 邪惡威脅區域：每組一起受到威脅的場景編號（desecratedzones.json）。只算地獄，等級規則寫在 src/engine/drops.ts，這裡核對資料檔的上限與加成沒有變
+const terror = JSON.parse(fs.readFileSync(path.join(root, 'data_data', 'hd', 'global', 'excel', 'desecratedzones.json'), 'utf8').replace(/^\uFEFF/, '')).desecrated_zones[0];
+{ const d = terror.game_difficulties.rotw.hell.defaults; if (d.boost_level !== 2 || d.bound_incl_max !== 96) throw new Error('邪惡威脅區域的等級規則變了，請更新 src/engine/drops.ts 的 TERROR'); }
+const terrorZones = terror.zones.map((z) => z.levels.map((l) => l.level_id));
+const drops = buildDrops({ tsv, num, bases, monStrings, levelStrings, monsterAreas: areas.filter((a) => !a.fixed), terrorZones });
 for (const a of areas) delete a.elite;
 // --- 召喚物的怪物基礎數值（monstats.txt；普通／惡夢／地獄三組）---
 // 召喚技能（skills.json 的 summonId）召喚的怪物。生命沒有難度區分（遊戲再依等級換算），其餘三組依序是 普通、惡夢、地獄。

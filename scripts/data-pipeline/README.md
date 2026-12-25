@@ -8,8 +8,9 @@
    - `ex.exe "<D2R 安裝目錄>" "*global\excel\*" <輸出根目錄>`
    - `ex.exe "<D2R 安裝目錄>" "*local\lng\strings*" <輸出根目錄>`
    - `ex.exe "<D2R 安裝目錄>" "*global\animdata.d2" <輸出根目錄>`（動畫影格數，攻速計算器用；沒抽就不會更新 animations.json，建置時會警告）
+   - `ex.exe "<D2R 安裝目錄>" "*hd\global\excel\desecratedzones.json" <輸出根目錄>`（邪惡威脅區域的場景分組與等級規則，掉落表要用；規則和程式寫的不同時建置會停下來）
 3. 產生：`D2R_BUILD=<遊戲版本> node scripts/data-pipeline/build_game_data.mjs <輸出根目錄> src/data/game`
-   - 屬性組（`propertygroups.txt`）裡「全部生效」的代碼會展開成個別屬性，掉落時抽一條的寫成 `rollGroups.json`（百科標「隨機擇一」，配裝模擬器由使用者選抽到哪一條）；依等級增加的屬性超過存檔位元上限時會收斂並印出「超過存檔上限」。
+   - 屬性組（`propertygroups.txt`）裡「全部生效」的代碼會展開成個別屬性，掉落時抽一條的寫成 `rollGroups.json`（各條機會不均等時另記權重 `chance`；百科標「隨機擇一」，配裝模擬器由使用者選抽到哪一條）；依等級增加的屬性超過存檔位元上限時會收斂並印出「超過存檔上限」。
    - 物品數值有兩套（3.4 起）：`node scripts/data-pipeline/build_non_ladder_values.mjs <舊版產出資料夾>` 比對舊版與新版的產出，把線上非天梯沿用的舊欄位寫成 `src/data/game/nonLadder.json`；網站的切換在 `src/data/valueSet.ts`。3.4 這次的舊版是 3.3.93847。下一版改動適用範圍不同時，先確認官方公告再決定要不要重產或刪掉這份檔案。
 4. 稽核：`node scripts/data-pipeline/audit_game_data.mjs src/data/game [d2data/json 路徑]`
    - d2data（blizzhackers/d2data，同版號）作為獨立來源逐欄比對。

@@ -882,7 +882,7 @@ export const MERCENARY_MATRIX_DATA: ClassMercMatrixEntry[] = [
         helm: { name: '治癒', nameEn: 'Cure', note: '淨化靈氣抗詛咒' },
         armor: { name: '背信', nameEn: 'Treachery', note: '45%攻速與影散' },
         keyAuras: ['冥想靈氣', '淨化靈氣', '祈禱靈氣'],
-        synergyNote: '治癒三靈氣提供近乎不死的續航能力，安心刷高級恐怖區域。',
+        synergyNote: '治癒三靈氣提供近乎不死的續航能力，安心刷高級的邪惡威脅區域。',
       },
       bis: {
         tier: 'bis',

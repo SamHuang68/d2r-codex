@@ -528,27 +528,27 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
   },
   {
     id: 'terror_zones',
-    nameZh: '恐怖區域 (TZ 恐區)',
+    nameZh: '邪惡威脅區域 (TZ)',
     nameEn: 'Terror Zones (Patch 2.5+)',
     act: 0,
     category: 'high_density',
     categoryLabelZh: '動態等級區域 (Dynamic Level)',
     categoryLabelEn: 'Dynamic Level',
-    locationZh: '全章節每小時輪替之特定場景',
-    locationEn: 'Rotating hourly across all 5 Acts',
+    locationZh: '全章節每 30 分鐘輪替之特定場景',
+    locationEn: 'Rotating every 30 minutes across all 5 Acts',
     recommendedPlayerCountZh: '1~8 人均可，等級越高越好',
     recommendedPlayerCountEn: '1-8 players; scales with host level',
     summaryZh: 'D2R Patch 2.5 引入的革命性機制。怪物等級隨房主角色動態提升（最高至 99 級），全場景全面解鎖最高級別的物品與符文 TC。',
     summaryEn: 'Revolutionary endgame mechanic introduced in Patch 2.5. Monster level scales dynamically with the game creator up to level 99, unlocking max-tier Rune TCs universally.',
     mechanicsZh: [
-      '【怪物等級動態升級】：地獄難度下，恐怖區域怪物等級為房主等級 +2（小怪）、+4（精英）、+5（關底首領），最高上限達 99 級。',
-      '【低等場景也有 33# 薩德】：房主約 80 級起，任何被選為恐區的場景（哪怕原本是第一章鮮血荒地），一般小怪都有機會掉落 33# 薩德 (Zod)；勇士約 77 級起，精英約 76 級起。',
-      '【破免板子加持】：恐區精英怪同時掉落對應屬性的「破免護身符 (Sunder Charms)」，進一步強化各流派在此無差別收割高符的能力。'
+      '【怪物等級動態升級】：地獄難度下，邪惡威脅區域的怪物等級為房主等級 +2（一般怪）、+4（勇士）、+5（精英與首領），上限分別是 96、98、99 級，而且不會比原本低。',
+      '【低等場景也有 33# 薩德】：房主約 80 級起，任何受到威脅的場景（哪怕原本是第一章鮮血荒地），一般怪都有機會掉落 33# 薩德 (Zod)；勇士約 77 級起，精英約 76 級起。',
+      '【破免咒符 (Sunder Charms)】：地獄難度等級 75 以上的怪物都會掉，邪惡威脅區域把怪物等級拉高，達標的怪最多。'
     ],
     mechanicsEn: [
-      '[Dynamic Scaling]: Hell TZ monsters scale to Creator Level +2 (Regular), +4 (Champions), +5 (Bosses), capped at mlvl 99.',
+      '[Dynamic Scaling]: Hell TZ monsters scale to creator level +2 (regular), +4 (champions), +5 (uniques and bosses), capped at 96, 98 and 99 and never below their normal level.',
       '[33# Zod Anywhere]: From about creator level 80, regular monsters in any TZ can drop 33# Zod, even in Act 1 areas like Blood Moor. Champions reach it at about 77 and uniques at about 76.',
-      '[Sunder Charms]: Champions also drop Sundering Charms, breaking monster immunities and accelerating high rune farming.'
+      '[Sunder Charms]: Any Hell monster of level 75 or higher can drop them. Terror Zones raise monster levels, so more monsters qualify.'
     ],
     drops: [
       {
@@ -560,12 +560,12 @@ export const RUNE_FARMING_SOURCES: RuneFarmingSource[] = [
         maxRuneNameEn: '33# Zod',
         runeRangeZh: '一般小怪也能出到 33# 薩德 (Zod)',
         runeRangeEn: 'Even regular monsters reach 33# Zod',
-        noteZh: '結合 99 級經驗衝刺、破免護身符與全符文掉落，是現代 D2R 最受歡迎的終局農場。',
+        noteZh: '結合 99 級經驗衝刺、破免咒符與全符文掉落，是現代 D2R 最受歡迎的終局農場。',
         noteEn: 'Combines level 99 progression, Sunder Charms, and universal max-tier rune drops for modern D2R endgame.'
       }
     ],
     proTipsZh: [
-      '每逢「塔拉夏的古墓」、「混沌魔殿」、「崔凡克」或「牛關」成為恐怖區域時，怪物密度與高符產出極為驚人，務必把握當前小時全力刷！'
+      '每逢「塔拉夏的古墓」、「混沌魔殿」、「崔凡克」或「牛關」受到威脅時，怪物密度與高符產出極為驚人，務必把握這 30 分鐘全力刷！'
     ],
     proTipsEn: [
       'When Tombs, Chaos Sanctuary, Travincal, or Cows rotate as Terror Zones, pack density and HR frequency reach astronomical peaks.'
@@ -1010,7 +1010,7 @@ export const RUNE_MILESTONE_BADGES: Record<number, RuneMilestoneBadge[]> = {
       badgeZh: '全符文之王・全境最高',
       badgeEn: 'Rarest Rune • Global Cap',
       sourceId: 'travincal',
-      detailZh: '聖休亞瑞最稀有神符！乳牛關、85場景與恐怖區域之最高上限。',
+      detailZh: '聖休亞瑞最稀有神符！乳牛關、85場景與邪惡威脅區域之最高上限。',
       detailEn: 'Rarest rune in Sanctuary! Max cap of the Cow Level, L85 areas, and Terror Zones.'
     }
   ]
