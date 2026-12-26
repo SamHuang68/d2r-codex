@@ -49,12 +49,18 @@ const BASE_ALIAS = {
   cm2: 'images/items/charms/large_charm.gif',
   cm3: 'images/items/charms/grand_charm.gif',
   jew: 'images/items/jewels/lightning.gif',
+  cs2: 'images/items/charms/grand_charm.gif',
+  ob5: 'images/items/bases/dragonstone.gif',
 };
+
+/** 英文名撞到別件底材檔名的底材：惡魔頭骨面具（usk，Demonhead）不是死靈的惡魔頭顱（Demon Head） */
+const BASE_FIX = { usk: 'images/items/bases/mask.gif' };
 
 const byCode = new Map(bases.map((b) => [b.code, b]));
 const nameKeys = (r) => [...new Set([norm(r.nameEnUS), norm(r.nameEn)])].filter(Boolean);
 const BASE_NAMES = new Set(bases.flatMap(nameKeys));
 const baseImage = (code) => {
+  if (BASE_FIX[code]) return BASE_FIX[code];
   const b = byCode.get(code);
   if (!b) return BASE_ALIAS[code] ?? null;
   for (const k of nameKeys(b)) if (BASE_IMG.has(k)) return BASE_IMG.get(k);

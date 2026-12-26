@@ -373,3 +373,17 @@
   text-underline-offset: .18em;
   white-space: nowrap;
 }
+
+/* 限於本機黑底物品，不影響導覽圖示、符文或透明圖。 */
+.d2-art.item-ink {
+  mix-blend-mode: normal;
+  filter: url("#item-ink");
+}
+.d2-art.item-ink[data-sash] {
+  filter: url("#item-ink") url("#sash-light");
+}
+
+/* 原生透明圖：不動圖片顏色，只在圖後面墊一層柔光，讓黑皮革這類接近底色的物品看得出輪廓 */
+.item-hd {
+  background: radial-gradient(closest-side, rgb(146 126 96 / .34), rgb(146 126 96 / .16) 60%, transparent);
+}

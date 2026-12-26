@@ -1,3 +1,4 @@
+import { GuideItemImage } from '../common/GuideItemImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { PageHeader } from '../common/PageHeader';
@@ -22,7 +23,7 @@ const ShrineRow: React.FC<{ s: Shrine }> = ({ s }) => {
   return (
     <li className="border-b border-sanctuary-800 px-2 py-3 grid gap-x-8 gap-y-2 items-start lg:grid-cols-[17rem_minmax(0,1fr)_17rem]">
       <div className="flex items-center gap-3 min-w-0">
-        <img loading="lazy" src={getShrineVisual(s.code).icon} alt="" className="d2-art w-11 h-11 shrink-0 object-contain" />
+        <GuideItemImage loading="lazy" src={getShrineVisual(s.code).icon} alt="" className="d2-art w-11 h-11 shrink-0 object-contain" />
         <div className="min-w-0">
           <h2 className="font-diablo text-lg font-bold leading-snug text-sanctuary-100">{isEn && s.nameEn ? s.nameEn : s.name}</h2>
           <div className="text-xs text-sanctuary-400">{!isEn && s.nameEn && <>{s.nameEn}　</>}{t('編號', 'Code')} {s.code}</div>
