@@ -85,9 +85,12 @@ const BreakpointRow: React.FC<{ kind: BpKind; label: string; unit: string; class
         {st.next ? <span className="t-dim">　{isEn ? `Next ${st.next.threshold}% (${st.next.missing}% missing, ${st.next.frames} frames)` : `下一格 ${st.next.threshold}%（還差 ${st.next.missing}%，${st.next.frames} 影格）`}</span> : <span className="t-gold">　{isEn ? "Max breakpoint reached" : "已達最高斷點"}</span>}
       </span>
       {tables.length > 1 && (
-        <select value={table.id} onChange={(e) => setPick(e.target.value)} className="d2-select w-full" aria-label={isEn ? `${label} action type` : `${label}的動作種類`}>
+        <div className="w-full min-w-0 max-w-full">
+        <span className="block break-words text-sm sm:hidden">{isEn ? (table.labelEn || table.label) : table.label}</span>
+        <select value={table.id} onChange={(e) => setPick(e.target.value)} className="d2-select w-full min-w-0 max-w-full" aria-label={isEn ? `${label} action type` : `${label}的動作種類`}>
           {tables.map((x) => <option key={x.id} value={x.id}>{isEn ? (x.labelEn || x.label) : x.label}</option>)}
         </select>
+        </div>
       )}
     </div>
   );
