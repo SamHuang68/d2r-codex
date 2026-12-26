@@ -278,6 +278,7 @@
   position: absolute; left: 6px; line-height: 12px;
   font-family: "Cinzel", serif; font-size: 10px; letter-spacing: .08em; color: var(--faint);
 }
+.d2sim .skill-cell { width: 24%; }
 .d2sim .d2-skill {
   position: relative;
   width: 100%; aspect-ratio: 1;
@@ -396,3 +397,29 @@
 .d2sim .d2-tip .req.is-bad { color: var(--bad); }
 .d2sim .d2-tip .sock { color: var(--magic); font-size: 13px; }
 .d2sim .d2-tip-float { position: fixed; z-index: 70; pointer-events: none; width: max-content; max-width: min(360px, calc(100vw - 16px)); min-width: 190px; }
+
+/* 手機技能樹保留六列對齊，完整名稱與右下角硬點分開。 */
+@media (max-width: 1023px) {
+  .d2sim .d2-skillboard { aspect-ratio: auto; height: 49.5rem; }
+  .d2sim .skill-cell { width: 28%; }
+  .d2sim .d2-skill {
+    aspect-ratio: auto;
+    height: 6rem;
+    padding: 5px 3px 20px;
+  }
+  .d2sim .d2-skill .nm {
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-wrap: balance;
+  }
+  .d2sim .d2-class b { overflow-wrap: anywhere; }
+  .d2sim :is(button, summary, input, select) { scroll-margin-block: 4.5rem; }
+}
+
+/* 直式預留頂列與底部導覽的高度，讓六列技能可同時看見。 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .d2sim .d2-skillboard { height: clamp(43.5rem, calc(100svh - 9rem), 49.5rem); }
+  .d2sim .d2-skillboard .rowmark { left: 2px; line-height: 10px; }
+}

@@ -447,7 +447,7 @@ const AppContent: React.FC = () => {
       />
 
       {/* 浮動返回頂端按鈕 (帶環形滾動進度條與快速搜尋) */}
-      <BackToTop onOpenSearch={() => setIsSearchOpen(true)} />
+      {activeTab !== 'planner' && <BackToTop onOpenSearch={() => setIsSearchOpen(true)} />}
 
       {/* Global Footer */}
       <Footer onNavigate={(tab) => handleNavigate(tab)} />

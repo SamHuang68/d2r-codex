@@ -4,6 +4,7 @@ import { GameIcon } from '../common/GameIcons';
 import { NAV_GROUPS, ALL_NAV_MODULES, isPlainLeftClick, tabHref } from './navConfig';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageToggle } from '../common/LanguageToggle';
+import { BackToTop } from '../common/BackToTop';
 import { MusicControl } from '../common/MusicControl';
 
 interface NavbarProps {
@@ -41,8 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
           onClick={(e) => { if (!isPlainLeftClick(e)) return; e.preventDefault(); setActiveTab('overview'); }}
           className="flex items-center gap-2.5 cursor-pointer group shrink-0 min-h-11 min-w-11"
         >
-          <GameIcon name="gate" priority className="w-7 h-7 min-[440px]:hidden" />
-          <span className="max-[439px]:hidden font-brand text-lg font-bold tracking-wide text-d2-gold group-hover:text-amber-200 transition-colors">Sanctuary Codex</span>
+          <GameIcon name="gate" priority className={activeTab === 'planner' ? 'w-7 h-7 min-[560px]:hidden' : 'w-7 h-7 min-[440px]:hidden'} />
+          <span className={`${activeTab === 'planner' ? 'max-[559px]:hidden' : 'max-[439px]:hidden'} font-brand text-lg font-bold tracking-wide text-d2-gold group-hover:text-amber-200 transition-colors`}>Sanctuary Codex</span>
           <span className="sr-only">{t('回到主頁', 'Back to Home')}</span>
         </a>
 
@@ -59,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenS
         )}
 
         <div className="flex items-center justify-end gap-2 flex-1 min-w-0">
+          {activeTab === 'planner' && <BackToTop docked onOpenSearch={onOpenSearch} />}
           {/* 全域搜尋：桌面是一整條輸入框樣式，手機只留圖示 */}
           <button
             type="button"

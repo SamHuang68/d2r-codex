@@ -5,6 +5,8 @@ import { useLanguage } from '../../context/LanguageContext';
 export interface BackToTopProps {
   /** 滾動超過多少像素時顯示，預設 280px */
   threshold?: number;
+  /** 配裝頁窄螢幕沿用頂列搜尋，進度與返回按鈕也放在頂列。 */
+  docked?: boolean;
   /** 可選提供快速開啟全域搜尋 Modal 的回呼函式 */
   onOpenSearch?: () => void;
 }
@@ -12,6 +14,7 @@ export interface BackToTopProps {
 export const BackToTop: React.FC<BackToTopProps> = ({
 
   threshold = 280,
+  docked = false,
   onOpenSearch,
 }) => {
   const { isEn } = useLanguage();
@@ -73,7 +76,7 @@ export const BackToTop: React.FC<BackToTopProps> = ({
 
   return (
     <div
-      className="fixed bottom-20 lg:bottom-8 right-4 lg:right-8 z-40 flex flex-col items-center gap-2 transition-all duration-300 animate-fade-in"
+      className={`${docked ? 'shrink-0 lg:fixed' : 'fixed bottom-20 right-4'} lg:bottom-8 lg:right-8 z-40 flex flex-col items-center gap-2 transition-all duration-300 animate-fade-in`}
       role="region"
       aria-label={isEn ? "Page navigation shortcut buttons" : "頁面導航快捷按鈕"}
     >
@@ -84,7 +87,7 @@ export const BackToTop: React.FC<BackToTopProps> = ({
           onClick={onOpenSearch}
           aria-label={isEn ? "Open Global Search" : "快速開啟全域搜尋"}
           title={isEn ? "Open Global Search (HotKey: Q)" : "快速開啟全域搜尋 (HotKey: Q)"}
-          className="group relative w-9 h-9 rounded-full bg-sanctuary-900/90 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-400 hover:text-d2-unique shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95"
+          className={`${docked ? 'max-lg:hidden' : ''} group relative w-9 h-9 rounded-full bg-sanctuary-900/90 hover:bg-sanctuary-850 border border-sanctuary-750 hover:border-d2-unique text-sanctuary-400 hover:text-d2-unique shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95`}
         >
           <Search className="w-4 h-4 transition-transform group-hover:scale-110" />
           {/* Tooltip */}

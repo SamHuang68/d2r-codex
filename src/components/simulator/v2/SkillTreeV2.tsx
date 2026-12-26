@@ -161,7 +161,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
         {/* 左：6×3 技能格 */}
         <div className="mx-auto w-full" style={{ maxWidth: 300 }}>
           <div className="d2-skillboard" aria-label={isEn ? `${treeName(tree)} skill tree` : `${tree.name} 技能樹`}>
-            <svg viewBox="0 0 300 600" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+            <svg viewBox="0 0 300 600" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
               <defs>
                 <marker id="d2-arrow-on" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0 1, 7 4, 0 7, 2 4" fill="#c9b277" /></marker>
                 <marker id="d2-arrow-off" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0 1, 7 4, 0 7, 2 4" fill="#4a4233" /></marker>
@@ -177,7 +177,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
               const hasSyn = synergySources(s, {}).sources.length > 0 || synergyTargets(s).length > 0;
               const cls = ['d2-skill', n > 0 ? 'is-points' : '', isMax ? 'is-max' : '', selectedId === s.id ? 'is-selected' : '', partnerIds.includes(s.id) && selectedId !== s.id ? 'is-synergy' : '', unlocked ? '' : 'is-locked'].join(' ');
               return (
-                <div key={s.id} className="absolute" style={{ left: `${((s.col - 1) * 100) / 3 + 100 / 6}%`, top: `${((s.row - 1) * 100) / 6 + 100 / 12}%`, width: '24%', transform: 'translate(-50%, -50%)' }}>
+                <div key={s.id} className="absolute skill-cell" style={{ left: `${((s.col - 1) * 100) / 3 + 100 / 6}%`, top: `${((s.row - 1) * 100) / 6 + 100 / 12}%`, transform: 'translate(-50%, -50%)' }}>
                   <button type="button" className={cls}
                     aria-label={isEn ? `${skillNameEn(s)} ${n} points` : `${s.name ?? s.nameEn} ${n} 點`} aria-pressed={selectedId === s.id}
                     onClick={() => setSelectedId(s.id)} onDoubleClick={() => add(s)}
