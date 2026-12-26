@@ -1,3 +1,4 @@
+import { ItemRoll } from './ItemRoll';
 import React from 'react';
 import { ItemRarity } from '../../types';
 import { ItemIcon } from './ItemIcon';
@@ -148,7 +149,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
         <div className={`space-y-0.5 text-sm text-d2-magic min-w-0 ${row ? '' : 'text-center'}`}>
           {attributes.map((attr, idx) => (
             <div key={idx} className={`leading-snug ${rarity === 'set' && isPieceSetBonus(attr) ? 'text-d2-set' : ''}`}>
-              {attr}
+              <ItemRoll text={attr} isEn={isEn} />
             </div>
           ))}
 
@@ -157,7 +158,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
               <div className="text-d2-set font-semibold">{isEn ? 'Partial Set Bonuses:' : '部分套裝獎勵:'}</div>
               {setBonuses.map((sb, idx) => (
                 <div key={idx} className="text-d2-set">
-                  ({sb.count} {isEn ? 'Items' : '件'}) {sb.bonus}
+                  ({sb.count} {isEn ? 'Items' : '件'}) <ItemRoll text={sb.bonus} isEn={isEn} />
                 </div>
               ))}
             </div>
@@ -168,7 +169,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
               <div className="text-d2-set font-bold">{isEn ? 'Full Set Bonuses:' : '完整套裝獎勵:'}</div>
               {fullSetBonuses.map((fb, idx) => (
                 <div key={idx} className="text-d2-set font-medium">
-                  {fb}
+                  <ItemRoll text={fb} isEn={isEn} />
                 </div>
               ))}
             </div>

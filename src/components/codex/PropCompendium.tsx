@@ -1,3 +1,4 @@
+import { ItemRoll } from '../common/ItemRoll';
 import { propInEnglish } from '../../data/propsEn';
 ﻿import React, { useState } from 'react';
 import { 
@@ -527,7 +528,7 @@ export const PropCompendium: React.FC<PropCompendiumProps> = ({
 
                   <div className="space-y-1.5 text-xs text-d2-magic">
                     {charm.keyAttributes.map((attr, aIdx) => (
-                      <div key={aIdx} className="leading-snug">• {attr}</div>
+                      <div key={aIdx} className="leading-snug">• <ItemRoll text={attr} isEn={isEn} /></div>
                     ))}
                   </div>
                 </div>

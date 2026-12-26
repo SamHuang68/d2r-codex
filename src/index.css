@@ -363,3 +363,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 物品變動值保留原文，以底線輔助辨識。 */
+.item-roll {
+  color: #ffda83;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted;
+  text-underline-offset: .18em;
+  white-space: nowrap;
+}

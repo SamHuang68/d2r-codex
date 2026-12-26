@@ -1,3 +1,4 @@
+import { ItemRoll } from '../common/ItemRoll';
 import React from 'react';
 import type { UnifiedGearItem, SpecialPropertyDef } from '../../utils/propertyFilter';
 import { ItemIcon } from '../common/ItemIcon';
@@ -144,7 +145,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                     <span className={highlighted ? 'text-d2-unique' : 'text-sanctuary-500'}>
                       •
                     </span>
-                    <span>{attr}</span>
+                    <span><ItemRoll text={attr} isEn={isEn} /></span>
                   </div>
                 );
               })}
@@ -257,7 +258,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                     <span className={highlighted ? 'text-d2-set' : 'text-sanctuary-500'}>
                       •
                     </span>
-                    <span>{attr}</span>
+                    <span><ItemRoll text={attr} isEn={isEn} /></span>
                   </div>
                 );
               })}
@@ -381,7 +382,7 @@ export const CrossItemCard: React.FC<CrossItemCardProps> = ({
                   <span className={highlighted ? 'text-d2-unique' : 'text-sanctuary-500'}>
                     •
                   </span>
-                  <span>{attr}</span>
+                  <span><ItemRoll text={attr} isEn={isEn} /></span>
                 </div>
               );
             })}

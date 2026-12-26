@@ -1,3 +1,4 @@
+import { ItemRoll } from '../common/ItemRoll';
 import { DataVersionNote } from '../common/DataVersionNote';
 import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { cleanSearchQuery, normalizeItemQuery } from '../../utils/itemQueryNormalizer';
@@ -504,7 +505,7 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
                     <div className={piecePatch34 && !panel ? 'grid md:grid-cols-2 gap-3 items-start' : 'space-y-2'}>
                       <div className="space-y-0.5 text-d2-magic min-w-0">
                         {(isEn ? piece.attributesEn ?? piece.attributes : piece.attributes).map((attr, i) => (
-                          <div key={i} className={isPieceSetBonus(attr) ? 'text-d2-set' : undefined}>• {attr}</div>
+                          <div key={i} className={isPieceSetBonus(attr) ? 'text-d2-set' : undefined}>• <ItemRoll text={attr} isEn={isEn} /></div>
                         ))}
                       </div>
                       {piecePatch34 && (
@@ -527,13 +528,13 @@ export const ItemCompendium: React.FC<ItemCompendiumProps> = ({
               <div>
                 <div className="text-d2-set font-bold mb-1">{isEn ? 'Partial Set Bonuses:' : '部分套裝加成效果:'}</div>
                 {(isEn ? set.partialBonusesEn ?? set.partialBonuses : set.partialBonuses).map((pb, idx) => (
-                  <div key={idx} className="text-d2-set">({pb.count} {isEn ? 'Pieces' : '件'}) {pb.bonus}</div>
+                  <div key={idx} className="text-d2-set">({pb.count} {isEn ? 'Pieces' : '件'}) <ItemRoll text={pb.bonus} isEn={isEn} /></div>
                 ))}
               </div>
               <div>
                 <div className="text-d2-set font-bold mb-1">{isEn ? 'Complete Set Bonuses:' : '完整全套套裝加成:'}</div>
                 {(isEn ? set.fullBonusesEn ?? set.fullBonuses : set.fullBonuses).map((fb, idx) => (
-                  <div key={idx} className="text-d2-set font-medium">• {fb}</div>
+                  <div key={idx} className="text-d2-set font-medium">• <ItemRoll text={fb} isEn={isEn} /></div>
                 ))}
               </div>
             </div>

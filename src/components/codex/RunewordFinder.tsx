@@ -1,3 +1,4 @@
+import { ItemRoll } from '../common/ItemRoll';
 import { DataVersionNote } from '../common/DataVersionNote';
 import React, { useState, useMemo } from 'react';
 import { RUNEWORDS_DATA, baseTypeCodes } from '../../data/runewords';
@@ -452,7 +453,7 @@ export const RunewordFinder: React.FC<RunewordFinderProps> = ({
 
         <ul className="mt-3.5 pt-3.5 border-t border-sanctuary-600 text-center text-base text-d2-magic">
           {(isEn ? rw.attributesEn ?? rw.attributes : rw.attributes).map((attr, idx) => (
-            <li key={idx} className={/^【.+】$/.test(attr) ? 'text-d2-gold font-bold pt-1.5 first:pt-0' : undefined}>{attr}</li>
+            <li key={idx} className={/^【.+】$/.test(attr) ? 'text-d2-gold font-bold pt-1.5 first:pt-0' : undefined}><ItemRoll text={attr} isEn={isEn} /></li>
           ))}
         </ul>
 
