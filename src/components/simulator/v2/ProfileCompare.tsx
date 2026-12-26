@@ -1,3 +1,4 @@
+import { setProfile } from '../../../data/套裝流派';
 import React, { useMemo, useState } from 'react';
 import { computeCharacter } from '../../../engine/character';
 import { gameData } from '../../../engine/data';
@@ -152,6 +153,12 @@ export const ProfileCompare: React.FC<Props> = ({ classCode, capture, profiles }
         resolve: () => fromSavedData(p.data, isEn).snap,
       });
     }
+    const suit = setProfile(classCode);
+    if (suit) list.push({
+      id: suit.preset.id,
+      label: isEn ? `[Set] ${suit.set.nameEn}` : `【套裝】${suit.preset.name}`,
+      resolve: () => stateFromPreset(suit.preset, isEn).snap,
+    });
     for (const pr of SIM_PRESETS.filter((x) => x.classCode === classCode)) {
       list.push({
         id: `preset:${pr.build}:${pr.tier}`,

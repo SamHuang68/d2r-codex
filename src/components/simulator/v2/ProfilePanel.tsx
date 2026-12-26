@@ -1,3 +1,6 @@
+import { planSkills } from '../../../engine/skillPlan';
+import { skillById } from '../../../engine/skills';
+import { setProfile } from '../../../data/套裝流派';
 import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
 import { CHARACTER_CLASSES_DATA } from '../../../data/classes';
 import { CLASS_TRANSLATIONS } from '../../../data/classTranslations';
@@ -136,6 +139,8 @@ export const ProfilePanel: React.FC<Props> = ({ initialBuild, classCode, capture
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const none = !parts.gear && !parts.skills && !parts.character;
 
+  const suit = React.useMemo(() => setProfile(classCode), [classCode]);
+  const plan = suit && planSkills(suit.preset.classCode, suit.preset.level, suit.preset.skill, 3, isEn);
   const hero = CHARACTER_CLASSES_DATA.find(c => c.name === CLASS_CODE_ZH[classCode]);
   const featured = hero?.popularBuilds.map((build, i) => ({
     build, en: CLASS_TRANSLATIONS[hero.id]?.popularBuilds[i], preset: endgamePreset(build.name, classCode),
@@ -284,6 +289,21 @@ export const ProfilePanel: React.FC<Props> = ({ initialBuild, classCode, capture
             {isEn ? 'No options selected. Applying will not modify anything.' : '三項都沒勾選，套用不會改變任何東西。'}
           </div>
         )}
+
+        {suit && plan && <section className="d2-build space-y-2" aria-label={isEn ? 'Set Profile' : '套裝 Profile'}>
+          <h3 className="d2-h3">{isEn ? 'Set Profile' : '套裝 Profile'} · <span className="t-set">{isEn ? suit.set.nameEn : suit.preset.name} ({suit.pieces.length})</span></h3>
+          <div className="d2-sub">{suit.pieces.map(e => isEn ? e.nameEn : e.name).join(' · ')}</div>
+          <strong className="t-unique">{isEn ? 'Recommended for clearing packs' : '清怪首選流派'} · {isEn ? skillById(plan.mainId)?.nameEn : skillById(plan.mainId)?.name}</strong>
+          <p className="text-sm">{isEn ? suit.en : suit.zh}</p>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {Object.entries(plan.points).filter(([, points]) => points > 1).sort(([a,x],[b,y]) => a === plan.mainId ? -1 : b === plan.mainId ? 1 : y-x).map(([id, points]) =>
+              <span key={id} className="rounded border border-sanctuary-700 px-2 py-1">{isEn ? skillById(id)?.nameEn : skillById(id)?.name} <b className="t-gold">{points}</b></span>)}
+          </div>
+          <button type="button" className="d2-btn" disabled={none} onClick={() => {
+            const { snap } = stateFromPreset(suit.preset, isEn);
+            apply(snap, parts, { zh: suit.preset.name, en: suit.set.nameEn });
+          }}>{isEn ? 'Apply Set Profile' : '套用套裝 Profile'} · Lv{suit.preset.level}</button>
+        </section>}
 
         {featured && <section aria-label={isEn ? 'Endgame builds' : '終局流派'}>
           <h3 className="d2-h3 mb-2">{classNameDisplay} · {isEn ? 'Endgame builds' : '終局流派'}</h3>
