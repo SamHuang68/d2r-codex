@@ -1,3 +1,4 @@
+import { BuildSummary } from '../../common/流派摘要';
 import { planSkills } from '../../../engine/skillPlan';
 import { skillById } from '../../../engine/skills';
 import { setProfile } from '../../../data/套裝流派';
@@ -299,6 +300,7 @@ export const ProfilePanel: React.FC<Props> = ({ initialBuild, classCode, capture
             {Object.entries(plan.points).filter(([, points]) => points > 1).sort(([a,x],[b,y]) => a === plan.mainId ? -1 : b === plan.mainId ? 1 : y-x).map(([id, points]) =>
               <span key={id} className="rounded border border-sanctuary-700 px-2 py-1">{isEn ? skillById(id)?.nameEn : skillById(id)?.name} <b className="t-gold">{points}</b></span>)}
           </div>
+          <BuildSummary name={CLASS_CODE_ZH[classCode]} />
           <button type="button" className="d2-btn" disabled={none} onClick={() => {
             const { snap } = stateFromPreset(suit.preset, isEn);
             apply(snap, parts, { zh: suit.preset.name, en: suit.set.nameEn });
@@ -313,8 +315,7 @@ export const ProfilePanel: React.FC<Props> = ({ initialBuild, classCode, capture
               const chosen = initialBuild === build.name;
               return <li key={build.name} className={`d2-build flex flex-col gap-2 ${chosen ? 'ring-1 ring-d2-gold' : ''}`}>
                 <strong className="t-unique">{build.tier} · {title}</strong>
-                <p className="text-sm">{isEn && en ? en.coreSkills : build.coreSkills}</p>
-                <p className="d2-sub">{isEn ? 'Suggested gear: ' : '推薦裝備：'}{isEn && en ? en.gearSummary : build.gearSummary}</p>
+                <BuildSummary name={build.name} />
                 {preset && <button type="button" className="d2-btn mt-auto self-start" disabled={none}
                   onClick={() => {
                     const { snap, notes } = stateFromPreset(preset, isEn);

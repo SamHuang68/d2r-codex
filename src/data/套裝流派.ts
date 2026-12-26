@@ -29,12 +29,14 @@ export function setProfile(code: string) {
     if (piece.twoHanded) delete items.shieldI;
   }
   const preset: SimPreset = { ...base, id: 'set:' + id, name: set.name ?? set.nameEn, items, notes: zh };
+  if (code === 'pal') preset.skill = { ...base.skill, fill: ['Vigor', 'Sacrifice'] };
+  if (code === 'nec') preset.skill = { ...base.skill, fill: [...(base.skill.fill ?? []), 'Corpse Explosion'] };
   if (code === 'ass') preset.skill = { ...base.skill, synergy: false, fill: ['Blade Sentinel', 'Blade Shield'] };
   if (code === 'war') preset.skill = { ...base.skill, synergy: false, fill: ['Hex Purge', 'Cleave', 'Blade Warp', 'Hex Bane'] };
   if (code === 'bar') preset.skill = { main: 'Whirlwind', extra: { 'Mace Mastery': 20, 'Battle Orders': 20, 'Natural Resistance': 1 }, fill: ['Shout', 'Iron Skin'] };
   if (code === 'ama') {
     preset.rest = 'vit';
-    preset.skill = { main: 'Freezing Arrow', extra: { 'Cold Arrow': 20, Pierce: 8 }, fill: ['Ice Arrow', 'Valkyrie'] };
+    preset.skill = { main: 'Freezing Arrow', extra: { 'Cold Arrow': 20, Pierce: 8 }, fill: ['Ice Arrow', 'Valkyrie', 'Pierce'] };
     preset.charms = base.charms.map(c => c.nameEn === 'Bone Break' ? { nameEn: 'Cold Rupture' } : c.skillerOf ? { ...c, skillerOf: 'Freezing Arrow' } : c);
   }
   return { preset, pieces, set, zh, en };

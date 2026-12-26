@@ -2,6 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { CHARACTER_CLASSES_DATA } from '../../data/classes';
 import { CLASS_TRANSLATIONS } from '../../data/classTranslations';
+import { BuildSummary } from '../common/流派摘要';
 import { GearSummaryLinks } from '../common/GearSummaryLinks';
 import { zhName } from '../../utils/zhName';
 
@@ -86,10 +87,11 @@ export const ClassShowcase: React.FC<ClassShowcaseProps> = ({
                 <span title={t('流派評級', 'Build tier')} className={`font-brand text-2xl font-bold ${build.tier === 'S' ? 'text-d2-fire' : 'text-sanctuary-400'}`}>{build.tier}</span>
                 <div className="min-w-0 text-sm">
                   <div className="font-bold">{buildTr ? buildTr.name : zhName(build.name)}</div>
-                  <div className="text-xs text-sanctuary-400">{buildTr ? buildTr.coreSkills : build.coreSkills}</div>
-                  <div className="text-xs text-d2-unique">
-                    <GearSummaryLinks gearSummary={buildTr ? buildTr.gearSummary : build.gearSummary} onSelect={onNavigateItem} linkClassName="hover:underline hover:text-amber-200 cursor-pointer" />
-                  </div>
+                  <BuildSummary name={build.name} onSelect={onNavigateItem} />
+                  <details className="text-xs text-sanctuary-400">
+                    <summary className="cursor-pointer">{t('其他選裝參考（不套用）', 'Other gear options (not applied)')}</summary>
+                    <GearSummaryLinks gearSummary={buildTr ? buildTr.gearSummary : build.gearSummary} onSelect={onNavigateItem} />
+                  </details>
                 </div>
                 {onExploreBuilds && (
                   <button type="button" onClick={() => onExploreBuilds(cls.name, build.name)} className="d2-btn">{t('載入配裝', 'Load build')}</button>

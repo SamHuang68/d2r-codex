@@ -302,9 +302,10 @@ const AppContent: React.FC = () => {
               setSelectedInitialClass(cls);
               handleNavigate('breakpoints');
             }}
-            onNavigateToPlanner={(cls) => {
+            onNavigateToPlanner={(cls, build) => {
               setSelectedInitialClass(cls);
-              handleNavigate('planner');
+              if (build) { setPlannerSubMode('armory'); setSimInitialTab('stats'); }
+              handleNavigate('planner', build);
             }}
             onNavigateToRunewords={handleItemOrRunewordNavigate}
             onNavigateToItems={handleItemOrRunewordNavigate}

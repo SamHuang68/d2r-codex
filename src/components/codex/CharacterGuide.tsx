@@ -6,12 +6,13 @@ import { classImageProps } from '../../utils/classImages';
 import { PageHeader } from '../common/PageHeader';
 import { ClassStrip } from '../common/ClassStrip';
 import { zhName } from '../../utils/zhName';
+import { BuildSummary } from '../common/流派摘要';
 import { GearSummaryLinks } from '../common/GearSummaryLinks';
 
 export interface CharacterGuideProps {
   onNavigateToSkills?: (className: string) => void;
   onNavigateToBreakpoints?: (className: string) => void;
-  onNavigateToPlanner?: (className: string) => void;
+  onNavigateToPlanner?: (className: string, build?: string) => void;
   onNavigateToRunewords?: (rwName: string) => void;
   onNavigateToItems?: (itemName: string) => void;
 }
@@ -219,7 +220,6 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
               {currentClass.popularBuilds.map((b, bIdx) => {
                 const buildTr = classTr?.popularBuilds[bIdx];
                 const buildName = isEn ? buildTr?.name ?? b.name : zhName(b.name);
-                const coreSkills = isEn && buildTr ? buildTr.coreSkills : b.coreSkills;
                 const gearSummary = isEn && buildTr ? buildTr.gearSummary : b.gearSummary;
 
                 return (
@@ -237,19 +237,11 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
                     </div>
 
                     <div className="text-xs font-sans space-y-1.5">
-                      <div>
-                        <span className="text-sanctuary-500 font-medium">{isEn ? "Core Skills: " : "核心技能組合："}</span>
-                        <span className="text-sanctuary-200">{coreSkills}</span>
-                      </div>
-                      <div>
-                        <span className="text-sanctuary-500 font-medium">{isEn ? "Signature Gear: " : "代表性配裝："}</span>
-                        <span className="text-d2-unique font-medium">
-                          <GearSummaryLinks
-                            gearSummary={gearSummary}
-                            onSelect={onNavigateToItems ?? onNavigateToRunewords}
-                          />
-                        </span>
-                      </div>
+                      <BuildSummary name={b.name} onSelect={onNavigateToItems ?? onNavigateToRunewords} />
+                      <details className="text-sanctuary-400">
+                        <summary className="cursor-pointer">{isEn ? 'Other gear options (not applied)' : '其他選裝參考（不套用）'}</summary>
+                        <GearSummaryLinks gearSummary={gearSummary} onSelect={onNavigateToItems ?? onNavigateToRunewords} />
+                      </details>
                       {(onNavigateToSkills || onNavigateToPlanner) && (
                         <div className="pt-1.5 flex flex-wrap items-center gap-2 text-xs font-mono">
                           {onNavigateToSkills && (
@@ -264,7 +256,7 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
                           {onNavigateToPlanner && (
                             <button
                               type="button"
-                              onClick={() => onNavigateToPlanner(currentClass.name)}
+                              onClick={() => onNavigateToPlanner(currentClass.name, b.name)}
                               className="text-sm text-d2-gold underline underline-offset-4 decoration-sanctuary-600 hover:decoration-d2-gold min-h-8 cursor-pointer"
                             >
                               {isEn ? 'Armory Planner ↗' : '配裝模擬 ↗'}
@@ -276,6 +268,13 @@ export const CharacterGuide: React.FC<CharacterGuideProps> = ({
                   </div>
                 );
               })}
+              <section className="border-t border-sanctuary-800 pt-3 space-y-2">
+                <h4 className="font-bold text-d2-set">{isEn ? 'Set Profile' : '套裝 Profile'}</h4>
+                <BuildSummary name={currentClass.name} onSelect={onNavigateToItems ?? onNavigateToRunewords} />
+                {onNavigateToPlanner && <button type="button" className="d2-btn" onClick={() => onNavigateToPlanner(currentClass.name, currentClass.name)}>
+                  {isEn ? 'Armory Planner ↗' : '配裝模擬 ↗'}
+                </button>}
+              </section>
             </div>
           </div>
         </div>

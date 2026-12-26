@@ -3,6 +3,7 @@
  * （名稱、基本資料），並用連結指向每個單品頁。只讀網站本身的資料模組，不依賴瀏覽器，所以任何建置環境都能跑（vite.config.ts 的 staticRoutes 呼叫）。
  * 名稱與畫面一致：畫面上的名稱同樣來自這些資料。
  */
+import { guideProfiles } from '../data/流派摘要';
 import basesJson from '../data/game/bases.json';
 import { UNIQUE_ITEMS_DATA } from '../data/uniqueItems';
 import { SET_ITEMS_DATA } from '../data/setItems';
@@ -130,7 +131,7 @@ function characters(lang: Lang): string {
     );
     const builds = cls.popularBuilds.map((b, i) => {
       const bEn = tr?.popularBuilds[i];
-      return `${esc(en && bEn ? bEn.name : b.name)} (${esc(b.tier)} Tier): ${esc(en && bEn ? bEn.coreSkills : b.coreSkills)}`;
+      return `${esc(en && bEn ? bEn.name : b.name)} (${esc(b.tier)} Tier): ${esc(guideProfiles[b.name].skills.map(s => (en ? s.en : s.zh) + ' ' + s.n).join(' · '))}`;
     });
     return `<section><h2>${esc(heading)}</h2><p>${esc(desc)}</p><p>${esc(stats)}</p><h3>${en ? 'Skill Trees' : '技能系別'}</h3><ul>${trees.map((x) => `<li>${x}</li>`).join('')}</ul><h3>${en ? 'Meta Builds' : '推薦流派'}</h3><ul>${builds.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
   }).join('');

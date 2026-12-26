@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 const result=await build({stdin:{contents:`
+export { skillPointBudget } from './src/engine/skills';
 export { CHARACTER_CLASSES_DATA } from './src/data/classes';
 export { CLASS_CODE_ZH } from './src/engine/classes';
 export { equippedErrors } from './src/components/simulator/v2/equipRules';
@@ -21,6 +22,7 @@ for(const hero of CHARACTER_CLASSES_DATA){
   assert(preset,build.name);
   const {snap,notes}=stateFromPreset(preset,true);
   assert(snap.skillPoints[snap.activeSkillId]>0 && snap.equipped.weaponI,build.name);
+  assert.equal(Object.values(snap.skillPoints).reduce((a,b)=>a+b,0),api.exports.skillPointBudget(snap.level,snap.quests.skillPts),preset.name);
   assert.deepEqual(notes,[],build.name+JSON.stringify(notes));
   assert.deepEqual(api.exports.equippedErrors(snap.equipped,api.exports.ENGINE_CLASS_BY_CODE[code]),[],build.name);
   const required={

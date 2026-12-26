@@ -33,7 +33,7 @@ export function endgamePreset(name: string, code: string): SimPreset | undefined
   if (!base) return undefined;
   if (name === '盾牌重擊騎 (Smiter)') return {
     ...base, id: 'pal-smiter:bis', name,
-    skill: { main: 'Smite', extra: { Fanaticism: 20, 'Holy Shield': 20 }, fill: ['Defiance'] },
+    skill: { main: 'Smite', extra: { Fanaticism: 20, 'Holy Shield': 20, Salvation: 1 }, fill: ['Defiance', 'Resist Lightning'] },
     items: { ...base.items, body: { nameEn: 'Fortitude', baseNameEn: 'Archon Plate' }, gloves: { nameEn: "Dracul's Grasp" } },
   };
   if (name === '打寶翻屍狂 (Horker / Gold Find Barb)') return {
@@ -60,16 +60,18 @@ export function endgamePreset(name: string, code: string): SimPreset | undefined
     },
     'ama-strafe': { items: { body: armor, neck: gear("Atma's Scarab"), boots: gore } },
     'sor-blizzard': { items: { body: gear('Skin of the Vipermagi') }, skill: { extra: { Teleport: 1, 'Cold Mastery': 20 }, synergy: false, fill: ['Glacial Spike', 'Ice Blast', 'Ice Bolt'] } },
-    'sor-lightning': { items: { head: griffon, body: gear('Enigma', 'Dusk Shroud') } },
+    'sor-lightning': { skill: { extra: { ...base.skill.extra, Warmth: 1, 'Static Field': 2 } }, items: { head: griffon, body: gear('Enigma', 'Dusk Shroud') } },
     'sor-fire': { items: { weaponI: oak, body: gear('Skin of the Vipermagi') }, skill: { extra: { Teleport: 1, 'Fire Mastery': 20, Warmth: 20, 'Fire Ball': 20 }, synergy: false, fill: ['Fire Bolt'] } },
     'nec-summoner': { items: { weaponI: gear('Arm of King Leoric') }, skill: { extra: { 'Skeleton Mastery': 20, 'Corpse Explosion': 20, 'Amplify Damage': 1, 'Raise Skeletal Mage': 20 }, fill: ['Golem Mastery', 'Revive'] } },
-    'nec-poison-nova': { items: { gloves: gear("Trang-Oul's Claws"), belt: gear("Trang-Oul's Girth"), shieldI: gear("Trang-Oul's Wing") } },
+    'nec-bone-spear': { skill: { fill: ['Corpse Explosion'] } },
+    'nec-poison-nova': { skill: { fill: [...(base.skill.fill ?? []), 'Corpse Explosion'] }, items: { gloves: gear("Trang-Oul's Claws"), belt: gear("Trang-Oul's Girth"), shieldI: gear("Trang-Oul's Wing") } },
     'pal-hammerdin': { skill: { synergy: false, fill: ['Blessed Aim'] } },
     'pal-foh': { skill: { extra: { 'Holy Bolt': 20, Conviction: 20, 'Holy Shield': 1 }, synergy: false, fill: ['Holy Shock', 'Holy Shield'] } },
     'bar-berserk': { items: { body: armor, boots: gore } },
+    'ass-lightning-trap': { skill: { fill: ['Death Sentry', 'Fire Trauma'] } },
     'ass-mosaic': { items: { shieldI: gear('Mosaic'), head: griffon }, skill: { extra: { 'Dragon Talon': 1, 'Dragon Claw': 1, 'Claw Mastery': 20, Fade: 1 } } },
     'ass-blade-fury': { skill: { synergy: false, fill: ['Blade Sentinel', 'Blade Shield'] } },
-    'dru-tornado': { items: { weaponI: oak, shieldI: spirit } },
+    'dru-tornado': { skill: { fill: ['Oak Sage', 'Summon Spirit Wolf'] }, items: { weaponI: oak, shieldI: spirit } },
     'dru-fire': { items: { weaponI: oak, shieldI: spirit }, skill: { extra: { 'Oak Sage': 20, Volcano: 20, Armageddon: 20 }, synergy: false, fill: ['Molten Boulder', 'Firestorm'] } },
     'war-chaos-apocalypse': { items: { weaponI: gear('Wizardspike'), head: griffon } },
     'war-eldritch-blade': { items: { gloves: gear("Dracul's Grasp") }, skill: { synergy: false, fill: ['Blade Warp', 'Hex Purge', 'Cleave'] } },

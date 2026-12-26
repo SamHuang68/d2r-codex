@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { ROUTES, ITEM_TABS, SITE_ORIGIN } from './src/utils/routes';
 import { itemPages } from './src/utils/staticItemPages';
 import { staticSummary } from './src/utils/staticSummaries';
+import { guideProfiles } from './src/data/流派摘要';
 import { TAB_SCENE } from './src/utils/tabScene';
 
 /**
@@ -207,6 +208,7 @@ const staticRoutes = (): Plugin => {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  define: { __GUIDE_PROFILES__: JSON.stringify(guideProfiles) },
   plugins: [react(), prefetchDataChunks(), staticRoutes()],
   base: './', // relative base for versatile static hosting
   server: {
