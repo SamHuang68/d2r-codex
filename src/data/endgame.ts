@@ -42,7 +42,40 @@ export function endgamePreset(name: string, code: string): SimPreset | undefined
     items: { ...base.items, head: { nameEn: "Arreat's Face" }, weaponII: { nameEn: 'Blade of Ali Baba' } },
   };
   if (name === '雙悔恨旋風野蠻人 (Whirlwind Barb)') return {
-    ...base, items: { ...base.items, shieldI: { nameEn: 'Grief' } },
+    ...base, items: { ...base.items, shieldI: { nameEn: 'Grief' }, head: { nameEn: "Arreat's Face" }, boots: { nameEn: 'Gorerider' } },
+    skill: { main: 'Whirlwind', extra: { 'Blade Mastery': 20, 'Battle Orders': 20, 'Iron Skin': 20, 'Natural Resistance': 1 }, fill: ['Shout'] },
   };
+  // 職業圖鑑的核心技能優先於通用頂裝的剩餘點數與協同順序。
+  const gear = (nameEn: string, baseNameEn?: string) => ({ nameEn, baseNameEn });
+  const armor = gear('Fortitude', 'Archon Plate');
+  const oak = gear('Heart of the Oak', 'Scourge');
+  const spirit = gear('Spirit', 'Monarch');
+  const griffon = gear("Griffon's Eye");
+  const gore = gear('Gorerider');
+  const changes: Record<string, { items?: SimPreset['items']; skill?: Partial<SimPreset['skill']> }> = {
+    'ama-lightning-fury': { items: { head: griffon, weaponI: { ...base.items.weaponI!, ethereal: true } } },
+    'ama-multishot': {
+      items: { weaponI: gear('Faith', 'Grand Matron Bow'), body: armor, head: gear("Andariel's Visage") },
+      skill: { extra: { 'Guided Arrow': 20, 'Critical Strike': 20, Valkyrie: 20, Pierce: 1 }, fill: ['Pierce', 'Penetrate'] },
+    },
+    'ama-strafe': { items: { body: armor, neck: gear("Atma's Scarab"), boots: gore } },
+    'sor-blizzard': { items: { body: gear('Skin of the Vipermagi') }, skill: { extra: { Teleport: 1, 'Cold Mastery': 20 }, synergy: false, fill: ['Glacial Spike', 'Ice Blast', 'Ice Bolt'] } },
+    'sor-lightning': { items: { head: griffon, body: gear('Enigma', 'Dusk Shroud') } },
+    'sor-fire': { items: { weaponI: oak, body: gear('Skin of the Vipermagi') }, skill: { extra: { Teleport: 1, 'Fire Mastery': 20, Warmth: 20, 'Fire Ball': 20 }, synergy: false, fill: ['Fire Bolt'] } },
+    'nec-summoner': { items: { weaponI: gear('Arm of King Leoric') }, skill: { extra: { 'Skeleton Mastery': 20, 'Corpse Explosion': 20, 'Amplify Damage': 1, 'Raise Skeletal Mage': 20 }, fill: ['Golem Mastery', 'Revive'] } },
+    'nec-poison-nova': { items: { gloves: gear("Trang-Oul's Claws"), belt: gear("Trang-Oul's Girth"), shieldI: gear("Trang-Oul's Wing") } },
+    'pal-hammerdin': { skill: { synergy: false, fill: ['Blessed Aim'] } },
+    'pal-foh': { skill: { extra: { 'Holy Bolt': 20, Conviction: 20, 'Holy Shield': 1 }, synergy: false, fill: ['Holy Shock', 'Holy Shield'] } },
+    'bar-berserk': { items: { body: armor, boots: gore } },
+    'ass-mosaic': { items: { shieldI: gear('Mosaic'), head: griffon }, skill: { extra: { 'Dragon Talon': 1, 'Dragon Claw': 1, 'Claw Mastery': 20, Fade: 1 } } },
+    'ass-blade-fury': { skill: { synergy: false, fill: ['Blade Sentinel', 'Blade Shield'] } },
+    'dru-tornado': { items: { weaponI: oak, shieldI: spirit } },
+    'dru-fire': { items: { weaponI: oak, shieldI: spirit }, skill: { extra: { 'Oak Sage': 20, Volcano: 20, Armageddon: 20 }, synergy: false, fill: ['Molten Boulder', 'Firestorm'] } },
+    'war-chaos-apocalypse': { items: { weaponI: gear('Wizardspike'), head: griffon } },
+    'war-eldritch-blade': { items: { gloves: gear("Dracul's Grasp") }, skill: { synergy: false, fill: ['Blade Warp', 'Hex Purge', 'Cleave'] } },
+  };
+  const change = changes[base.build];
+  if (change) return { ...base, items: { ...base.items, ...change.items }, skill: { ...base.skill, ...change.skill } };
+
   return base;
 }
