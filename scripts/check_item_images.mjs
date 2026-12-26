@@ -36,6 +36,13 @@ for (const sec of Object.values(map)) for (const v of Object.values(sec)) {
 // 暗金與套裝每一件都要有圖；有換色的暗金（例如蛇魔法師皮的深藍）要用專屬圖，不能退回未換色的底材圖
 for (const [id, v] of Object.entries(map.byId)) if (!v) errors.push(`${id} 沒有圖`);
 if (!/\/uniques\/skinofthevipermagi\.gif$/.test(map.byId['unique:skin_of_the_vipermagi_210'] ?? '')) errors.push('蛇魔法師皮應使用換色後的專屬圖（scripts/image-assets/render_item_art.py）');
+// 每張舊物品圖都要有同名的原生透明圖（src/components/common/useItemArt.ts 只靠路徑慣例換圖，缺檔就會多一次失敗請求）
+const itemDir = path.join(root, 'public/images/items');
+for (const f of walk(itemDir, /\.(gif|jpe?g|png|webp)$/)) {
+  const rel = path.relative(itemDir, f).replaceAll(path.sep, '/');
+  const old = rel.startsWith('runes/') ? /\/r\d\d\.webp$/.test(rel) : !rel.endsWith('.webp') || /^props\/(essence_|token_of_absolution)/.test(rel);
+  if (old) paths.add(`images/items-hd/${rel.replace(/\.\w+$/, '')}.webp`);
+}
 const isImage = (b) => (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) // GIF
   || (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) // PNG
   || (b[0] === 0xff && b[1] === 0xd8) // JPEG

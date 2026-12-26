@@ -10,7 +10,7 @@ const routes: Record<string, [string, string, string, string]> = {
   nec: ['trang_oul_s_avatar', 'nec-poison-nova', '先施放降低抗性，再用劇毒新星覆蓋周圍敵人，最後以屍爆清場。', 'Cast Lower Resist before Poison Nova, then finish packs with Corpse Explosion.'],
   bar: ['immortal_king', 'bar-whirlwind', '先開戰鬥命令，再用旋風斬穿過怪群。套裝使用雙手鎚，優先投入釘鎚專精。', 'Use Battle Orders before Whirlwind. Invest in Mace Mastery for the two-handed set maul.'],
   dru: ['aldur_s_watchtower', 'dru-fury', '變身狼人後以狂怒連擊，搭配狼獾之心提高物理輸出。', 'Shift into Werewolf and chain Fury attacks with Heart of Wolverine for physical damage.'],
-  ass: ['natalya_s_odium', 'ass-blade-fury', '以狂怒旋刃遠距攻擊，爪專精搭配套裝爪，能量消解補足防禦。', 'Use Blade Fury at range, Claw Mastery for the set claw and Fade for defense.'],
+  ass: ['natalya_s_odium', 'ass-blade-fury', '以狂怒旋刃遠距攻擊，爪專精搭配套裝爪，影散補足防禦。', 'Use Blade Fury at range, Claw Mastery for the set claw and Fade for defense.'],
   war: ['horazon_s_splendor', 'war-eldritch-blade', '套裝魔典搭配單手武器，以邪異轟擊輸出，靈能護盾支援近戰。', 'Pair the set grimoire with a one-handed weapon. Attack with Eldritch Blast and defend with Psychic Ward.'],
 };
 

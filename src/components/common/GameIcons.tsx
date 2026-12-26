@@ -1,3 +1,4 @@
+import { GuideItemImage } from './GuideItemImage';
 import React from 'react';
 import { GAME_ICON_SHAPES, type GameIconName } from './gameIconPaths';
 import { gameIconImageUrl } from './gameIconImages';
@@ -19,7 +20,7 @@ export const GameIcon: React.FC<GameIconProps> = ({ name, className, vector, pri
   const img = vector ? undefined : gameIconImageUrl(name);
   if (img) {
     return (
-      <img
+      <GuideItemImage
         loading="lazy"
         src={img}
         alt=""

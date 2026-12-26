@@ -1,3 +1,4 @@
+import { GuideItemImage } from '../common/GuideItemImage';
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { UBER_TRISTRAM_GUIDE } from '../../data/uberBosses';
@@ -64,7 +65,7 @@ export const UberBossGuide: React.FC = () => {
               {/* Step 1 Visual */}
               <div className="border-t border-sanctuary-600 pt-4 flex items-center gap-3">
                 <div className="relative w-14 h-14 overflow-hidden shrink-0 bg-sanctuary-950 flex items-center justify-center">
-                  <img loading="lazy" decoding="async" src={imgUberKey} alt="Keys" className="w-8 h-8 object-contain" />
+                  <GuideItemImage loading="lazy" decoding="async" src={imgUberKey} alt="Keys" className="w-8 h-8 object-contain" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-mono text-d2-gold font-bold">{isEn ? 'Step 1' : '第 1 階段'}</div>
@@ -76,7 +77,7 @@ export const UberBossGuide: React.FC = () => {
               {/* Step 2 Visual */}
               <div className="border-t border-sanctuary-600 pt-4 flex items-center gap-3">
                 <div className="relative w-14 h-14 overflow-hidden shrink-0 bg-sanctuary-950 flex items-center justify-center">
-                  <img loading="lazy" decoding="async" src={imgCube} alt="Cube" className="w-8 h-8 object-contain" />
+                  <GuideItemImage loading="lazy" decoding="async" src={imgCube} alt="Cube" className="w-8 h-8 object-contain" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-mono text-d2-fire font-bold">{isEn ? 'Step 2' : '第 2 階段'}</div>
@@ -88,7 +89,7 @@ export const UberBossGuide: React.FC = () => {
               {/* Step 3 Visual */}
               <div className="border-t border-sanctuary-600 pt-4 flex items-center gap-3">
                 <div className="relative w-14 h-14 overflow-hidden shrink-0 bg-sanctuary-950 flex items-center justify-center">
-                  <img loading="lazy" decoding="async" src={imgMephistoBrain} alt="Organs" className="w-8 h-8 object-contain" />
+                  <GuideItemImage loading="lazy" decoding="async" src={imgMephistoBrain} alt="Organs" className="w-8 h-8 object-contain" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-mono text-purple-400 font-bold">{isEn ? 'Step 3' : '第 3 階段'}</div>
@@ -100,7 +101,7 @@ export const UberBossGuide: React.FC = () => {
               {/* Step 4 Visual */}
               <div className="border-t border-sanctuary-600 pt-4 flex items-center gap-3">
                 <div className="relative w-14 h-14 overflow-hidden shrink-0 bg-sanctuary-950 flex items-center justify-center">
-                  <img loading="lazy" decoding="async" src={imgTorch} alt="Hellfire Torch" className="w-full h-full object-cover" />
+                  <GuideItemImage loading="lazy" decoding="async" src={imgTorch} alt="Hellfire Torch" className="w-full h-full object-contain" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-mono text-d2-unique font-bold">{isEn ? 'Goal' : '終極目標'}</div>
@@ -183,7 +184,7 @@ export const UberBossGuide: React.FC = () => {
 
                   {/* Rewards */}
                   <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 flex items-center gap-2">
-                    <img loading="lazy" decoding="async" src={imgUberKey} alt="Key" className="w-5 h-5 object-contain shrink-0" />
+                    <GuideItemImage loading="lazy" decoding="async" src={imgUberKey} alt="Key" className="w-5 h-5 object-contain shrink-0" />
                     <div>
                       <span className="text-d2-gold font-bold font-mono">{isEn ? "Stage Rewards: " : "階段收穫："}</span>
                       {isEn ? UBER_TRISTRAM_GUIDE.steps[0].rewardsEn : UBER_TRISTRAM_GUIDE.steps[0].rewards}
@@ -224,7 +225,7 @@ export const UberBossGuide: React.FC = () => {
                         <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
                           <PrintPicture print="lilith" alt="Lilith" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
-                            <img loading="lazy" decoding="async" src={imgBaalEye} alt="Baal's Eye" className="w-full h-full object-contain" />
+                            <GuideItemImage loading="lazy" decoding="async" src={imgBaalEye} alt="Baal's Eye" className="w-full h-full object-contain" />
                           </div>
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Lilith' : '莉莉絲'}</span>
@@ -236,7 +237,7 @@ export const UberBossGuide: React.FC = () => {
                         <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
                           <PrintPicture print="duriel" alt="Uber Duriel" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
-                            <img loading="lazy" decoding="async" src={imgMephistoBrain} alt="Mephisto's Brain" className="w-full h-full object-contain" />
+                            <GuideItemImage loading="lazy" decoding="async" src={imgMephistoBrain} alt="Mephisto's Brain" className="w-full h-full object-contain" />
                           </div>
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Uber Duriel' : '超級都瑞爾'}</span>
@@ -248,7 +249,7 @@ export const UberBossGuide: React.FC = () => {
                         <div className="relative bg-sanctuary-950 w-full aspect-square overflow-hidden mb-1.5">
                           <PrintPicture print="izual" alt="Uber Izual" size={170} className="w-full h-full" />
                           <div className="absolute bottom-0 right-0 z-10 w-10 h-10 bg-sanctuary-950/90 flex items-center justify-center p-1">
-                            <img loading="lazy" decoding="async" src={imgDiabloHorn} alt="Diablo's Horn" className="w-full h-full object-contain" />
+                            <GuideItemImage loading="lazy" decoding="async" src={imgDiabloHorn} alt="Diablo's Horn" className="w-full h-full object-contain" />
                           </div>
                         </div>
                         <span className="text-xs font-bold text-sanctuary-200 truncate w-full">{isEn ? 'Uber Izual' : '超級伊卒爾'}</span>
@@ -273,9 +274,9 @@ export const UberBossGuide: React.FC = () => {
                   {/* Rewards */}
                   <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 flex items-center gap-2">
                     <div className="flex -space-x-1 shrink-0">
-                      <img loading="lazy" decoding="async" src={imgBaalEye} alt="Eye" className="w-4 h-4 object-contain" />
-                      <img loading="lazy" decoding="async" src={imgMephistoBrain} alt="Brain" className="w-4 h-4 object-contain" />
-                      <img loading="lazy" decoding="async" src={imgDiabloHorn} alt="Horn" className="w-4 h-4 object-contain" />
+                      <GuideItemImage loading="lazy" decoding="async" src={imgBaalEye} alt="Eye" className="w-4 h-4 object-contain" />
+                      <GuideItemImage loading="lazy" decoding="async" src={imgMephistoBrain} alt="Brain" className="w-4 h-4 object-contain" />
+                      <GuideItemImage loading="lazy" decoding="async" src={imgDiabloHorn} alt="Horn" className="w-4 h-4 object-contain" />
                     </div>
                     <div>
                       <span className="text-d2-fire font-bold font-mono">{isEn ? "Stage Rewards: " : "階段收穫："}</span>
@@ -357,7 +358,7 @@ export const UberBossGuide: React.FC = () => {
                   {/* Rewards */}
                   <div className="border-t border-sanctuary-800 pt-2.5 text-xs text-sanctuary-300 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-d2-unique bg-sanctuary-950 shadow">
-                      <img loading="lazy" decoding="async" src={imgTorch} alt="Torch" className="w-full h-full object-cover" />
+                      <GuideItemImage loading="lazy" decoding="async" src={imgTorch} alt="Torch" className="w-full h-full object-contain" />
                     </div>
                     <div>
                       <span className="text-d2-unique font-bold font-mono">{isEn ? "Stage Rewards: " : "階段收穫："}</span>
@@ -444,7 +445,7 @@ export const UberBossGuide: React.FC = () => {
             {/* Annihilus Charm Showcase Box */}
             <div className="flex shrink-0 items-center gap-3.5">
               <div className="flex h-16 w-16 items-center justify-center">
-                <img loading="lazy" decoding="async" src={imgAnni} alt="Annihilus" className="w-full h-full object-contain" />
+                <GuideItemImage loading="lazy" decoding="async" src={imgAnni} alt="Annihilus" className="w-full h-full object-contain" />
               </div>
               <div>
                 <div className="text-xs font-mono text-d2-unique font-bold">{isEn ? 'Unique Small Charm' : '暗金小型咒符'}</div>

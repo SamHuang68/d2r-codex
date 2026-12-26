@@ -41,6 +41,21 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet"></noscript>
   </head>
   <body class="bg-sanctuary-950 text-sanctuary-100 min-h-screen selection:bg-d2-unique/30 selection:text-d2-unique">
+    <!-- 黑底物品圖只淡出接近純黑的像素，保留皮革、金屬的陰影。 -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="item-ink" color-interpolation-filters="sRGB">
+          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  10 10 10 1 -1"/>
+        </filter>
+        <filter id="sash-light" color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="gamma" amplitude="1" exponent=".63" offset="0"/>
+            <feFuncG type="gamma" amplitude="1" exponent=".63" offset="0"/>
+            <feFuncB type="gamma" amplitude="1" exponent=".63" offset="0"/>
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -143,13 +143,16 @@ export function resolveItemImagePath({
   if (n.includes('完美骷髏') || n.includes('perfect skull')) {
     return `${base}images/items/props/perfect_skull.gif`;
   }
-  // 城鎮傳送之書／卷軸：本站沒有這兩張圖，回空字串顯示文字佔位
+  // 城鎮傳送之書／卷軸
   // （規則必須先於後面的「魔典 / tome」規則，否則會被當成死靈頭骨）
   if (n.includes('城鎮傳送之書') || n.includes('傳送之書') || n.includes('town portal book') || n.includes('tome of town portal') || n.includes('tp書') || n.includes('tp 書')) {
-    return '';
+    return `${base}images/items/props/town_portal_book.webp`;
   }
   if (n.includes('城鎮傳送卷軸') || n.includes('town portal scroll') || n.includes('scroll of town portal')) {
-    return '';
+    return `${base}images/items/props/town_portal_scroll.webp`;
+  }
+  if (n.includes('英雄旗幟') || n.includes('standard of heroes')) {
+    return `${base}images/items/props/standard_of_heroes.webp`;
   }
   // 寶石通稱（方塊配方的輸入／輸出）：碎裂、瑕疵、任意完美寶石。本站只有完美寶石的圖，一律以它作為寶石類別圖示
   if (n.includes('碎裂寶石') || n.includes('chipped gem') || n.includes('瑕疵寶石') || n.includes('flawed gem') || n.includes('完美寶石') || n.includes('perfect gem')) {
@@ -207,14 +210,14 @@ export function resolveItemImagePath({
   if ((n.includes('基德') || n.includes('gheed')) && slot !== 'belt') {
     return `${base}images/items/charms/gheeds.gif`;
   }
-  if (n.includes('破免') || n.includes('碎焰') || n.includes('破火') || n.includes('flame rift') ||
-      n.includes('折雷') || n.includes('破電') || n.includes('crack of the heavens') ||
-      n.includes('寒骨') || n.includes('破冰') || n.includes('cold rupture') ||
-      n.includes('腐毒') || n.includes('破毒') || n.includes('rotting fissure') ||
-      n.includes('破滅') || n.includes('破魔') || n.includes('black cleft') ||
-      n.includes('黑結晶') || n.includes('破物') || n.includes('bone break')) {
-    return `${base}images/items/charms/gheeds.gif`;
-  }
+  // 六種破免咒符：遊戲用同一張特大咒符圖各染一色
+  const sunder = [
+    ['flamerift', '碎焰', '破火', 'flame rift'], ['crackoftheheavens', '折雷', '破電', 'crack of the heavens'],
+    ['coldrupture', '寒骨', '破冰', 'cold rupture'], ['rottingfissure', '腐毒', '破毒', 'rotting fissure'],
+    ['blackcleft', '破滅', '破魔', 'black cleft'], ['bonebreak', '黑結晶', '破物', 'bone break'],
+  ].find(([, ...words]) => words.some((w) => n.includes(w)))?.[0];
+  if (sunder) return `${base}images/items/uniques/${sunder}.gif`;
+  if (n.includes('破免')) return `${base}images/items/charms/gheeds.gif`;
   if (n.includes('大型護身符') || n.includes('大型咒符') || n.includes('large charm')) {
     return `${base}images/items/charms/large_charm.gif`;
   }

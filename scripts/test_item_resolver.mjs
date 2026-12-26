@@ -95,7 +95,7 @@ function assertSemanticSlot(relPath, expectedSlot, testName) {
       matches = p.includes('kaleidoscope') || p.includes('wrath') || p.includes('amu');
       break;
     case 'charm':
-      matches = p.includes('anni') || p.includes('torch') || p.includes('gheed') || p.includes('charm');
+      matches = p.includes('anni') || p.includes('torch') || p.includes('gheed') || p.includes('charm') || /\/uniques\/(flamerift|crackoftheheavens|coldrupture|rottingfissure|blackcleft|bonebreak)\.gif$/.test(p);
       break;
     case 'jewel':
       matches = p.includes('facet') || p.includes('jewel') || p.includes('lightning') || p.includes('cold') || p.includes('fire') || p.includes('poison');
@@ -246,6 +246,15 @@ for (const [name, nameEn, kind] of [['痛苦精華', 'Twisted Essence of Sufferi
 // 泛稱使用合圖
 assertEqual(resolveItemImagePath({ name: '精華', nameEn: 'Essence' }), 'images/items/props/essences.png', 'Generic essence must resolve to essences.png');
 
+// 六種破免咒符各有自己的換色圖
+for (const [name, nameEn, file] of [['冰寒裂縫 (破冰咒符)', 'Cold Rupture', 'coldrupture'], ['天堂裂擊 (破電咒符)', 'Crack of the Heavens', 'crackoftheheavens'], ['火焰裂隙 (破火咒符)', 'Flame Rift', 'flamerift'], ['腐敗裂痕 (破毒咒符)', 'Rotting Fissure', 'rottingfissure'], ['分筋裂骨 (破物咒符)', 'Bone Break', 'bonebreak'], ['漆黑裂口 (破魔咒符)', 'Black Cleft', 'blackcleft']]) {
+  assertEqual(resolveItemImagePath({ name, nameEn, slot: 'charm' }), `images/items/uniques/${file}.gif`, `${name} must resolve to its own sunder charm art`);
+}
+assertEqual(resolveItemImagePath({ name: '城鎮傳送之書 (TP 書)', nameEn: 'Tome of Town Portal' }), 'images/items/props/town_portal_book.webp', 'TP tome must resolve to town_portal_book.webp');
+assertFileExists('images/items/props/town_portal_book.webp', 'Props: town_portal_book.webp');
+assertEqual(resolveItemImagePath({ name: '英雄旗幟', nameEn: 'Standard of Heroes' }), 'images/items/props/standard_of_heroes.webp', 'Standard of Heroes must resolve to its own art');
+assertFileExists('images/items/props/standard_of_heroes.webp', 'Props: standard_of_heroes.webp');
+assertFileExists('images/items/props/town_portal_scroll.webp', 'Props: town_portal_scroll.webp');
 assertFileExists('images/items/props/horadric_cube.gif', 'Props: horadric_cube.gif');
 assertFileExists('images/items/props/token_of_absolution.webp', 'Props: token_of_absolution.webp');
 assertFileExists('images/items/props/perfect_ruby.gif', 'Props: perfect_ruby.gif');

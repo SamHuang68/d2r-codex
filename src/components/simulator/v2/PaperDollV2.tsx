@@ -3,6 +3,7 @@ import inventory from '../../../data/game/inventory.json';
 import type { CatalogEntry } from '../../../engine/catalog';
 import { ItemIcon } from '../../common/ItemIcon';
 import { imageForEntry } from '../../../utils/catalogImage';
+import { GuideItemImage } from '../../common/GuideItemImage';
 import { FloatingItemTip } from './ItemTooltip';
 import { DOLL_SLOT_ZH, DOLL_SLOT_EN, type DollSlot, type Equipped, type EquippedMap } from './types';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -166,7 +167,7 @@ export const PaperDollV2: React.FC<Props> = ({ engineClass, equipped, charms, sw
                   {b.h > 60 && <span className={`d2-slot-name ${toneOf(eq.entry)}`}>{isEn ? eq.entry.nameEn : eq.entry.name}{eq.ethereal ? (isEn ? ' (Eth)' : '（無形）') : ''}</span>}
                 </div>
               ) : (
-                <><img loading="lazy" src={ghostOf(key)} alt="" draggable={false} className="d2-slot-ghost" /><span className="d2-slot-empty" style={b.w < 45 ? { fontSize: 11, whiteSpace: 'nowrap' } : undefined}>{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span></>
+                <><GuideItemImage plain loading="lazy" src={ghostOf(key)} alt="" draggable={false} className="d2-slot-ghost" /><span className="d2-slot-empty" style={b.w < 45 ? { fontSize: 11, whiteSpace: 'nowrap' } : undefined}>{(isEn ? DOLL_SLOT_EN[key] : DOLL_SLOT_ZH[key]).replace(/ [I]+$/, '')}</span></>
               )}
             </div>
           );

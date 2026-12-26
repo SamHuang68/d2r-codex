@@ -108,7 +108,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
                 e.stopPropagation();
                 onNavigateToBase(baseItem || primaryBase);
               }}
-              className="hover:text-d2-socket hover:underline cursor-pointer transition-colors inline-flex items-center gap-1 min-h-11 group/base"
+              className="hover:text-d2-socket hover:underline cursor-pointer transition-colors inline-flex flex-wrap max-w-full items-center gap-1 min-h-11 group/base"
               title={isEn ? `Click to view base item guide` : `點擊查看【${baseItem}】符文底材指南`}
             >
               <span>{primaryBase}</span>
@@ -196,7 +196,7 @@ export const ItemTooltip: React.FC<ItemTooltipProps> = ({
     <div className={`d2-tip p-5 ${className}`}>
       {row ? (
         <div className="flex items-start gap-4">
-          <div className="shrink-0">{icon}</div>
+          <div className="shrink-0 max-w-[42%] w-32 flex justify-center">{icon}</div>
           <div className="flex-1 min-w-0">{header}</div>
         </div>
       ) : (

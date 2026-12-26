@@ -1,3 +1,4 @@
+import { useItemArt } from './useItemArt';
 import { useLanguage } from '../../context/LanguageContext';
 import React, { useState } from 'react';
 import { GearSlot, ItemRarity } from '../../types';
@@ -116,7 +117,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   const colorConfig = getColors();
 
   // 3. 呼叫專屬模組解析真實遊戲立繪圖片路徑
-  const imageSrc = noGuess && !(imageUrl && imageUrl.trim()) ? '' : resolveItemImagePath({
+  const original = noGuess && !(imageUrl && imageUrl.trim()) ? '' : resolveItemImagePath({
     name,
     nameEn,
     baseItem,
@@ -127,8 +128,11 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     imageUrl,
   });
 
+  const { src: imageSrc, upgraded, fallback } = useItemArt(original);
+  const transparent = upgraded || /\/items\/(?!runes\/).*\.webp$/i.test(imageSrc);
+
   // 圖片載入失敗時改顯示文字佔位，不留破圖
-  const handleLoadError = () => setFailedSrc(imageSrc);
+  const handleLoadError = () => upgraded ? fallback() : setFailedSrc(imageSrc);
   const imgError = failedSrc === imageSrc;
   const smooth = smoothSrc === imageSrc;
   const setSmooth = (_on: boolean) => setSmoothSrc(imageSrc);
@@ -136,7 +140,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   const isRemote = /^https?:/.test(imageSrc);
   const fill = fit === 'fill';
   // 符文石是去背的高解析圖（64／160px 兩種），不需要黑底混合與像素銳化
-  const isRune = /\/runes\/r\d\d\.webp$/.test(imageSrc);
+  const isRune = !upgraded && /\/runes\/r\d\d\.webp$/.test(imageSrc);
   const boxStyle: React.CSSProperties = fill
     ? {}
     : { height: px, minWidth: Math.round(px * 0.6), maxWidth: `min(100%, ${px}px)` };
@@ -163,6 +167,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
           sizes={isRune ? `${fill ? 48 : px}px` : undefined}
           srcSet={isRune ? `${imageSrc.replace('.webp', '-s.webp')} 64w, ${imageSrc} 160w` : undefined}
           src={imageSrc}
+          data-sash={imageSrc.endsWith("/arachnid_mesh.gif") || undefined}
           alt={alt}
           referrerPolicy={isRemote ? 'no-referrer' : undefined}
           onLoad={(e) => {
@@ -170,8 +175,8 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
             const el = e.currentTarget;
             if (!isRemote && !fill && el.naturalHeight > 0 && px / el.naturalHeight > 2.5) setSmooth(true);
           }}
-          className={`relative object-contain ${isRune ? '' : 'd2-art p-1'} ${
-            isRemote || smooth || isRune ? '' : '[image-rendering:pixelated]'
+          className={`relative object-contain ${!isRemote && imageSrc.endsWith(".gif") ? "item-ink" : ""} ${isRune ? '' : transparent ? 'item-hd p-1' : 'd2-art p-1'} ${
+            transparent || isRemote || smooth || isRune ? '' : '[image-rendering:pixelated]'
           } ${
             fill ? 'w-full h-full' : 'h-full w-auto max-w-full'
           }`}
