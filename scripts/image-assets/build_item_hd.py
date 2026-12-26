@@ -96,7 +96,7 @@ def recolor(img, rel, color, cls):
     h, s, v = (h + dh) % 1, s * (1 + ds), v * (1 + dv)
     i = np.floor(h * 6); f = h * 6 - i
     p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
-    out = np.select([(i == k)[..., None] for k in range(6)],
+    out = np.select([(i % 6 == k)[..., None] for k in range(6)],  # 浮點誤差會讓 h 剛好等於 1
                     [np.stack(x, -1) for x in ((v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q))])
     out = np.where((s != 0)[..., None], out, v[..., None])
     tint = np.array(tr['tintTransform'], float)
