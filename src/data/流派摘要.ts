@@ -1,5 +1,5 @@
 import { CHARACTER_CLASSES_DATA } from './classes';
-import { CLASS_CODE_ZH, skillById, skillPointBudget } from '../engine/skills';
+import { CLASS_CODE_ZH, skillById, skillNameEn, skillPointBudget } from '../engine/skills';
 import { endgamePreset } from './endgame';
 import { setProfile } from './套裝流派';
 import { stateFromPreset } from './presetState';
@@ -10,7 +10,7 @@ function describe(preset: SimPreset) {
   const { snap, notes } = stateFromPreset(preset);
   const skills = Object.entries(snap.skillPoints).map(([id, n]) => {
     const s = skillById(id)!;
-    return { id, n, zh: s.name ?? s.nameEn, en: s.nameEnUS ?? s.nameEn };
+    return { id, n, zh: s.name ?? s.nameEn, en: skillNameEn(s)! };
   }).sort((a, b) => Number(b.id === snap.activeSkillId) - Number(a.id === snap.activeSkillId) || b.n - a.n);
   const total = skills.reduce((sum, s) => sum + s.n, 0);
   if (notes.length || total !== skillPointBudget(snap.level, snap.quests.skillPts)) {

@@ -5,7 +5,7 @@ import { summonInfo } from '../../../engine/summons';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Crosshair, Flame, Shield, Skull, Snowflake, Sparkles, Sword, Zap, Lock } from 'lucide-react';
 import {
-  CLASS_CODE_ZH, GAME_SKILLS, damageText, effectiveLevel, manaCost, skillByName, skillDamage, skillLevelsFrom, synergySources, synergyTargets, treesOf,
+  CLASS_CODE_ZH, GAME_SKILLS, damageText, effectiveLevel, manaCost, skillNameEn, skillByName, skillDamage, skillLevelsFrom, synergySources, synergyTargets, treesOf,
   targetDamageText, type DamageOptions, type GameSkill, type SkillBonuses,
 } from '../../../engine/skills';
 import { ENGINE_CLASS_BY_CODE } from '../../../engine/slots';
@@ -179,12 +179,12 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
               return (
                 <div key={s.id} className="absolute" style={{ left: `${((s.col - 1) * 100) / 3 + 100 / 6}%`, top: `${((s.row - 1) * 100) / 6 + 100 / 12}%`, width: '24%', transform: 'translate(-50%, -50%)' }}>
                   <button type="button" className={cls}
-                    aria-label={isEn ? `${s.nameEn} ${n} points` : `${s.name ?? s.nameEn} ${n} 點`} aria-pressed={selectedId === s.id}
+                    aria-label={isEn ? `${skillNameEn(s)} ${n} points` : `${s.name ?? s.nameEn} ${n} 點`} aria-pressed={selectedId === s.id}
                     onClick={() => setSelectedId(s.id)} onDoubleClick={() => add(s)}
                     onContextMenu={(e) => { e.preventDefault(); remove(s); }}
                     onMouseEnter={() => setHoverId(s.id)} onMouseLeave={() => setHoverId(null)}>
                     <SkillGlyph skill={s} />
-                    <span className="nm">{isEn ? (s.nameEn ?? s.name) : (s.name ?? s.nameEn)}</span>
+                    <span className="nm">{isEn ? skillNameEn(s) : (s.name ?? s.nameEn)}</span>
                     <span className="cnt">{n}</span>
                     {hasSyn && <span className="syn" title={isEn ? 'Has synergies' : '有協同關係'}>⚡</span>}
                     {activeSkillId === s.id && <span className="star" title={isEn ? 'Main skill' : '主力技能'}>★</span>}
@@ -202,10 +202,10 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
           {selected ? (
             <>
               <div className="d2-tip">
-                <div className="nm t-gold">{isEn ? (selected.nameEn ?? selected.name) : (selected.name ?? selected.nameEn)}</div>
-                <div className="base">{selected.nameEn}　·　{treeName(tree)}</div>
+                <div className="nm t-gold">{isEn ? skillNameEn(selected) : (selected.name ?? selected.nameEn)}</div>
+                <div className="base">{skillNameEn(selected)}　·　{treeName(tree)}</div>
                 <div className="base">{isEn ? "Required Level: " : "需要等級："}{selected.reqLevel}{level < selected.reqLevel && <span className="t-bad">{isEn ? '(Level too low)' : '（目前等級不足）'}</span>}</div>
-                {selected.prereq.length > 0 && <div className="base">{isEn ? "Prerequisites: " : "前置："}{selected.prereq.map((n) => isEn ? (skillByName(n)?.nameEn ?? n) : (skillByName(n)?.name ?? n)).join(isEn ? ', ' : '、')}</div>}
+                {selected.prereq.length > 0 && <div className="base">{isEn ? "Prerequisites: " : "前置："}{selected.prereq.map((n) => isEn ? (skillNameEn(skillByName(n)) ?? n) : (skillByName(n)?.name ?? n)).join(isEn ? ', ' : '、')}</div>}
                 {selected.desc && <div className="mod" style={{ color: 'var(--text)' }}>{(isEn ? (skillDescEn as Record<string, string>)[selected.id] ?? selected.desc : selected.desc).replace(/\n/g, ' ')}</div>}
                 {selected.passive && <div className="hint">{isEn ? "Passive Skill" : "被動技能"}</div>}
                 {selected.aura && <div className="hint">{isEn ? "Aura" : "光環"}</div>}
@@ -253,7 +253,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
                   <button type="button" className="d2-btn flex-1" onClick={maxSynergies} disabled={syn.sources.length === 0}>{isEn ? "⚡ Max All Synergies" : "⚡ 一鍵點滿相關協同"}</button>
                   <button type="button" className="d2-btn is-quiet" onClick={resetSynergies} disabled={syn.sources.length === 0} title={isEn ? "Reset synergy points" : "清空此技能的協同投入"}>{isEn ? "Reset" : "重置"}</button>
                 </div>
-                <div className="d2-sub">{isEn ? `Maxes out "${selected.nameEn || selected.name}" and all synergies (plus 1 in prerequisites).` : `會把「${selected.name ?? selected.nameEn}」與所有為它增傷的協同技能點到上限（並補上必要的前置技能各 1 點）。`}</div>
+                <div className="d2-sub">{isEn ? `Maxes out "${skillNameEn(selected)}" and all synergies (plus 1 in prerequisites).` : `會把「${selected.name ?? selected.nameEn}」與所有為它增傷的協同技能點到上限（並補上必要的前置技能各 1 點）。`}</div>
                 {syn.sources.length === 0 ? (
                   <div className="d2-sub">{isEn ? "This skill does not receive synergy bonuses." : "此技能沒有接收協同加成。"}</div>
                 ) : (
@@ -262,7 +262,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
                       <li key={x.skill.id}>
                         <button type="button" onClick={() => jumpTo(x.skill.id)} className="d2-row w-full text-left" style={{ cursor: 'pointer' }}>
                           <span className="min-w-0 flex-1">
-                            <span className="t-gold">{isEn ? (x.skill.nameEn ?? x.skill.name) : (x.skill.name ?? x.skill.nameEn)}</span>
+                            <span className="t-gold">{isEn ? skillNameEn(x.skill) : (x.skill.name ?? x.skill.nameEn)}</span>
                             <span className="t-dim text-xs ml-2">{isEn ? `+${x.perPoint}% per point` : `每點 +${x.perPoint}%`}</span>
                             <span className="d2-meter block mt-1"><i style={{ width: `${(x.points / x.skill.maxLvl) * 100}%` }} /></span>
                           </span>
@@ -272,7 +272,7 @@ export const SkillTreeV2: React.FC<SkillTreeV2Props> = ({ classCode, level, skil
                     ))}
                   </ul>
                 )}
-                {targets.length > 0 && <div className="d2-sub">{isEn ? `Also boosts ${targets.map(x => x.nameEn).join(', ')}.` : `本技能同時為 ${targets.map(x => x.name ?? x.nameEn).join('、')} 增傷。`}</div>}
+                {targets.length > 0 && <div className="d2-sub">{isEn ? `Also boosts ${targets.map(skillNameEn).join(', ')}.` : `本技能同時為 ${targets.map(x => x.name ?? x.nameEn).join('、')} 增傷。`}</div>}
               </div>
               <div className="d2-sub" style={{ color: remainingPts < 0 ? 'var(--bad)' : undefined }}>{isEn ? `Allocated ${totalInvested} / ${budget} points (level - 1 + quests), ${remainingPts < 0 ? `${-remainingPts} over budget (Max All Synergies ignores the budget)` : `${remainingPts} remaining`}. ` : <>已投入 {totalInvested}／可用 {budget} 點（等級−1＋任務）{remainingPts < 0 ? `，超出 ${-remainingPts} 點（一鍵點滿協同不受預算限制）` : `，剩餘 ${remainingPts} 點`}。</>}{isEn ? (ENGINE_CLASS_BY_CODE[classCode] ?? classCode) : (CLASS_CODE_ZH[classCode] ?? classCode)}。</div>
             </>

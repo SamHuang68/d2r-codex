@@ -12,7 +12,7 @@ import { SkillTreeV2 } from './SkillTreeV2';
 import { GAME_SKILLS } from '../../../engine/skills';
 import { rollKey, rollOptions } from '../../../engine/modifiers';
 import { describeModifiers } from '../../../engine/describe';
-import { auraEffects, damageText, effectiveLevel, passiveMods, skillById, skillDamage, skillLevelsFrom, skillPointBudget, targetDamageText, type DamageOptions, type GameSkill, type SkillBonuses } from '../../../engine/skills';
+import { auraEffects, damageText, effectiveLevel, passiveMods, skillNameEn, skillById, skillDamage, skillLevelsFrom, skillPointBudget, targetDamageText, type DamageOptions, type GameSkill, type SkillBonuses } from '../../../engine/skills';
 import { applyBuffs, buffCandidates } from '../../../engine/buffs';
 import { passiveSummary, skillEffectText } from '../../../engine/skillEffects';
 import { computeMercenary, hirelingById, hirelingLabel, mercOffhandKind } from '../../../engine/mercenary';
@@ -309,7 +309,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialB
     if (!sk) return null;
     const hard = skillPoints[sk.id] ?? 0; const lvl = effectiveLevel(sk, hard, skillBonuses);
     const d = skillDamage(sk, lvl, skillLevelsFrom(skillPoints, skillBonuses), damageOpts(sk));
-    return { name: isEn ? sk.nameEn : sk.name ?? sk.nameEn, level: lvl, text: damageText(d, isEn ? 'en' : 'zh') ?? (isEn ? (hard > 0 ? 'This skill has no damage field' : 'No skill points allocated') : (hard > 0 ? '此技能沒有傷害欄位' : '尚未投入技能點')), targetText: targetDamageText(d, isEn ? 'en' : 'zh') };
+    return { name: isEn ? skillNameEn(sk)! : sk.name ?? sk.nameEn, level: lvl, text: damageText(d, isEn ? 'en' : 'zh') ?? (isEn ? (hard > 0 ? 'This skill has no damage field' : 'No skill points allocated') : (hard > 0 ? '此技能沒有傷害欄位' : '尚未投入技能點')), targetText: targetDamageText(d, isEn ? 'en' : 'zh') };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSkillId, skillPoints, skillBonuses, mods, result, applied, targetRes, isEn]);
 
@@ -319,7 +319,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialB
   const skillUsed = Object.values(skillPoints).reduce((a2, b2) => a2 + b2, 0);
 
   const buffPanel = candidates.map((c) => ({
-    id: c.rowId, name: isEn ? c.skill.nameEn : c.skill.name ?? c.skill.nameEn, level: c.level, alwaysOn: c.alwaysOn, on: c.alwaysOn || !!buffsOn[c.rowId],
+    id: c.rowId, name: isEn ? skillNameEn(c.skill)! : c.skill.name ?? c.skill.nameEn, level: c.level, alwaysOn: c.alwaysOn, on: c.alwaysOn || !!buffsOn[c.rowId],
     source: isEn ? ({ 'item-aura': 'Equipment Aura', 'item-skill': 'Granted by Equipment', mercenary: 'Mercenary', class: 'Class Skill' }[c.source] ?? 'Class Skill') : c.source === 'item-aura' ? '裝備光環' : c.source === 'item-skill' ? '裝備提供' : c.source === 'mercenary' ? '傭兵' : '本職業',
     lines: auraEffects(c.skill, c.level, levels),
   })).map((b2) => ({ ...b2, lines: b2.lines.map((l) => ({ supported: l.supported, text: l.supported && l.value !== undefined ? (skillEffectText(l.stat, l.value, level, isEn ? 'en' : 'zh') ?? `${l.stat} ${l.value}`) : (isEn ? `${l.stat} (unsupported formula; not included)` : `${l.stat}（公式未支援，未計入）`) })) }));
@@ -435,7 +435,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialB
               <AttributesTab className={isEn ? cls.en : cls.zh} classCode={cls.code} level={level} result={result} alloc={alloc} remaining={remaining} needStr={needStr} needDex={needDex}
                 onAdd={onAdd} onSet={onSet} onAutoReq={onAutoReq} onAllVit={onAllVit} onReset={() => setAlloc(ZERO)} mainSkill={mainSkill}
                 targetRes={targetRes} onTargetRes={setTargetRes} buffs={buffPanel} onToggleBuff={(id) => setBuffsOn((m) => ({ ...m, [id]: !m[id] }))}
-                enemyReduction={applied.enemyResReduction} passives={isEn ? passives.lines.map(p => ({ ...p, skill: skillById(p.skillId)?.nameEn ?? p.skill, text: skillEffectText(p.stat, p.value, p.level, 'en') ?? p.text })) : passives.lines} />
+                enemyReduction={applied.enemyResReduction} passives={isEn ? passives.lines.map(p => ({ ...p, skill: skillNameEn(skillById(p.skillId)) ?? p.skill, text: skillEffectText(p.stat, p.value, p.level, 'en') ?? p.text })) : passives.lines} />
             )}
             {tab === 'gear' && (
               <GearTreeTab open={pickerOpen} onClose={() => setPickerOpen(false)}

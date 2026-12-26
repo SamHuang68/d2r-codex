@@ -33,6 +33,8 @@ export const GAME_SKILLS = skillsJson as unknown as GameSkill[];
 export const ELEMENT_ZH: Record<string, string> = { fire: '火焰', cold: '冰寒', ltng: '閃電', mag: '魔法', pois: '毒素', stun: '擊暈' };
 
 const byName = new Map(GAME_SKILLS.map((s) => [s.nameEn, s]));
+// 畫面採遊戲譯名，技能查詢、協同與存檔仍使用原始識別碼。
+export const skillNameEn = (s: GameSkill | undefined) => s?.nameEnUS ?? s?.nameEn;
 export const skillByName = (n: string) => byName.get(n);
 export const skillById = (id: string) => GAME_SKILLS.find((s) => s.id === id);
 

@@ -14,6 +14,8 @@ export interface CustomItemDef {
   /** 底材代碼：rin 戒指、amu 護身符、cm1／cm2／cm3 小／大／特大咒符 */
   baseCode: string;
   name: string;
+  /** 範本咒符的英文名稱。單語自訂物品仍保留玩家命名。 */
+  nameEn?: string;
   affixes: CustomAffix[];
 }
 
@@ -55,7 +57,8 @@ export function validateCustomDef(v: unknown, isEn = false): CustomItemDef | str
     if (code === 'skilltab' && par !== undefined && !(typeof par === 'number' && Number.isInteger(par) && par >= 0 && par < SKILLTAB_COUNT)) return (isEn ? 'Unknown skill tab' : '不認得的技能頁');
     affixes.push({ code, value: Math.max(1, Math.min(AFFIX_CAP.get(code)!, Math.round(value))), ...(code === 'skilltab' ? { par: (par as number | undefined) ?? 0 } : {}) });
   }
-  return { baseCode: o.baseCode, name: o.name.trim().slice(0, MAX_CUSTOM_NAME), affixes };
+  const nameEn = typeof o.nameEn === 'string' ? o.nameEn.trim().slice(0, MAX_CUSTOM_NAME) : '';
+  return { baseCode: o.baseCode, name: o.name.trim().slice(0, MAX_CUSTOM_NAME), ...(nameEn ? { nameEn } : {}), affixes };
 }
 
 /** 自訂詞綴 → 引擎屬性（技能頁加成要帶技能頁編號） */
@@ -67,5 +70,5 @@ export function customEntry(def: CustomItemDef): CatalogEntry | undefined {
   const tpl = getCatalog().find((e) => e.id === `base:${def.baseCode}`); if (!tpl) return undefined;
   const mods: Modifier[] = def.affixes.map(affixMod);
   const label = CUSTOM_BASES.find((b) => b.code === def.baseCode)?.label ?? tpl.name;
-  return { ...tpl, id: `custom:${def.baseCode}:${(seq++).toString(36)}`, name: def.name || `自訂${label}`, nameEn: def.name || `Custom ${tpl.baseNameEn}`, mods, custom: def };
+  return { ...tpl, id: `custom:${def.baseCode}:${(seq++).toString(36)}`, name: def.name || `自訂${label}`, nameEn: def.nameEn || def.name || `Custom ${tpl.baseNameEn}`, mods, custom: def };
 }
