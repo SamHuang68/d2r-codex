@@ -9,7 +9,7 @@ interface ClassShowcaseProps {
   classId: string;
   onCheckBreakpoints: (className: string) => void;
   onExploreSkills?: (className: string) => void;
-  onExploreBuilds?: (className: string) => void;
+  onExploreBuilds?: (className: string, build: string) => void;
   onNavigateItem?: (itemName: string) => void;
 }
 
@@ -92,7 +92,7 @@ export const ClassShowcase: React.FC<ClassShowcaseProps> = ({
                   </div>
                 </div>
                 {onExploreBuilds && (
-                  <button type="button" onClick={() => onExploreBuilds(cls.name)} className="d2-btn">{t('載入配裝', 'Load build')}</button>
+                  <button type="button" onClick={() => onExploreBuilds(cls.name, build.name)} className="d2-btn">{t('載入配裝', 'Load build')}</button>
                 )}
               </li>
             );

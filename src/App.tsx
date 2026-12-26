@@ -275,9 +275,11 @@ const AppContent: React.FC = () => {
                 setSelectedInitialClass(cls);
                 handleNavigate('skills');
               }}
-              onExploreBuilds={(cls) => {
+              onExploreBuilds={(cls, build) => {
                 setSelectedInitialClass(cls);
-                handleNavigate('planner');
+                setPlannerSubMode('armory');
+                setSimInitialTab('stats');
+                handleNavigate('planner', build);
               }}
               onNavigateItem={handleItemOrRunewordNavigate}
             />
@@ -408,7 +410,7 @@ const AppContent: React.FC = () => {
 
             {plannerSubMode === 'armory' ? (
               <Suspense fallback={<PageSkeleton />}>
-                <SimulatorV2 initialClass={selectedInitialClass} initialTab={simInitialTab} onNavigateItem={handleItemOrRunewordNavigate} onClassChange={setSelectedInitialClass} />
+                <SimulatorV2 initialBuild={targetQuery} initialClass={selectedInitialClass} initialTab={simInitialTab} onNavigateItem={handleItemOrRunewordNavigate} onClassChange={setSelectedInitialClass} />
               </Suspense>
             ) : (
               <BuildPlanner 

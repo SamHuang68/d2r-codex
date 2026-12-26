@@ -44,6 +44,7 @@ const baseByCode = new Map(gameData.bases.map((b) => [b.code, b]));
 export interface SimulatorV2Props {
   initialClass?: string;
   initialTab?: TabKey;
+  initialBuild?: string;
   /** 在百科中查看某件物品（傳入中文名稱） */
   onNavigateItem?: (name: string) => void;
   /** 使用者切換職業時通知外層，離開再回來才會回到同一個職業 */
@@ -59,7 +60,7 @@ const NumSelect: React.FC<{ label: string; value: number; max: number; onChange:
   </label>
 );
 
-export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialTab, onNavigateItem, onClassChange }) => {
+export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialBuild, initialTab, onNavigateItem, onClassChange }) => {
   const { isEn } = useLanguage();
   // 啟動還原：網址帶 ?build=... 時優先載入分享配裝；否則還原上次配裝。使用者另外選了職業（從首頁等處帶進來）而暫存是別的職業時不還原
   const boot = useMemo<{ snap: SimSnapshot | null; toast: LocalizedMessage | null; fromShare: boolean }>(() => {
@@ -105,7 +106,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
   const [activeSkillId, setActiveSkillId] = useState<string>(restored?.activeSkillId ?? '');
   const [buffsOn, setBuffsOn] = useState<Record<string, boolean>>(restored?.buffsOn ?? {});
   const [targetRes, setTargetRes] = useState(restored?.targetRes ?? 0);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(!!initialBuild);
   const [draftSaved, setDraftSaved] = useState<number | false | null>(null);
   const undoRef = useRef<SimSnapshot | null>(null);
   const [canUndo, setCanUndo] = useState(false);
@@ -368,7 +369,7 @@ export const SimulatorV2: React.FC<SimulatorV2Props> = ({ initialClass, initialT
 
       <DataVersionNote calculation beforeSwitch={() => saveDraft(capture())} />
       <p className="d2-sub px-2" role="status">{draftSaved === false ? (isEn ? 'Unable to save in this browser. Export a backup from Profiles.' : '此瀏覽器無法儲存，請從 Profile 匯出備份。') : draftSaved ? (isEn ? `Saved in this browser at ${new Date(draftSaved).toLocaleTimeString('en-US')}. Export a backup before switching devices or clearing browser data.` : `已儲存在此瀏覽器 · ${new Date(draftSaved).toLocaleTimeString('zh-TW')}。換裝置或清除瀏覽資料前請匯出備份。`) : (isEn ? 'Saving in this browser…' : '正在儲存至此瀏覽器…')}</p>
-      {profileOpen && <ProfilePanel classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
+      {profileOpen && <ProfilePanel initialBuild={initialBuild} classCode={cls.code} capture={capture} apply={applySnapshot} canUndo={canUndo} onUndo={undoApply} say={say} />}
 
       {toast && <div role="status" className="d2-toast is-note">{messageText(toast, isEn)}</div>}
 

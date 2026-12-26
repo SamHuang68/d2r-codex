@@ -1,4 +1,8 @@
 import { localizedMessage, type LocalizedMessage } from '../../../utils/動態訊息';
+import { CHARACTER_CLASSES_DATA } from '../../../data/classes';
+import { CLASS_TRANSLATIONS } from '../../../data/classTranslations';
+import { zhName } from '../../../utils/zhName';
+import { endgamePreset } from '../../../data/endgame';
 import presetNotesEn from '../../../data/presetNotesEn.json';
 import React, { useEffect, useState } from 'react';
 import { BUILDS, PRESET_TIER_ZH, SIM_PRESETS, tierOf, type PresetTier } from '../../../data/simulatorPresets';
@@ -11,6 +15,7 @@ import { effectiveMf } from '../../../engine/magicFind';
 import { useLanguage } from '../../../context/LanguageContext';
 
 interface Props {
+  initialBuild?: string;
   classCode: string;
   /** 取得目前畫面上的完整狀態（儲存 Profile、套用前備份用） */
   capture: () => SimSnapshot;
@@ -120,7 +125,7 @@ const BUILD_SUMMARY_EN: Record<string, string> = {
  */
 const PendingText: React.FC<{ ready: boolean; children: React.ReactNode }> = ({ ready, children }) => <span className={ready ? undefined : 'invisible'}>{children}</span>;
 
-export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUndo, onUndo, say }) => {
+export const ProfilePanel: React.FC<Props> = ({ initialBuild, classCode, capture, apply, canUndo, onUndo, say }) => {
   const { isEn } = useLanguage();
   const [parts, setParts] = useState<ApplyParts>(ALL_PARTS);
   const [stored] = useState(() => loadProfiles());
@@ -131,6 +136,10 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const none = !parts.gear && !parts.skills && !parts.character;
 
+  const hero = CHARACTER_CLASSES_DATA.find(c => c.name === CLASS_CODE_ZH[classCode]);
+  const featured = hero?.popularBuilds.map((build, i) => ({
+    build, en: CLASS_TRANSLATIONS[hero.id]?.popularBuilds[i], preset: endgamePreset(build.name, classCode),
+  })).sort((a, b) => Number(b.build.name === initialBuild) - Number(a.build.name === initialBuild));
   const builds = BUILDS.filter((b) => b.classCode === classCode);
   // 各檔位套用後的數值：一次算一個、算完讓出主執行緒，避免面板一打開就卡住（聖騎士 10 個範本約 0.4 秒）
   const [previews, setPreviews] = useState<Record<string, ReturnType<typeof previewPreset>>>({});
@@ -275,6 +284,31 @@ export const ProfilePanel: React.FC<Props> = ({ classCode, capture, apply, canUn
             {isEn ? 'No options selected. Applying will not modify anything.' : '三項都沒勾選，套用不會改變任何東西。'}
           </div>
         )}
+
+        {featured && <section aria-label={isEn ? 'Endgame builds' : '終局流派'}>
+          <h3 className="d2-h3 mb-2">{classNameDisplay} · {isEn ? 'Endgame builds' : '終局流派'}</h3>
+          <ul className="grid gap-2 lg:grid-cols-3">
+            {featured.map(({ build, en, preset }) => {
+              const title = isEn && en ? en.name : zhName(build.name);
+              const chosen = initialBuild === build.name;
+              return <li key={build.name} className={`d2-build flex flex-col gap-2 ${chosen ? 'ring-1 ring-d2-gold' : ''}`}>
+                <strong className="t-unique">{build.tier} · {title}</strong>
+                <p className="text-sm">{isEn && en ? en.coreSkills : build.coreSkills}</p>
+                <p className="d2-sub">{isEn ? 'Suggested gear: ' : '推薦裝備：'}{isEn && en ? en.gearSummary : build.gearSummary}</p>
+                {preset && <button type="button" className="d2-btn mt-auto self-start" disabled={none}
+                  onClick={() => {
+                    const { snap, notes } = stateFromPreset(preset, isEn);
+                    const label = localizedMessage(english => english && en ? en.name : zhName(build.name));
+                    apply(snap, parts, label);
+                    if (notes.length) say(localizedMessage(english => {
+                      const details = stateFromPreset(preset, english).notes;
+                      return english ? `Applied "${label.en}": ${details.join('; ')}` : `已套用「${label.zh}」：${details.join('；')}`;
+                    }));
+                  }}>{isEn ? 'Apply endgame build' : '套用終局配裝'} · Lv{preset.level}</button>}
+              </li>;
+            })}
+          </ul>
+        </section>}
 
         <section aria-label={isEn ? 'Recommended Builds' : '職業流派建議'}>
           <div className="d2-h3 mb-2">
